@@ -15,36 +15,141 @@ before(async () => {
 });
 after(() => site?.close());
 
+const EXPECTED_TITLE = "NomiBot — Tiny pixel companions that live on your footer";
+
 async function selectRadixOption(page, triggerSelector, optionName) {
 	await page.locator(triggerSelector).click();
 	await page.getByRole("option", { name: optionName, exact: true }).click();
 }
 
-test("playground loads deep links and previews every character", async (t) => {
+async function measureHeroGeometry(page) {
+	return page.evaluate(() => {
+		const y = window.scrollY;
+		const cta = document.querySelector('.hero a[href="#install-guide"]').getBoundingClientRect();
+		const anim = document.querySelector("#animation").getBoundingClientRect();
+		const roster = document.querySelector("#companions").getBoundingClientRect();
+		return {
+			ctaTop: Math.round(cta.top + y),
+			animTop: Math.round(anim.top + y),
+			animLeft: Math.round(anim.left),
+			rosterTop: Math.round(roster.top + y),
+		};
+	});
+}
+
+test("playground loads deep links, previews every character, and avoids layout shift", async (t) => {
 	const browser = await chromium.launch({ channel: process.env.NOMIBOT_BROWSER || undefined });
 	t.after(() => browser.close());
-	const page = await browser.newPage();
+	const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
 	const errors = [];
 	page.on("pageerror", (error) => errors.push(error.message));
 	page.on("requestfailed", (request) => errors.push(request.url()));
 	page.setDefaultTimeout(5000);
 	await page.goto(base + "?character=orbit");
+	await page.evaluate(() => document.fonts.ready);
+	assert.equal(await page.title(), EXPECTED_TITLE);
 	const chosen = page.locator("#chosen");
 	assert.equal(await chosen.textContent(), "Orbit");
+
+	// Header and footer omit static "17 bots" count badges; footer renders live .site-footer-bot (pause hidden via ::part) + Buy me a coffee in Resources.
+	assert.ok(!(await page.locator("header").textContent()).includes("17 bots"));
+	assert.ok(!(await page.locator("footer").textContent()).includes("17 bots"));
+	const footerBot = page.locator("footer nomi-footer.site-footer-bot");
+	assert.equal(await footerBot.count(), 1);
+	assert.equal(await footerBot.getAttribute("character"), "orbit");
+	const footerPauseDisplay = await page.evaluate(() => {
+		const el = document.querySelector("footer nomi-footer.site-footer-bot");
+		const pause = el?.shadowRoot?.querySelector("#pause");
+		return pause ? getComputedStyle(pause).display : null;
+	});
+	assert.equal(footerPauseDisplay, "none");
+	const resourcesNav = page.locator("footer").getByRole("navigation", { name: "Resources" });
+	const supportLink = resourcesNav.getByRole("link", { name: "Buy me a coffee" });
+	assert.equal(await supportLink.getAttribute("href"), "https://buymeacoffee.com/nmrisrl11");
+	assert.equal(await supportLink.getAttribute("target"), "_blank");
+	assert.equal(await supportLink.locator("svg").count(), 1);
+	assert.equal(
+		await supportLink.evaluate((el) => el.firstChild?.nodeType === Node.TEXT_NODE),
+		true,
+	);
+
+	// Every <a> element on the page carries a non-empty descriptive title attribute.
+	assert.equal(
+		await page.evaluate(() => document.querySelectorAll("a:not([title]), a[title='']").length),
+		0,
+	);
+
+	const baseline = await measureHeroGeometry(page);
 	const buttons = page.locator("#characters button");
 	assert.equal(await buttons.count(), 17);
 	for (const button of await buttons.all()) {
 		await button.click();
 		assert.equal(await chosen.textContent(), await button.textContent());
+		assert.equal(await page.title(), EXPECTED_TITLE);
+		const current = await measureHeroGeometry(page);
+		assert.deepEqual(current, baseline);
 		await page.click("#signature");
 		assert.equal(await page.locator("#animation").getAttribute("data-value"), "signature");
 		assert.equal(await page.locator("nomi-bot[mode=signature]").count(), 3);
 	}
+
+	// Opening Radix Select must not introduce horizontal page shift, and keeps "Auto" first + remaining options A-Z.
+	const animBeforeOpen = await page.locator("#animation").boundingBox();
+	await page.locator("#animation").click();
+	const listbox = page.getByRole("listbox");
+	await listbox.waitFor({ state: "visible" });
+	const modeLabels = (await listbox.getByRole("option").allTextContents()).map((s) => s.trim());
+	assert.equal(modeLabels[0], "Auto");
+	const sortedRemaining = modeLabels.slice(1);
+	assert.ok(sortedRemaining.includes("Signature"));
+	assert.deepEqual(
+		sortedRemaining,
+		[...sortedRemaining].sort((a, b) => a.localeCompare(b)),
+	);
+	const animWhileOpen = await page.locator("#animation").boundingBox();
+	const bodyMarginRight = await page.evaluate(() => getComputedStyle(document.body).marginRight);
+	assert.equal(Math.round(animWhileOpen.x), Math.round(animBeforeOpen.x));
+	assert.equal(bodyMarginRight, "0px");
+	await page.keyboard.press("Escape");
+	await listbox.waitFor({ state: "hidden" });
+
+	// Shadow DOM pause button renders a crisp SVG path (not "Ⅱ" text).
+	const pauseInfo = await page.evaluate(() => {
+		const footer = document.querySelector("#footer-studio nomi-footer");
+		const pause = footer?.shadowRoot?.querySelector("#pause");
+		const path = pause?.querySelector("svg path");
+		return {
+			text: pause?.textContent?.trim() ?? null,
+			d: path?.getAttribute("d") ?? null,
+		};
+	});
+	assert.equal(pauseInfo.text, "");
+	assert.ok(pauseInfo.d && pauseInfo.d.length > 0);
+	assert.ok(!pauseInfo.text.includes("Ⅱ"));
+
+	// Preview card height stays stable when toggling Customize, #linked, and #show.
+	const firstFooterPreview = page.locator("#footer-studio nomi-footer").first().locator("..");
+	const previewBefore = await firstFooterPreview.boundingBox();
 	await page.click("#edit");
 	await page.fill("#label", "Made by Nomer");
-	assert.equal(await page.locator('nomi-footer[credit="Made by Nomer"]').count(), 2);
+	assert.equal(await page.locator('#footer-studio nomi-footer[credit="Made by Nomer"]').count(), 2);
+	assert.equal(await page.locator('footer nomi-footer[credit="Created by Nomer"]').count(), 1);
+	await page.click("#linked");
+	assert.equal(
+		await page.evaluate(() => document.querySelectorAll("a:not([title]), a[title='']").length),
+		0,
+	);
+	const previewAfterLinked = await firstFooterPreview.boundingBox();
+	assert.equal(Math.round(previewAfterLinked.height), Math.round(previewBefore.height));
+	await page.click("#show");
+	const previewAfterHide = await firstFooterPreview.boundingBox();
+	assert.equal(Math.round(previewAfterHide.height), Math.round(previewBefore.height));
+	await page.click("#show");
+	await page.click("#linked");
+
 	await page.click("[data-visit=tour]");
 	assert.equal(await page.locator("#animation").getAttribute("data-value"), "auto");
+
 	for (const width of [320, 390, 768, 1024, 1440]) {
 		await page.setViewportSize({ width, height: 780 });
 		assert.ok(
@@ -55,10 +160,10 @@ test("playground loads deep links and previews every character", async (t) => {
 	assert.deepEqual(errors, []);
 });
 
-test("footer export preserves custom text, links, styles and visibility", async (t) => {
+test("footer export preserves custom text, links, styles and visibility without button shift", async (t) => {
 	const browser = await chromium.launch({ channel: process.env.NOMIBOT_BROWSER || undefined });
 	t.after(() => browser.close());
-	const page = await browser.newPage({ viewport: { width: 320, height: 760 } });
+	const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
 	await page.addInitScript(() =>
 		Object.defineProperty(navigator, "clipboard", {
 			value: {
@@ -70,6 +175,29 @@ test("footer export preserves custom text, links, styles and visibility", async 
 	);
 	page.setDefaultTimeout(5000);
 	await page.goto(base);
+
+	// #install and #copy-code buttons keep fixed geometry when toggling Copy -> Copied!
+	const installBtn = page.locator("#install");
+	const installBefore = await installBtn.boundingBox();
+	await installBtn.click();
+	await page.waitForFunction(() =>
+		document.querySelector("#install")?.textContent?.includes("Copied!"),
+	);
+	const installAfter = await installBtn.boundingBox();
+	assert.equal(Math.round(installAfter.x), Math.round(installBefore.x));
+	assert.equal(Math.round(installAfter.width), Math.round(installBefore.width));
+
+	const copyBtn = page.locator("#copy-code");
+	const copyBefore = await copyBtn.boundingBox();
+	await copyBtn.click();
+	await page.waitForFunction(() =>
+		document.querySelector("#copy-code")?.textContent?.includes("Copied!"),
+	);
+	const copyAfter = await copyBtn.boundingBox();
+	assert.equal(Math.round(copyAfter.x), Math.round(copyBefore.x));
+	assert.equal(Math.round(copyAfter.width), Math.round(copyBefore.width));
+
+	await page.setViewportSize({ width: 320, height: 760 });
 	await page.getByRole("button", { name: "Orbit", exact: true }).click();
 	await page.click("#edit");
 	const label = 'Made by "Nomer" & {Co} </a><img src=x>';
@@ -126,7 +254,7 @@ test("footer export preserves custom text, links, styles and visibility", async 
 	);
 });
 
-test("theme, gallery, keyboard and motion preferences survive navigation", async (t) => {
+test("theme, keyboard, reduced motion, and SEO discovery assets work across navigation", async (t) => {
 	const browser = await chromium.launch({ channel: process.env.NOMIBOT_BROWSER || undefined });
 	t.after(() => browser.close());
 	const page = await browser.newPage({
@@ -135,6 +263,28 @@ test("theme, gallery, keyboard and motion preferences survive navigation", async
 	});
 	page.setDefaultTimeout(6000);
 	await page.goto(base + "?character=echo");
+	assert.equal(await page.title(), EXPECTED_TITLE);
+
+	// Sticky mobile header and its controls stay pixel-locked across scroll positions (0px jitter).
+	const measureHeader = () =>
+		page.evaluate(() => {
+			const pick = (selector) => {
+				const r = document.querySelector(selector).getBoundingClientRect();
+				return { top: r.top, left: r.left, width: r.width, height: r.height };
+			};
+			return {
+				header: pick("header"),
+				brand: pick('header a[href="./"]'),
+				theme: pick('header [aria-label="Dark mode"]'),
+				cta: pick('header a[href="#install-guide"]'),
+			};
+		});
+	const headerAtTop = await measureHeader();
+	for (const y of [120, 400, 900, 1600, 0]) {
+		await page.evaluate((scrollY) => window.scrollTo(0, scrollY), y);
+		assert.deepEqual(await measureHeader(), headerAtTop, `header shifted at scrollY=${y}`);
+	}
+
 	await page.click('[aria-label="Dark mode"]');
 	await page.reload();
 	await page.waitForSelector("html.dark");
@@ -142,17 +292,24 @@ test("theme, gallery, keyboard and motion preferences survive navigation", async
 	assert.equal(await page.locator(".stage nomi-bot").getAttribute("character"), "echo");
 	await page.emulateMedia({ reducedMotion: "reduce" });
 	await page.waitForSelector("#pause:disabled");
-	await page.click('a[href="#gallery"]');
-	await page.waitForSelector(".gallery article");
-	assert.equal(await page.locator(".gallery article").count(), 16);
-	await page.click('[aria-label="Star Pixel"]');
-	await page.reload();
-	await page.waitForSelector('[aria-label="Star Pixel"][aria-pressed=true]');
-	await selectRadixOption(page, '[aria-label="Expression"]', "Signature");
-	await page.getByRole("link", { name: "Orbit", exact: true }).click();
-	await page.waitForSelector("#chosen");
-	assert.equal(await page.textContent("#chosen"), "Orbit");
-	await page.goto(base + "gallery.html");
-	await page.waitForSelector(".gallery article");
-	assert.equal(await page.locator(".gallery article").count(), 16);
+
+	// JSON-LD structured data exists and parses cleanly.
+	const jsonLd = await page.evaluate(() => {
+		const script = document.querySelector('script[type="application/ld+json"]');
+		return script ? JSON.parse(script.textContent) : null;
+	});
+	assert.ok(jsonLd && Array.isArray(jsonLd["@graph"]) && jsonLd["@graph"].length >= 3);
+
+	// SEO, PWA, and discovery assets respond 200 on the preview server.
+	for (const asset of [
+		"manifest.webmanifest",
+		"robots.txt",
+		"sitemap.xml",
+		"llms.txt",
+		"favicon.ico",
+		"og-image.jpg",
+	]) {
+		const response = await page.request.get(base + asset);
+		assert.equal(response.status(), 200, asset);
+	}
 });

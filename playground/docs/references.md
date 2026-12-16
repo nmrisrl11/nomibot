@@ -17,7 +17,7 @@ Curated design engineering, web platform, accessibility, and companion-UX refere
 ## 2. Component System & Styling
 
 - **shadcn/ui (Radix Nova) & Radix UI Primitives:**
-  - Accessible comboboxes (`Select`), `Tabs`, `Switch`, `Tooltip`, `Card`, `Badge`, `Field`, and `ScrollArea` built on WAI-ARIA patterns while keeping `src/components/ui/` free of domain logic.
+  - Accessible comboboxes (`Select`), `Tabs`, `Switch`, `Tooltip`, `Card`, `Badge`, `Field`, and `Separator` built on WAI-ARIA patterns while keeping `src/components/ui/` free of domain logic.
 - **Tailwind CSS v4 (`@tailwindcss/vite` + `@theme inline`):**
   - CSS-first semantic token architecture split into modular stylesheets (`fonts.css`, `tokens.css`, `base.css`, `scrollbars.css`, `stage.css`) orchestrated by a pure `@import` entrypoint (`src/index.css`).
 - **Fontsource Self-Hosted Typography:**
@@ -28,9 +28,9 @@ Curated design engineering, web platform, accessibility, and companion-UX refere
 ## 3. Modern Web Platform & Accessibility Guidance
 
 - **WCAG 2.2 AA & WAI-ARIA Authoring Practices (`frontend-a11y`):**
-  - Contrast ratios (`>= 4.5:1` text, `>= 3:1` UI components & focus indicators), Skip-to-main-content navigation, dynamic `document.title` per route view (WCAG 2.4.2), accessible Pause control (WCAG 2.2.2), and minimum interactive target sizing.
-- **Standards-First Custom Scrollbars:**
-  - `scrollbar-width: thin` + `scrollbar-color` with >= 3:1 thumb contrast against both track and surface background, `@media (prefers-contrast: more)`, zero `scrollbar-color` transitions (avoiding WebKit flicker), and `@supports not (scrollbar-color: auto)` WebKit fallbacks.
+  - Contrast ratios (`>= 4.5:1` text, `>= 3:1` UI components & focus indicators), Skip-to-main-content navigation, clear descriptive canonical `document.title` (WCAG 2.4.2), accessible Pause control with inline SVG iconography (WCAG 2.2.2), and minimum interactive target sizing.
+- **Arrow-Free Standards-First Custom Scrollbars:**
+  - `scrollbar-width: thin` + `scrollbar-color` (Firefox) with >= 3:1 thumb contrast against both track and surface background, `@media (prefers-contrast: more)`, zero `scrollbar-color` transitions (avoiding WebKit flicker), and `@supports selector(::-webkit-scrollbar)` (resetting both `scrollbar-width: auto` and `scrollbar-color: auto` with `::-webkit-scrollbar-button { display: none; }`) for arrow-free Windows Chromium and WebKit scrollbars.
 - **Safe Color Mixing & Discrete Disclosures:**
   - `color-mix(in oklab, ...)` (avoiding Chromium's low-chroma `oklch` neutral hue-shift bug), `<meta name="color-scheme" content="light dark">`, `@media (forced-colors: active)` safe borders, and `@starting-style` + `transition-behavior: allow-discrete` for smooth panel entry.
 

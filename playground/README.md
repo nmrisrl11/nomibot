@@ -1,6 +1,6 @@
 # NomiBot playground
 
-[Live demo](https://nmrisrl11.github.io/nomibot/) · [Visitor gallery](https://nmrisrl11.github.io/nomibot/#gallery) · [Integration guide](../docs/npm.md)
+[Live demo](https://nmrisrl11.github.io/nomibot/) · [Integration guide](../docs/npm.md) · [Characters](../docs/characters.md)
 
 The playground is a private React 19 + Vite 8 + TypeScript 7 + Tailwind CSS v4 + shadcn/ui (Radix UI) app with self-hosted fonts (`Bricolage Grotesque`, `Plus Jakarta Sans`, `JetBrains Mono`, `Silkscreen`). It has a separate `package.json` and lockfile — the published `nomibot` npm library remains zero-dependency and uses none of the playground's dependencies or production assets.
 
@@ -19,33 +19,33 @@ Open the printed URL ending in `/nomibot/`. The dev server imports the local lib
 ## Try a footer
 
 1. Pick a companion from the 17-bot roster or open a direct link such as [Orbit](https://nmrisrl11.github.io/nomibot/?character=orbit). The URL shares the selected character only.
-2. Try the signature CTA, animation menu, petting, dragging, and mood indicator on the live pixel-meadow stage. In Auto, tap the credit or trigger a footer visit (`Full tour`, `Heart`, `Walk across`, `Sit`, `Peek`, `Lean & nap`). Keyboard users can focus a companion and press **P** to pet it.
-3. Open **Customize** to set credit text, optional HTTP/HTTPS link, typography, palette presets or custom light/dark surface colors, seasonal props, and credit visibility.
-4. Under **Use this footer**, copy the `npm install nomibot` command, pick React or HTML, switch the Light/Dark surface tab, and click **Copy code**. Playback state and saved trust remain local to the demo; the HTML snippet loads a versioned script from jsDelivr (see the [integration guide](../docs/npm.md) for self-hosting).
+2. Try the signature move, animation mode menu, petting, dragging, and mood indicator on the live pixel-meadow stage. In Auto, tap the credit or trigger a footer visit (`Full tour`, `Heart`, `Walk across`, `Sit`, `Peek`, `Lean & nap`). Keyboard users can focus a companion and press **P** to pet it.
+3. Open **Customize** below the live light and dark footer previews to set credit text, optional HTTP/HTTPS link, typography, palette presets or custom light/dark surface colors, seasonal props, and credit visibility.
+4. Under **Use this footer** (`#install-guide`), copy the `npm install nomibot` command, pick React or HTML, switch the Light/Dark surface tab, and click **Copy code**. Playback state and saved trust remain local to the demo; the HTML snippet loads a versioned script from jsDelivr (see the [integration guide](../docs/npm.md) for self-hosting).
 
-The page follows the system color scheme until toggled. Gallery stars (`nomibot.gallery.stars`), theme (`nomibot.theme`), and per-character trust (`nomibot.<id>.trust.v1`) live exclusively in `localStorage` without an account or tracker. Reduced motion follows `prefers-reduced-motion`.
+The page follows the system color scheme until toggled. Theme (`nomibot.theme`) and per-character trust (`nomibot.<id>.trust.v1`) live exclusively in `localStorage` without an account or tracker. Reduced motion follows `prefers-reduced-motion`.
 
 ## Architecture & where to edit
 
 `playground/src/` is organized feature-first with modular Tailwind v4 stylesheets and strict TypeScript path aliases (`@/`):
 
-| Path                                             | Responsibility                                                                                                                                                                  |
-| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [src/main.tsx](src/main.tsx)                     | Minimal React 19 entrypoint (`index.css`, `loadBot()`, `<StrictMode><App /></StrictMode>`)                                                                                      |
-| [src/App.tsx](src/App.tsx)                       | Top-level route composition, lazy-loaded `VisitorGallery` (`React.lazy`), shared hooks, `<TooltipProvider>`                                                                     |
-| [src/components/brand/](src/components/brand/)   | Bespoke Twig SVG logo mark (`NomiBotMark`) and pixel-craft ornaments                                                                                                            |
-| [src/components/layout/](src/components/layout/) | Shared page chrome (`SkipLink`, `SiteHeader`, `ThemeToggle`, `SiteFooter`)                                                                                                      |
-| [src/components/ui/](src/components/ui/)         | 12 business-logic-free shadcn/ui (Radix UI) primitives (`Badge`, `Button`, `Card`, `Field`, `Input`, `Label`, `ScrollArea`, `Select`, `Separator`, `Switch`, `Tabs`, `Tooltip`) |
-| [src/features/hero/](src/features/hero/)         | Hero copy, live `MoodBadge`, `#signature` & `#animation` controls, `MeadowStage`                                                                                                |
-| [src/features/roster/](src/features/roster/)     | 17-companion interactive selector grid with crisp pixel portrait canvases & tooltips                                                                                            |
-| [src/features/studio/](src/features/studio/)     | Light & dark footer preview cards, visit triggers, and collapsible `CustomizePanel`                                                                                             |
-| [src/features/exporter/](src/features/exporter/) | `npm install nomibot` bar and syntax-highlighted React/HTML `CodeBlock` with copy                                                                                               |
-| [src/features/guide/](src/features/guide/)       | Interactive gesture cards, privacy/weight highlights, and character favorites                                                                                                   |
-| [src/features/gallery/](src/features/gallery/)   | 16-visitor original portrait vs. live companion comparison, starred filter & poses                                                                                              |
-| [src/hooks/](src/hooks/)                         | `useTheme`, `useCharacterRoute`, `usePlaygroundState`, `useFavorites`, clipboard & motion                                                                                       |
-| [src/lib/](src/lib/)                             | `bot.ts` (roster/custom elements), `meadow.ts` (offscreen-cached canvas), `export.ts`, `storage.ts`, `utils.ts`                                                                 |
-| [src/styles/](src/styles/)                       | Modular CSS imported by `src/index.css`: `fonts`, `tokens`, `base`, `scrollbars`, `stage`                                                                                       |
-| [src/types/](src/types/)                         | Shared playground TypeScript interfaces and ambient library source declarations                                                                                                 |
+| Path                                             | Responsibility                                                                                                                                                    |
+| ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [src/main.tsx](src/main.tsx)                     | Minimal React 19 entrypoint (`index.css`, `loadBot()`, `<StrictMode><App /></StrictMode>`)                                                                        |
+| [src/App.tsx](src/App.tsx)                       | Top-level page composition (`HeroSection`, `CompanionRoster`, `FooterStudio`, `CodeExporter`, `PlayGuide`), shared hooks, `<TooltipProvider>`                     |
+| [src/config/site.ts](src/config/site.ts)         | Single source of truth for site metadata, canonical URL, external links, `@graph` JSON-LD, and PWA manifest                                                       |
+| [src/components/brand/](src/components/brand/)   | Bespoke Twig SVG logo mark (`NomiBotMark`) and terminal window dots ornament                                                                                      |
+| [src/components/layout/](src/components/layout/) | Shared page chrome (`SkipLink`, editorial `SiteHeader`, `ThemeToggle`, 2-row `SiteFooter` colophon)                                                               |
+| [src/components/ui/](src/components/ui/)         | 11 business-logic-free shadcn/ui (Radix UI) primitives (`Badge`, `Button`, `Card`, `Field`, `Input`, `Label`, `Select`, `Separator`, `Switch`, `Tabs`, `Tooltip`) |
+| [src/features/hero/](src/features/hero/)         | Hero copy, fixed-height `MoodBadge`, Primary/Secondary CTAs, locked-grid `Try live` bar, and clean `MeadowStage`                                                  |
+| [src/features/roster/](src/features/roster/)     | 17-companion interactive selector grid with crisp pixel portrait canvases and uniform active styling                                                              |
+| [src/features/studio/](src/features/studio/)     | Light & dark footer preview cards anchored above visit triggers and collapsible `CustomizePanel`                                                                  |
+| [src/features/exporter/](src/features/exporter/) | `npm install nomibot` bar, integration highlights card, and syntax-highlighted React/HTML `CodeBlock` with fixed-width copy buttons                               |
+| [src/features/guide/](src/features/guide/)       | Generic `How NomiBot works` interactive gesture, daily routine, privacy, and weight cards                                                                         |
+| [src/hooks/](src/hooks/)                         | `useTheme`, `useCharacterRoute`, `usePlaygroundState`, race-safe `useCopyToClipboard`, `useReducedMotion`                                                         |
+| [src/lib/](src/lib/)                             | `bot.ts` (roster/custom elements), `meadow.ts` (offscreen-cached canvas), `export.ts`, `storage.ts`, `utils.ts`                                                   |
+| [src/styles/](src/styles/)                       | Modular CSS imported by `src/index.css`: `fonts`, `tokens`, `base`, `scrollbars` (arrow-free Chromium), `stage`                                                   |
+| [src/types/](src/types/)                         | Shared playground TypeScript interfaces and ambient library source declarations                                                                                   |
 
 Follow [Adding a character](../docs/characters.md#adding-a-character) to extend the roster. Add shadcn primitives from `playground/` with `npx shadcn@latest add <component>` (Radix Nova style, Lucide `*Icon` imports, `@/` aliases).
 
@@ -56,7 +56,7 @@ Follow [Adding a character](../docs/characters.md#adding-a-character) to extend 
 | [docs/brand.md](docs/brand.md)                             | NomiBot & Twig brand story, Warm Retro-Terminal Meadow identity, microcopy   |
 | [docs/design-system.md](docs/design-system.md)             | Semantic light/dark tokens, typography, concentric radii, scrollbars & a11y  |
 | [docs/architecture.md](docs/architecture.md)               | Dual-repo boundary, React 19 / Vite 8 / Tailwind v4 stack & Pages routing    |
-| [docs/mvp.md](docs/mvp.md)                                 | Section-by-section playground and gallery acceptance criteria                |
+| [docs/mvp.md](docs/mvp.md)                                 | Section-by-section playground acceptance criteria                            |
 | [docs/implementation-plan.md](docs/implementation-plan.md) | Phased overhaul milestones and verification checklist                        |
 | [docs/roadmap.md](docs/roadmap.md)                         | Post-MVP enhancements and strict scope boundaries                            |
 | [docs/references.md](docs/references.md)                   | Design engineering, shadcn/ui, Modern Web Guidance & motion craft references |
@@ -67,11 +67,12 @@ Project-level agent skills are tracked in `../.agents/skills/` and `../skills-lo
 
 ## Checks and deployment
 
-Install the recommended OXC and Tailwind CSS VS Code extensions. Oxfmt handles save formatting and class sorting. Run the full verification gate from the repository root:
+Install the recommended OXC and Tailwind CSS VS Code extensions. Oxfmt handles save formatting and class sorting, and parallel/multithreaded `lefthook.yml` runs pre-commit and pre-push gates locally. Run the full verification gate from the repository root:
 
 ```sh
 npm run lint
 npm run format:check
+npm run typecheck
 npm run check:pack
 npm run lint:tailwind --prefix playground
 npx playwright install chromium
@@ -80,6 +81,6 @@ npm run build --prefix playground
 npm test --prefix playground
 ```
 
-Use `npm run format` and `npm run lint:tailwind --prefix playground -- --fix` to apply fixes. The root tests build the standalone `nomibot.js` bundle used by the HTML export test. The playground tests launch Vite preview on a temporary loopback port and verify all interactions, themes, gallery flows, and responsive viewports (`320`–`1440`px). For manual inspection run `npm run preview --prefix playground` after building.
+Use `npm run format` and `npm run lint:tailwind --prefix playground -- --fix` to apply fixes. The root tests build the standalone `nomibot.js` bundle used by the HTML export test. The playground tests launch Vite preview on a temporary loopback port and verify character switching, zero layout shift, SVG pause icons, exports, themes, SEO/PWA discovery assets, and responsive viewports (`320`–`1440`px). For manual inspection run `npm run preview --prefix playground` after building.
 
-[CI](../.github/workflows/ci.yml) caches both npm installs and Chromium downloads. Only a green `main` build publishes `playground/dist/` to GitHub Pages. Keep Vite `base` at `"/nomibot/"` and preserve `public/gallery.html` for legacy gallery redirect links. Releasing the npm library is a separate [npm and mirror workflow](../docs/npm.md#publishing-and-maintaining-the-mirror).
+[CI](../.github/workflows/ci.yml) runs grouped, cached multi-job checks (`checks` matrix, `test-library`, `build-playground`, `test-playground`, and `pages`) with lockfile-scoped npm caches, TypeScript/Vite caches, and Playwright Chromium caches. Only a green `main` build publishes `playground/dist/` to GitHub Pages. Keep Vite `base` at `"/nomibot/"` and keep `playground/public/` SEO/PWA assets in sync with `src/config/site.ts`. Releasing the npm library is a separate [npm and mirror workflow](../docs/npm.md#publishing-and-maintaining-the-mirror).

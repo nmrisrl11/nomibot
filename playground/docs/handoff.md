@@ -8,7 +8,7 @@ A living engineering snapshot of verified environment details, locked-in convent
 
 - **OS / Shell:** Windows (PowerShell 5.1 — invoke `npm.cmd` and `npx.cmd`)
 - **Node / npm:** Node `v24.14.0`, npm `11.12.0`
-- **Root Library (`package.json`):** `nomibot` `v0.3.0`, zero runtime dependencies, `esbuild` `0.28.2`, `oxlint` `1.98.0`, `oxfmt` `0.83.0`, `playwright` `1.66.0`
+- **Root Library (`package.json`):** `nomibot` `v0.3.0`, zero runtime dependencies, `esbuild` `0.28.2`, `oxlint` `1.98.0`, `oxfmt` `0.83.0`, `playwright` `1.66.0`, `lefthook` `2.3.3`
 - **Playground (`playground/package.json`):** Private `nomibot-playground`, React `19.3.1`, Vite `8.4.4`, TypeScript `7.0.2`, Tailwind CSS `4.3.5`, `shadcn` `4.24.1` (`radix-nova`, unified `radix-ui` `1.8.4`), `lucide-react` `1.92.0`, `tailwind-lint` `0.17.3`, 4 self-hosted Fontsource font packages (`bricolage-grotesque`, `plus-jakarta-sans`, `jetbrains-mono`, `silkscreen`)
 - **Project Skills:** 14 project-scoped skills installed under `.agents/skills/` and pinned in `skills-lock.json` (v2) — ignored cleanly by `.oxlintrc.json` and `.oxfmtrc.json`
 
@@ -16,46 +16,58 @@ A living engineering snapshot of verified environment details, locked-in convent
 
 ## 2. Locked-In Conventions & Hard Invariants
 
-1. **Dual-Package Isolation:** Never add playground dependencies, artwork, or CSS to root `package.json` or `src/`. Root `nomibot` must publish strictly 5 files (`README.md`, `index.d.ts`, `index.js`, `nomibot.js`, `package.json`) under **25,000 bytes compressed** (verified at **`23,444 B`** via `npm.cmd run check:pack`). Never hand-edit generated `nomibot.js`.
-2. **GitHub Pages Contract:** Preserve `base: "/nomibot/"` in `playground/vite.config.ts`, `server.fs.allow: [".."]`, relative asset paths (`originals/<id>.webp` in JSX; `/bot.svg` favicon in `index.html`), `playground/public/gallery.html` redirect, `?character=<id>` query selection, and `#gallery` / `#install-guide` hash routes.
-3. **Feature-First SRP & DRY:** Group domain code under `playground/src/features/{hero,roster,studio,exporter,guide,gallery}` (with `VisitorGallery` code-split via `React.lazy` + `<Suspense>` in `App.tsx`), shared primitives in `components/ui/`, brand SVGs in `components/brand/`, shared chrome in `components/layout/`, hooks in `hooks/`, pure utilities in `lib/`, modular CSS in `styles/`, and shared types in `types/` (`playground.ts`, `nomibot-src.d.ts`). Extract focused modules around ~200–250 lines and delete dead code immediately.
-4. **Strict TypeScript & React 19:** Zero `any`, zero `@ts-ignore`/`@ts-expect-error`, discriminated unions over tangled booleans, `@/` cross-folder imports, derive during render (no `useEffect` state mirroring), `useDeferredValue`/`useId`/`React.lazy`, `tabular-nums`, and proper effect/timer/observer cleanup.
-5. **Visual Identity & Modular CSS:**
-   - **Warm Retro-Terminal Meadow** palette anchored in Twig (`#202034` midnight indigo, `#ff7335` terracotta-amber with WCAG AA `--primary` `#c34315` light / `#ff7d45` dark, `#fff3d9` warm cream, `#68f6e2` terminal mint) with self-hosted `Bricolage Grotesque`, `Plus Jakarta Sans`, `JetBrains Mono`, and `Silkscreen`.
+1. **Dual-Package Isolation:** Never add playground dependencies, artwork, or CSS to root `package.json` or `src/`. Root `nomibot` must publish strictly 5 files (`README.md`, `index.d.ts`, `index.js`, `nomibot.js`, `package.json`) under **25,000 bytes compressed** (verified at **`23,827 B`** via `npm.cmd run check:pack`, including the CSP-safe inline SVG pause/play icon in `src/footer.js`). Never hand-edit generated `nomibot.js`.
+2. **GitHub Pages, SEO & PWA Contract:** Preserve `base: "/nomibot/"` and Rolldown `codeSplitting.groups` (`react`, `radix`, `icons`) in `playground/vite.config.ts`, `server.fs.allow: [".."]`, centralized metadata in `playground/src/config/site.ts` (including `links.support` for `Buy me a coffee`), generated `playground/public/` icon/PWA/OG/SEO assets (`bot.svg`, `favicon.ico`, `icons/*`, `apple-touch-icon.png`, evergreen Light Editorial Card `og-image.jpg` 1200×630 progressive 4:4:4 JPEG with synced `og:image:alt` and zero static bot counts, `manifest.webmanifest`, `robots.txt`, `sitemap.xml`, `llms.txt`), fixed canonical `document.title`, descriptive `title` attributes on every `<a>` element (`0` untitled links), explicit `name`/`id` attributes on all 12 form controls (`0` Chrome DevTools Issues), `?character=<id>` query selection, and `#companions` / `#footer-studio` / `#install-guide` / `#how-it-works` section anchors.
+3. **Feature-First SRP & DRY:** Group domain code under `playground/src/features/{hero,roster,studio,exporter,guide}`, site config in `config/site.ts`, shared primitives in `components/ui/`, brand SVGs in `components/brand/`, editorial chrome in `components/layout/`, hooks in `hooks/` (including race-safe `useCopyToClipboard`), pure utilities in `lib/`, modular CSS in `styles/`, and shared types in `types/` (`playground.ts`, `nomibot-src.d.ts`). Extract focused modules around ~200–250 lines and delete dead code immediately.
+4. **Strict TypeScript & React 19:** Zero `any`, zero `@ts-ignore`/`@ts-expect-error`, discriminated unions over tangled booleans, `@/` cross-folder imports, derive during render (no `useEffect` state mirroring), `useDeferredValue`/`useId`, `tabular-nums`, and proper effect/timer/observer cleanup.
+5. **Visual Identity, Zero-CLS & Modular CSS:**
+   - **Warm Retro-Terminal Meadow** palette anchored in Twig (`#202034` midnight indigo, `#ff7335` terracotta-amber with WCAG AA `--primary` `#c34315` light / `#ff7d45` dark, `#fff3d9` warm cream, `#68f6e2` terminal mint) with self-hosted `Bricolage Grotesque`, `Plus Jakarta Sans`, `JetBrains Mono`, and `Silkscreen` (preloaded latin variable `.woff2` fonts in `index.html`).
    - `playground/src/index.css` is strictly an ordered `@import` entrypoint delegating to `src/styles/{fonts,tokens,base,scrollbars,stage}.css`.
    - Use `color-mix(in oklab, ...)` only (never `in oklch` with neutrals).
-   - Standards-first custom scrollbars (>= 3:1 thumb contrast against both track & background, `@media (prefers-contrast: more)`, zero `scrollbar-color` transitions, `@supports not (scrollbar-color: auto)` WebKit fallback with `scrollbar-width: auto`).
+   - Arrow-free Chromium scrollbars (`@supports selector(::-webkit-scrollbar)` resetting both `scrollbar-width: auto` and `scrollbar-color: auto` with `::-webkit-scrollbar-button { display: none; }`) paired with Firefox `scrollbar-width: thin` (`>= 3:1` thumb contrast, `@media (prefers-contrast: more)`, zero `scrollbar-color` transitions).
+   - Zero-CLS & Scroll Stability guarantees: `html body[data-scroll-locked] { margin-right: 0 !important; padding-right: 0 !important; }`, GPU-promoted `.site-header` (`min-h-svh`, solid mobile background, uniform `h-9` controls inside `h-14` flex row for `0px` mobile scroll jitter), invariant Hero slogan + locked `sm:grid-cols-[minmax(0,1fr)_9.5rem]` Try-live bar, anchored Footer Studio previews (`min-h-35`) above `CustomizePanel` with always-mounted `#url`, and fixed-width copy buttons (`w-21` on `#install`, `w-27` on `#copy-code`).
 6. **shadcn/ui, Lucide `*Icon` & WCAG AA Motion:**
-   - Use all 12 Radix shadcn primitives (`Badge`, `Button`, `Card`, `Field`, `Input`, `Label`, `ScrollArea`, `Select`, `Separator`, `Switch`, `Tabs`, `Tooltip`) over native `<select>` or unstyled controls. Keep `src/components/ui/` logic-free.
+   - Use all 11 Radix shadcn primitives (`Badge`, `Button`, `Card`, `Field`, `Input`, `Label`, `Select`, `Separator`, `Switch`, `Tabs`, `Tooltip`) over native `<select>` or unstyled controls. Keep `src/components/ui/` logic-free.
    - Always import Lucide icons with the `*Icon` suffix (`CopyIcon`, `CheckIcon`, `SunIcon`, `MoonIcon`) and type icon props with `type LucideIcon`.
-   - WCAG AA contrast (never sub-AA opacity modifiers on readable text), Skip-to-main-content link, single `<main>`, `h1 → h2 → h3`, dynamic `document.title`, `:focus-visible`, `@media (forced-colors: active)`, compositor-only motion (`--ease-out`, zero `transition-all`), and respectful `prefers-reduced-motion` (no `0.01ms` blanket kill).
+   - WCAG AA contrast (never sub-AA opacity modifiers on readable text), Skip-to-main-content link, single `<main>`, `h1 → h2 → h3`, fixed canonical `document.title`, `:focus-visible`, `@media (forced-colors: active)`, calm compositor-only motion (`--ease-out`, zero `transition-all`, no jumpy hover/active translate/scale), opacity-only `@starting-style` disclosures, and respectful `prefers-reduced-motion` (no `0.01ms` blanket kill).
 
 ---
 
 ## 3. Architecture & Maintenance Quick Reference
 
-- **Adding an 18th+ character:** Follow `docs/characters.md#adding-a-character` (`src/profiles.js`, `src/heads.js`, `src/signatures.js`, `index.d.ts`, `playground/public/originals/<id>.webp`, tests, and pack check). The playground reads the roster dynamically via `playground/src/lib/bot.ts`.
+- **Adding an 18th+ character:** Follow `docs/characters.md#adding-a-character` (`src/profiles.js`, `src/heads.js`, `src/signatures.js`, `index.d.ts`, `playground/src/config/site.ts` character count, tests, and pack check). The playground reads the roster dynamically via `playground/src/lib/bot.ts`.
 - **Updating project skills:** Run `npx.cmd skills@latest update -p -y` from the repo root (never copy files manually).
-- **Playwright selector invariants (`playground/tests/site.test.mjs`):** Keep `#chosen`, `#characters button` (`textContent === who.name` verbatim), `#signature`, `#animation`, `[data-visit="tour"]`, `#pause`, `#edit`, `#label`, `#linked`, `#url`, `#copy-code`, `#snippet`, `#seasonal`, `#show`, `[aria-label="Dark mode"]`, `a[href="#gallery"]`, `.gallery article` (16 items), and `[aria-label="Star Pixel"]` aligned with E2E coverage across `320`, `390`, `768`, `1024`, and `1440`px viewports.
+- **Playwright selector & layout invariants (`playground/tests/site.test.mjs`):** Keep `#chosen`, `#characters button` (`textContent === who.name` verbatim), `#signature`, `#animation` (`Auto` first + remaining 19 options A–Z), `#companions`, `#footer-studio`, `[data-visit="tour"]`, `#pause` (and `<nomi-footer>` shadowRoot `#pause svg path`), `#edit`, `#label`, `#linked`, `#url`, `#install`, `#copy-code`, `#snippet`, `#seasonal`, `#show`, `[aria-label="Dark mode"]`, `footer nomi-footer.site-footer-bot` (`::part(pause)` hidden, `Plus Jakarta Sans` `::part(credit)`) + `Resources` `Buy me a coffee` link (single trailing icon, no leading icon), `0` untitled `<a>` elements (initial & `#linked`), no `"17 bots"` badge in header/footer, mobile sticky-header `0px` scroll stability (`scrollY` 0–1600), fixed `document.title`, zero layout shift across character switches / Select open / Copy buttons / Customize toggles, SEO/PWA asset 200 checks + JSON-LD, and 5-viewport (`320`, `390`, `768`, `1024`, `1440`px) zero-overflow assertions aligned.
 
 ---
 
 ## 4. Verified Overhaul Status & Release Gate
 
-All overhaul phases (Phases 0–3 in `playground/docs/implementation-plan.md`) and MVP acceptance criteria (`playground/docs/mvp.md`) are complete and verified:
+All overhaul phases (Phases 0–4 in `playground/docs/implementation-plan.md`) and MVP acceptance criteria (`playground/docs/mvp.md`) are complete and verified:
 
-- **Published Package Budget:** `23,444 B` compressed across 5 files (`README.md`, `index.d.ts`, `index.js`, `nomibot.js`, `package.json`), under the `25,000 B` cap.
-- **Production Bundle & Pages Verification:** `VisitorGallery` is code-split via `React.lazy` + `<Suspense>`, and the live `/nomibot/` GitHub Pages preview is verified across desktop & mobile light/dark themes.
-- **Full 7-Gate Verification (`0 errors / 0 warnings`):**
+- **Published Package Budget:** `23,827 B` compressed across 5 files (`README.md`, `index.d.ts`, `index.js`, `nomibot.js`, `package.json`), under the `25,000 B` cap.
+- **Browser & SEO Hygiene:** `0` Chrome DevTools Issues (`12 / 12` Radix Select/Switch/Input form controls carry explicit `name`/`id`), `0` untitled `<a>` links, `0.00px` interactive & mobile-scroll shift, cold Slow-4G CLS `0.00005` desktop / `0.00032` mobile, and evergreen Light Editorial Card `og-image.jpg` (`1200×630`, progressive 4:4:4 JPEG).
+- **Production Bundle, Hooks & CI:** Vite 8 splits `react`, `radix`, and `icons` chunks with content-hashed assets; `lefthook.yml` runs parallel/multithreaded pre-commit & pre-push checks; `.github/workflows/ci.yml` runs grouped multi-job cached checks and deploys `/nomibot/` on green `main` builds.
+- **Full 9-Check Verification Gate (`0 errors / 0 warnings`):**
 
 ```powershell
+npx.cmd --no-install lefthook validate
 npm.cmd run lint
 npm.cmd run format:check
-npm.cmd run check:pack
+npm.cmd run typecheck
 npm.cmd run lint:tailwind --prefix playground
+npm.cmd run check:pack
 npm.cmd test
 npm.cmd run build --prefix playground
 npm.cmd test --prefix playground
 ```
 
-All 7 commands pass with exit code `0`, zero warnings, and zero errors.
+All 9 commands pass with exit code `0`, zero warnings, and zero errors.
+
+---
+
+## 5. What's Next / Recommended Checks
+
+- **Post-Deploy Live Verification:** After GitHub Actions deploys `main` to `https://nmrisrl11.github.io/nomibot/`, spot-check `/nomibot/`, `/nomibot/?character=orbit`, `manifest.webmanifest`, `robots.txt`, `sitemap.xml`, `llms.txt`, and `og-image.jpg` on the live Pages origin.
+- **Lighthouse & Social Card Validators:** Run Chrome Lighthouse (Performance, Accessibility, Best Practices, SEO) and validate `https://nmrisrl11.github.io/nomibot/` in Open Graph / X / LinkedIn card debuggers to confirm the new Light Editorial Card `og-image.jpg` renders crisply.
+- **Optional `v1.1` Roadmap:** See `playground/docs/roadmap.md` for post-MVP enhancements (extended footer recipes, optional URL config sharing, Next.js/Astro snippet tabs).

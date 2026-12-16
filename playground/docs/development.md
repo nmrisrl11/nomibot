@@ -80,6 +80,7 @@ Install Playwright's Chromium shell once (`npx.cmd playwright install chromium`)
 ```powershell
 npm.cmd run lint                                   # oxlint --deny-warnings .
 npm.cmd run format:check                           # oxfmt --check . (with Tailwind class sorting)
+npm.cmd run typecheck                              # tsc --noEmit (playground TypeScript 7)
 npm.cmd run check:pack                             # Verifies 5 published files & <= 25 kB compressed budget
 npm.cmd run lint:tailwind --prefix playground      # Canonical Tailwind v4 class & token validation
 npm.cmd test                                       # Builds nomibot.js & runs tests/footer.test.mjs
@@ -87,11 +88,21 @@ npm.cmd run build --prefix playground              # tsc --noEmit && vite build 
 npm.cmd test --prefix playground                   # Playwright E2E suite (playground/tests/site.test.mjs)
 ```
 
+Also available at the root: `npm.cmd run lint:tailwind` and `npm.cmd run lint:all` (runs `lint` + `lint:tailwind`).
+
+### Local Git Hooks (`lefthook.yml`)
+
+`lefthook` is installed as a root `devDependency` and wired via a CI/pack/publish-safe `prepare` script (no-op in CI, `LEFTHOOK=0`, or `npm pack`/`publish`). All hooks run in parallel with multithreaded OXC checks:
+
+- **`pre-commit` (`parallel: true`):** `oxlint` (`--deny-warnings`), `tailwind-lint` (for staged `playground/src/**` files), `oxfmt --check`, and `lefthook validate` (when `lefthook.yml` changes).
+- **`pre-push` (`parallel: true`):** `npm run typecheck` in parallel with a `piped: true` `library` group (`check:pack` → `test`) so `esbuild` never races on `nomibot.js`.
+
 Helpful auto-fix commands:
 
 ```powershell
 npm.cmd run format
 npm.cmd run lint:tailwind --prefix playground -- --fix
+npx.cmd --no-install lefthook validate
 ```
 
 For manual browser inspection of the production build, run `npm.cmd run preview --prefix playground`.
@@ -100,10 +111,16 @@ For manual browser inspection of the production build, run `npm.cmd run preview 
 
 ## 5. CI & GitHub Pages Deployment
 
-Defined in `.github/workflows/ci.yml`:
+Defined in `.github/workflows/ci.yml` as a grouped, multi-job cached pipeline (`actions/checkout@v6`, `actions/setup-node@v6`, `actions/cache@v5`, `actions/upload-artifact@v6`, `actions/download-artifact@v8`):
 
-1. **`quality` job** (Node 24): Runs `npm run lint`, `npm run format:check`, `npm run check:pack`, and `npm run lint:tailwind --prefix playground`.
-2. **`browser` job** (Node 24 + cached Playwright Chromium): Runs `npm test`, `npm run build --prefix playground`, and `npm test --prefix playground`. On `main` pushes, uploads `playground/dist` as the Pages artifact.
-3. **`pages` job**: Runs only after both `quality` and `browser` succeed on `main`, deploying `playground/dist` to `https://nmrisrl11.github.io/nomibot/`.
+1. **`checks` matrix (`fail-fast: false`, minimal per-job `npm ci` + lockfile-scoped npm caches):**
+   - `Lint & Hooks` (`lefthook validate` + `npm run lint:all`)
+   - `Format Check` (`npm run format:check`, root deps only)
+   - `Typecheck Playground` (TS 7 `--incremental` with `playground/node_modules/.cache/typescript` cache, playground deps only)
+   - `Package Budget` (`npm run check:pack`, root deps only)
+2. **`test-library` job:** Installs root deps + Playwright version-keyed `~/.cache/ms-playwright` headless shell cache and runs `npm test`.
+3. **`build-playground` job:** Installs playground deps + `playground/node_modules/.vite` cache, runs `npm run build --prefix playground`, verifies `playground/dist/index.html`, uploads `playground-dist`, and on `main` uploads the GitHub Pages artifact.
+4. **`test-playground` job (`needs: [build-playground]`):** Downloads prebuilt `playground-dist` without rebuilding, builds root `nomibot.js` for the CDN route mock, reuses the Playwright version-keyed Chromium cache, and runs `npm test --prefix playground`.
+5. **`pages` job (`needs: [checks, test-library, build-playground, test-playground]`):** Deploys `playground/dist` to `https://nmrisrl11.github.io/nomibot/` on non-PR `main` runs only (concurrency preserves in-progress `main` deploys).
 
 Publishing the `nomibot` npm package and GitHub Packages mirror is a separate release flow documented in `docs/npm.md#publishing-and-maintaining-the-mirror`.

@@ -2,8 +2,10 @@
 
 ## Unreleased
 
-- Move the playground to a private React 19, TypeScript and Vite app and redesign it with the Warm Retro-Terminal Meadow palette, self-hosted typography (`Bricolage Grotesque`, `Plus Jakarta Sans`, `JetBrains Mono`, `Silkscreen`), a modular Tailwind v4 design system, feature-first architecture, shadcn/ui Radix controls, day and night pixel-meadow scenes, a comparison gallery and highlighted React and HTML exports.
-- Add root `AGENTS.md`, project-scoped agent skills and the `playground/docs/` reference suite. See the [playground guide](playground/README.md). The published library API is unchanged.
+- Replace the Unicode `"Ⅱ"` / `"▶"` pause button glyphs in `<nomi-footer>` (`src/footer.js`) with a crisp, CSP-safe inline SVG `<path>` icon (`fill: currentColor`) while staying well inside the 25 kB compressed npm package budget.
+- Move the playground to a private React 19, TypeScript 7 and Vite 8 app and redesign it with the Warm Retro-Terminal Meadow palette, self-hosted typography (`Bricolage Grotesque`, `Plus Jakarta Sans`, `JetBrains Mono`, `Silkscreen`), a modular Tailwind v4 design system with arrow-free Chromium scrollbars, feature-first architecture, shadcn/ui Radix controls (with explicit form `name`/`id` attributes and alphabetized `#animation` modes), day and night pixel-meadow scenes, anchored light/dark footer previews, zero-layout-shift interactions, a jitter-free decluttered header and 2-row colophon footer (embedding a live `<nomi-footer>` and `Buy me a coffee` link), a generic `How NomiBot works` guide, and highlighted React and HTML exports (retiring the legacy Visitor Gallery view).
+- Add centralized site metadata (`playground/src/config/site.ts`), generated `bot.svg` icon/PWA/OG assets (`favicon.ico`, PNG icons, `apple-touch-icon.png`, evergreen Light Editorial Card `og-image.jpg`, `manifest.webmanifest`, `robots.txt`, `sitemap.xml`, `llms.txt`), descriptive `title` attributes across all links, `@graph` JSON-LD, FOUC/FOUT preloads, and Vite 8 chunk splitting.
+- Add parallel/multithreaded `lefthook.yml` Git hooks, grouped multi-job cached GitHub Actions CI (`.github/workflows/ci.yml`), root `AGENTS.md`, project-scoped agent skills, and the `playground/docs/` reference suite. See the [playground guide](playground/README.md). The published library API is unchanged.
 
 ## 0.3.0
 

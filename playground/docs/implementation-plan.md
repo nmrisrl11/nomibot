@@ -18,33 +18,43 @@ This plan tracks the architectural modernization and visual-craft overhaul of th
 - [x] Install self-hosted font stack in `playground/package.json`: `@fontsource-variable/bricolage-grotesque`, `@fontsource-variable/plus-jakarta-sans`, `@fontsource-variable/jetbrains-mono`, `@fontsource/silkscreen`, plus `clsx` and `tailwind-merge` (retiring unused `@fontsource-variable/geist`).
 - [x] Preserve `base: "/nomibot/"` and `server.fs.allow: [".."]` in `playground/vite.config.ts`; verify `@/*` path alias in `tsconfig.json`, `vite.config.ts`, and `components.json`.
 - [x] Upgrade `playground/index.html` with `<meta name="color-scheme" content="light dark">`, light/dark `<meta name="theme-color">`, zero-FOUC theme & `colorScheme` initialization script, refined metadata, and `/bot.svg` favicon.
-- [x] Replace monolithic `playground/src/index.css` with ordered `@import` entrypoint delegating to `src/styles/{fonts,tokens,base,scrollbars,stage}.css` using the Warm Retro-Terminal Meadow palette (`#c34315` light / `#ff7d45` dark `--primary`, `color-mix(in oklab, ...)` only, >= 3:1 custom scrollbar contrast + WebKit fallback, respectful `prefers-reduced-motion`).
-- [x] Audit & add 12 logic-free shadcn/ui Radix primitives (`Badge`, `Button`, `Card`, `Field`, `Input`, `Label`, `ScrollArea`, `Select`, `Separator`, `Switch`, `Tabs`, `Tooltip`) enforcing `@/lib/utils` and Lucide `*Icon` suffix imports.
-- [x] Implement `src/types/{playground.ts,nomibot-src.d.ts}`, `src/lib/{utils,bot,meadow,export,storage}.ts` (with offscreen-cached meadow layers and enriched per-character `accent`/`shade`/`eyes`), 6 reusable `src/hooks/*`, and bespoke Twig SVG brand artwork (`src/components/brand/`).
+- [x] Replace monolithic `playground/src/index.css` with ordered `@import` entrypoint delegating to `src/styles/{fonts,tokens,base,scrollbars,stage}.css` using the Warm Retro-Terminal Meadow palette (`#c34315` light / `#ff7d45` dark `--primary`, `color-mix(in oklab, ...)` only, >= 3:1 custom scrollbar contrast with arrow-free Chromium styling, respectful `prefers-reduced-motion`).
+- [x] Audit & add 11 logic-free shadcn/ui Radix primitives (`Badge`, `Button`, `Card`, `Field`, `Input`, `Label`, `Select`, `Separator`, `Switch`, `Tabs`, `Tooltip`) enforcing `@/lib/utils` and Lucide `*Icon` suffix imports.
+- [x] Implement `src/config/site.ts`, `src/types/{playground.ts,nomibot-src.d.ts}`, `src/lib/{utils,bot,meadow,export,storage}.ts` (with offscreen-cached meadow layers and enriched per-character `accent`/`shade`/`eyes`), 5 reusable `src/hooks/*`, and bespoke Twig SVG brand artwork (`src/components/brand/`).
 
 ---
 
 ## Phase 2 — Feature-First UI Overhaul (`playground/src/features/` & `components/layout/`) — Complete
 
-- [x] **Layout Chrome:** `SkipLink`, crafted `SiteHeader` with Twig `NomiBotMark`, navigation (`Docs`, `Gallery`/`Playground`, `GitHub`, `ThemeToggle`, `Install`), and grounded `SiteFooter`.
-- [x] **Hero Stage (`features/hero/`):** Tactile monitor/stage bezel over the day/night meadow, live `MoodBadge`, concise proof-of-craft items (`<25 kB gzip`, `Zero deps`, `React & HTML`), character-accented signature CTA, Radix `Select` animation picker, and accessible glassmorphic stage controls (`01 / 17`, reset, pause/play).
-- [x] **17-Bot Roster (`features/roster/`):** Responsive tile grid with dynamic per-character `--tile-accent` highlights, crisp portrait canvases, keyboard navigation, and exact `who.name` button text compliance.
-- [x] **Footer Studio (`features/studio/`):** Labeled Light & Dark `<nomi-footer>` preview frames, 6 interactive visit triggers, 4 one-click palette presets, and smoothly revealed (`@starting-style`) `CustomizePanel` built with shadcn `Select`/`Input`/`Switch`/`Field` and refined color swatches.
-- [x] **Code & Install Exporter (`features/exporter/`):** Copyable `$ npm install nomibot` terminal bar, `Footer.tsx` / `index.html` header with Radix `Tabs`/`Select` controls, JetBrains Mono syntax highlighting, and resilient clipboard copy feedback.
-- [x] **Play Guide & Visitor Gallery (`features/guide/`, `features/gallery/`):** Scannable interactive gesture cards and character favorites strip on the landing page, plus the `React.lazy` code-split 16-card `VisitorGallery` with `Starred` filter, Radix expression `Select`, explicit WebP image dimensions (`loading="lazy"`), persistent star toggles, and dynamic `document.title`.
-- [x] Remove retired legacy components (`src/components/{code,editor,gallery,stage}.tsx`, `native-select.tsx`) so zero dead code remains.
+- [x] **Layout Chrome:** `SkipLink`, decluttered editorial `SiteHeader` (GPU-promoted `.site-header` for `0px` mobile scroll jitter, `NomiBotMark`, 3 primary links `Studio`/`Guide`/`Docs`, compact `GitHub`, `ThemeToggle`, `Get NomiBot` CTA), plus a grounded 2-row `SiteFooter` colophon featuring a left-aligned live `<nomi-footer class="site-footer-bot">` (`::part(pause)` hidden, `Plus Jakarta Sans` credit), `Buy me a coffee` synced cleanly inside `Resources`, and a slimmed privacy + `Back to top` bottom bar.
+- [x] **Hero Stage (`features/hero/`):** Clean monitor/stage bezel over the day/night meadow, fixed-height neutral `MoodBadge`, Primary (`Use in your footer`) & Secondary (`Try in a footer`) CTAs, locked-grid `Try live` bar (`#signature` + `#animation` Radix `Select`), neutral proof-of-craft items (`<25 kB gzip`, `Zero deps`, `React & HTML`), and accessible stage controls (`01 / 17`, reset, pause/play).
+- [x] **17-Bot Roster (`features/roster/`):** Responsive tile grid (`#companions`) with crisp portrait canvases, uniform terracotta-amber active state (`border-primary` + warm tint), keyboard navigation, and exact `who.name` button text compliance.
+- [x] **Footer Studio (`features/studio/`):** Labeled Light & Dark `<nomi-footer>` preview frames (`min-h-35`) anchored above 6 interactive visit triggers, 4 one-click palette presets, and an opacity-only (`@starting-style`) `CustomizePanel` built with shadcn `Select`/`Input`/`Switch`/`Field` (with always-mounted `#url`) and refined color swatches.
+- [x] **Code & Install Exporter (`features/exporter/`):** Copyable `$ npm install nomibot` terminal bar (`w-21` fixed button), compact `What's included` integration highlights card, `Footer.tsx` / `index.html` header with Radix `Tabs`/`Select` controls, JetBrains Mono syntax highlighting, and fixed-width (`w-27`) resilient clipboard copy feedback backed by race-safe `useCopyToClipboard`.
+- [x] **Generic Play Guide (`features/guide/`):** Scannable `How NomiBot works` (`#how-it-works`) gesture, daily routine, local privacy, and `< 25 kB` weight cards with concentric neutral icon frames.
+- [x] Remove retired legacy components and unused comparison views so zero dead code remains.
 
 ---
 
-## Phase 3 — Test Contract Alignment, Verification & Polish — Complete
+## Phase 3 — SEO, PWA Assets, Zero-CLS Ergonomics, SVG Pause Icon, Hooks & Multi-Job CI — Complete
 
-- [x] Update `playground/tests/site.test.mjs` with `selectRadixOption` helper for Radix `Select` combobox/listbox interactions and `Tabs` surface switching, while preserving every functional, URL, storage, keyboard, reduced-motion, and 5-breakpoint (`320`–`1440`px) overflow assertion.
-- [x] Run the full 7-step verification gate from repository root — **all 7 gates passed with `0 errors / 0 warnings`**:
+- [x] Centralize site metadata, canonical URL, links (including `links.support`), `@graph` JSON-LD, and PWA manifest in `playground/src/config/site.ts`; generate pixel-crisp `bot.svg`-derived icon/PWA/OG/SEO assets in `playground/public/` (`favicon.ico`, `icons/*`, `apple-touch-icon.png`, evergreen Light Editorial Card `og-image.jpg` 1200×630 progressive 4:4:4 JPEG, `manifest.webmanifest`, `robots.txt`, `sitemap.xml`, `llms.txt`); keep canonical static `document.title`; add descriptive `title` attributes on all `<a>` links (`0` untitled links) and explicit `name`/`id` attributes on all 12 Radix/HTML form controls (`0` Chrome DevTools Issues); add FOUC/FOUT preloads and Vite 8 Rolldown chunk splitting (`react`, `radix`, `icons`).
+- [x] Fix arrow-free Windows Chromium scrollbars (`@supports selector(::-webkit-scrollbar)` resetting both `scrollbar-width: auto` and `scrollbar-color: auto`), Radix Select body scroll-lock zero-shift (`html body[data-scroll-locked]`), mobile-native touch rules, and calm flat motion without jumpy hover/active transforms.
+- [x] Replace `<nomi-footer>` Unicode `"Ⅱ"` / `"▶"` pause glyphs (`src/footer.js`) with a CSP-safe inline SVG `<path>` (`fill: currentColor`).
+- [x] Configure parallel/multithreaded `lefthook.yml` Git hooks and refactor `.github/workflows/ci.yml` into grouped multi-job cached workflows (`checks` matrix, `test-library`, `build-playground`, `test-playground`, `pages`).
+
+---
+
+## Phase 4 — Test Contract Alignment, Verification & Polish — Complete
+
+- [x] Update `playground/tests/site.test.mjs` with `selectRadixOption` helper, static `document.title` checks, zero-layout-shift assertions (character switching, Radix `Select` open, `#install` / `#copy-code` buttons, Customize `#linked` & `#show` preview stability), `<nomi-footer>` shadowRoot `#pause svg path` verification, SEO/PWA/JSON-LD discovery checks, and 5-breakpoint (`320`–`1440`px) overflow coverage.
+- [x] Run the full verification gate from repository root — **all gates passed with `0 errors / 0 warnings`**:
   - `npm.cmd run lint`
   - `npm.cmd run format:check`
-  - `npm.cmd run check:pack` — verified **`23,444 B`** compressed tarball across 5 files (`<= 25,000 B` cap)
+  - `npm.cmd run typecheck`
+  - `npm.cmd run check:pack` — verified **`23,827 B`** compressed tarball across 5 files (`<= 25,000 B` cap)
   - `npm.cmd run lint:tailwind --prefix playground`
   - `npm.cmd test`
-  - `npm.cmd run build --prefix playground` — verified `tsc --noEmit` + Vite production build with `React.lazy` gallery code-splitting
+  - `npm.cmd run build --prefix playground` — verified `tsc --noEmit` + Vite 8 production build with Rolldown vendor chunk splitting
   - `npm.cmd test --prefix playground`
-- [x] Verify the live `/nomibot/` GitHub Pages preview across desktop & mobile in light and dark modes for typography rhythm, WCAG AA contrast, bezel alignment, scrollbar polish, and zero horizontal overflow.
+- [x] Verify the live `/nomibot/` GitHub Pages preview across desktop & mobile in light and dark modes for typography rhythm, WCAG AA contrast, zero layout shift, arrow-free scrollbars, and zero horizontal overflow.

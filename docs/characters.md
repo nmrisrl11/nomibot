@@ -10,7 +10,7 @@ Twig is the default. Select a robot by its lowercase ID in React or HTML.
 <nomi-footer character="orbit"></nomi-footer>
 ```
 
-In the [playground](https://nmrisrl11.github.io/nomibot/), choose a character, then press the named signature button. Use Auto to see how their routines differ. The [gallery](https://nmrisrl11.github.io/nomibot/#gallery) compares the original visitor portraits with their playable designs. Select a name to open that character.
+In the [playground](https://nmrisrl11.github.io/nomibot/), choose a character from the 17-bot roster, then press the signature button in the Try live bar. Use Auto to see how their routines differ, or deep-link directly with `?character=<id>`.
 
 ![Sixteen signature moves](signatures.gif)
 
@@ -42,7 +42,7 @@ Use Pixel as a small working example. Follow the [local setup](../playground/REA
 
 ### 1. Design the profile
 
-Append an object in [profiles.js](../src/profiles.js). Pick a unique single-word ASCII name. Its lowercase spelling is the public ID, gallery filename stem and trust key. Renaming it will break existing selections and saved moods.
+Append an object in [profiles.js](../src/profiles.js). Pick a unique single-word ASCII name. Its lowercase spelling is the public ID and trust key. Renaming it will break existing selections and saved moods.
 
 ```js
 {
@@ -87,8 +87,8 @@ Add a matching case in [signatures.js](../src/signatures.js). Use the existing `
 ### 4. Connect the public API and previews
 
 - Append the ID to `NomiBotCharacter` in [index.d.ts](../index.d.ts) in registry order. The React wrapper and HTML selector already forward it.
-- The playground reads the roster automatically. Add a matching lowercase WebP sheet to [originals](../playground/public/originals/) using the existing 2 × 2 layout, or exclude designs without an original from the comparison list in [visitor-gallery.tsx](../playground/src/features/gallery/visitor-gallery.tsx).
-- Update character counts, the roster above, README previews, integration guide and changelog. Keep art in docs or playground.
+- The playground reads the roster automatically from `src/profiles.js` via [bot.ts](../playground/src/lib/bot.ts).
+- Update character counts (`playground/src/config/site.ts`, docs), the roster above, README previews, integration guide and changelog. Keep art in docs or playground.
 
 ### 5. Verify
 

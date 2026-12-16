@@ -28,7 +28,7 @@ The playground wraps Twig's pixel world in an intentional **Warm Retro-Terminal 
   - **Terracotta-Amber (`#ff7335` / `#c34315` / `#ff7d45`):** Twig's fluttering scarf — used with restraint for primary actions (`#c34315` WCAG AA light `--primary`, `#ff7d45` dark `--primary`), active rings, and tactile accents.
   - **Warm Parchment & Cream (`#fbf9f4` / `#fff3d9`):** Twig's retro hardware shell — keeps light mode soft and tactile like printed stationery, and warms dark-mode typography.
   - **Terminal Mint-Cyan (`#68f6e2` / `#0f766e`):** Twig's glowing CRT screen face — reserved for live terminal prompts, code highlights, mood indicators, and subtle micro-accents.
-- **Tactile Framing:** The live pixel meadow sits inside a crafted monitor/stage bezel with crisp pixel-scaled rendering (`image-rendering: pixelated`), day and night skyscapes synced to the active theme, and per-character accent highlights across the 17-bot roster.
+- **Tactile Framing:** The live pixel meadow sits inside a clean monitor/stage bezel with crisp pixel-scaled rendering (`image-rendering: pixelated`), day and night skyscapes synced to the active theme, and a uniform terracotta-amber active state across the 17-bot roster.
 - **Typography Contrast:** Expressive, friendly display headings (**Bricolage Grotesque**), clean UI body copy (**Plus Jakarta Sans**), developer-grade code & counters (**JetBrains Mono**), and tiny pixel-bitmap micro-accents (**Silkscreen**) reinforce the meeting point of retro hardware craft and modern web engineering.
 
 ---

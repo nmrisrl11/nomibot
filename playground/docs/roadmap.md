@@ -29,4 +29,4 @@ This roadmap outlines thoughtful post-MVP enhancements for the playground while 
 ### v2.0 — Community & Creator Tooling
 
 - **Character Contribution Workbench:** A local-dev-only inspector mode for contributors following `docs/characters.md` to preview `32 × 36` head frames (`0–4`), chest badges, and 40-frame signature animations frame-by-frame with hitbox overlays.
-- **Automated Visual Regression Checks:** Optional Playwright screenshot baselines for light/dark hero, studio, and gallery states on desktop and mobile viewports.
+- **Automated Visual Regression Checks:** Optional Playwright screenshot baselines for light/dark hero, roster, studio, and exporter states on desktop and mobile viewports.

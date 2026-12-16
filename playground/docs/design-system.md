@@ -8,26 +8,25 @@ The playground design system translates **Twig's Warm Retro-Terminal Meadow** pa
 
 Defined in `playground/src/styles/tokens.css` under `:root` (light parchment) and `.dark` (twilight indigo), mapped into Tailwind v4 via `@theme inline`.
 
-| Semantic Role            | CSS Variable                                   | Light Mode (`:root`) | Dark Mode (`.dark`) | Usage                                                         |
-| :----------------------- | :--------------------------------------------- | :------------------- | :------------------ | :------------------------------------------------------------ |
-| Page Canvas              | `--background`                                 | `#fbf9f4`            | `#11121c`           | App background; warm paper vs. deep twilight indigo           |
-| Primary Text             | `--foreground`                                 | `#202034`            | `#f7f3e8`           | Headings, body copy, strong labels (Twig ink / cream shell)   |
-| Elevated Surface         | `--card`                                       | `#ffffff`            | `#181a28`           | Preview frames, code card, customize drawer, gallery articles |
-| Subtle Surface           | `--muted` / `--secondary` / `--surface-subtle` | `#f3efe6`            | `#212437`           | Inset strips, secondary pills, toolbar wells                  |
-| Muted Text (WCAG AA)     | `--muted-foreground`                           | `#56556e`            | `#a8a7be`           | Secondary descriptions, metadata, captions (>= 4.5:1)         |
-| Primary Accent           | `--primary`                                    | `#c34315`            | `#ff7d45`           | Primary CTAs, active indicators, Twig terracotta-amber        |
-| Primary Foreground       | `--primary-foreground`                         | `#fffdf9`            | `#141118`           | Text/icons placed directly on `--primary`                     |
-| Terminal Mint Accent     | `--brand-mint`                                 | `#0f766e`            | `#68f6e2`           | Terminal prompt, syntax highlights, live mood accents         |
-| Hairline Border          | `--border`                                     | `#e5dfd2`            | `#2d3047`           | Card dividers, bezel edges, surface outlines                  |
-| Form Control Outline     | `--input`                                      | `#dcd4c4`            | `#363a54`           | Input fields, select triggers, control borders                |
-| Focus Ring               | `--ring`                                       | `#c34315`            | `#ff7d45`           | Visible `:focus-visible` indicator (>= 3:1 contrast)          |
-| Destructive / Validation | `--destructive`                                | `#c8332b`            | `#f4665c`           | Invalid URL feedback and reset emphasis                       |
-| Dynamic Companion Tint   | `--tile-accent` / `--hero-accent`              | `character.accent`   | `character.accent`  | Active character highlight ring/glow via `oklab` color-mix    |
+| Semantic Role            | CSS Variable                                   | Light Mode (`:root`) | Dark Mode (`.dark`) | Usage                                                       |
+| :----------------------- | :--------------------------------------------- | :------------------- | :------------------ | :---------------------------------------------------------- |
+| Page Canvas              | `--background`                                 | `#fbf9f4`            | `#11121c`           | App background; warm paper vs. deep twilight indigo         |
+| Primary Text             | `--foreground`                                 | `#202034`            | `#f7f3e8`           | Headings, body copy, strong labels (Twig ink / cream shell) |
+| Elevated Surface         | `--card`                                       | `#ffffff`            | `#181a28`           | Preview frames, code card, customize panel, guide cards     |
+| Subtle Surface           | `--muted` / `--secondary` / `--surface-subtle` | `#f3efe6`            | `#212437`           | Inset strips, secondary pills, toolbar wells                |
+| Muted Text (WCAG AA)     | `--muted-foreground`                           | `#56556e`            | `#a8a7be`           | Secondary descriptions, metadata, captions (>= 4.5:1)       |
+| Primary Accent           | `--primary`                                    | `#c34315`            | `#ff7d45`           | Primary CTAs, active indicators, Twig terracotta-amber      |
+| Primary Foreground       | `--primary-foreground`                         | `#fffdf9`            | `#141118`           | Text/icons placed directly on `--primary`                   |
+| Terminal Mint Accent     | `--brand-mint`                                 | `#0f766e`            | `#68f6e2`           | Terminal prompt, syntax highlights, live mood accents       |
+| Hairline Border          | `--border`                                     | `#e5dfd2`            | `#2d3047`           | Card dividers, bezel edges, surface outlines                |
+| Form Control Outline     | `--input`                                      | `#dcd4c4`            | `#363a54`           | Input fields, select triggers, control borders              |
+| Focus Ring               | `--ring`                                       | `#c34315`            | `#ff7d45`           | Visible `:focus-visible` indicator (>= 3:1 contrast)        |
+| Destructive / Validation | `--destructive`                                | `#c8332b`            | `#f4665c`           | Invalid URL feedback and reset emphasis                     |
 
 ### Color Mixing & Theme Rules
 
 - **Use `color-mix(in oklab, ...)` ONLY:** Never use `color-mix(in oklch, ...)` with low-chroma neutrals (avoids Chromium's reddish/magenta interpolation bug on near-neutral colors).
-- **Zero FOUC Theme Sync:** `playground/index.html` declares `<meta name="color-scheme" content="light dark">` and runs an inline pre-paint script that synchronizes both `html.dark` and `documentElement.style.colorScheme` from `localStorage["nomibot.theme"]` or `prefers-color-scheme`.
+- **Zero FOUC & FOUT Prevention:** `playground/index.html` declares `<meta name="color-scheme" content="light dark">`, critical inline `html` / `html.dark` surface styles, a blocking pre-paint script that synchronizes `html.dark`, `documentElement.style.colorScheme`, `<meta name="theme-color">`, and `data-ios-standalone` from `localStorage["nomibot.theme"]` or `prefers-color-scheme`, and `<link rel="preload">` for above-the-fold latin variable `.woff2` fonts (`Bricolage Grotesque`, `Plus Jakarta Sans`).
 - **Two-State Toggle with System Recovery:** Toggling theme persists `nomibot.theme`, syncs across tabs via `window` `"storage"` events, and supports returning to system defaults cleanly while keeping `html.dark` behavior deterministic.
 - **Forced Colors Resilience:** Under `@media (forced-colors: active)`, never rely solely on `box-shadow` or background fills for borders, separators, or focus rings — keep explicit `border` and `outline` declarations.
 
@@ -74,43 +73,45 @@ All fonts are self-hosted via Fontsource packages in `playground/package.json` a
 @import "./styles/stage.css";
 ```
 
-| Stylesheet              | Responsibility                                                                                      |
-| :---------------------- | :-------------------------------------------------------------------------------------------------- |
-| `styles/fonts.css`      | Self-hosted `@fontsource-variable/*` and `@fontsource/silkscreen` imports                           |
-| `styles/tokens.css`     | `@custom-variant dark`, `@theme inline` font/color/radius mappings, `:root` & `.dark` variables     |
-| `styles/base.css`       | `@layer base` defaults, `color-scheme`, smooth scroll, `::selection`, focus-visible, reduced-motion |
-| `styles/scrollbars.css` | Standards-first custom scrollbars with contrast guarantees and WebKit fallback                      |
-| `styles/stage.css`      | Pixel-crisp canvas rules, meadow bezel framing, code syntax tokens, `@starting-style` disclosures   |
+| Stylesheet              | Responsibility                                                                                                                   |
+| :---------------------- | :------------------------------------------------------------------------------------------------------------------------------- |
+| `styles/fonts.css`      | Self-hosted `@fontsource-variable/*` and `@fontsource/silkscreen` imports                                                        |
+| `styles/tokens.css`     | `@custom-variant dark`, `@theme inline` font/color/radius mappings, `:root` & `.dark` variables                                  |
+| `styles/base.css`       | `@layer base` defaults, Radix scroll-lock shift fix, mobile-native tap/input rules, focus-visible, reduced-motion, forced-colors |
+| `styles/scrollbars.css` | Standards-first thin scrollbars (Firefox) + arrow-free `@supports selector(::-webkit-scrollbar)` (Chromium/WebKit)               |
+| `styles/stage.css`      | Pixel-crisp canvas rules, restrained meadow bezel, code syntax tokens, opacity-only `@starting-style` disclosures                |
 
 ---
 
 ## 5. Custom Scrollbar Specification (`styles/scrollbars.css`)
 
-Follows Modern Web Guidance for accessible, flicker-free scrollbars across Chromium, Firefox, and Safari:
+Follows Modern Web Guidance for accessible, arrow-free, flicker-free scrollbars across Chromium, Firefox, and Safari:
 
-- **Standard Properties:** `scrollbar-width: thin` and `scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track)` on `html, *` gated inside `@media screen and (pointer: fine) and (forced-colors: none)`.
-- **3:1 Contrast Requirement:** `--scrollbar-thumb` achieves **>= 3:1 contrast** against both `--scrollbar-track` and the underlying surface background (required for macOS overlay scrollbars).
+- **Standard Properties (Firefox):** `scrollbar-width: thin` and `scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track)` on `html, *` gated inside `@media screen and (pointer: fine) and (forced-colors: none)`.
+- **3:1 Contrast Requirement:** `--scrollbar-thumb` (`#78748a` light / `#727496` dark) achieves **>= 3:1 contrast** against both `--scrollbar-track` and the underlying surface background (required for macOS overlay scrollbars).
 - **High-Contrast Mode:** `@media (prefers-contrast: more)` boosts thumb contrast cleanly.
 - **No Transitions on `scrollbar-color`:** Avoids the WebKit scrollbar flicker bug.
-- **WebKit Fallback:** Scoped strictly inside `@supports not (scrollbar-color: auto)` with `scrollbar-width: auto` reset inside that block, defining rounded, arrow-free thumbs with `@media (hover: hover)` hover/active states.
+- **Arrow-Free Chromium & WebKit Styling:** Scoped inside `@supports selector(::-webkit-scrollbar)` with **both** `scrollbar-width: auto;` and `scrollbar-color: auto;` reset inside that block (required so Chromium 121+ honors `::-webkit-scrollbar*`), hiding `::-webkit-scrollbar-button { display: none; }` and rendering rounded thumbs with `@media (hover: hover)` hover/active states.
 
 ---
 
 ## 6. UI Craft, Motion & Anti-AI-Slop Rules
 
-1. **shadcn/ui Radix Primitives Everywhere:** Replace native `<select>` and bare unstyled buttons with `@/components/ui/*` (`Badge`, `Button`, `Card`, `Field`, `Input`, `Label`, `ScrollArea`, `Select`, `Separator`, `Switch`, `Tabs`, `Tooltip`).
+1. **shadcn/ui Radix Primitives Everywhere:** Replace native `<select>` and bare unstyled buttons with `@/components/ui/*` (`Badge`, `Button`, `Card`, `Field`, `Input`, `Label`, `Select`, `Separator`, `Switch`, `Tabs`, `Tooltip`).
 2. **Strict Lucide `*Icon` Rule:** Every icon import uses its canonical `*Icon` suffix (`CopyIcon`, `CheckIcon`, `SparklesIcon`, `SunIcon`, `MoonIcon`). Decorative icons carry `aria-hidden="true"`.
 3. **Anti-AI-Slop Restraint:**
    - Flat, crisp active states (`bg-muted text-foreground border`) instead of heavy glowing shadows or rainbow gradients.
    - No gratuitous marketing eyebrow pills stacked above every section heading.
    - Surface frames ("Light surface" / "Dark surface") and terminal headers (`Footer.tsx` / `index.html`) exist for clarity, not ornament.
-4. **Restrained, Compositor-Only Motion:**
-   - Easing tokens: `--ease-out: cubic-bezier(0.23, 1, 0.32, 1)` for UI transitions (`150–200ms`), plus subtle spring easing (`cubic-bezier(0.34, 1.56, 0.64, 1)` fallback + `linear(...)` physics curve) for tactile interactive pop.
+4. **Restrained, Compositor-Only Motion & Zero Layout Shift:**
+   - Easing token: `--ease-out: cubic-bezier(0.23, 1, 0.32, 1)` for crisp UI transitions (`150–200ms`); avoid decorative hover/active/open translate/scale/zoom jumps across buttons, selects, tooltips, and cards.
    - Animate **only** compositor properties (`opacity`, `transform`). **Never use `transition-all`**.
-   - Use `@starting-style` + `transition-behavior: allow-discrete` for smooth Customize panel reveals.
-   - Gate hover lifts/tints behind `@media (hover: hover) and (pointer: fine)`.
+   - Use opacity-only `@starting-style` + `transition-behavior: allow-discrete` (`160ms var(--ease-out)`) for smooth Customize panel reveals.
+   - Prevent Radix `Select` body scroll-lock layout shift via `html body[data-scroll-locked] { margin-right: 0 !important; padding-right: 0 !important; }` alongside `html { scrollbar-gutter: stable; }`.
+   - Gate hover tints behind `@media (hover: hover) and (pointer: fine)`.
    - Respect `@media (prefers-reduced-motion: reduce)` by disabling spatial motion while keeping instant state/color feedback — **never** apply a blanket `animation-duration: 0.01ms` rule.
-5. **WCAG AA Accessibility:**
+5. **WCAG AA Accessibility & Mobile-Native Ergonomics:**
    - Readable copy uses full `text-foreground` or `text-muted-foreground` — never sub-AA opacity modifiers (`/60`, `/75`, `/80`).
    - Icon-only buttons always carry an explicit `aria-label` and optional shadcn `Tooltip`.
-   - Keep the Pause/Play button visible without `aria-pressed` when its accessible label toggles between Pause and Play.
+   - Keep the Pause/Play button visible without `aria-pressed` when its accessible label toggles between Pause and Play. Inside `<nomi-footer>`, `#pause` renders a crisp inline SVG `<path>` (`fill: currentColor`) rather than font-dependent Unicode glyphs.
+   - Mobile-native CSS in `styles/base.css` and `styles/stage.css`: `min-h-svh`, `-webkit-tap-highlight-color: transparent`, `-webkit-text-size-adjust: 100%`, `touch-action: manipulation`, `user-select: none` on buttons, `section[id] { scroll-margin-top: 4.5rem; }`, `font-size: 16px` on `@media (pointer: coarse)` inputs to prevent iOS auto-zoom, and GPU-promoted `.site-header` (solid background below `md` + uniform `h-9` integer controls inside `h-14` flex row) for zero mobile scroll jitter. The embedded `.site-footer-bot` colophon companion styles its credit via `::part(credit)` and hides its pause button via `::part(pause)`.
