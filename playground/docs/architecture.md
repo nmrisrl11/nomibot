@@ -24,24 +24,24 @@ nomibot/ (Repository Root — Published npm Package)
 ### Protecting the 25 kB Library Budget
 
 - Root `package.json` declares `"files": ["nomibot.js", "index.js", "index.d.ts"]` with zero `dependencies`.
-- `npm.cmd run check:pack` executes `tests/package.mjs`, verifies the exact 5-file npm tarball (`README.md`, `index.d.ts`, `index.js`, `nomibot.js`, `package.json`), and fails if the compressed archive exceeds **25,000 bytes** (verified at **23,827 bytes** including the crisp inline SVG pause/play icon in `src/footer.js`).
+- `npm.cmd run check:pack` executes `tests/package.mjs`, verifies the exact 5-file npm tarball (`README.md`, `index.d.ts`, `index.js`, `nomibot.js`, `package.json`), and fails if the compressed archive exceeds **25,000 bytes** (verified at **23,839 bytes** including the crisp inline SVG pause/play icon in `src/footer.js` and Twig `Bot.preview` / default-character guard in `src/bot.js`).
 - The playground imports root library source directly (`../../../src/element.js`, `../../../src/profiles.js`, `../../../src/sprites.js`, plus `../../../index` types) enabled by `server.fs.allow: [".."]` in `playground/vite.config.ts`. During `vite build`, Vite bundles those modules into `playground/dist/` without touching root outputs.
 
 ---
 
 ## 2. Playground Tech Stack
 
-| Layer            | Technology                                                      | Notes                                                                                             |
-| :--------------- | :-------------------------------------------------------------- | :------------------------------------------------------------------------------------------------ |
-| UI Framework     | **React 19** (`react` 19.3.x)                                   | Concurrent primitives (`useDeferredValue`, `useId`) & render-time derivation                      |
-| Build & Dev      | **Vite 8** (`@vitejs/plugin-react`, `@tailwindcss/vite`)        | `base: "/nomibot/"`, `@` alias, `es2022`, `cssCodeSplit`, Rolldown `react`/`radix`/`icons` chunks |
-| Type System      | **TypeScript 7** (`strict`, `noUnusedLocals/Parameters`)        | Zero `any`, zero `@ts-ignore` / `@ts-expect-error`, `--incremental` CI cache                      |
-| Styling          | **Tailwind CSS v4** + modular `src/styles/*`                    | Warm Retro-Terminal Meadow semantic tokens, arrow-free Chromium scrollbars, `tw-animate-css`      |
-| Component System | **shadcn/ui** (`radix-nova`, unified `radix-ui` primitives)     | Accessible Select, Tabs, Switch, Tooltip, Card, Badge, Button                                     |
-| Icons            | **Lucide React** (strict `*Icon` suffix imports)                | Paired with bespoke Twig SVG brand mark & terminal window dots                                    |
-| Fonts            | Self-hosted `@fontsource-variable/*` + `@fontsource/silkscreen` | Preloaded variable latin `.woff2` fonts in `index.html` — zero external CDN or FOUT               |
-| Quality Tooling  | **OXC** (`oxlint`, `oxfmt`) + `tailwind-lint` + **Lefthook**    | Parallel/multithreaded local Git hooks + grouped multi-job cached GitHub Actions CI               |
-| E2E Testing      | **Node test runner + Playwright** (Chromium)                    | DOM, zero-CLS, SVG pause icon, SEO assets, keyboard, storage, export & 5-viewport suite           |
+| Layer            | Technology                                                   | Notes                                                                                                           |
+| :--------------- | :----------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------- |
+| UI Framework     | **React 19** (`react` 19.3.x)                                | Concurrent primitives (`useDeferredValue`, `useId`) & render-time derivation                                    |
+| Build & Dev      | **Vite 8** (`@vitejs/plugin-react`, `@tailwindcss/vite`)     | `base: "/nomibot/"`, `@` alias, `es2022`, `cssCodeSplit`, Rolldown `react`/`radix`/`icons` chunks               |
+| Type System      | **TypeScript 7** (`strict`, `noUnusedLocals/Parameters`)     | Zero `any`, zero `@ts-ignore` / `@ts-expect-error`, `--incremental` CI cache                                    |
+| Styling          | **Tailwind CSS v4** + modular `src/styles/*`                 | Warm Retro-Terminal Meadow semantic tokens, arrow-free Chromium scrollbars, `tw-animate-css`                    |
+| Component System | **shadcn/ui** (`radix-nova`, unified `radix-ui` primitives)  | Accessible Select, Tabs, Switch, Tooltip, Card, Badge, Button                                                   |
+| Icons            | **Lucide React** (strict `*Icon` suffix imports)             | Paired with bespoke Twig SVG brand mark & terminal window dots                                                  |
+| Fonts            | Self-hosted `@fontsource-variable/*` (Latin subsets)         | All 3 active Latin variable `.woff2` fonts preloaded in `index.html`; trimmed `@font-face` rules in `fonts.css` |
+| Quality Tooling  | **OXC** (`oxlint`, `oxfmt`) + `tailwind-lint` + **Lefthook** | Parallel/multithreaded local Git hooks + grouped multi-job cached GitHub Actions CI                             |
+| E2E Testing      | **Node test runner + Playwright** (Chromium)                 | DOM, zero-CLS, SVG pause icon, SEO assets, keyboard, storage, export & 5-viewport suite                         |
 
 ---
 
@@ -50,12 +50,12 @@ nomibot/ (Repository Root — Published npm Package)
 ```text
 playground/src/
 ├── main.tsx                        # React root mount (index.css, loadBot(), <StrictMode><App /></StrictMode>)
-├── App.tsx                         # Top-level page shell, <TooltipProvider> & section composition
+├── App.tsx                         # Top-level page shell, <TooltipProvider>, progressive below-fold mounting (useProgressiveMount) & section composition
 ├── index.css                       # Ordered @import entrypoint ONLY
 ├── config/
 │   └── site.ts                     # Single source of truth for SITE_CONFIG, canonical URL, links, @graph JSON-LD & PWA manifest
 ├── styles/
-│   ├── fonts.css                   # Self-hosted Fontsource font imports
+│   ├── fonts.css                   # Trimmed Latin-subset @font-face rules for the 3 active Fontsource variable fonts
 │   ├── tokens.css                  # Light/dark semantic tokens, @theme inline, motion curves
 │   ├── base.css                    # Element defaults, scroll-lock zero-shift fix, mobile-native tap/input rules, focus-visible, reduced-motion, forced-colors
 │   ├── scrollbars.css              # Standards-first thin scrollbars (Firefox) + arrow-free @supports selector(::-webkit-scrollbar) (Chromium/WebKit)
@@ -84,7 +84,7 @@ playground/src/
 └── features/
     ├── hero/                       # Clean MeadowStage + nomi-bot, fixed-height neutral MoodBadge, Primary/Secondary CTAs, locked-grid Try live bar
     ├── roster/                     # 17-companion selector grid (#companions) with uniform primary active state
-    ├── studio/                     # Anchored Light & Dark nomi-footer previews (#footer-studio, min-h-35), 6 visit triggers, 4 presets & Customize panel (always-mounted #url)
+    ├── studio/                     # Anchored Light & Dark nomi-footer previews (#footer-studio, min-h-35), 6 visit triggers, 4 presets & lazy-mounted Customize panel (<form id="styles"> shell always present)
     ├── exporter/                   # Terminal npm install bar + integration highlights card, React/HTML & Light/Dark controls, highlighted code card (#install-guide)
     └── guide/                      # Generic "How NomiBot works" interactive gesture, daily routine, privacy & weight cards (#how-it-works)
 ```
@@ -98,7 +98,7 @@ playground/src/
    - The hero stage `<nomi-bot>` and the two `<nomi-footer>` sandboxes (Light & Dark) reflect the active `character`, `mode` (`auto`, `signature`, or any of the 20 animation modes), and `paused` state.
    - Listening to `nomibot-mood` on `document` updates the live mood badge (`Wary`, `Curious`, `Friendly`, `Affectionate`) whenever a visitor pets, taps, or tosses any instance of the active character.
    - Triggering a credit visit (`tour`, `credit`, `cross`, `sit`, `peek`, `lean`) calls `.greet(visit)` on the footer preview bots and returns animation mode to `auto`.
-3. **Offscreen-Cached Meadow (`lib/meadow.ts`):** Static sky gradients, moon/sun, hills, pine silhouettes, and terrain tiles render once into an offscreen buffer keyed by `(width, height, dark)`. Animation frames only composite lightweight moving clouds, twinkling stars, and swaying wildflowers, pausing automatically when offscreen, tab-hidden, or under `prefers-reduced-motion`.
+3. **Offscreen-Cached Meadow (`lib/meadow.ts`):** Static sky gradients, moon/sun, hills, pine silhouettes, and terrain tiles render once into an offscreen buffer keyed by `(width, height, dark)`. Dimensions come from `ResizeObserver` `entry.contentRect` (zero synchronous `clientWidth`/`clientHeight` reflow on initial mount). Animation frames only composite lightweight moving clouds, twinkling stars, and swaying wildflowers, pausing automatically when offscreen, tab-hidden, or under `prefers-reduced-motion`.
 
 ---
 

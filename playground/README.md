@@ -2,7 +2,7 @@
 
 [Live demo](https://nmrisrl11.github.io/nomibot/) · [Integration guide](../docs/npm.md) · [Characters](../docs/characters.md)
 
-The playground is a private React 19 + Vite 8 + TypeScript 7 + Tailwind CSS v4 + shadcn/ui (Radix UI) app with self-hosted fonts (`Bricolage Grotesque`, `Plus Jakarta Sans`, `JetBrains Mono`, `Silkscreen`). It has a separate `package.json` and lockfile — the published `nomibot` npm library remains zero-dependency and uses none of the playground's dependencies or production assets.
+The playground is a private React 19 + Vite 8 + TypeScript 7 + Tailwind CSS v4 + shadcn/ui (Radix UI) app with self-hosted Latin variable fonts (`Bricolage Grotesque`, `Plus Jakarta Sans`, `JetBrains Mono`). It has a separate `package.json` and lockfile — the published `nomibot` npm library remains zero-dependency and uses none of the playground's dependencies or production assets.
 
 ## Local development
 
@@ -81,6 +81,6 @@ npm run build --prefix playground
 npm test --prefix playground
 ```
 
-Use `npm run format` and `npm run lint:tailwind --prefix playground -- --fix` to apply fixes. The root tests build the standalone `nomibot.js` bundle used by the HTML export test. The playground tests launch Vite preview on a temporary loopback port and verify character switching, zero layout shift, SVG pause icons, exports, themes, SEO/PWA discovery assets, and responsive viewports (`320`–`1440`px). For manual inspection run `npm run preview --prefix playground` after building.
+Use `npm run format` and `npm run lint:tailwind --prefix playground -- --fix` to apply fixes. The root tests build the standalone `nomibot.js` bundle used by the HTML export test. The playground tests launch Vite preview on a temporary loopback port and verify character switching, valid `aria-controls` targets, zero layout shift, SVG pause icons, exports, themes, SEO/PWA discovery assets, and responsive viewports (`320`–`1440`px). For manual inspection run `npm run preview --prefix playground` after building.
 
 [CI](../.github/workflows/ci.yml) runs grouped, cached multi-job checks (`checks` matrix, `test-library`, `build-playground`, `test-playground`, and `pages`) with lockfile-scoped npm caches, TypeScript/Vite caches, and Playwright Chromium caches. Only a green `main` build publishes `playground/dist/` to GitHub Pages. Keep Vite `base` at `"/nomibot/"` and keep `playground/public/` SEO/PWA assets in sync with `src/config/site.ts`. Releasing the npm library is a separate [npm and mirror workflow](../docs/npm.md#publishing-and-maintaining-the-mirror).

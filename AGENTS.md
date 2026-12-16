@@ -134,7 +134,7 @@ playground/src/
      @import "./styles/scrollbars.css";
      @import "./styles/stage.css";
      ```
-   - Theme tokens follow the **Warm Retro-Terminal Meadow** palette anchored in Twig (`#202034` midnight indigo, `#ff7335` terracotta-amber with WCAG AA `--primary` `#c34315` light / `#ff7d45` dark, `#fff3d9` warm cream, `#68f6e2` terminal mint) with self-hosted fonts (`Bricolage Grotesque`, `Plus Jakarta Sans`, `JetBrains Mono`, `Silkscreen`).
+   - Theme tokens follow the **Warm Retro-Terminal Meadow** palette anchored in Twig (`#202034` midnight indigo, `#ff7335` terracotta-amber with WCAG AA `--primary` `#c34315` light / `#ff7d45` dark, `#fff3d9` warm cream, `#68f6e2` terminal mint) with self-hosted Latin variable fonts (`Bricolage Grotesque`, `Plus Jakarta Sans`, `JetBrains Mono` in `styles/fonts.css`, all 3 preloaded in `index.html`; unused `Silkscreen` is omitted from `styles/fonts.css`).
    - For dynamic tinting, use **`color-mix(in oklab, ...)`** only — never `in oklch` with low-chroma neutrals (avoids Chromium neutral hue-shift bug).
 2. **Custom Scrollbar Standard (`styles/scrollbars.css`):**
    - Use standard `scrollbar-width: thin` and `scrollbar-color` (Firefox) ensuring **>= 3:1 contrast** for the thumb against both track and container background, plus `@media (prefers-contrast: more)` overrides.
@@ -150,7 +150,7 @@ playground/src/
    - Maintain flat, crisp active states and concentric radii (`rounded-2xl` + `p-2` → `rounded-xl`, `rounded-xl` + `p-1.5` → `rounded-lg`); avoid decorative eyebrow pill clutter or heavy drop-shadow soup.
 5. **WCAG AA Accessibility & Restrained Motion:**
    - Enforce WCAG AA contrast (`>= 4.5:1` body text, `>= 3:1` UI/focus) — use full `text-muted-foreground` or stronger, never sub-AA opacity modifiers (`/60`, `/75`) on readable text.
-   - Include a Skip-to-main-content link, single `<main>`, strict `h1 -> h2 -> h3` hierarchy, fixed canonical `document.title` (`"NomiBot — Tiny pixel companions that live on your footer"`), descriptive `title` attributes on every `<a>` element (`0` untitled links), explicit `name`/`id` attributes on every form field (including Radix `Select` / `Switch` roots), explicit `aria-label` on icon-only buttons, visible `:focus-visible` outlines, and `@media (forced-colors: active)` safe borders.
+   - Include a Skip-to-main-content link, single `<main>`, strict `h1 -> h2 -> h3` hierarchy, fixed canonical `document.title` (`"NomiBot — Tiny pixel companions that live on your footer"`), descriptive `title` attributes on every `<a>` element (`0` untitled links), explicit `name`/`id` attributes on every form field (including Radix `Select` / `Switch` roots), valid `aria-controls` targets across all non-collapsed controls (including mounted Radix `<TabsContent>`), explicit `aria-label` on icon-only buttons, visible `:focus-visible` outlines, and `@media (forced-colors: active)` safe borders.
    - Animate compositor-only properties (`opacity`, `transform`) with `--ease-out: cubic-bezier(0.23, 1, 0.32, 1)` (`150–200ms`); **never use `transition-all`**. Gate hover polish behind `@media (hover: hover) and (pointer: fine)` and avoid jumpy translate/scale transforms on buttons, selects, and cards. Use `@starting-style` + `transition-behavior: allow-discrete` for opacity-only disclosure panels. Respect `prefers-reduced-motion` without blanket `0.01ms` kills.
    - Prevent Radix `Select` body scroll-lock layout shift via `html body[data-scroll-locked] { margin-right: 0 !important; padding-right: 0 !important; }` in `styles/base.css`.
 

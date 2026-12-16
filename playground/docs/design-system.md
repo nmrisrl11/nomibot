@@ -26,7 +26,7 @@ Defined in `playground/src/styles/tokens.css` under `:root` (light parchment) an
 ### Color Mixing & Theme Rules
 
 - **Use `color-mix(in oklab, ...)` ONLY:** Never use `color-mix(in oklch, ...)` with low-chroma neutrals (avoids Chromium's reddish/magenta interpolation bug on near-neutral colors).
-- **Zero FOUC & FOUT Prevention:** `playground/index.html` declares `<meta name="color-scheme" content="light dark">`, critical inline `html` / `html.dark` surface styles, a blocking pre-paint script that synchronizes `html.dark`, `documentElement.style.colorScheme`, `<meta name="theme-color">`, and `data-ios-standalone` from `localStorage["nomibot.theme"]` or `prefers-color-scheme`, and `<link rel="preload">` for above-the-fold latin variable `.woff2` fonts (`Bricolage Grotesque`, `Plus Jakarta Sans`).
+- **Zero FOUC & FOUT Prevention:** `playground/index.html` declares `<meta name="color-scheme" content="light dark">`, critical inline `html` / `html.dark` surface styles, a blocking pre-paint script that synchronizes `html.dark`, `documentElement.style.colorScheme`, `<meta name="theme-color">`, and `data-ios-standalone` from `localStorage["nomibot.theme"]` or `prefers-color-scheme`, and `<link rel="preload">` for all 3 active Latin variable `.woff2` fonts (`Bricolage Grotesque`, `Plus Jakarta Sans`, `JetBrains Mono`).
 - **Two-State Toggle with System Recovery:** Toggling theme persists `nomibot.theme`, syncs across tabs via `window` `"storage"` events, and supports returning to system defaults cleanly while keeping `html.dark` behavior deterministic.
 - **Forced Colors Resilience:** Under `@media (forced-colors: active)`, never rely solely on `box-shadow` or background fills for borders, separators, or focus rings — keep explicit `border` and `outline` declarations.
 
@@ -34,14 +34,14 @@ Defined in `playground/src/styles/tokens.css` under `:root` (light parchment) an
 
 ## 2. Typography Stack (Self-Hosted)
 
-All fonts are self-hosted via Fontsource packages in `playground/package.json` and imported in `playground/src/styles/fonts.css` — zero third-party font CDN latency or privacy leakage.
+All active fonts are self-hosted via Fontsource packages in `playground/package.json` and declared as trimmed Latin-subset `@font-face` blocks in `playground/src/styles/fonts.css` — zero third-party font CDN latency, minimal render-blocking CSS, and zero unused subsets (`Silkscreen` is omitted from `fonts.css` while `--font-pixel` remains available as a token).
 
-| Token            | Font Family                                     | Package                                    | Role                                                                |
-| :--------------- | :---------------------------------------------- | :----------------------------------------- | :------------------------------------------------------------------ |
-| `--font-display` | `"Bricolage Grotesque Variable"`, sans-serif    | `@fontsource-variable/bricolage-grotesque` | Hero `h1`, section `h2` titles, character showcase names            |
-| `--font-sans`    | `"Plus Jakarta Sans Variable"`, sans-serif      | `@fontsource-variable/plus-jakarta-sans`   | Body text, controls, buttons, form labels, helper microcopy         |
-| `--font-mono`    | `"JetBrains Mono Variable"`, ui-monospace, mono | `@fontsource-variable/jetbrains-mono`      | Code exporter, `$ npm install nomibot`, `<kbd>` chips, `01 / 17`    |
-| `--font-pixel`   | `"Silkscreen"`, ui-monospace, monospace         | `@fontsource/silkscreen`                   | Sparingly used tiny pixel-bitmap badges/counters on the stage bezel |
+| Token            | Font Family                                     | Package                                    | Role                                                                               |
+| :--------------- | :---------------------------------------------- | :----------------------------------------- | :--------------------------------------------------------------------------------- |
+| `--font-display` | `"Bricolage Grotesque Variable"`, sans-serif    | `@fontsource-variable/bricolage-grotesque` | Hero `h1`, section `h2` titles, character showcase names (preloaded Latin)         |
+| `--font-sans`    | `"Plus Jakarta Sans Variable"`, sans-serif      | `@fontsource-variable/plus-jakarta-sans`   | Body text, controls, buttons, form labels, helper microcopy (preloaded Latin)      |
+| `--font-mono`    | `"JetBrains Mono Variable"`, ui-monospace, mono | `@fontsource-variable/jetbrains-mono`      | Code exporter, `$ npm install nomibot`, `<kbd>` chips, `01 / 17` (preloaded Latin) |
+| `--font-pixel`   | `"Silkscreen"`, ui-monospace, monospace         | `@fontsource/silkscreen`                   | Optional pixel-bitmap token (not loaded in `fonts.css` while unused)               |
 
 - Use `font-mono tabular-nums` on every live numeric readout (`01 / 17`, character indices) to guarantee zero horizontal jitter.
 - Maintain a strict heading hierarchy (`h1` → `h2` → `h3`) with comfortable tracking (avoid overly tight negative tracking on short display titles like `"Meet Twig."`).
@@ -75,7 +75,7 @@ All fonts are self-hosted via Fontsource packages in `playground/package.json` a
 
 | Stylesheet              | Responsibility                                                                                                                   |
 | :---------------------- | :------------------------------------------------------------------------------------------------------------------------------- |
-| `styles/fonts.css`      | Self-hosted `@fontsource-variable/*` and `@fontsource/silkscreen` imports                                                        |
+| `styles/fonts.css`      | Trimmed Latin-subset `@font-face` rules for the 3 active `@fontsource-variable/*` families                                       |
 | `styles/tokens.css`     | `@custom-variant dark`, `@theme inline` font/color/radius mappings, `:root` & `.dark` variables                                  |
 | `styles/base.css`       | `@layer base` defaults, Radix scroll-lock shift fix, mobile-native tap/input rules, focus-visible, reduced-motion, forced-colors |
 | `styles/scrollbars.css` | Standards-first thin scrollbars (Firefox) + arrow-free `@supports selector(::-webkit-scrollbar)` (Chromium/WebKit)               |

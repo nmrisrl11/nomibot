@@ -47,12 +47,12 @@ This plan tracks the architectural modernization and visual-craft overhaul of th
 
 ## Phase 4 — Test Contract Alignment, Verification & Polish — Complete
 
-- [x] Update `playground/tests/site.test.mjs` with `selectRadixOption` helper, static `document.title` checks, zero-layout-shift assertions (character switching, Radix `Select` open, `#install` / `#copy-code` buttons, Customize `#linked` & `#show` preview stability), `<nomi-footer>` shadowRoot `#pause svg path` verification, SEO/PWA/JSON-LD discovery checks, and 5-breakpoint (`320`–`1440`px) overflow coverage.
+- [x] Update `playground/tests/site.test.mjs` with `selectRadixOption` helper, static `document.title` checks, valid non-collapsed `aria-controls` assertions, zero-layout-shift assertions (character switching, Radix `Select` open, `#install` / `#copy-code` buttons, Customize `#linked` & `#show` preview stability), `<nomi-footer>` shadowRoot `#pause svg path` verification, SEO/PWA/JSON-LD discovery checks, and 5-breakpoint (`320`–`1440`px) overflow coverage.
 - [x] Run the full verification gate from repository root — **all gates passed with `0 errors / 0 warnings`**:
   - `npm.cmd run lint`
   - `npm.cmd run format:check`
   - `npm.cmd run typecheck`
-  - `npm.cmd run check:pack` — verified **`23,827 B`** compressed tarball across 5 files (`<= 25,000 B` cap)
+  - `npm.cmd run check:pack` — verified **`23,839 B`** compressed tarball across 5 files (`<= 25,000 B` cap)
   - `npm.cmd run lint:tailwind --prefix playground`
   - `npm.cmd test`
   - `npm.cmd run build --prefix playground` — verified `tsc --noEmit` + Vite 8 production build with Rolldown vendor chunk splitting
