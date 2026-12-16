@@ -1,6 +1,6 @@
 # NomiBot — Agent Instructions (`AGENTS.md`)
 
-> **NomiBot** is a zero-dependency interactive pixel-art footer companion library (`nomibot` on npm — 17 characters, led by **Twig**) paired with a private React 19 + Vite 8 + TypeScript 7 + Tailwind CSS v4 + shadcn/ui (Radix UI) playground deployed to GitHub Pages.
+> **NomiBot** is a zero-dependency interactive pixel-art footer companion library (`nomibot` on npm — 17 characters, led by **Twig**) paired with a private React 19 + Vite 8 + TypeScript 7 + Tailwind CSS v4 + shadcn/ui (Radix UI) playground deployed to Vercel (`https://nomibot-app.vercel.app/`).
 >
 > **Tagline:** _Tiny pixel companions that live on your footer._
 
@@ -21,17 +21,17 @@ Read the relevant guide before modifying the published library, character roster
 
 ### Playground Documentation (`playground/docs/`)
 
-| Document                                 | Purpose                                                                                               |
-| :--------------------------------------- | :---------------------------------------------------------------------------------------------------- |
-| `playground/docs/brand.md`               | NomiBot & Twig brand story, Warm Retro-Terminal Meadow identity, 17-bot matrix, voice & microcopy     |
-| `playground/docs/design-system.md`       | Light & dark semantic tokens, typography stack, concentric radii, modular CSS map, scrollbar & a11y   |
-| `playground/docs/architecture.md`        | Dual-repo boundary, React 19 / Vite 8 / Tailwind v4 stack, feature-first tree, GitHub Pages routing   |
-| `playground/docs/mvp.md`                 | Playground landing page, hero stage, 17-bot roster, footer studio, exporter, and guide acceptance     |
-| `playground/docs/implementation-plan.md` | Phased playground overhaul plan, migration milestones, and verification checklist                     |
-| `playground/docs/roadmap.md`             | Post-MVP playground enhancements and strict scope boundaries                                          |
-| `playground/docs/references.md`          | Design engineering, shadcn/ui, Modern Web Guidance, motion craft, and pixel-companion UX references   |
-| `playground/docs/development.md`         | Local dev setup, installed agent skills inventory & update flow, CI/lint/test gates, Pages deployment |
-| `playground/docs/handoff.md`             | Verified toolchain, locked-in conventions, architecture snapshot, and maintenance guide               |
+| Document                                 | Purpose                                                                                                |
+| :--------------------------------------- | :----------------------------------------------------------------------------------------------------- |
+| `playground/docs/brand.md`               | NomiBot & Twig brand story, Warm Retro-Terminal Meadow identity, 17-bot matrix, voice & microcopy      |
+| `playground/docs/design-system.md`       | Light & dark semantic tokens, typography stack, concentric radii, modular CSS map, scrollbar & a11y    |
+| `playground/docs/architecture.md`        | Dual-repo boundary, React 19 / Vite 8 / Tailwind v4 stack, feature-first tree, Vercel MPA routing      |
+| `playground/docs/mvp.md`                 | Playground landing page, hero stage, 17-bot roster, footer studio, exporter, and guide acceptance      |
+| `playground/docs/implementation-plan.md` | Phased playground overhaul plan, migration milestones, and verification checklist                      |
+| `playground/docs/roadmap.md`             | Post-MVP playground enhancements and strict scope boundaries                                           |
+| `playground/docs/references.md`          | Design engineering, shadcn/ui, Modern Web Guidance, motion craft, and pixel-companion UX references    |
+| `playground/docs/development.md`         | Local dev setup, installed agent skills inventory & update flow, CI/lint/test gates, Vercel deployment |
+| `playground/docs/handoff.md`             | Verified toolchain, locked-in conventions, architecture snapshot, and maintenance guide                |
 
 ### Installed Project Skills (`.agents/skills/` & `skills-lock.json`)
 
@@ -56,8 +56,9 @@ NomiBot is a **dual-package repository** with an unbreakable boundary between th
 4. **Playground Isolation & Direct Source Imports:**
    - `playground/` has its own private `package.json` and `package-lock.json`.
    - It imports the local runtime directly (`../../../src/element.js`, `../../../src/profiles.js`, `../../../src/sprites.js`, and `../../../index` types) via `server.fs.allow: [".."]` in `playground/vite.config.ts`. After changing custom element definitions in `src/`, reload the browser so the updated element registers.
-5. **Client-Only Privacy:**
-   - No backend, accounts, or analytics. Trust memory (`nomibot.<id>.trust.v1`) and theme (`nomibot.theme`) remain strictly in `localStorage`.
+5. **Privacy & Analytics Boundary:**
+   - The published `nomibot` npm library is 100% zero-network and local-only: trust memory (`nomibot.<id>.trust.v1`) and theme (`nomibot.theme`) remain strictly in `localStorage` with zero accounts or network requests.
+   - The private playground uses cookie-free, privacy-first analytics only in production on non-loopback hosts: Vercel Web Analytics (`@vercel/analytics` in `playground/package.json`) and SDK-less PostHog (`playground/src/lib/analytics.ts` proxied via `/ph/capture`, stateless per-event UUID, `$process_person_profile: false`, `$geoip_disable: true`, respecting GPC/DNT and offline state, zero PII).
 
 ---
 
@@ -70,8 +71,10 @@ playground/src/
 ├── App.tsx, main.tsx, index.css
 ├── config/               # Centralized site metadata, links, JSON-LD & PWA manifest (`site.ts`)
 ├── components/
+│   ├── analytics/        # Production-guarded Vercel Web Analytics wrapper (`vercel-analytics.tsx`)
 │   ├── brand/            # Bespoke Twig SVG logo mark & terminal dots ornament
 │   ├── layout/           # Shared page chrome (SiteHeader, SiteFooter, SkipLink, ThemeToggle)
+│   ├── states/           # Runtime ErrorBoundary, ErrorState & zero-CLS SectionFallback
 │   └── ui/               # shadcn/ui (Radix) primitives ONLY — zero business logic
 ├── features/             # Domain modules grouped by responsibility
 │   ├── hero/             # Meadow stage, mood badge, primary/secondary CTAs, Try live bar
@@ -80,8 +83,8 @@ playground/src/
 │   ├── exporter/         # Copyable npm install bar, integration highlights & React/HTML code card
 │   └── guide/            # Generic "How NomiBot works" interactive gesture & privacy/weight cards
 ├── hooks/                # Reusable hooks (useTheme, useCharacterRoute, usePlaygroundState, useCopyToClipboard, useReducedMotion)
-├── lib/                  # Pure TS helpers (bot.ts, meadow.ts, export.ts, storage.ts, utils.ts)
-├── styles/               # Modular CSS (fonts.css, tokens.css, base.css, scrollbars.css, stage.css)
+├── lib/                  # Pure TS helpers (analytics.ts, bot.ts, meadow.ts, export.ts, storage.ts, utils.ts)
+├── styles/               # Modular CSS (fonts.css, tokens.css, base.css, scrollbars.css, stage.css, startup.css, not-found.css)
 └── types/                # Shared playground TypeScript interfaces (playground.ts, nomibot-src.d.ts)
 ```
 
@@ -156,14 +159,15 @@ playground/src/
 
 ---
 
-## 7. GitHub Pages Constraints & Verification Gate
+## 7. Vercel Deployment Constraints & Verification Gate
 
-### GitHub Pages Invariants
+### Vercel & MPA Invariants
 
-- Preserve `base: "/nomibot/"` in `playground/vite.config.ts`.
-- Keep `playground/public/` SEO, PWA, and icon assets (`bot.svg`, `favicon.ico`, `icons/*`, `apple-touch-icon.png`, `og-image.jpg`, `manifest.webmanifest`, `robots.txt`, `sitemap.xml`, `llms.txt`) synchronized with `playground/src/config/site.ts` and `playground/index.html` (which includes `@graph` JSON-LD, FOUC/FOUT preloads, and relative links rewritten by Vite `base`).
+- Preserve `base: "/"` and `appType: "mpa"` (with `index.html` and `404.html` entries) in `playground/vite.config.ts`, plus the `/ph/capture` dev/preview proxy.
+- Maintain repo-root `vercel.json` (`framework: "vite"`, `installCommand: "npm ci --prefix playground"`, `buildCommand: "npm run build --prefix playground"`, `outputDirectory: "playground/dist"`, `cleanUrls: true`, `git.deploymentEnabled: false`, security + `Cache-Control` headers, and `/ph/capture` PostHog rewrite with NO SPA catch-all rewrite so unknown paths return true HTTP 404 via `playground/404.html`).
+- Keep `playground/public/` SEO, PWA, and icon assets (`bot.svg`, `favicon.ico`, `icons/*`, `apple-touch-icon.png`, `og-image.jpg`, `manifest.webmanifest`, `robots.txt`, `sitemap.xml`, `llms.txt`) synchronized with `playground/src/config/site.ts` (`https://nomibot-app.vercel.app/`) and `playground/index.html` (which includes `@graph` JSON-LD, FOUC/FOUT preloads, `#startup-screen` loading shell, and crawler-friendly `.startup-intro`).
 - Preserve `?character=<id>` deep-linking and `#companions`, `#footer-studio`, `#install-guide`, and `#how-it-works` section anchor navigation.
-- Local Git hooks are managed by parallel/multithreaded `lefthook.yml` (`pre-commit` runs `oxlint`, `tailwind-lint`, `oxfmt`, and `lefthook-validate`; `pre-push` runs `typecheck` in parallel with piped `check-pack` → `test`), mirroring the grouped multi-job cached `.github/workflows/ci.yml`.
+- Local Git hooks are managed by parallel/multithreaded `lefthook.yml` (`pre-commit` runs `oxlint`, `tailwind-lint`, `oxfmt`, and `lefthook-validate`; `pre-push` runs `typecheck` in parallel with piped `check-pack` → `test`), mirroring the grouped multi-job cached `.github/workflows/ci.yml` that gates Vercel CLI prebuilt production deploys.
 
 ### Verification Gate (Windows PowerShell)
 

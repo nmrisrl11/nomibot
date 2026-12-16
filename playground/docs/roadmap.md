@@ -7,7 +7,7 @@ This roadmap outlines thoughtful post-MVP enhancements for the playground while 
 ## 1. Non-Negotiable Scope Boundaries
 
 - **Root Library Stays Tiny & Zero-Dep:** No playground feature may add dependencies to root `package.json`, bloat `nomibot.js`, or push the packed npm archive past its **25,000-byte compressed** limit.
-- **100% Client-Side & Privacy-First:** Never introduce accounts, tracking scripts, telemetry, or external API dependencies. Everything continues to run as a static bundle on GitHub Pages.
+- **Privacy-First & Zero-Network Library:** Never add accounts, cookies, user profiling, or external API dependencies to the playground, and keep the published `nomibot` npm library 100% zero-network. The playground ships as a static MPA bundle on Vercel (`https://nomibot-app.vercel.app/`) with cookie-free, GPC/DNT-respecting analytics only.
 - **Zero Visual Clutter:** New controls or presets must earn their space and preserve the immediate "land and play with Twig in 1 second" experience.
 
 ---

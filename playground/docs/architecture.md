@@ -1,6 +1,6 @@
 # NomiBot Playground — Architecture (`playground/docs/architecture.md`)
 
-NomiBot intentionally splits its **published zero-dependency runtime** (repository root) from its **interactive documentation & playground application** (`playground/`). This document describes the stack, module boundaries, runtime bridge, and GitHub Pages deployment architecture.
+NomiBot intentionally splits its **published zero-dependency runtime** (repository root) from its **interactive documentation & playground application** (`playground/`). This document describes the stack, module boundaries, runtime bridge, and Vercel MPA deployment architecture.
 
 ---
 
@@ -13,12 +13,16 @@ nomibot/ (Repository Root — Published npm Package)
 ├── src/                    # Vanilla ES modules (element, bot, footer, characters, profiles, heads, signatures, drag, credits, memory, routines, reactions, sprites, draw, timing)
 ├── nomibot.js              # Generated esbuild IIFE/ESM bundle (gitignored, <= 25 kB tarball cap)
 ├── tests/                  # Library Playwright + npm pack budget tests
-└── playground/             # Private React 19 + Vite 8 + TS 7 + Tailwind v4 App (GitHub Pages)
+├── vercel.json             # Repo-root Vercel build, headers, caching, /ph/capture rewrite & git.deploymentEnabled: false
+└── playground/             # Private React 19 + Vite 8 + TS 7 + Tailwind v4 App (Vercel)
+    ├── .env.example        # Optional PostHog env var documentation (VITE_POSTHOG_KEY, VITE_POSTHOG_HOST)
+    ├── index.html          # Main MPA entry (theme init, font preloads, #startup-screen, .startup-intro)
+    ├── 404.html            # Static MPA HTTP 404 page (Warm Retro-Terminal Meadow, noindex)
     ├── package.json        # Private manifest & lockfile — NEVER leaks into root npm package
     ├── public/             # Static SEO/PWA/icon assets (bot.svg, favicon.ico, icons/*, apple-touch-icon.png, og-image.jpg, manifest.webmanifest, robots.txt, sitemap.xml, llms.txt)
     ├── docs/               # Playground design & engineering documentation
     ├── src/                # Feature-first React application
-    └── tests/              # End-to-end Playwright playground suite (site.test.mjs)
+    └── tests/              # End-to-end Playwright playground suite (site.test.mjs) + analytics unit suite (analytics.test.mjs)
 ```
 
 ### Protecting the 25 kB Library Budget
@@ -31,17 +35,18 @@ nomibot/ (Repository Root — Published npm Package)
 
 ## 2. Playground Tech Stack
 
-| Layer            | Technology                                                   | Notes                                                                                                           |
-| :--------------- | :----------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------- |
-| UI Framework     | **React 19** (`react` 19.3.x)                                | Concurrent primitives (`useDeferredValue`, `useId`) & render-time derivation                                    |
-| Build & Dev      | **Vite 8** (`@vitejs/plugin-react`, `@tailwindcss/vite`)     | `base: "/nomibot/"`, `@` alias, `es2022`, `cssCodeSplit`, Rolldown `react`/`radix`/`icons` chunks               |
-| Type System      | **TypeScript 7** (`strict`, `noUnusedLocals/Parameters`)     | Zero `any`, zero `@ts-ignore` / `@ts-expect-error`, `--incremental` CI cache                                    |
-| Styling          | **Tailwind CSS v4** + modular `src/styles/*`                 | Warm Retro-Terminal Meadow semantic tokens, arrow-free Chromium scrollbars, `tw-animate-css`                    |
-| Component System | **shadcn/ui** (`radix-nova`, unified `radix-ui` primitives)  | Accessible Select, Tabs, Switch, Tooltip, Card, Badge, Button                                                   |
-| Icons            | **Lucide React** (strict `*Icon` suffix imports)             | Paired with bespoke Twig SVG brand mark & terminal window dots                                                  |
-| Fonts            | Self-hosted `@fontsource-variable/*` (Latin subsets)         | All 3 active Latin variable `.woff2` fonts preloaded in `index.html`; trimmed `@font-face` rules in `fonts.css` |
-| Quality Tooling  | **OXC** (`oxlint`, `oxfmt`) + `tailwind-lint` + **Lefthook** | Parallel/multithreaded local Git hooks + grouped multi-job cached GitHub Actions CI                             |
-| E2E Testing      | **Node test runner + Playwright** (Chromium)                 | DOM, zero-CLS, SVG pause icon, SEO assets, keyboard, storage, export & 5-viewport suite                         |
+| Layer            | Technology                                                   | Notes                                                                                                                                        |
+| :--------------- | :----------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------- |
+| UI Framework     | **React 19** (`react` 19.3.x)                                | Concurrent primitives (`useDeferredValue`, `useId`) & render-time derivation                                                                 |
+| Build & Dev      | **Vite 8** (`@vitejs/plugin-react`, `@tailwindcss/vite`)     | `base: "/"`, `appType: "mpa"` (`index.html` + `404.html`), `/ph/capture` proxy, `@` alias, `es2022`, Rolldown `react`/`radix`/`icons` chunks |
+| Type System      | **TypeScript 7** (`strict`, `noUnusedLocals/Parameters`)     | Zero `any`, zero `@ts-ignore` / `@ts-expect-error`, `--incremental` CI cache                                                                 |
+| Styling          | **Tailwind CSS v4** + modular `src/styles/*`                 | Warm Retro-Terminal Meadow semantic tokens, arrow-free Chromium scrollbars, `tw-animate-css`                                                 |
+| Component System | **shadcn/ui** (`radix-nova`, unified `radix-ui` primitives)  | Accessible Select, Tabs, Switch, Tooltip, Card, Badge, Button                                                                                |
+| Icons            | **Lucide React** (strict `*Icon` suffix imports)             | Paired with bespoke Twig SVG brand mark & terminal window dots                                                                               |
+| Fonts            | Self-hosted `@fontsource-variable/*` (Latin subsets)         | All 3 active Latin variable `.woff2` fonts preloaded in `index.html`; trimmed `@font-face` rules in `fonts.css`                              |
+| Quality Tooling  | **OXC** (`oxlint`, `oxfmt`) + `tailwind-lint` + **Lefthook** | Parallel/multithreaded local Git hooks + grouped multi-job cached GitHub Actions CI                                                          |
+| Analytics        | **Vercel Web Analytics** + **SDK-less PostHog**              | Playground-only, production & non-loopback guarded, cookie-free, GPC/DNT-aware, `/ph/capture` first-party proxy                              |
+| E2E Testing      | **Node test runner + Playwright** (Chromium)                 | DOM, zero-CLS, SVG pause icon, SEO assets, keyboard, storage, export, analytics unit & 5-viewport suite                                      |
 
 ---
 
@@ -49,8 +54,8 @@ nomibot/ (Repository Root — Published npm Package)
 
 ```text
 playground/src/
-├── main.tsx                        # React root mount (index.css, loadBot(), <StrictMode><App /></StrictMode>)
-├── App.tsx                         # Top-level page shell, <TooltipProvider>, progressive below-fold mounting (useProgressiveMount) & section composition
+├── main.tsx                        # React root mount (index.css, loadBot(), <StrictMode><App /><VercelAnalytics /></StrictMode>)
+├── App.tsx                         # Top-level page shell, <AppErrorBoundary>, <SectionFallback>, <TooltipProvider>, progressive mounting & section composition
 ├── index.css                       # Ordered @import entrypoint ONLY
 ├── config/
 │   └── site.ts                     # Single source of truth for SITE_CONFIG, canonical URL, links, @graph JSON-LD & PWA manifest
@@ -59,11 +64,14 @@ playground/src/
 │   ├── tokens.css                  # Light/dark semantic tokens, @theme inline, motion curves
 │   ├── base.css                    # Element defaults, scroll-lock zero-shift fix, mobile-native tap/input rules, focus-visible, reduced-motion, forced-colors
 │   ├── scrollbars.css              # Standards-first thin scrollbars (Firefox) + arrow-free @supports selector(::-webkit-scrollbar) (Chromium/WebKit)
-│   └── stage.css                   # GPU-promoted .site-header, pixelated canvas, .site-footer-bot ::part() styles, restrained bezel, syntax tokens, opacity-only @starting-style disclosures
+│   ├── stage.css                   # GPU-promoted .site-header, pixelated canvas, .site-footer-bot ::part() styles, restrained bezel, syntax tokens, opacity-only @starting-style disclosures
+│   ├── startup.css                 # Zero-RTT #startup-screen loading overlay (500ms delay) & crawler-friendly .startup-intro styles
+│   └── not-found.css               # Standalone styles for static MPA playground/404.html
 ├── types/
 │   ├── playground.ts               # Character, ThemeMode, CodeLanguage, CustomizationState, FooterPreset, MoodState, VisitAction
 │   └── nomibot-src.d.ts            # Ambient module declarations for ../../../src/profiles.js & ../../../src/sprites.js
 ├── lib/
+│   ├── analytics.ts                # SDK-less PostHog capture helper (proxied via /ph/capture, GPC/DNT/loopback/offline guards, stateless UUID, zero PII)
 │   ├── utils.ts                    # cn(...inputs) backed by clsx + tailwind-merge
 │   ├── bot.ts                      # Typed bridge to ../../../src/{element,profiles,sprites}.js & 17-character metadata (accent, shade, eyes, signature, trait)
 │   ├── meadow.ts                   # Offscreen-cached day/night pixel meadow renderer (stars, clouds, wildflowers)
@@ -76,10 +84,13 @@ playground/src/
 │   ├── use-character-route.ts      # ?character=<id> & section hash sync (keeps canonical static document.title intact)
 │   └── use-playground-state.ts     # Consolidated customization & playback state with deferred code derivation
 ├── components/
+│   ├── analytics/
+│   │   └── vercel-analytics.tsx    # Production & non-loopback guarded <Analytics /> wrapper (@vercel/analytics/react)
 │   ├── brand/
 │   │   ├── nomibot-mark.tsx        # Crisp pixel-geometry Twig CRT + scarf SVG brand mark
 │   │   └── pixel-accents.tsx       # Terminal window dots ornament (aria-hidden)
 │   ├── layout/                     # SkipLink, decluttered SiteHeader (Studio/Guide/Docs), ThemeToggle, 2-row SiteFooter colophon (live <nomi-footer> + Buy me a coffee)
+│   ├── states/                     # AppErrorBoundary, ErrorState (stale-chunk detection & recovery), zero-CLS SectionFallback
 │   └── ui/                         # Pure shadcn/ui Radix primitives (Badge, Button, Card, Field, Input, Label, Select, Separator, Switch, Tabs, Tooltip)
 └── features/
     ├── hero/                       # Clean MeadowStage + nomi-bot, fixed-height neutral MoodBadge, Primary/Secondary CTAs, locked-grid Try live bar
@@ -102,14 +113,15 @@ playground/src/
 
 ---
 
-## 5. GitHub Pages Routing & Persistence Contract
+## 5. Vercel Routing, Caching & Persistence Contract
 
-- **Base Path & Build Optimization:** `playground/vite.config.ts` locks `base: "/nomibot/"` with `es2022` target, `cssCodeSplit`, `assetsInlineLimit: 4096`, content-hashed `assets/[name]-[hash]` filenames, and Rolldown `codeSplitting.groups` (`react`, `radix`, `icons`) so all assets resolve cleanly at `https://nmrisrl11.github.io/nomibot/`.
-- **SEO, PWA & Brand Assets (`playground/public/`):** Derived pixel-crisp from `bot.svg`: `favicon.ico` (16/32/48), `icons/favicon-16x16.png`, `icons/favicon-32x32.png`, `apple-touch-icon.png` (180×180), `icons/icon-192.png`, `icons/icon-512.png`, `icons/icon-maskable-192.png`, `icons/icon-maskable-512.png`, evergreen Light Editorial Card `og-image.jpg` (1200×630 progressive 4:4:4 JPEG, no static character count), `manifest.webmanifest` (relative `./` URLs), `robots.txt`, `sitemap.xml`, and `llms.txt`, synchronized with `playground/src/config/site.ts` and `playground/index.html` (`@graph` JSON-LD, FOUC/FOUT preloads, `<noscript>` fallback). Every `<a>` carries a descriptive `title` attribute and every form control carries an explicit `name`/`id`.
+- **Base Path, MPA Build & Caching:** `playground/vite.config.ts` locks `base: "/"` and `appType: "mpa"` with multi-entry Rolldown inputs (`index.html` + `404.html`), `es2022` target, `cssCodeSplit`, `assetsInlineLimit: 4096`, content-hashed `assets/[name]-[hash]` filenames, Rolldown `codeSplitting.groups` (`react`, `radix`, `icons`), and a `/ph/capture` dev/preview proxy. Repo-root `vercel.json` configures `framework: "vite"`, `installCommand: "npm ci --prefix playground"`, `buildCommand: "npm run build --prefix playground"`, `outputDirectory: "playground/dist"`, `cleanUrls: true`, `git.deploymentEnabled: false`, security + `Cache-Control` headers (immutable 1-year `/assets/*`, 30-day icons, `max-age=0, must-revalidate` HTML), and `/ph/capture` PostHog rewrite — with **no SPA catch-all rewrite** so unknown paths return a true **HTTP 404** via `404.html` at `https://nomibot-app.vercel.app/`.
+- **SEO, PWA & Brand Assets (`playground/public/`):** Derived pixel-crisp from `bot.svg`: `favicon.ico` (16/32/48), `icons/favicon-16x16.png`, `icons/favicon-32x32.png`, `apple-touch-icon.png` (180×180), `icons/icon-192.png`, `icons/icon-512.png`, `icons/icon-maskable-192.png`, `icons/icon-maskable-512.png`, evergreen Light Editorial Card `og-image.jpg` (1200×630 progressive 4:4:4 JPEG, no static character count), `manifest.webmanifest` (relative `./` URLs), `robots.txt`, `sitemap.xml`, and `llms.txt`, synchronized with `playground/src/config/site.ts` and `playground/index.html` (`@graph` JSON-LD, FOUC/FOUT preloads, `#startup-screen`, crawler-friendly `.startup-intro`). Every `<a>` carries a descriptive `title` attribute and every form control carries an explicit `name`/`id`.
 - **URL State & Canonical Title:**
   - `document.title` remains fixed at `"NomiBot — Tiny pixel companions that live on your footer"` across character switches.
   - `?character=<id>` selects any of the 17 companions on initial load and updates via `history.replaceState` without reloading.
   - Section anchors (`#companions`, `#footer-studio`, `#install-guide`, `#how-it-works`) provide smooth in-page navigation with `scroll-margin-top: 4.5rem`.
-- **Browser Storage Keys (Client-Only):**
+- **Browser Storage & Privacy Boundary:**
   - `nomibot.theme`: `"light" | "dark"` user override (absent = follow system preference).
-  - `nomibot.<id>.trust.v1` & `nomibot.<id>.trust.v1.time`: Per-character trust score managed by the library runtime.
+  - `nomibot.<id>.trust.v1` & `nomibot.<id>.trust.v1.time`: Per-character trust score managed strictly locally by the zero-network library runtime.
+  - Playground analytics (`@vercel/analytics` + SDK-less PostHog via `/ph/capture`) are strictly cookie-free, disabled on dev/loopback hosts, respect GPC/DNT, never persist a visitor ID, and never transmit user-typed credit text or URLs.

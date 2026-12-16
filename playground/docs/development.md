@@ -18,7 +18,7 @@ npm.cmd ci --prefix playground
 npm.cmd run dev --prefix playground
 ```
 
-Open the printed local URL ending in `/nomibot/`. Because `playground/vite.config.ts` imports root library modules directly via `server.fs.allow: [".."]`, edits to `playground/src/` hot-reload immediately, while edits to custom element definitions under `src/` require a browser refresh to re-register `<nomi-bot>` / `<nomi-footer>`.
+Open the printed local URL (`http://localhost:5173/`). Because `playground/vite.config.ts` imports root library modules directly via `server.fs.allow: [".."]`, edits to `playground/src/` hot-reload immediately, while edits to custom element definitions under `src/` require a browser refresh to re-register `<nomi-bot>` / `<nomi-footer>`. Copy `playground/.env.example` to `playground/.env.local` if you need optional PostHog environment variables locally (analytics remain disabled in dev and on loopback hosts).
 
 ---
 
@@ -31,7 +31,7 @@ All 14 project-scoped skills are installed directly via `npx.cmd skills@latest a
 | `load-project-context`        | `nmrisrl11/nmrisrl-skills` | Session bootstrap — loads `AGENTS.md`, docs, and active repo context         |
 | `sync-and-push`               | `nmrisrl11/nmrisrl-skills` | Doc sync, verification, commit hygiene, and push workflow                    |
 | `review-ui-quality`           | `nmrisrl11/nmrisrl-skills` | Visual polish, spacing, hierarchy, and anti-AI-slop review                   |
-| `audit-seo-and-discovery`     | `nmrisrl11/nmrisrl-skills` | Metadata, Open Graph, headings, canonical URLs, and GitHub Pages discovery   |
+| `audit-seo-and-discovery`     | `nmrisrl11/nmrisrl-skills` | Metadata, Open Graph, headings, canonical URLs, and Vercel MPA discovery     |
 | `shadcn`                      | `shadcn-ui/ui`             | Adding, composing, and maintaining shadcn/ui (Radix Nova) primitives         |
 | `vercel-react-best-practices` | `vercel-labs/agent-skills` | Modern React 19 state derivation, memoization, and render performance        |
 | `web-design-guidelines`       | `vercel-labs/agent-skills` | Web UI ergonomics, semantics, forms, and responsive layout review            |
@@ -84,8 +84,8 @@ npm.cmd run typecheck                              # tsc --noEmit (playground Ty
 npm.cmd run check:pack                             # Verifies 5 published files & <= 25 kB compressed budget
 npm.cmd run lint:tailwind --prefix playground      # Canonical Tailwind v4 class & token validation
 npm.cmd test                                       # Builds nomibot.js & runs tests/footer.test.mjs
-npm.cmd run build --prefix playground              # tsc --noEmit && vite build (base: "/nomibot/")
-npm.cmd test --prefix playground                   # Playwright E2E suite (playground/tests/site.test.mjs)
+npm.cmd run build --prefix playground              # tsc --noEmit && vite build (base: "/", MPA index + 404)
+npm.cmd test --prefix playground                   # Playwright E2E + analytics unit suites
 ```
 
 Also available at the root: `npm.cmd run lint:tailwind` and `npm.cmd run lint:all` (runs `lint` + `lint:tailwind`).
@@ -109,9 +109,9 @@ For manual browser inspection of the production build, run `npm.cmd run preview 
 
 ---
 
-## 5. CI & GitHub Pages Deployment
+## 5. CI & Vercel Deployment
 
-Defined in `.github/workflows/ci.yml` as a grouped, multi-job cached pipeline (`actions/checkout@v6`, `actions/setup-node@v6`, `actions/cache@v5`, `actions/upload-artifact@v6`, `actions/download-artifact@v8`):
+Defined in `.github/workflows/ci.yml` as a grouped, multi-job cached pipeline (`actions/checkout@v6`, `actions/setup-node@v6`, `actions/cache@v5`, `actions/upload-artifact@v6`, `actions/download-artifact@v8`, pinned `VERCEL_CLI_VERSION: 65.12.1`). Repo-root `vercel.json` sets `"git": { "deploymentEnabled": false }` so GitHub Actions is the sole production deployment gate:
 
 1. **`checks` matrix (`fail-fast: false`, minimal per-job `npm ci` + lockfile-scoped npm caches):**
    - `Lint & Hooks` (`lefthook validate` + `npm run lint:all`)
@@ -119,8 +119,8 @@ Defined in `.github/workflows/ci.yml` as a grouped, multi-job cached pipeline (`
    - `Typecheck Playground` (TS 7 `--incremental` with `playground/node_modules/.cache/typescript` cache, playground deps only)
    - `Package Budget` (`npm run check:pack`, root deps only)
 2. **`test-library` job:** Installs root deps + Playwright version-keyed `~/.cache/ms-playwright` headless shell cache and runs `npm test`.
-3. **`build-playground` job:** Installs playground deps + `playground/node_modules/.vite` cache, runs `npm run build --prefix playground`, verifies `playground/dist/index.html`, uploads `playground-dist`, and on `main` uploads the GitHub Pages artifact.
-4. **`test-playground` job (`needs: [build-playground]`):** Downloads prebuilt `playground-dist` without rebuilding, builds root `nomibot.js` for the CDN route mock, reuses the Playwright version-keyed Chromium cache, and runs `npm test --prefix playground`.
-5. **`pages` job (`needs: [checks, test-library, build-playground, test-playground]`):** Deploys `playground/dist` to `https://nmrisrl11.github.io/nomibot/` on non-PR `main` runs only (concurrency preserves in-progress `main` deploys).
+3. **`build-playground` job:** Installs playground deps + `playground/node_modules/.vite` cache. On `push` to `main` with `VERCEL_TOKEN`, `VERCEL_ORG_ID`, and `VERCEL_PROJECT_ID` repository secrets configured (passed via env vars, never `--token` CLI args), runs `vercel pull --yes --environment=production`, strips `="[SENSITIVE]"` lines from `.vercel/.env.production.local`, runs `vercel build --prod`, verifies both `index.html` and `404.html`, packs only `.vercel/output` into `vercel-output.tar` (`retention-days: 1`), and uploads `.vercel/output/static` as `playground-dist`. On PRs or when secrets are unset, falls back to standalone `npm run build --prefix playground` (`prebuilt=false`) and uploads `playground/dist`.
+4. **`test-playground` job (`needs: [build-playground]`):** Downloads prebuilt `playground-dist` without rebuilding, builds root `nomibot.js` for the CDN route mock, reuses the Playwright version-keyed Chromium cache, and runs `npm test --prefix playground` against the exact artifact being deployed.
+5. **`deploy` job (`needs: [checks, test-library, build-playground, test-playground]`):** Runs only on green `push` to `main` when `prebuilt == 'true'`. Unpacks `vercel-output.tar` into `.vercel`, deploys via `vercel deploy --prebuilt --prod --yes --archive=tgz --json` with a 2-attempt retry loop and 90s timeout, and publishes the HTTPS deployment URL to the `production` environment (`https://nomibot-app.vercel.app/`).
 
 Publishing the `nomibot` npm package and GitHub Packages mirror is a separate release flow documented in `docs/npm.md#publishing-and-maintaining-the-mirror`.

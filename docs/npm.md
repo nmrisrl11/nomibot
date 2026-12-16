@@ -2,7 +2,7 @@
 
 [Quick start and previews](../README.md) · [npm package](https://www.npmjs.com/package/nomibot)
 
-[Customize a footer and copy the code](https://nmrisrl11.github.io/nomibot/). Install with `npm install nomibot`. Choose one integration per footer.
+[Customize a footer and copy the code](https://nomibot-app.vercel.app/). Install with `npm install nomibot`. Choose one integration per footer.
 
 | Entry                | Use it for                                                      |
 | -------------------- | --------------------------------------------------------------- |
