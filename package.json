@@ -1,0 +1,53 @@
+{
+	"name": "nomibot",
+	"version": "0.1.0",
+	"description": "Twig, a tiny interactive pixel-art footer companion for React and plain HTML. Includes the Created by Nomer credit.",
+	"keywords": [
+		"canvas",
+		"footer",
+		"mascot",
+		"pixel-art",
+		"react",
+		"web-component"
+	],
+	"homepage": "https://github.com/nmrisrl11/nomibot#readme",
+	"bugs": {
+		"url": "https://github.com/nmrisrl11/nomibot/issues"
+	},
+	"license": "UNLICENSED",
+	"author": "Nomer Icban Israel",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/nmrisrl11/nomibot.git"
+	},
+	"files": [
+		"nomibot.js",
+		"index.js",
+		"index.d.ts"
+	],
+	"type": "module",
+	"main": "./index.js",
+	"types": "./index.d.ts",
+	"exports": {
+		".": {
+			"types": "./index.d.ts",
+			"default": "./index.js"
+		},
+		"./element": "./nomibot.js",
+		"./nomibot.js": "./nomibot.js"
+	},
+	"scripts": {
+		"test": "node --test test.mjs"
+	},
+	"devDependencies": {
+		"playwright": "1.62.1"
+	},
+	"peerDependencies": {
+		"react": ">=18"
+	},
+	"peerDependenciesMeta": {
+		"react": {
+			"optional": true
+		}
+	}
+}

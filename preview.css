@@ -1,0 +1,240 @@
+* {
+	box-sizing: border-box;
+}
+body {
+	margin: 0;
+	background: #f6f5f1;
+	color: #202034;
+	font:
+		15px system-ui,
+		sans-serif;
+}
+main {
+	width: min(680px, 92%);
+	margin: clamp(24px, 6vh, 72px) auto;
+}
+header,
+section,
+nav,
+footer {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+}
+h1 {
+	font-size: clamp(32px, 6vw, 46px);
+	letter-spacing: -0.065em;
+	margin: 0;
+}
+h1::after {
+	content: "";
+	display: inline-block;
+	width: 0.18em;
+	height: 0.18em;
+	margin-left: 0.08em;
+	background: #ff7335;
+}
+
+figure {
+	margin: 20px 0 32px;
+	background: white;
+	border: 1px solid #dbdae0;
+	border-radius: 18px;
+	overflow: hidden;
+}
+.stage {
+	display: grid;
+	place-items: center;
+	padding: 18px 0;
+	background: radial-gradient(#dedde4 0.85px, transparent 1px) center/16px 16px;
+	min-height: 220px;
+}
+.stage nomi-bot {
+	width: min(384px, 100%);
+}
+nav {
+	border-top: 1px solid #ecebf0;
+	padding: 12px;
+	gap: 4px;
+	flex-wrap: wrap;
+}
+button {
+	background: transparent;
+	font: 600 14px system-ui;
+	border: none;
+	border-radius: 9px;
+	color: #535268;
+	min-height: 40px;
+	padding: 0 14px;
+	cursor: pointer;
+}
+button:focus-visible {
+	outline: 3px solid #3668c7;
+}
+button[aria-pressed="true"] {
+	background: #202034;
+	color: #fff;
+}
+button:disabled {
+	cursor: default;
+}
+@media (hover: hover) and (pointer: fine) {
+	button:enabled:hover {
+		box-shadow: inset 0 0 0 1px #9896a4;
+	}
+}
+#pause {
+	margin-left: auto;
+	background: #f3f2ef;
+}
+h2 {
+	font-size: 17px;
+	letter-spacing: -0.03em;
+	margin: 0;
+}
+footer {
+	background: white;
+	padding: 16px 32px;
+	border-radius: 14px;
+	border: 1px solid #dbdae0;
+	margin: 12px 0;
+	gap: 8px;
+}
+.twig footer button {
+	position: relative;
+	flex: none;
+	font-weight: 400;
+	min-height: 0;
+	padding: 0;
+	border-radius: 3px;
+	font-size: 14px;
+	color: #626070;
+}
+.twig footer button::before {
+	content: "";
+	position: absolute;
+	inset: -12px -4px;
+}
+.twig footer button:hover {
+	box-shadow: none;
+}
+@media (hover: hover) and (pointer: fine) {
+	.twig footer button:hover strong {
+		text-decoration: underline;
+		text-decoration-color: #ff7335;
+		text-underline-offset: 3px;
+	}
+}
+strong {
+	color: #202034;
+}
+.dark {
+	justify-content: center;
+	background: #202034;
+	border-color: #202034;
+}
+.dark nomi-bot {
+	filter: drop-shadow(1px 0 #f0edff66) drop-shadow(-1px 0 #f0edff66) drop-shadow(0 1px #f0edff66)
+		drop-shadow(0 -1px #f0edff66);
+}
+.twig footer.dark button {
+	color: #cac9db;
+}
+.dark strong {
+	color: #fff;
+}
+@media (max-width: 540px) {
+	button {
+		font-size: 13px;
+		padding: 0 7px;
+	}
+	nav {
+		gap: 0;
+		padding: 8px 4px;
+	}
+	footer {
+		padding: 12px;
+	}
+	footer nomi-bot {
+		flex: 0 1 128px;
+		min-width: 0;
+	}
+}
+a {
+	color: #413c65;
+	font-size: 14px;
+	font-weight: 600;
+	text-underline-offset: 4px;
+}
+.twig > p {
+	color: #535268;
+	margin: 8px 0 0;
+}
+.memory {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	margin-top: 10px;
+	font-size: 14px;
+	font-weight: 600;
+}
+.memory button {
+	text-decoration: underline;
+	text-underline-offset: 4px;
+}
+.twig .memory + figure {
+	margin-top: 6px;
+}
+.twig footer {
+	justify-content: center;
+	padding-top: 46px;
+}
+.twig section {
+	flex-wrap: wrap;
+	gap: 10px;
+}
+.visits {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+.twig .visits button {
+	padding: 0 10px;
+	background: white;
+	border: 1px solid #dbdae0;
+}
+.twig nav {
+	display: grid;
+	grid-template-columns: repeat(6, 1fr);
+}
+.twig button {
+	padding: 0 4px;
+}
+.twig #pause {
+	margin: 0;
+}
+@media (max-width: 480px) {
+	.twig nav {
+		grid-template-columns: repeat(4, 1fr);
+	}
+}
+.twig .visits [data-visit="tour"] {
+	background: #202034;
+	color: white;
+}
+@media (max-width: 540px) {
+	.twig .visits button {
+		padding: 0 6px;
+		font-size: 12px;
+	}
+	.visits {
+		display: grid;
+		width: 100%;
+		grid-template-columns: repeat(3, 1fr);
+		gap: 4px;
+	}
+}
+
+.twig #pause {
+	grid-column: span 4;
+}
