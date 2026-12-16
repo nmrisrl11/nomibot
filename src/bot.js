@@ -31,7 +31,7 @@ export function defineBot() {
 			}
 			static preview(canvas, id, frame) {
 				const character = characters.get(id);
-				if (!character?.heads) return;
+				if (!character) return;
 				const ctx = canvas.getContext("2d");
 				ctx.save();
 				ctx.translate(-16, 0);
@@ -745,6 +745,7 @@ button:focus-visible canvas{box-shadow:inset 0 3px #4075d9,inset 0 -3px #4075d9}
 			attributeChangedCallback(name, before, after) {
 				if (before === after) return;
 				if (this.update && (name === "character" || name === "credit")) {
+					if (name === "character" && (before ?? "twig") === (after ?? "twig")) return;
 					this.cleanup();
 					this.connectedCallback();
 					return;
