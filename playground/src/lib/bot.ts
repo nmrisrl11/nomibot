@@ -1,6 +1,4 @@
 import "../../../src/element.js";
-import { visitors } from "../../../src/profiles.js";
-import { colors as twigColors } from "../../../src/sprites.js";
 import type { DetailedHTMLProps, HTMLAttributes } from "react";
 import type {
 	AnimationMode,
@@ -10,8 +8,6 @@ import type {
 	Robot,
 	VisitAction,
 } from "@/types/playground";
-
-export type { Character, Robot };
 
 type ElementProps<T extends HTMLElement> = DetailedHTMLProps<HTMLAttributes<T>, T> & {
 	character?: NomiBotCharacter;
@@ -37,59 +33,29 @@ interface RawRosterEntry {
 	personality: string;
 	signature: string;
 	trait?: string;
-	accent?: string;
 }
 
-export interface NomiBotConstructor extends CustomElementConstructor {
+interface NomiBotConstructor extends CustomElementConstructor {
 	readonly roster: RawRosterEntry[];
 	preview(canvas: HTMLCanvasElement, id: string, frame: number): void;
 }
 
 export const Bot = customElements.get("nomi-bot") as NomiBotConstructor;
 
-const visitorById = new Map(visitors.map((visitor) => [visitor.name.toLowerCase(), visitor]));
+export const roster: readonly Character[] = Bot.roster.map((entry) => ({
+	id: entry.id,
+	name: entry.name,
+	personality: entry.personality,
+	signature: entry.signature,
+	trait: entry.trait ?? "Scarf & sprout",
+}));
 
-export const roster: readonly Character[] = Bot.roster.map((entry) => {
-	const visitor = visitorById.get(entry.id);
-	if (visitor) {
-		return {
-			id: entry.id,
-			name: entry.name,
-			personality: entry.personality,
-			signature: entry.signature,
-			trait: visitor.trait,
-			accent: visitor.accent,
-			shade: visitor.shade,
-			eyes: visitor.eyes,
-			favorites: visitor.actions.split(" "),
-			hello: visitor.hello,
-			tap: visitor.tap,
-		};
-	}
-
-	return {
-		id: entry.id,
-		name: entry.name,
-		personality: entry.personality,
-		signature: entry.signature,
-		trait: entry.trait ?? "Scarf & sprout",
-		accent: entry.accent ?? twigColors.o ?? "#ff7335",
-		shade: twigColors.r ?? "#cc4230",
-		eyes: twigColors.c ?? "#68f6e2",
-		favorites: ["wave", "hop", "dance"],
-		hello: "mixed",
-		tap: "mixed",
-	};
-});
-
-export const repo = "https://github.com/nmrisrl11/nomibot";
-
-export interface AnimationOption {
+interface AnimationOption {
 	readonly value: AnimationMode;
 	readonly label: string;
 }
 
-export const modes = [
+const MODES = [
 	"Auto",
 	"Catch",
 	"Coffee",
@@ -114,8 +80,7 @@ export const modes = [
 
 export const animations: readonly AnimationOption[] = [
 	{ value: "auto", label: "Auto" },
-	...modes
-		.slice(1)
+	...MODES.slice(1)
 		.sort((a, b) => a.localeCompare(b))
 		.map((label) => ({
 			value: label.toLowerCase() as AnimationMode,

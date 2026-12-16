@@ -64,13 +64,13 @@ function getPortraitObserver(): IntersectionObserver | null {
 	return portraitObserver;
 }
 
-export interface CompanionPortraitProps {
+interface CompanionPortraitProps {
 	character: Character;
 	frame?: number;
 	className?: string;
 }
 
-export function CompanionPortrait({ character, frame = 0, className }: CompanionPortraitProps) {
+function CompanionPortrait({ character, frame = 0, className }: CompanionPortraitProps) {
 	const canvasRef = useRef<HTMLCanvasElement>(null);
 
 	useEffect(() => {

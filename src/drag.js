@@ -250,4 +250,3 @@ export function carryPose(drag, home, scale) {
 		clip: dip ? home.clip : undefined,
 	};
 }
-// All signatures run on the same interruptible 40-frame clock.

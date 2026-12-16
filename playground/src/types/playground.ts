@@ -36,12 +36,6 @@ export interface Character {
 	personality: string;
 	signature: string;
 	trait: string;
-	accent: string;
-	shade: string;
-	eyes: string;
-	favorites: readonly string[];
-	hello: string;
-	tap: string;
 }
 
 export interface Robot extends HTMLElement {
@@ -50,7 +44,7 @@ export interface Robot extends HTMLElement {
 	greet(visit: string): void;
 }
 
-export interface FooterColors {
+interface FooterColors {
 	color: string;
 	backgroundColor: string;
 }
@@ -74,7 +68,7 @@ export interface FooterPreset {
 	dark: FooterColors;
 }
 
-export type SyntaxTokenType = "plain" | "keyword" | "tag" | "string" | "prop" | "comment";
+export type SyntaxTokenType = "plain" | "keyword" | "tag" | "string" | "prop";
 
 export interface SyntaxToken {
 	type: SyntaxTokenType;

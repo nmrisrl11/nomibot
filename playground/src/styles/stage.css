@@ -80,10 +80,6 @@ nomi-footer {
 	color: var(--syntax-prop);
 }
 
-.syntax-comment {
-	color: var(--syntax-comment);
-}
-
 /* Crisp discrete panel entry/exit (opacity only, zero vertical shift) */
 .disclosure-panel {
 	opacity: 1;

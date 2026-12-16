@@ -1,13 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
-export type CopyStatus = "idle" | "copied" | "failed";
+type CopyStatus = "idle" | "copied" | "failed";
 
 export interface UseCopyToClipboardResult {
 	status: CopyStatus;
 	copied: boolean;
-	failed: boolean;
 	copy: (text: string, fallbackElementId?: string) => Promise<boolean>;
-	reset: () => void;
 }
 
 export function useCopyToClipboard(resetDelayMs = 1800): UseCopyToClipboardResult {
@@ -43,12 +41,6 @@ export function useCopyToClipboard(resetDelayMs = 1800): UseCopyToClipboardResul
 		},
 		[resetDelayMs],
 	);
-
-	const reset = useCallback(() => {
-		requestIdRef.current += 1;
-		clearTimer();
-		setStatus("idle");
-	}, [clearTimer]);
 
 	const copy = useCallback(
 		async (text: string, fallbackElementId?: string): Promise<boolean> => {
@@ -89,8 +81,6 @@ export function useCopyToClipboard(resetDelayMs = 1800): UseCopyToClipboardResul
 	return {
 		status,
 		copied: status === "copied",
-		failed: status === "failed",
 		copy,
-		reset,
 	};
 }

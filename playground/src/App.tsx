@@ -183,5 +183,3 @@ export function App() {
 		</TooltipProvider>
 	);
 }
-
-export default App;

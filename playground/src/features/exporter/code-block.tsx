@@ -20,7 +20,6 @@ const TOKEN_CLASSES: Readonly<Record<Exclude<SyntaxTokenType, "plain">, string>>
 	tag: "syntax-tag",
 	string: "syntax-string",
 	prop: "syntax-prop",
-	comment: "syntax-comment",
 };
 
 interface CopySnippetButtonProps {

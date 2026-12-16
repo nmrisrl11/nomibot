@@ -16,7 +16,6 @@ export interface UsePlaygroundStateOptions {
 
 export interface UsePlaygroundStateResult {
 	settings: CustomizationState;
-	deferredSettings: CustomizationState;
 	mode: AnimationMode;
 	paused: boolean;
 	expanded: boolean;
@@ -26,7 +25,6 @@ export interface UsePlaygroundStateResult {
 	resolvedDark: ResolvedFooter;
 	isInvalidUrl: boolean;
 	snippet: string;
-	setSettings: (next: CustomizationState) => void;
 	patchSettings: (partial: Partial<CustomizationState>) => void;
 	applyPreset: (preset: FooterPreset) => void;
 	resetSettings: () => void;
@@ -94,7 +92,6 @@ export function usePlaygroundState({
 
 	return {
 		settings,
-		deferredSettings,
 		mode,
 		paused,
 		expanded,
@@ -104,7 +101,6 @@ export function usePlaygroundState({
 		resolvedDark,
 		isInvalidUrl: resolvedLight.invalid,
 		snippet,
-		setSettings,
 		patchSettings,
 		applyPreset,
 		resetSettings,

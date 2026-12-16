@@ -341,8 +341,6 @@ export interface MeadowAnimatorOptions {
 
 export interface MeadowAnimator {
 	start(): void;
-	stop(): void;
-	resize(): void;
 	setNight(night: boolean): void;
 	setPaused(paused: boolean): void;
 	setReducedMotion(reducedMotion: boolean): void;
@@ -488,16 +486,6 @@ export function createMeadowAnimator(
 					drawNow(reducedMotion ? 0 : elapsedSeconds);
 					syncLoop();
 				});
-			}
-		},
-		stop() {
-			running = false;
-			cancelLoop();
-		},
-		resize() {
-			syncSize();
-			if (running) {
-				drawNow(reducedMotion ? 0 : elapsedSeconds);
 			}
 		},
 		setNight(nextNight: boolean) {

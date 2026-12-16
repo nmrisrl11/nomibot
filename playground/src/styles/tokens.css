@@ -5,7 +5,6 @@
 	--font-display: "Bricolage Grotesque Variable", system-ui, sans-serif;
 	--font-sans: "Plus Jakarta Sans Variable", system-ui, sans-serif;
 	--font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
-	--font-pixel: "Silkscreen", ui-monospace, monospace;
 
 	/* Concentric Radii */
 	--radius-sm: calc(var(--radius) * 0.5);
@@ -36,19 +35,8 @@
 	--color-input: var(--input);
 	--color-ring: var(--ring);
 
-	/* Warm Retro-Terminal Meadow Brand Tokens */
+	/* Warm Retro-Terminal Meadow Surface Token */
 	--color-surface-subtle: var(--surface-subtle);
-	--color-brand-terracotta: var(--brand-terracotta);
-	--color-brand-mint: var(--brand-mint);
-	--color-brand-indigo: var(--brand-indigo);
-	--color-brand-cream: var(--brand-cream);
-
-	/* Syntax Highlighting Tokens */
-	--color-syntax-keyword: var(--syntax-keyword);
-	--color-syntax-tag: var(--syntax-tag);
-	--color-syntax-string: var(--syntax-string);
-	--color-syntax-prop: var(--syntax-prop);
-	--color-syntax-comment: var(--syntax-comment);
 }
 
 :root {
@@ -83,16 +71,13 @@
 
 	/* Brand DNA */
 	--brand-terracotta: #ff7335;
-	--brand-mint: #0f766e;
 	--brand-indigo: #202034;
-	--brand-cream: #fff3d9;
 
 	/* Syntax Tokens (WCAG AA on light card) */
 	--syntax-keyword: #862c8a;
 	--syntax-tag: #1851a8;
 	--syntax-string: #0f6e4b;
 	--syntax-prop: #b44318;
-	--syntax-comment: #66657c;
 
 	/* Stage Framing */
 	--stage-bezel: #e5dfd2;
@@ -128,16 +113,12 @@
 
 	/* Brand DNA */
 	--brand-terracotta: #ff7d45;
-	--brand-mint: #68f6e2;
-	--brand-indigo: #202034;
-	--brand-cream: #fff3d9;
 
 	/* Syntax Tokens (WCAG AA on dark card) */
 	--syntax-keyword: #e8a2f7;
 	--syntax-tag: #8ec5ff;
 	--syntax-string: #68f6e2;
 	--syntax-prop: #ffab76;
-	--syntax-comment: #9190ab;
 
 	/* Stage Framing */
 	--stage-bezel: #2d3047;

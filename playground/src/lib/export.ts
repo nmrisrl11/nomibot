@@ -1,5 +1,5 @@
 import { version } from "../../../package.json";
-import { repo } from "@/lib/bot";
+import { SITE_CONFIG } from "@/config/site";
 import type {
 	CodeLanguage,
 	CustomizationState,
@@ -49,7 +49,7 @@ export const defaults: CustomizationState = {
 	label: "Created by Nomer",
 	show: true,
 	linked: false,
-	url: repo,
+	url: SITE_CONFIG.links.repository,
 	seasonal: false,
 	font: "system-ui",
 	size: "14",
@@ -57,7 +57,7 @@ export const defaults: CustomizationState = {
 	dark: { color: "#fff3d9", backgroundColor: "#202034" },
 };
 
-export function isValidHttpUrl(value: string): boolean {
+function isValidHttpUrl(value: string): boolean {
 	if (!URL.canParse(value)) return false;
 	const { protocol } = new URL(value);
 	return protocol === "https:" || protocol === "http:";

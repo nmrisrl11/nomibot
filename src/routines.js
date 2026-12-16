@@ -193,5 +193,3 @@ export function advance(state, credit) {
 		}
 	} else state.duration = durations[action];
 }
-
-// Measure text nodes without wrapping or changing the credit's markup.
