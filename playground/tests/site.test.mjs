@@ -14,6 +14,12 @@ before(async () => {
 	base = site.resolvedUrls.local[0];
 });
 after(() => site?.close());
+
+async function selectRadixOption(page, triggerSelector, optionName) {
+	await page.locator(triggerSelector).click();
+	await page.getByRole("option", { name: optionName, exact: true }).click();
+}
+
 test("playground loads deep links and previews every character", async (t) => {
 	const browser = await chromium.launch({ channel: process.env.NOMIBOT_BROWSER || undefined });
 	t.after(() => browser.close());
@@ -31,14 +37,14 @@ test("playground loads deep links and previews every character", async (t) => {
 		await button.click();
 		assert.equal(await chosen.textContent(), await button.textContent());
 		await page.click("#signature");
-		assert.equal(await page.locator("#animation").inputValue(), "signature");
+		assert.equal(await page.locator("#animation").getAttribute("data-value"), "signature");
 		assert.equal(await page.locator("nomi-bot[mode=signature]").count(), 3);
 	}
 	await page.click("#edit");
 	await page.fill("#label", "Made by Nomer");
 	assert.equal(await page.locator('nomi-footer[credit="Made by Nomer"]').count(), 2);
 	await page.click("[data-visit=tour]");
-	assert.equal(await page.locator("#animation").inputValue(), "auto");
+	assert.equal(await page.locator("#animation").getAttribute("data-value"), "auto");
 	for (const width of [320, 390, 768, 1024, 1440]) {
 		await page.setViewportSize({ width, height: 780 });
 		assert.ok(
@@ -48,6 +54,7 @@ test("playground loads deep links and previews every character", async (t) => {
 	}
 	assert.deepEqual(errors, []);
 });
+
 test("footer export preserves custom text, links, styles and visibility", async (t) => {
 	const browser = await chromium.launch({ channel: process.env.NOMIBOT_BROWSER || undefined });
 	t.after(() => browser.close());
@@ -72,8 +79,11 @@ test("footer export preserves custom text, links, styles and visibility", async 
 	assert.ok(await page.isDisabled("#copy-code"));
 	await page.fill("#url", "https://example.org/?a=1&b=2");
 	await page.click("#seasonal");
-	await page.selectOption("#size", "20");
-	await page.selectOption("#palette", "dark");
+	await selectRadixOption(page, "#size", "20px");
+	await page
+		.getByRole("tablist", { name: "Code surface theme" })
+		.getByRole("tab", { name: "Dark" })
+		.click();
 	const copy = async () => {
 		await page.click("#copy-code");
 		const code = await page.evaluate(() => window.copied);
@@ -84,7 +94,7 @@ test("footer export preserves custom text, links, styles and visibility", async 
 	assert.match(jsx, /character="orbit"/);
 	assert.ok(jsx.includes("#202034") && jsx.includes("seasonal") && jsx.includes("20px"));
 	buildSync({ stdin: { contents: jsx, loader: "jsx" }, write: false });
-	await page.selectOption("#language", "html");
+	await selectRadixOption(page, "#language", "HTML");
 	const html = await copy();
 	const preview = await browser.newPage();
 	await preview.route("https://cdn.jsdelivr.net/**", (route) =>
@@ -99,7 +109,7 @@ test("footer export preserves custom text, links, styles and visibility", async 
 	const solo = await copy();
 	assert.match(solo, /hide-credit/);
 	assert.ok(!solo.includes("Nomer"));
-	await page.selectOption("#language", "react");
+	await selectRadixOption(page, "#language", "React");
 	assert.match(await copy(), /showCredit=\{false\}/);
 	await page.click("button[type=reset]");
 	await page.waitForFunction(
@@ -138,8 +148,11 @@ test("theme, gallery, keyboard and motion preferences survive navigation", async
 	await page.click('[aria-label="Star Pixel"]');
 	await page.reload();
 	await page.waitForSelector('[aria-label="Star Pixel"][aria-pressed=true]');
-	await page.selectOption('[aria-label="Expression"]', "3");
+	await selectRadixOption(page, '[aria-label="Expression"]', "Signature");
 	await page.getByRole("link", { name: "Orbit", exact: true }).click();
 	await page.waitForSelector("#chosen");
 	assert.equal(await page.textContent("#chosen"), "Orbit");
+	await page.goto(base + "gallery.html");
+	await page.waitForSelector(".gallery article");
+	assert.equal(await page.locator(".gallery article").count(), 16);
 });
