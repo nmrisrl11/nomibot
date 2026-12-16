@@ -26,6 +26,16 @@ jobs:
       - run: npm run lint
       - run: npm run format:check
       - run: npm run check:pack
+      - name: Prepare the static playground
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: |
+          cp -R playground _site
+          cp nomibot.js _site/
+          sed -i 's|src="../nomibot.js"|src="./nomibot.js"|' _site/*.html
+      - uses: actions/upload-pages-artifact@v3
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        with:
+          path: _site
 
   browser:
     runs-on: ubuntu-latest
@@ -43,3 +53,20 @@ jobs:
           key: chromium-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('package-lock.json') }}
       - run: npx playwright install --with-deps --only-shell chromium
       - run: npm test
+
+  pages:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: [quality, browser]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Deploy playground
+        id: deploy
+        uses: actions/deploy-pages@v4

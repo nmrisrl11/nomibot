@@ -284,3 +284,36 @@ test("the full cast shares controls, keeps separate memories and has distinct si
 	assert.equal(await page.evaluate(() => window.active()), 0);
 	assert.deepEqual(errors, []);
 });
+test("playground loads deep links and previews every character", async (t) => {
+	const browser = await chromium.launch({ channel: process.env.NOMIBOT_BROWSER || undefined });
+	t.after(() => browser.close());
+	const page = await browser.newPage();
+	const errors = [];
+	page.on("pageerror", (error) => errors.push(error.message));
+	page.on("requestfailed", (request) => errors.push(request.url()));
+	await page.goto(new URL("../playground/index.html?character=orbit", import.meta.url).href);
+	const chosen = page.locator("#chosen");
+	assert.equal(await chosen.textContent(), "Orbit");
+	const buttons = page.locator("#characters button");
+	assert.equal(await buttons.count(), 17);
+	for (const button of await buttons.all()) {
+		await button.click();
+		assert.equal(await chosen.textContent(), await button.textContent());
+		await page.click("#signature");
+		assert.equal(await page.locator("#animation").inputValue(), "signature");
+		assert.equal(await page.locator("nomi-bot[mode=signature]").count(), 3);
+	}
+	await page.click("#edit");
+	await page.fill("#label", "Made by Nomer");
+	assert.equal(await page.locator('nomi-footer[credit="Made by Nomer"]').count(), 2);
+	await page.click("[data-visit=tour]");
+	assert.equal(await page.locator("#animation").inputValue(), "auto");
+	for (const width of [320, 390, 768, 1024, 1440]) {
+		await page.setViewportSize({ width, height: 780 });
+		assert.ok(
+			await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+			String(width),
+		);
+	}
+	assert.deepEqual(errors, []);
+});

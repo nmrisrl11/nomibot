@@ -38,64 +38,109 @@ form.onreset = () => {
 };
 for (const color of colors) color.oninput = customize;
 customize();
-const modes = document.querySelectorAll("[aria-pressed]");
-const pause = document.querySelector("#pause");
+const $ = (s) => document.querySelector(s);
+const Bot = customElements.get("nomi-bot"),
+	roster = Bot.roster;
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
+const pause = $("#pause"),
+	animation = $("#animation"),
+	signature = $("#signature");
 let paused = false;
-const mood = document.querySelector("#mood");
-if (mood) {
-	const showMood = () => {
-		mood.textContent = bots[0].character.name + " feels " + bots[0].mood.toLowerCase();
-	};
-	customElements.whenDefined("nomi-bot").then(showMood);
-	document.addEventListener("nomibot-mood", showMood);
-	document.querySelector("#reset-trust").onclick = () => bots[0].resetTrust();
-}
-
-function updatePlayback() {
+function playback() {
 	pause.disabled = motion.matches;
-	pause.textContent = motion.matches ? "Still" : paused ? "Play" : "Pause";
-	bots[0].toggleAttribute("paused", paused);
-	for (const footer of footers) footer.toggleAttribute("paused", paused);
+	pause.textContent = motion.matches ? "Reduced motion" : paused ? "▶ Play" : "Ⅱ Pause";
+	pause.title = motion.matches
+		? "Your device prefers reduced motion"
+		: paused
+			? "Resume animation"
+			: "Pause animation";
+	for (const el of [bots[0], ...footers]) el.toggleAttribute("paused", paused);
 }
-for (const greet of document.querySelectorAll("[data-visit]"))
-	greet.onclick = () => {
-		if (paused || modes[0].getAttribute("aria-pressed") !== "true") modes[0].click();
-		for (const bot of bots) bot.greet(greet.dataset.visit);
-	};
 pause.onclick = () => {
 	paused = !paused;
-	updatePlayback();
+	playback();
 };
-for (const button of modes) {
+motion.addEventListener("change", playback);
+function showMood() {
+	$("#mood").textContent = "Feels " + bots[0].mood.toLowerCase();
+}
+document.addEventListener("nomibot-mood", showMood);
+$("#reset-trust").onclick = () => bots[0].resetTrust();
+for (const label of "Auto Idle Walk Wave Hop Look Wink Love Dance Coffee Nap Type Signature Inspect Proud Stretch Yawn Sneeze Catch Debug".split(
+	" ",
+))
+	animation.add(new Option(label, label.toLowerCase()));
+function play(mode) {
+	animation.value = mode;
+	for (const bot of bots) bot.setAttribute("mode", mode);
+	paused = false;
+	playback();
+}
+animation.onchange = () => play(animation.value);
+signature.onclick = () => play("signature");
+for (const button of document.querySelectorAll("[data-visit]"))
 	button.onclick = () => {
-		for (const option of modes) option.setAttribute("aria-pressed", String(option === button));
-		for (const bot of bots) bot.setAttribute("mode", button.textContent.toLowerCase());
-		paused = false;
-		updatePlayback();
+		play("auto");
+		for (const footer of footers)
+			footer.shadowRoot.querySelector("nomi-bot").greet(button.dataset.visit);
 	};
-}
-motion.addEventListener("change", updatePlayback);
-updatePlayback();
-
-const select = document.querySelector("#character");
-const roster = customElements.get("nomi-bot").roster;
-for (const { id, name } of roster) select.add(new Option(name, id));
-const special = document.querySelector("#special");
-const signature = document.querySelector("#signature");
-function selectCharacter() {
-	const { name, id, personality, signature: move } = roster[select.selectedIndex];
+const buttons = roster.map(({ id, name }, i) => {
+	const button = document.createElement("button"),
+		canvas = document.createElement("canvas");
+	canvas.width = 32;
+	canvas.height = 36;
+	canvas.setAttribute("aria-hidden", "true");
+	button.append(canvas, name);
+	button.title = "Play with " + name;
+	$("#characters").append(button);
+	if (id === "twig")
+		canvas.getContext("2d").drawImage(bots[0].shadowRoot.querySelector("canvas"), -16, 0);
+	else Bot.preview(canvas, id, 0);
+	button.onclick = () => {
+		choose(i);
+		if ($(".stage").getBoundingClientRect().top < 0) $(".stage").scrollIntoView({ block: "start" });
+	};
+	return button;
+});
+function choose(index) {
+	const { name, id, personality, signature: move } = roster[index];
+	buttons.forEach((button, i) => button.setAttribute("aria-pressed", String(i === index)));
 	for (const el of [bots[0], ...footers]) el.setAttribute("character", id);
-	special.textContent = id === "twig" ? "Scarf" : "Signature";
-	document.querySelector("#chosen").textContent = name;
-	document.querySelector("#personality").textContent = personality;
-	signature.textContent = "▶ " + move;
-	signature.title = "Preview " + name + "’s signature move";
-	mood.textContent = name + " feels " + bots[0].mood.toLowerCase();
-	modes[0].click();
+	$("#chosen").textContent = name;
+	$("#number").textContent = String(index + 1).padStart(2, "0") + " / " + roster.length;
+	$("#personality").textContent = personality;
+	signature.textContent = move;
+	signature.title = "Play " + name + "’s signature move";
+	showMood();
+	play("auto");
+	if (location.protocol !== "file:" && (id !== "twig" || location.search))
+		history.replaceState(null, "", "?character=" + id);
 }
-signature.onclick = () => special.click();
-select.onchange = selectCharacter;
 const initial = new URLSearchParams(location.search).get("character");
-if (roster.some((c) => c.id === initial)) select.value = initial;
-selectCharacter();
+choose(
+	Math.max(
+		0,
+		roster.findIndex((c) => c.id === initial),
+	),
+);
+$("#edit").onclick = () => {
+	$("#styles").hidden = !$("#styles").hidden;
+	$("#edit").setAttribute("aria-expanded", String(!$("#styles").hidden));
+};
+const install = $("#install");
+let timer;
+install.onclick = async () => {
+	const code = install.querySelector("code");
+	try {
+		await navigator.clipboard.writeText("npm install nomibot");
+		install.classList.add("copied");
+		code.textContent = "Copied!";
+		clearTimeout(timer);
+		timer = setTimeout(() => {
+			code.textContent = "npm install nomibot";
+			install.classList.remove("copied");
+		}, 1500);
+	} catch {
+		window.prompt("Copy the install command", code.textContent);
+	}
+};
