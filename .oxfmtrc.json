@@ -5,6 +5,8 @@
 	"tabWidth": 2,
 	"useTabs": true,
 	"ignorePatterns": [
+		".agents/**",
+		"skills-lock.json",
 		"nomibot.js",
 		"package-lock.json",
 		"playground/package-lock.json",

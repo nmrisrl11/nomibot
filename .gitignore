@@ -6,15 +6,18 @@ node_modules/
 .npmrc
 coverage/
 test-results/
+playwright-report/
+.playwright/
 .DS_Store
 Thumbs.db
 .vscode/*
 !.vscode/settings.json
 !.vscode/extensions.json
 
-# Vite and TypeScript
+# Vite, TypeScript & local notes
 playground/dist/
 .vite/
 *.tsbuildinfo
 *.local
-playwright-report/
+*.local.md
+*.local.json
