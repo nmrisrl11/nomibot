@@ -11,3 +11,10 @@ Thumbs.db
 .vscode/*
 !.vscode/settings.json
 !.vscode/extensions.json
+
+# Vite and TypeScript
+playground/dist/
+.vite/
+*.tsbuildinfo
+*.local
+playwright-report/

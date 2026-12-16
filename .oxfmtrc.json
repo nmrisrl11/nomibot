@@ -4,5 +4,17 @@
 	"printWidth": 100,
 	"tabWidth": 2,
 	"useTabs": true,
-	"ignorePatterns": ["nomibot.js", "package-lock.json"]
+	"ignorePatterns": [
+		"nomibot.js",
+		"package-lock.json",
+		"playground/package-lock.json",
+		"playground/dist/**",
+		"coverage/**",
+		"test-results/**"
+	],
+	"sortTailwindcss": {
+		"stylesheet": "./playground/src/index.css",
+		"functions": ["cn", "cva"],
+		"preserveWhitespace": true
+	}
 }
