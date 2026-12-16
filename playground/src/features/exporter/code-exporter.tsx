@@ -1,28 +1,54 @@
 import { useId, useState } from "react";
 import { CodeBlock } from "@/features/exporter/code-block";
 import { InstallCommandBar } from "@/features/exporter/install-command-bar";
-import type { CodeLanguage, FooterSurface } from "@/types/playground";
+import { trackSnippetCopy } from "@/lib/analytics";
+import type { CodeLanguage, FooterSurface, NomiBotCharacter } from "@/types/playground";
 
 export interface CodeExporterProps {
+	characterId: NomiBotCharacter;
 	snippet: string;
 	language: CodeLanguage;
 	surface: FooterSurface;
 	isInvalidUrl: boolean;
+	creditVisible: boolean;
+	hasLink: boolean;
+	seasonal: boolean;
+	hasCustomColors: boolean;
+	fontSize: string;
 	onLanguageChange: (language: CodeLanguage) => void;
 	onSurfaceChange: (surface: FooterSurface) => void;
 }
 
 export function CodeExporter({
+	characterId,
 	snippet,
 	language,
 	surface,
 	isInvalidUrl,
+	creditVisible,
+	hasLink,
+	seasonal,
+	hasCustomColors,
+	fontSize,
 	onLanguageChange,
 	onSurfaceChange,
 }: CodeExporterProps) {
 	const headingId = useId();
 	const [fallbackSnippet, setFallbackSnippet] = useState<string | null>(null);
 	const showManualCopyHint = fallbackSnippet !== null && fallbackSnippet === snippet;
+
+	function handleSnippetCopy() {
+		trackSnippetCopy({
+			characterId,
+			language,
+			surface,
+			creditVisible,
+			hasLink,
+			seasonal,
+			hasCustomColors,
+			fontSize,
+		});
+	}
 
 	const helperText = showManualCopyHint
 		? "Copy the selected code manually."
@@ -53,7 +79,7 @@ export function CodeExporter({
 					</p>
 				</div>
 
-				<InstallCommandBar />
+				<InstallCommandBar characterId={characterId} />
 			</div>
 
 			<div className="min-w-0">
@@ -64,6 +90,7 @@ export function CodeExporter({
 					isInvalidUrl={isInvalidUrl}
 					onLanguageChange={onLanguageChange}
 					onSurfaceChange={onSurfaceChange}
+					onCopy={handleSnippetCopy}
 					onCopyFallback={setFallbackSnippet}
 				/>
 			</div>

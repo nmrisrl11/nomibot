@@ -3,6 +3,7 @@ import { ArrowUpIcon, ArrowUpRightIcon } from "lucide-react";
 import { NomiBotMark } from "@/components/brand/nomibot-mark";
 import { Button } from "@/components/ui/button";
 import { SITE_CONFIG } from "@/config/site";
+import { trackOutboundClick, type OutboundDestination } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 import type { NomiBotCharacter } from "@/types/playground";
 
@@ -30,43 +31,55 @@ const PLAYGROUND_LINKS = [
 	},
 ] as const;
 
-const RESOURCE_LINKS = [
+const RESOURCE_LINKS: readonly {
+	readonly href: string;
+	readonly label: string;
+	readonly title: string;
+	readonly destination: OutboundDestination;
+}[] = [
 	{
 		href: SITE_CONFIG.links.docs,
 		label: "Integration guide",
 		title: "Read the NomiBot npm and HTML integration guide",
+		destination: "docs",
 	},
 	{
 		href: SITE_CONFIG.links.charactersDoc,
 		label: "Character roster",
 		title: "Explore all 17 companion profiles and behaviors",
+		destination: "characters_doc",
 	},
 	{
 		href: SITE_CONFIG.links.changelog,
 		label: "Changelog",
 		title: "View NomiBot release history and changelog",
+		destination: "changelog",
 	},
 	{
 		href: SITE_CONFIG.links.npm,
 		label: "npm",
 		title: "View the nomibot package on npm",
+		destination: "npm",
 	},
 	{
 		href: SITE_CONFIG.links.repository,
 		label: "GitHub",
 		title: "View the NomiBot source code on GitHub",
+		destination: "github",
 	},
 	{
 		href: SITE_CONFIG.links.issues,
 		label: "Issues",
 		title: "Report a bug or request a feature on GitHub",
+		destination: "github",
 	},
 	{
 		href: SITE_CONFIG.links.support,
 		label: "Buy me a coffee",
 		title: "Support NomiBot on Buy Me a Coffee",
+		destination: "support",
 	},
-] as const;
+];
 
 const footerLinkClass =
 	"inline-flex items-center gap-1 rounded-sm text-sm text-muted-foreground transition-colors duration-150 ease-out hover:text-foreground";
@@ -142,6 +155,7 @@ export function SiteFooter({ characterId = "twig", className }: SiteFooterProps)
 											title={link.title}
 											target="_blank"
 											rel="noreferrer noopener"
+											onClick={() => trackOutboundClick(link.destination)}
 											className={footerLinkClass}
 										>
 											{link.label}

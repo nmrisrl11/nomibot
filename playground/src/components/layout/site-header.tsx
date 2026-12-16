@@ -3,6 +3,7 @@ import { NomiBotMark } from "@/components/brand/nomibot-mark";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { SITE_CONFIG } from "@/config/site";
+import { trackOutboundClick } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 
 export interface SiteHeaderProps {
@@ -48,6 +49,7 @@ export function SiteHeader({ isDark, onToggleTheme }: SiteHeaderProps) {
 						title="Read the NomiBot npm and HTML integration guide"
 						target="_blank"
 						rel="noreferrer noopener"
+						onClick={() => trackOutboundClick("docs")}
 						className={navLinkClass}
 					>
 						Docs
@@ -61,6 +63,7 @@ export function SiteHeader({ isDark, onToggleTheme }: SiteHeaderProps) {
 						title="View the NomiBot repository on GitHub"
 						target="_blank"
 						rel="noreferrer noopener"
+						onClick={() => trackOutboundClick("github")}
 						className={cn(navLinkClass, "hidden md:inline-flex")}
 					>
 						GitHub

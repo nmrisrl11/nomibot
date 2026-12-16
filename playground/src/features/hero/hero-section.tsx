@@ -11,6 +11,7 @@ import {
 import { SITE_CONFIG } from "@/config/site";
 import { MeadowStage } from "@/features/hero/meadow-stage";
 import { MoodBadge } from "@/features/hero/mood-badge";
+import { trackSignatureTrigger } from "@/lib/analytics";
 import { animations, roster } from "@/lib/bot";
 import type { AnimationMode, Character, MoodState } from "@/types/playground";
 
@@ -104,7 +105,10 @@ export function HeroSection({
 								id="signature"
 								type="button"
 								variant="secondary"
-								onClick={() => onPlayMode("signature")}
+								onClick={() => {
+									onPlayMode("signature");
+									trackSignatureTrigger(character.id);
+								}}
 								className="w-full justify-start font-medium"
 							>
 								<SparklesIcon

@@ -1,5 +1,7 @@
 import { startTransition, useCallback, useEffect, useState } from "react";
 import { SiteFooter, SiteHeader, SkipLink } from "@/components/layout";
+import { AppErrorBoundary } from "@/components/states/app-error-boundary";
+import { SectionFallback } from "@/components/states/section-fallback";
 import { Separator } from "@/components/ui/separator";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { CodeExporter } from "@/features/exporter";
@@ -10,6 +12,7 @@ import { FooterStudio } from "@/features/studio";
 import { useCharacterRoute } from "@/hooks/use-character-route";
 import { usePlaygroundState } from "@/hooks/use-playground-state";
 import { useTheme } from "@/hooks/use-theme";
+import { defaults } from "@/lib/export";
 import type { Character } from "@/types/playground";
 
 function hasBelowFoldHash(): boolean {
@@ -76,6 +79,12 @@ export function App() {
 		[stepCharacter, playMode],
 	);
 
+	const hasCustomColors =
+		settings.light.color.toLowerCase() !== defaults.light.color.toLowerCase() ||
+		settings.light.backgroundColor.toLowerCase() !== defaults.light.backgroundColor.toLowerCase() ||
+		settings.dark.color.toLowerCase() !== defaults.dark.color.toLowerCase() ||
+		settings.dark.backgroundColor.toLowerCase() !== defaults.dark.backgroundColor.toLowerCase();
+
 	return (
 		<TooltipProvider delayDuration={250}>
 			<div className="flex min-h-dvh flex-col bg-background text-foreground">
@@ -83,68 +92,90 @@ export function App() {
 				<SiteHeader isDark={isDark} onToggleTheme={toggleTheme} />
 
 				<main id="main-content" className="w-full flex-1">
-					<HeroSection
-						character={character}
-						characterIndex={characterIndex}
-						isDark={isDark}
-						mode={mode}
-						paused={paused}
-						seasonal={settings.seasonal}
-						onPlayMode={playMode}
-						onTogglePause={togglePaused}
-						onStepCharacter={handleStepCharacter}
-					/>
+					<AppErrorBoundary resetKey={character.id}>
+						<HeroSection
+							character={character}
+							characterIndex={characterIndex}
+							isDark={isDark}
+							mode={mode}
+							paused={paused}
+							seasonal={settings.seasonal}
+							onPlayMode={playMode}
+							onTogglePause={togglePaused}
+							onStepCharacter={handleStepCharacter}
+						/>
 
-					<CompanionRoster
-						selectedId={character.id}
-						onSelect={handleSelectCharacter}
-						className="pt-2 pb-10 sm:pt-4 sm:pb-12"
-					/>
+						<CompanionRoster
+							selectedId={character.id}
+							onSelect={handleSelectCharacter}
+							className="pt-2 pb-10 sm:pt-4 sm:pb-12"
+						/>
 
-					{mountStage >= 1 && (
 						<div className="mx-auto w-full max-w-5xl space-y-16 px-4 pt-2 pb-12 sm:space-y-20 sm:px-6 sm:pt-4 sm:pb-16">
 							<Separator />
 
-							<FooterStudio
-								character={character}
-								settings={settings}
-								resolvedLight={resolvedLight}
-								resolvedDark={resolvedDark}
-								isInvalidUrl={isInvalidUrl}
-								mode={mode}
-								paused={paused}
-								expanded={expanded}
-								onPatchSettings={patchSettings}
-								onApplyPreset={applyPreset}
-								onResetSettings={resetSettings}
-								onPlayMode={playMode}
-								onToggleExpanded={toggleExpanded}
-							/>
-
-							{mountStage >= 2 && (
-								<>
-									<Separator />
-
-									<CodeExporter
-										snippet={snippet}
-										language={codeLanguage}
-										surface={codeSurface}
-										isInvalidUrl={isInvalidUrl}
-										onLanguageChange={setCodeLanguage}
-										onSurfaceChange={setCodeSurface}
-									/>
-								</>
+							{mountStage >= 1 ? (
+								<FooterStudio
+									character={character}
+									settings={settings}
+									resolvedLight={resolvedLight}
+									resolvedDark={resolvedDark}
+									isInvalidUrl={isInvalidUrl}
+									mode={mode}
+									paused={paused}
+									expanded={expanded}
+									onPatchSettings={patchSettings}
+									onApplyPreset={applyPreset}
+									onResetSettings={resetSettings}
+									onPlayMode={playMode}
+									onToggleExpanded={toggleExpanded}
+								/>
+							) : (
+								<SectionFallback
+									id="footer-studio"
+									label="Loading footer studio"
+									minHeightClassName="min-h-88"
+								/>
 							)}
 
-							{mountStage >= 3 && (
-								<>
-									<Separator />
+							<Separator />
 
-									<PlayGuide />
-								</>
+							{mountStage >= 2 ? (
+								<CodeExporter
+									characterId={character.id}
+									snippet={snippet}
+									language={codeLanguage}
+									surface={codeSurface}
+									isInvalidUrl={isInvalidUrl}
+									creditVisible={resolvedLight.visible}
+									hasLink={Boolean(resolvedLight.link)}
+									seasonal={settings.seasonal}
+									hasCustomColors={hasCustomColors}
+									fontSize={settings.size}
+									onLanguageChange={setCodeLanguage}
+									onSurfaceChange={setCodeSurface}
+								/>
+							) : (
+								<SectionFallback
+									id="install-guide"
+									label="Loading install guide"
+									minHeightClassName="min-h-104"
+								/>
+							)}
+
+							<Separator />
+
+							{mountStage >= 3 ? (
+								<PlayGuide />
+							) : (
+								<SectionFallback
+									id="how-it-works"
+									label="Loading interaction guide"
+									minHeightClassName="min-h-96"
+								/>
 							)}
 						</div>
-					)}
+					</AppErrorBoundary>
 				</main>
 
 				{mountStage >= 3 && <SiteFooter characterId={character.id} />}

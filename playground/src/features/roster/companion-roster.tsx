@@ -1,5 +1,7 @@
+import { useCallback } from "react";
 import { Badge } from "@/components/ui/badge";
 import { CompanionTile } from "@/features/roster/companion-tile";
+import { trackCharacterSelect } from "@/lib/analytics";
 import { roster } from "@/lib/bot";
 import { cn } from "@/lib/utils";
 import type { Character, NomiBotCharacter } from "@/types/playground";
@@ -17,6 +19,14 @@ export function CompanionRoster({
 	onSelect,
 	className,
 }: CompanionRosterProps) {
+	const handleSelect = useCallback(
+		(character: Character) => {
+			trackCharacterSelect(character.id);
+			onSelect(character);
+		},
+		[onSelect],
+	);
+
 	return (
 		<section
 			id="companions"
@@ -55,7 +65,7 @@ export function CompanionRoster({
 						key={character.id}
 						character={character}
 						selected={character.id === selectedId}
-						onSelect={onSelect}
+						onSelect={handleSelect}
 					/>
 				))}
 			</div>

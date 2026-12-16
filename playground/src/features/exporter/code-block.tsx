@@ -26,14 +26,16 @@ const TOKEN_CLASSES: Readonly<Record<Exclude<SyntaxTokenType, "plain">, string>>
 interface CopySnippetButtonProps {
 	snippet: string;
 	disabled: boolean;
+	onCopy?: () => void;
 	onFallback?: () => void;
 }
 
-function CopySnippetButton({ snippet, disabled, onFallback }: CopySnippetButtonProps) {
+function CopySnippetButton({ snippet, disabled, onCopy, onFallback }: CopySnippetButtonProps) {
 	const { copied, copy } = useCopyToClipboard();
 	const ActionIcon = copied ? CheckIcon : CopyIcon;
 
 	async function handleCopy() {
+		onCopy?.();
 		const ok = await copy(snippet, "snippet");
 		if (!ok) {
 			onFallback?.();
@@ -65,6 +67,7 @@ export interface CodeBlockProps {
 	isInvalidUrl: boolean;
 	onLanguageChange: (language: CodeLanguage) => void;
 	onSurfaceChange: (surface: FooterSurface) => void;
+	onCopy?: () => void;
 	onCopyFallback?: (snippet: string) => void;
 }
 
@@ -75,6 +78,7 @@ export function CodeBlock({
 	isInvalidUrl,
 	onLanguageChange,
 	onSurfaceChange,
+	onCopy,
 	onCopyFallback,
 }: CodeBlockProps) {
 	const filename = language === "html" ? "index.html" : "Footer.tsx";
@@ -165,6 +169,7 @@ export function CodeBlock({
 						key={snippet}
 						snippet={snippet}
 						disabled={isInvalidUrl || !snippet}
+						onCopy={onCopy}
 						onFallback={() => onCopyFallback?.(snippet)}
 					/>
 				</div>

@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { CustomizePanel } from "@/features/studio/customize-panel";
 import { FooterPreviewCard } from "@/features/studio/footer-preview-card";
 import { VisitTriggers } from "@/features/studio/visit-triggers";
+import { trackPresetApply } from "@/lib/analytics";
 import { findBot } from "@/lib/bot";
 import type { ResolvedFooter } from "@/lib/export";
 import type {
@@ -59,6 +60,11 @@ export function FooterStudio({
 			}
 		}
 	}, [mode, character]);
+
+	function handleApplyPreset(preset: FooterPreset) {
+		onApplyPreset(preset);
+		trackPresetApply(character.id, preset.id);
+	}
 
 	function handleTriggerVisit(action: VisitAction) {
 		onPlayMode("auto");
@@ -124,7 +130,7 @@ export function FooterStudio({
 				creditVisible={resolvedLight.visible}
 				isInvalidUrl={isInvalidUrl}
 				onPatch={onPatchSettings}
-				onApplyPreset={onApplyPreset}
+				onApplyPreset={handleApplyPreset}
 				onReset={onResetSettings}
 			/>
 		</section>

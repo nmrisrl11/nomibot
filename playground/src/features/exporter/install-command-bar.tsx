@@ -9,8 +9,10 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useCopyToClipboard } from "@/hooks/use-copy-to-clipboard";
+import { trackInstallCopy } from "@/lib/analytics";
 import { INSTALL_COMMAND } from "@/lib/export";
 import { cn } from "@/lib/utils";
+import type { NomiBotCharacter } from "@/types/playground";
 
 const INTEGRATION_HIGHLIGHTS = [
 	{
@@ -36,11 +38,13 @@ const INTEGRATION_HIGHLIGHTS = [
 ] as const;
 
 export interface InstallCommandBarProps {
+	characterId: NomiBotCharacter;
 	command?: string;
 	className?: string;
 }
 
 export function InstallCommandBar({
+	characterId,
 	command = INSTALL_COMMAND,
 	className,
 }: InstallCommandBarProps) {
@@ -76,6 +80,7 @@ export function InstallCommandBar({
 						className="w-21 shrink-0 justify-center bg-card"
 						onClick={() => {
 							void copy(command, "install-command");
+							trackInstallCopy(characterId);
 						}}
 					>
 						<ActionIcon data-icon="inline-start" aria-hidden="true" />
