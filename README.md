@@ -8,7 +8,7 @@
 
 ![Twig waving, drinking coffee, sending a heart, debugging and dancing](https://raw.githubusercontent.com/nmrisrl11/nomibot/main/docs/twig.gif)
 
-[GitHub releases](https://github.com/nmrisrl11/nomibot/releases) · [On npm](https://www.npmjs.com/package/nomibot) · [Integration guide](https://github.com/nmrisrl11/nomibot/blob/main/docs/npm.md) · [Report an issue](https://github.com/nmrisrl11/nomibot/issues)
+**[Try all 17 characters in the live playground](https://nmrisrl11.github.io/nomibot/)** · [GitHub releases](https://github.com/nmrisrl11/nomibot/releases) · [On npm](https://www.npmjs.com/package/nomibot) · [Integration guide](https://github.com/nmrisrl11/nomibot/blob/main/docs/npm.md) · [Report an issue](https://github.com/nmrisrl11/nomibot/issues)
 
 ## Add Twig to your footer
 
@@ -33,6 +33,8 @@ export default function Footer() {
 React 18+ with TypeScript declarations included. Add `seasonal` to give Twig holly in December or a pumpkin in October.
 
 ## Meet the cast
+
+[Play with Orbit](https://nmrisrl11.github.io/nomibot/?character=orbit), try a signature move or drag a companion onto your credit. Focus a robot and press **P** to pet it.
 
 Try `<NomiBot character="echo" />` or `<nomi-footer character="orbit"></nomi-footer>`. Each character has its own expressions, signature move and trust memory. [Compare personalities and favorite actions](https://github.com/nmrisrl11/nomibot/blob/main/docs/characters.md).
 
@@ -110,7 +112,7 @@ With Node 24, clone the repository, run `npm ci` and `npm run build`, then open 
 
 For the browser suite, run `npx playwright install chromium`, then `npm test`. Set `NOMIBOT_BROWSER=chrome` to use an installed Chrome.
 
-Edit the modules in `src/` and rebuild after changes. OXC powers `npm run lint` and `npm run format`. Install the recommended VS Code extension for format on save. CI runs quality and browser checks in parallel.
+Edit the modules in `src/` and rebuild after changes. OXC powers `npm run lint` and `npm run format`. Install the recommended VS Code extension for format on save. CI runs quality and browser checks in parallel. After both pass on `main`, GitHub Pages deploys the playground and the built browser script.
 
 Run `npm run check:pack` to verify the 25 kB compressed budget. The package ships one minified browser script, a React wrapper, types, README and manifest. No required runtime dependencies.
 
