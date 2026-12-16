@@ -17,7 +17,7 @@ nomibot/ (Repository Root — Published npm Package)
 └── playground/             # Private React 19 + Vite 8 + TS 7 + Tailwind v4 App (Vercel)
     ├── .env.example        # Optional PostHog env var documentation (VITE_POSTHOG_KEY, VITE_POSTHOG_HOST)
     ├── index.html          # Main MPA entry (theme init, font preloads, #startup-screen, .startup-intro)
-    ├── 404.html            # Static MPA HTTP 404 page (Warm Retro-Terminal Meadow, noindex)
+    ├── 404.html            # Interactive MPA HTTP 404 meadow page (src/not-found.ts, live wandering <nomi-bot>, noindex)
     ├── package.json        # Private manifest & lockfile — NEVER leaks into root npm package
     ├── public/             # Static SEO/PWA/icon assets (bot.svg, favicon.ico, icons/*, apple-touch-icon.png, og-image.jpg, manifest.webmanifest, robots.txt, sitemap.xml, llms.txt)
     ├── docs/               # Playground design & engineering documentation
@@ -55,6 +55,7 @@ nomibot/ (Repository Root — Published npm Package)
 ```text
 playground/src/
 ├── main.tsx                        # React root mount (index.css, loadBot(), <StrictMode><App /><VercelAnalytics /></StrictMode>)
+├── not-found.ts                    # Interactive 404 meadow runtime (live wandering <nomi-bot>, createMeadowAnimator, companion swap, signature & theme toggle)
 ├── App.tsx                         # Top-level page shell, <AppErrorBoundary>, <SectionFallback>, <TooltipProvider>, progressive mounting & section composition
 ├── index.css                       # Ordered @import entrypoint ONLY
 ├── config/
@@ -66,7 +67,7 @@ playground/src/
 │   ├── scrollbars.css              # Standards-first thin scrollbars (Firefox) + arrow-free @supports selector(::-webkit-scrollbar) (Chromium/WebKit)
 │   ├── stage.css                   # GPU-promoted .site-header, pixelated canvas, .site-footer-bot ::part() styles, restrained bezel, syntax tokens, opacity-only @starting-style disclosures
 │   ├── startup.css                 # Zero-RTT #startup-screen loading overlay (500ms delay) & crawler-friendly .startup-intro styles
-│   └── not-found.css               # Standalone styles for static MPA playground/404.html
+│   └── not-found.css               # Standalone styles for interactive MPA meadow playground/404.html
 ├── types/
 │   └── playground.ts               # Character, ThemeMode, CodeLanguage, CustomizationState, FooterPreset, MoodState, VisitAction
 ├── lib/
