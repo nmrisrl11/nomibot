@@ -34,7 +34,7 @@ React 18+ with TypeScript declarations included. Add `seasonal` to give Twig hol
 
 ## Meet the cast
 
-[Play with Orbit](https://nmrisrl11.github.io/nomibot/?character=orbit), try a signature move or drag a companion onto your credit. Focus a robot and press **P** to pet it.
+[Play with Orbit](https://nmrisrl11.github.io/nomibot/?character=orbit), try a signature move or drag a companion onto your credit. Choose **Customize** to edit the credit, link and styles. Under **Use this footer**, select React or HTML and a light or dark theme, then choose **Copy code**. Focus a robot and press **P** to pet it.
 
 Try `<NomiBot character="echo" />` or `<nomi-footer character="orbit"></nomi-footer>`. Each character has its own expressions, signature move and trust memory. [Compare personalities and favorite actions](https://github.com/nmrisrl11/nomibot/blob/main/docs/characters.md).
 

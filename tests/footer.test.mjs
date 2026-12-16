@@ -317,3 +317,69 @@ test("playground loads deep links and previews every character", async (t) => {
 	}
 	assert.deepEqual(errors, []);
 });
+test("footer export preserves custom text, links, styles and visibility", async (t) => {
+	const browser = await chromium.launch({ channel: process.env.NOMIBOT_BROWSER || undefined });
+	t.after(() => browser.close());
+	const page = await browser.newPage({ viewport: { width: 320, height: 760 } });
+	await page.addInitScript(() =>
+		Object.defineProperty(navigator, "clipboard", {
+			value: {
+				writeText: async (text) => {
+					window.copied = text;
+				},
+			},
+		}),
+	);
+	await page.goto(new URL("../playground/index.html", import.meta.url).href);
+	await page.getByRole("button", { name: "Orbit", exact: true }).click();
+	await page.click("#edit");
+	const label = 'Made by "Nomer" & {Co} </a><img src=x>';
+	await page.fill("#label", label);
+	await page.check("#linked");
+	await page.fill("#url", "javascript:void(0)");
+	assert.ok(await page.isDisabled("#copy-code"));
+	await page.fill("#url", "https://example.org/?a=1&b=2");
+	await page.check("#seasonal");
+	await page.selectOption("#size", "20");
+	await page.selectOption("#palette", "Dark");
+	const copy = async () => {
+		await page.click("#copy-code");
+		const code = await page.evaluate(() => window.copied);
+		assert.equal(code, await page.textContent("#snippet"));
+		return code;
+	};
+	const jsx = await copy();
+	assert.match(jsx, /character="orbit"/);
+	assert.ok(jsx.includes("#202034") && jsx.includes("seasonal") && jsx.includes("20px"));
+	buildSync({ stdin: { contents: jsx, loader: "jsx" }, write: false });
+	await page.selectOption("#language", "html");
+	const html = await copy();
+	const preview = await browser.newPage();
+	await preview.route("https://cdn.jsdelivr.net/**", (route) =>
+		route.fulfill({ body: source, contentType: "application/javascript" }),
+	);
+	await preview.setContent(html);
+	assert.equal(await preview.locator("nomi-footer a").textContent(), label);
+	assert.equal(await preview.locator("a").getAttribute("href"), "https://example.org/?a=1&b=2");
+	assert.equal(await preview.locator("nomi-footer[character=orbit][seasonal] nomi-bot").count(), 1);
+	assert.equal(await preview.locator("img").count(), 0);
+	await page.uncheck("#show");
+	const solo = await copy();
+	assert.match(solo, /hide-credit/);
+	assert.ok(!solo.includes("Nomer"));
+	await page.selectOption("#language", "react");
+	assert.match(await copy(), /showCredit=\{false\}/);
+	await page.click("button[type=reset]");
+	await page.waitForFunction(
+		() => !document.querySelector("#snippet").textContent.includes("showCredit"),
+	);
+	assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+	await page.evaluate(() => {
+		navigator.clipboard.writeText = () => Promise.reject();
+	});
+	await page.click("#copy-code");
+	assert.equal(
+		await page.evaluate(() => window.getSelection().toString()),
+		await page.textContent("#snippet"),
+	);
+});

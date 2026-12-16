@@ -106,6 +106,13 @@
 							<label><input type="checkbox" id="seasonal" /> Seasonal</label>
 							<button type="reset">Reset styles</button>
 						</div>
+						<label id="destination" hidden
+							>Link URL<input
+								type="url"
+								id="url"
+								required
+								value="https://github.com/nmrisrl11/nomibot"
+						/></label>
 					</form>
 					<section class="theme">
 						<h2>Light</h2>
@@ -125,6 +132,30 @@
 					<button data-visit="cross">Walk across</button><button data-visit="sit">Sit</button>
 					<button data-visit="peek">Peek</button><button data-visit="lean">Lean &amp; nap</button>
 				</div>
+			</section>
+			<section class="foot export" aria-label="Footer code">
+				<div class="heading">
+					<h2>Use this footer</h2>
+					<button type="button" id="copy-code" aria-live="polite">Copy code</button>
+				</div>
+				<div class="codebox">
+					<div class="switches">
+						<label
+							>Code<select id="language">
+								<option value="react">React</option>
+								<option value="html">HTML</option>
+							</select></label
+						>
+						<label
+							>Theme<select id="palette">
+								<option>Light</option>
+								<option>Dark</option>
+							</select></label
+						>
+					</div>
+					<pre><code id="snippet" tabindex="0" aria-label="Generated footer code"></code></pre>
+				</div>
+				<p id="code-help" role="status"></p>
 			</section>
 		</main>
 		<footer>
