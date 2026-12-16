@@ -371,7 +371,7 @@ test("theme, keyboard, reduced motion, and SEO discovery assets work across navi
 	}
 });
 
-test("404 page renders branded noindex fallback, respects dark theme, and avoids overflow", async (t) => {
+test("404 page renders interactive meadow companion, respects theme, and avoids overflow", async (t) => {
 	const browser = await chromium.launch({ channel: process.env.NOMIBOT_BROWSER || undefined });
 	t.after(() => browser.close());
 	const page = await browser.newPage({
@@ -401,12 +401,42 @@ test("404 page renders branded noindex fallback, respects dark theme, and avoids
 	assert.match((await status.textContent()) ?? "", /404/);
 	assert.equal(await page.locator("h1").isVisible(), true);
 
-	// All links on 404 carry descriptive titles and include a home link.
+	// Live <nomi-bot> and meadow canvas are mounted and interactive.
+	const bot = page.locator("#nf-bot");
+	assert.equal(await bot.count(), 1);
+	assert.equal(await bot.getAttribute("character"), "twig");
+	const botButton = page.locator("#nf-bot button");
+	assert.equal(await botButton.isVisible(), true);
+	const meadowSize = await page.evaluate(() => {
+		const c = document.getElementById("nf-meadow");
+		return c ? { w: c.width, h: c.height } : null;
+	});
+	assert.ok(meadowSize && meadowSize.w > 0 && meadowSize.h > 0);
+
+	// Swapping companions cycles through the 17-bot roster and updates headline + signature button.
+	await page.click("#nf-swap");
+	assert.equal(await bot.getAttribute("character"), "pixel");
+	assert.equal(await page.locator("#nf-bot-name").textContent(), "Pixel");
+	assert.equal(await page.locator("#nf-counter").textContent(), "02 / 17");
+	assert.equal(await page.locator("#nf-signature-label").textContent(), "Heart burst");
+
+	// Signature move activates signature mode and Explore 404 resumes auto mode.
+	await page.click("#nf-signature");
+	assert.equal(await bot.getAttribute("mode"), "signature");
+	await page.click("#nf-visit");
+	assert.equal(await bot.getAttribute("mode"), "auto");
+
+	// Keyboard petting works directly on the live companion.
+	await botButton.press("p");
+	assert.equal(await bot.getAttribute("character"), "pixel");
+
+	// All links on 404 carry descriptive titles and include playground + companions CTAs.
 	assert.equal(
 		await page.evaluate(() => document.querySelectorAll("a:not([title]), a[title='']").length),
 		0,
 	);
-	assert.ok((await page.locator('a[href="/"]').count()) >= 1);
+	assert.ok((await page.locator('a[href="/"]').count()) >= 2);
+	assert.ok((await page.locator('a[href="/#companions"]').count()) >= 1);
 
 	for (const width of [320, 1280]) {
 		await page.setViewportSize({ width, height: 800 });
@@ -416,10 +446,9 @@ test("404 page renders branded noindex fallback, respects dark theme, and avoids
 		);
 	}
 
-	// Respects nomibot.theme = "dark" from localStorage without light FOUC.
-	await page.evaluate(() => {
-		localStorage.setItem("nomibot.theme", "dark");
-	});
+	// Theme toggle persists nomibot.theme = "dark" and survives reload without light FOUC.
+	await page.click("#nf-theme-toggle");
+	await page.waitForSelector("html.dark");
 	await page.reload();
 	await page.waitForSelector("html.dark");
 	const darkState = await page.evaluate(() => ({

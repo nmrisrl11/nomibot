@@ -66,16 +66,21 @@
 		<link rel="stylesheet" href="/src/styles/not-found.css" />
 	</head>
 	<body>
-		<main class="not-found">
-			<div class="not-found-card">
-				<div class="not-found-stage" aria-hidden="true">
+		<a class="nf-skip-link" href="#main-content" title="Skip to main content">
+			Skip to main content
+		</a>
+
+		<header class="nf-header">
+			<div class="nf-container nf-header-inner">
+				<a class="nf-brand" href="/" title="Return to the NomiBot Playground home page">
 					<svg
-						class="not-found-mark"
+						class="nf-brand-mark"
 						xmlns="http://www.w3.org/2000/svg"
 						viewBox="0 0 24 24"
-						width="72"
-						height="72"
+						width="28"
+						height="28"
 						shape-rendering="crispEdges"
+						aria-hidden="true"
 						focusable="false"
 					>
 						<rect x="11" y="4" width="2" height="2" fill="#202034" />
@@ -98,37 +103,280 @@
 						<rect x="18" y="21" width="3" height="1" fill="#cc4230" />
 						<rect x="8" y="21" width="8" height="1" fill="#202034" />
 					</svg>
-				</div>
+					<span class="nf-brand-name">NomiBot</span>
+				</a>
 
-				<div class="not-found-copy">
-					<p class="not-found-status">
-						<span class="not-found-dot" aria-hidden="true"></span>
-						<span>404 · OFF THE MEADOW</span>
-					</p>
-					<h1 class="not-found-heading">Twig wandered off the meadow</h1>
-					<p class="not-found-description">
-						This address doesn’t lead to a page in NomiBot Playground. Head back home to meet Twig
-						and all 16 pixel-art footer companions.
-					</p>
-				</div>
+				<button
+					id="nf-theme-toggle"
+					type="button"
+					class="nf-icon-btn"
+					aria-label="Dark mode"
+					title="Switch color theme"
+				>
+					<svg
+						class="nf-icon nf-icon-moon"
+						xmlns="http://www.w3.org/2000/svg"
+						viewBox="0 0 24 24"
+						width="16"
+						height="16"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="2"
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						aria-hidden="true"
+						focusable="false"
+					>
+						<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+					</svg>
+					<svg
+						class="nf-icon nf-icon-sun"
+						xmlns="http://www.w3.org/2000/svg"
+						viewBox="0 0 24 24"
+						width="16"
+						height="16"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="2"
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						aria-hidden="true"
+						focusable="false"
+					>
+						<circle cx="12" cy="12" r="4" />
+						<path d="M12 2v2" />
+						<path d="M12 20v2" />
+						<path d="m4.93 4.93 1.41 1.41" />
+						<path d="m17.66 17.66 1.41 1.41" />
+						<path d="M2 12h2" />
+						<path d="M20 12h2" />
+						<path d="m6.34 17.66-1.41 1.41" />
+						<path d="m19.07 4.93-1.41 1.41" />
+					</svg>
+				</button>
+			</div>
+		</header>
 
-				<div class="not-found-actions">
-					<a
-						class="not-found-action not-found-action-primary"
-						href="/"
-						title="Return to the NomiBot Playground home page"
-					>
-						Back to the meadow
-					</a>
-					<a
-						class="not-found-action not-found-action-secondary"
-						href="/?character=twig"
-						title="Open NomiBot Playground with Twig selected"
-					>
-						Say hi to Twig
-					</a>
-				</div>
+		<main id="main-content" class="nf-main">
+			<div class="nf-container nf-layout">
+				<section class="nf-stage-section" aria-label="Interactive pixel meadow">
+					<div class="nf-stage-bezel">
+						<div class="nf-stage-viewport">
+							<canvas id="nf-meadow" class="nf-meadow-canvas" aria-hidden="true"></canvas>
+
+							<button
+								id="nf-signpost"
+								type="button"
+								class="nf-signpost"
+								aria-label="404 meadow signpost. Click to call the companion over."
+							>
+								404
+							</button>
+
+							<nomi-bot
+								id="nf-bot"
+								class="nf-bot"
+								character="twig"
+								credit="nf-signpost"
+								mode="auto"
+							></nomi-bot>
+
+							<div class="nf-fallback" data-nf-fallback aria-hidden="true">
+								<svg
+									xmlns="http://www.w3.org/2000/svg"
+									viewBox="0 0 24 24"
+									width="76"
+									height="76"
+									shape-rendering="crispEdges"
+									focusable="false"
+								>
+									<rect x="11" y="4" width="2" height="2" fill="#202034" />
+									<rect x="7" y="2" width="4" height="2" fill="#ff7335" />
+									<rect x="13" y="1" width="4" height="2" fill="#ff7335" />
+									<rect x="14" y="2" width="2" height="1" fill="#ffcb63" />
+									<path fill="#202034" d="M5 6h14v1h1v1h1v9h-1v1h-1v1H5v-1H4v-1H3V8h1V7h1z" />
+									<rect x="5" y="7" width="14" height="11" fill="#fff3d9" />
+									<rect x="6" y="7" width="12" height="1" fill="#fffef2" />
+									<rect x="5" y="17" width="14" height="1" fill="#e5d4b7" />
+									<rect x="6" y="9" width="12" height="7" fill="#202034" />
+									<rect x="8" y="10" width="1" height="1" fill="#68f6e2" />
+									<rect x="9" y="11" width="1" height="1" fill="#68f6e2" />
+									<rect x="10" y="12" width="1" height="1" fill="#68f6e2" />
+									<rect x="9" y="13" width="1" height="1" fill="#68f6e2" />
+									<rect x="8" y="14" width="1" height="1" fill="#68f6e2" />
+									<rect x="12" y="14" width="4" height="1" fill="#68f6e2" />
+									<rect x="6" y="19" width="12" height="2" fill="#ff7335" />
+									<rect x="15" y="20" width="5" height="2" fill="#ff7335" />
+									<rect x="18" y="21" width="3" height="1" fill="#cc4230" />
+									<rect x="8" y="21" width="8" height="1" fill="#202034" />
+								</svg>
+							</div>
+
+							<div class="nf-hud-pill nf-hud-left" aria-live="polite">
+								<span id="nf-counter" class="nf-counter">01 / 17</span>
+								<span class="nf-hud-sep" aria-hidden="true"></span>
+								<span id="nf-hud-name" class="nf-hud-name">Twig</span>
+								<span id="nf-hud-mood" class="nf-hud-mood">Curious</span>
+							</div>
+
+							<div class="nf-hud-pill nf-hud-right">
+								<button
+									id="nf-pause"
+									type="button"
+									class="nf-hud-btn"
+									aria-label="Pause animation"
+									title="Pause animation"
+								>
+									<svg
+										class="nf-icon nf-icon-pause"
+										xmlns="http://www.w3.org/2000/svg"
+										viewBox="0 0 24 24"
+										width="15"
+										height="15"
+										fill="none"
+										stroke="currentColor"
+										stroke-width="2"
+										stroke-linecap="round"
+										stroke-linejoin="round"
+										aria-hidden="true"
+										focusable="false"
+									>
+										<rect x="14" y="4" width="4" height="16" rx="1" />
+										<rect x="6" y="4" width="4" height="16" rx="1" />
+									</svg>
+									<svg
+										class="nf-icon nf-icon-play"
+										xmlns="http://www.w3.org/2000/svg"
+										viewBox="0 0 24 24"
+										width="15"
+										height="15"
+										fill="none"
+										stroke="currentColor"
+										stroke-width="2"
+										stroke-linecap="round"
+										stroke-linejoin="round"
+										aria-hidden="true"
+										focusable="false"
+									>
+										<polygon points="6 3 20 12 6 21 6 3" />
+									</svg>
+								</button>
+							</div>
+						</div>
+					</div>
+
+					<div class="nf-controls-bar">
+						<div class="nf-controls-group">
+							<button id="nf-swap" type="button" class="nf-control-btn">
+								<svg
+									class="nf-icon"
+									xmlns="http://www.w3.org/2000/svg"
+									viewBox="0 0 24 24"
+									width="15"
+									height="15"
+									fill="none"
+									stroke="currentColor"
+									stroke-width="2"
+									stroke-linecap="round"
+									stroke-linejoin="round"
+									aria-hidden="true"
+									focusable="false"
+								>
+									<path d="m17 2 4 4-4 4" />
+									<path d="M3 11v-1a4 4 0 0 1 4-4h14" />
+									<path d="m7 22-4-4 4-4" />
+									<path d="M21 13v1a4 4 0 0 1-4 4H3" />
+								</svg>
+								<span>Swap companion</span>
+							</button>
+
+							<button id="nf-signature" type="button" class="nf-control-btn">
+								<svg
+									class="nf-icon"
+									xmlns="http://www.w3.org/2000/svg"
+									viewBox="0 0 24 24"
+									width="15"
+									height="15"
+									fill="none"
+									stroke="currentColor"
+									stroke-width="2"
+									stroke-linecap="round"
+									stroke-linejoin="round"
+									aria-hidden="true"
+									focusable="false"
+								>
+									<path
+										d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"
+									/>
+								</svg>
+								<span id="nf-signature-label">Scarf flutter</span>
+							</button>
+
+							<button id="nf-visit" type="button" class="nf-control-btn">
+								<svg
+									class="nf-icon"
+									xmlns="http://www.w3.org/2000/svg"
+									viewBox="0 0 24 24"
+									width="15"
+									height="15"
+									fill="none"
+									stroke="currentColor"
+									stroke-width="2"
+									stroke-linecap="round"
+									stroke-linejoin="round"
+									aria-hidden="true"
+									focusable="false"
+								>
+									<circle cx="12" cy="12" r="10" />
+									<polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
+								</svg>
+								<span>Explore 404</span>
+							</button>
+						</div>
+
+						<p class="nf-hint">Rub to pet (<kbd>P</kbd>), drag across the grass, or tap 404.</p>
+					</div>
+				</section>
+
+				<section class="nf-editorial" aria-labelledby="nf-heading">
+					<div class="nf-editorial-copy">
+						<p class="not-found-status">
+							<span class="nf-status-dot" aria-hidden="true"></span>
+							<span class="nf-status-code">404</span>
+							<span class="nf-status-divider" aria-hidden="true">/</span>
+							<span id="nf-path" class="nf-status-path">off the footer</span>
+						</p>
+
+						<h1 id="nf-heading" class="nf-heading">
+							<span id="nf-bot-name">Twig</span> wandered off the path.
+						</h1>
+
+						<p class="nf-description">
+							No page lives at this address—only a quiet patch of meadow. Rub their head, toss them
+							across the grass, or head back to the playground.
+						</p>
+					</div>
+
+					<div class="nf-actions">
+						<a
+							class="nf-cta nf-cta-primary"
+							href="/"
+							title="Return to the NomiBot Playground home page"
+						>
+							Back to playground
+						</a>
+						<a
+							class="nf-cta nf-cta-secondary"
+							href="/#companions"
+							title="Browse all 17 NomiBot pixel-art companions"
+						>
+							Browse all 17 companions
+						</a>
+					</div>
+				</section>
 			</div>
 		</main>
+
+		<script type="module" src="/src/not-found.ts"></script>
 	</body>
 </html>
