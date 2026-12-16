@@ -37,17 +37,22 @@
 		"./nomibot.js": "./nomibot.js"
 	},
 	"scripts": {
+		"prepare": "node -e \"const e=process.env;if(!e.CI&&e.LEFTHOOK!=='0'&&!/pack|publish/.test(e.npm_command)&&require('node:fs').existsSync('.git'))require('node:child_process').execFileSync(process.execPath,[require.resolve('lefthook'),'install'],{stdio:['ignore',2,2]})\"",
 		"build": "esbuild src/element.js --bundle --minify --target=es2022 --outfile=nomibot.js",
 		"prepack": "npm run build",
 		"pretest": "npm run build",
 		"test": "node --test tests/footer.test.mjs",
+		"typecheck": "npm exec --prefix playground -- tsc -p playground/tsconfig.json --noEmit",
 		"lint": "oxlint --deny-warnings .",
+		"lint:tailwind": "npm run lint:tailwind --prefix playground",
+		"lint:all": "npm run lint && npm run lint:tailwind",
 		"format": "oxfmt --write .",
 		"format:check": "oxfmt --check .",
 		"check:pack": "node tests/package.mjs"
 	},
 	"devDependencies": {
 		"esbuild": "0.28.2",
+		"lefthook": "2.3.3",
 		"oxfmt": "0.83.0",
 		"oxlint": "1.98.0",
 		"playwright": "1.66.0"

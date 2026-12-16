@@ -1,67 +1,251 @@
-name: CI
+name: NomiBot · CI & Pages Deployment
+run-name: >-
+  ${{ github.event_name == 'pull_request' && format('Check PR #{0} · {1}', github.event.pull_request.number, github.event.pull_request.title)
+  || github.event_name == 'push' && format('Verify and deploy main · {0}', github.actor)
+  || format('Manual checks · {0}', github.ref_name) }}
+
 on:
   push:
     branches: [main]
   pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
-  quality:
+  # Report each static quality and package gate independently so one failure never hides another.
+  checks:
+    name: ${{ matrix.name }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - id: lint
+            name: Lint & Hooks
+            deps: both
+          - id: format
+            name: Format Check
+            deps: root
+          - id: typecheck
+            name: Typecheck Playground
+            deps: playground
+          - id: pack
+            name: Package Budget
+            deps: root
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js (root)
+        if: matrix.deps == 'root'
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Setup Node.js (playground)
+        if: matrix.deps == 'playground'
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: playground/package-lock.json
+
+      - name: Setup Node.js (root & playground)
+        if: matrix.deps == 'both'
+        uses: actions/setup-node@v6
         with:
           node-version: 24
           cache: npm
           cache-dependency-path: |
             package-lock.json
             playground/package-lock.json
-      - run: npm ci --no-audit --no-fund
-      - run: npm ci --prefix playground --no-audit --no-fund
-      - run: npm run lint
-      - run: npm run format:check
-      - run: npm run check:pack
-      - run: npm run lint:tailwind --prefix playground
 
-  browser:
+      - name: Install root dependencies
+        if: matrix.deps == 'root' || matrix.deps == 'both'
+        run: npm ci --no-audit --no-fund
+
+      - name: Install playground dependencies
+        if: matrix.deps == 'playground' || matrix.deps == 'both'
+        run: npm ci --prefix playground --no-audit --no-fund
+
+      - name: Validate Git hooks
+        if: matrix.id == 'lint'
+        run: npx --no-install lefthook validate
+
+      - name: Run Oxlint and Tailwind Lint
+        if: matrix.id == 'lint'
+        run: npm run lint:all
+
+      - name: Check formatting (Oxfmt)
+        if: matrix.id == 'format'
+        run: npm run format:check
+
+      - name: Cache incremental type checks
+        if: matrix.id == 'typecheck'
+        uses: actions/cache@v5
+        with:
+          path: playground/node_modules/.cache/typescript
+          key: ${{ runner.os }}-ts-${{ hashFiles('playground/package-lock.json', 'playground/tsconfig.json') }}-${{ github.sha }}
+          restore-keys: |
+            ${{ runner.os }}-ts-${{ hashFiles('playground/package-lock.json', 'playground/tsconfig.json') }}-
+
+      - name: Typecheck playground
+        if: matrix.id == 'typecheck'
+        run: >-
+          npm exec --prefix playground -- tsc -p playground/tsconfig.json --noEmit
+          --incremental --tsBuildInfoFile playground/node_modules/.cache/typescript/tsconfig.tsbuildinfo
+
+      - name: Check npm package files and 25 kB budget
+        if: matrix.id == 'pack'
+        run: npm run check:pack
+
+  # Test the published library bundle in isolation with version-keyed Playwright caching.
+  test-library:
+    name: Library Tests
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - run: npm ci --no-audit --no-fund
+
+      - name: Identify Playwright version
+        id: playwright
+        run: |
+          version=$(node -p "require('./node_modules/playwright/package.json').version")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Chromium headless shell
+        uses: actions/cache@v5
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-${{ runner.arch }}-chromium-shell-${{ steps.playwright.outputs.version }}
+
+      - name: Ensure Chromium and system libraries are installed
+        run: npx --no-install playwright install --with-deps --only-shell chromium
+
+      - name: Run library browser suite
+        run: npm test
+
+  # Build the playground once and share the exact output with E2E tests and GitHub Pages.
+  build-playground:
+    name: Build Playground
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: playground/package-lock.json
+
+      - run: npm ci --prefix playground --no-audit --no-fund
+
+      - name: Cache Vite build cache
+        uses: actions/cache@v5
+        with:
+          path: playground/node_modules/.vite
+          key: ${{ runner.os }}-vite-${{ hashFiles('playground/package-lock.json', 'playground/vite.config.ts') }}
+          restore-keys: |
+            ${{ runner.os }}-vite-
+
+      - name: Build playground bundle
+        run: npm run build --prefix playground
+
+      - name: Verify production output
+        run: test -s playground/dist/index.html
+
+      - name: Upload built playground for E2E
+        uses: actions/upload-artifact@v6
+        with:
+          name: playground-dist
+          path: playground/dist
+          if-no-files-found: error
+          retention-days: 1
+
+      - name: Upload GitHub Pages artifact
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: playground/dist
+
+  # Run playground E2E tests against the prebuilt production bundle without rebuilding.
+  test-playground:
+    name: Playground E2E Tests
+    needs: [build-playground]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v6
         with:
           node-version: 24
           cache: npm
           cache-dependency-path: |
             package-lock.json
             playground/package-lock.json
+
       - run: npm ci --no-audit --no-fund
       - run: npm ci --prefix playground --no-audit --no-fund
-      - uses: actions/cache@v4
+
+      - name: Download built playground
+        uses: actions/download-artifact@v8
         with:
-          path: ~/.cache/ms-playwright
-          key: chromium-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('package-lock.json') }}
-      - run: npx playwright install --with-deps --only-shell chromium
-      - run: npm test
-      - run: npm run build --prefix playground
-      - run: npm test --prefix playground
-      - uses: actions/upload-pages-artifact@v3
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-        with:
+          name: playground-dist
           path: playground/dist
 
+      - name: Build root bundle for CDN route mock
+        run: npm run build
+
+      - name: Identify Playwright version
+        id: playwright
+        run: |
+          version=$(node -p "require('./node_modules/playwright/package.json').version")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Chromium headless shell
+        uses: actions/cache@v5
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-${{ runner.arch }}-chromium-shell-${{ steps.playwright.outputs.version }}
+
+      - name: Ensure Chromium and system libraries are installed
+        run: npx --no-install playwright install --with-deps --only-shell chromium
+
+      - name: Run playground E2E suite
+        run: npm test --prefix playground
+
+  # Deploy only after every quality gate, build, library test, and playground E2E suite passes.
   pages:
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    needs: [quality, browser]
+    name: Deploy to GitHub Pages
+    if: success() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: [checks, test-library, build-playground, test-playground]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

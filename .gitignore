@@ -21,3 +21,6 @@ playground/dist/
 *.local
 *.local.md
 *.local.json
+
+temp/
+dist/
