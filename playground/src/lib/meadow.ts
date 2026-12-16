@@ -328,9 +328,9 @@ function renderMeadowFrame(
 	}
 }
 
-function computeCanvasWidth(meadow: HTMLCanvasElement): number {
-	if (!meadow.clientHeight) return 0;
-	return Math.round((MEADOW_HEIGHT * meadow.clientWidth) / meadow.clientHeight);
+function computeCanvasWidth(cssWidth: number, cssHeight: number): number {
+	if (!cssWidth || !cssHeight) return 0;
+	return Math.round((MEADOW_HEIGHT * cssWidth) / cssHeight);
 }
 
 export interface MeadowAnimatorOptions {
@@ -364,13 +364,21 @@ export function createMeadowAnimator(
 	let visible = true;
 	let running = false;
 	let rafId = 0;
+	let fallbackRafId = 0;
 	let lastFrameTime = 0;
 	let elapsedSeconds = 0;
+	let observedWidth = 0;
+	let observedHeight = 0;
 	let currentLayer: StaticLayerCache | null = null;
 
-	function syncSize(): StaticLayerCache | null {
+	function syncSize(cssWidth?: number, cssHeight?: number): StaticLayerCache | null {
 		if (!ctx) return null;
-		const width = computeCanvasWidth(meadow);
+		const nextCssWidth = cssWidth ?? observedWidth;
+		const nextCssHeight = cssHeight ?? observedHeight;
+		const width =
+			nextCssWidth && nextCssHeight
+				? computeCanvasWidth(nextCssWidth, nextCssHeight)
+				: computeCanvasWidth(meadow.clientWidth, meadow.clientHeight);
 		if (!width) return null;
 
 		if (meadow.width !== width || meadow.height !== MEADOW_HEIGHT) {
@@ -382,20 +390,24 @@ export function createMeadowAnimator(
 	}
 
 	function drawNow(seconds: number) {
-		if (!ctx) return;
-		const layer = currentLayer ?? syncSize();
-		if (!layer) return;
-		renderMeadowFrame(ctx, layer, seconds);
+		if (!ctx || !currentLayer) return;
+		renderMeadowFrame(ctx, currentLayer, seconds);
 	}
 
 	function shouldAnimate() {
-		return running && !reducedMotion && !paused && visible && !document.hidden;
+		return (
+			running && !reducedMotion && !paused && visible && !document.hidden && currentLayer !== null
+		);
 	}
 
 	function cancelLoop() {
 		if (rafId) {
 			window.cancelAnimationFrame(rafId);
 			rafId = 0;
+		}
+		if (fallbackRafId) {
+			window.cancelAnimationFrame(fallbackRafId);
+			fallbackRafId = 0;
 		}
 	}
 
@@ -429,9 +441,18 @@ export function createMeadowAnimator(
 
 	const resizeObserver =
 		typeof ResizeObserver !== "undefined"
-			? new ResizeObserver(() => {
-					syncSize();
-					drawNow(reducedMotion ? 0 : elapsedSeconds);
+			? new ResizeObserver((entries) => {
+					const entry = entries[entries.length - 1];
+					if (!entry) return;
+					const { width, height } = entry.contentRect;
+					if (!width || !height) return;
+					observedWidth = width;
+					observedHeight = height;
+					syncSize(width, height);
+					if (running) {
+						drawNow(reducedMotion ? 0 : elapsedSeconds);
+						syncLoop();
+					}
 				})
 			: null;
 
@@ -452,9 +473,22 @@ export function createMeadowAnimator(
 	return {
 		start() {
 			running = true;
-			syncSize();
-			drawNow(reducedMotion ? 0 : elapsedSeconds);
-			syncLoop();
+			if (currentLayer) {
+				drawNow(reducedMotion ? 0 : elapsedSeconds);
+				syncLoop();
+			} else if (observedWidth && observedHeight) {
+				syncSize(observedWidth, observedHeight);
+				drawNow(reducedMotion ? 0 : elapsedSeconds);
+				syncLoop();
+			} else if (!resizeObserver && !fallbackRafId) {
+				fallbackRafId = window.requestAnimationFrame(() => {
+					fallbackRafId = 0;
+					if (!running) return;
+					syncSize();
+					drawNow(reducedMotion ? 0 : elapsedSeconds);
+					syncLoop();
+				});
+			}
 		},
 		stop() {
 			running = false;
@@ -462,13 +496,21 @@ export function createMeadowAnimator(
 		},
 		resize() {
 			syncSize();
-			drawNow(reducedMotion ? 0 : elapsedSeconds);
+			if (running) {
+				drawNow(reducedMotion ? 0 : elapsedSeconds);
+			}
 		},
 		setNight(nextNight: boolean) {
 			if (night === nextNight) return;
 			night = nextNight;
-			syncSize();
-			drawNow(reducedMotion ? 0 : elapsedSeconds);
+			currentLayer = null;
+			if (observedWidth && observedHeight) {
+				syncSize(observedWidth, observedHeight);
+				if (running) {
+					drawNow(reducedMotion ? 0 : elapsedSeconds);
+					syncLoop();
+				}
+			}
 		},
 		setPaused(nextPaused: boolean) {
 			if (paused === nextPaused) return;
@@ -478,7 +520,7 @@ export function createMeadowAnimator(
 		setReducedMotion(nextReduced: boolean) {
 			if (reducedMotion === nextReduced) return;
 			reducedMotion = nextReduced;
-			if (reducedMotion) {
+			if (reducedMotion && currentLayer) {
 				drawNow(0);
 			}
 			syncLoop();

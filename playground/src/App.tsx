@@ -1,4 +1,4 @@
-import { useCallback } from "react";
+import { startTransition, useCallback, useEffect, useState } from "react";
 import { SiteFooter, SiteHeader, SkipLink } from "@/components/layout";
 import { Separator } from "@/components/ui/separator";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -12,8 +12,32 @@ import { usePlaygroundState } from "@/hooks/use-playground-state";
 import { useTheme } from "@/hooks/use-theme";
 import type { Character } from "@/types/playground";
 
+function hasBelowFoldHash(): boolean {
+	return (
+		typeof window !== "undefined" &&
+		Boolean(window.location.hash && window.location.hash !== "#companions")
+	);
+}
+
+function useProgressiveMount(): number {
+	const [stage, setStage] = useState(() => (hasBelowFoldHash() ? 3 : 0));
+
+	useEffect(() => {
+		if (stage >= 3) return;
+		const id = window.setTimeout(() => {
+			startTransition(() => {
+				setStage((current) => current + 1);
+			});
+		}, 0);
+		return () => window.clearTimeout(id);
+	}, [stage]);
+
+	return stage;
+}
+
 export function App() {
 	const { isDark, toggleTheme } = useTheme();
+	const mountStage = useProgressiveMount();
 	const { character, characterIndex, selectCharacter, stepCharacter } = useCharacterRoute();
 	const {
 		settings,
@@ -77,43 +101,53 @@ export function App() {
 						className="pt-2 pb-10 sm:pt-4 sm:pb-12"
 					/>
 
-					<div className="mx-auto w-full max-w-5xl space-y-16 px-4 pt-2 pb-12 sm:space-y-20 sm:px-6 sm:pt-4 sm:pb-16">
-						<Separator />
+					{mountStage >= 1 && (
+						<div className="mx-auto w-full max-w-5xl space-y-16 px-4 pt-2 pb-12 sm:space-y-20 sm:px-6 sm:pt-4 sm:pb-16">
+							<Separator />
 
-						<FooterStudio
-							character={character}
-							settings={settings}
-							resolvedLight={resolvedLight}
-							resolvedDark={resolvedDark}
-							isInvalidUrl={isInvalidUrl}
-							mode={mode}
-							paused={paused}
-							expanded={expanded}
-							onPatchSettings={patchSettings}
-							onApplyPreset={applyPreset}
-							onResetSettings={resetSettings}
-							onPlayMode={playMode}
-							onToggleExpanded={toggleExpanded}
-						/>
+							<FooterStudio
+								character={character}
+								settings={settings}
+								resolvedLight={resolvedLight}
+								resolvedDark={resolvedDark}
+								isInvalidUrl={isInvalidUrl}
+								mode={mode}
+								paused={paused}
+								expanded={expanded}
+								onPatchSettings={patchSettings}
+								onApplyPreset={applyPreset}
+								onResetSettings={resetSettings}
+								onPlayMode={playMode}
+								onToggleExpanded={toggleExpanded}
+							/>
 
-						<Separator />
+							{mountStage >= 2 && (
+								<>
+									<Separator />
 
-						<CodeExporter
-							snippet={snippet}
-							language={codeLanguage}
-							surface={codeSurface}
-							isInvalidUrl={isInvalidUrl}
-							onLanguageChange={setCodeLanguage}
-							onSurfaceChange={setCodeSurface}
-						/>
+									<CodeExporter
+										snippet={snippet}
+										language={codeLanguage}
+										surface={codeSurface}
+										isInvalidUrl={isInvalidUrl}
+										onLanguageChange={setCodeLanguage}
+										onSurfaceChange={setCodeSurface}
+									/>
+								</>
+							)}
 
-						<Separator />
+							{mountStage >= 3 && (
+								<>
+									<Separator />
 
-						<PlayGuide />
-					</div>
+									<PlayGuide />
+								</>
+							)}
+						</div>
+					)}
 				</main>
 
-				<SiteFooter characterId={character.id} />
+				{mountStage >= 3 && <SiteFooter characterId={character.id} />}
 			</div>
 		</TooltipProvider>
 	);

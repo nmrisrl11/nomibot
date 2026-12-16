@@ -79,6 +79,22 @@ test("playground loads deep links, previews every character, and avoids layout s
 		0,
 	);
 
+	// Every non-collapsed aria-controls attribute references an existing DOM element ID.
+	const brokenAriaControls = await page.evaluate(() => {
+		const broken = [];
+		for (const el of document.querySelectorAll("[aria-controls]")) {
+			if (el.getAttribute("aria-expanded") === "false") continue;
+			const ids = (el.getAttribute("aria-controls") || "").trim().split(/\s+/).filter(Boolean);
+			for (const id of ids) {
+				if (!document.getElementById(id)) {
+					broken.push({ tag: el.tagName, role: el.getAttribute("role"), id });
+				}
+			}
+		}
+		return broken;
+	});
+	assert.deepEqual(brokenAriaControls, []);
+
 	const baseline = await measureHeroGeometry(page);
 	const buttons = page.locator("#characters button");
 	assert.equal(await buttons.count(), 17);

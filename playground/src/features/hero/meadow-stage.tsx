@@ -52,7 +52,7 @@ export function MeadowStage({
 	const reducedMotion = useReducedMotion();
 	const initialMeadowRef = useRef({ night: isDark, reducedMotion, paused });
 
-	useLayoutEffect(() => {
+	useEffect(() => {
 		const canvas = canvasRef.current;
 		if (!canvas) return;
 		const animator = createMeadowAnimator(canvas, initialMeadowRef.current);

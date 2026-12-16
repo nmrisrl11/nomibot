@@ -1,4 +1,4 @@
-import { useId, useLayoutEffect, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
 import { SlidersHorizontalIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CustomizePanel } from "@/features/studio/customize-panel";
@@ -48,12 +48,15 @@ export function FooterStudio({
 	const headingId = useId();
 	const samplesRef = useRef<HTMLDivElement>(null);
 
-	useLayoutEffect(() => {
+	useEffect(() => {
 		const container = samplesRef.current;
 		if (!container) return;
 		const normalizedMode = mode.toLowerCase();
 		for (const footer of container.querySelectorAll("nomi-footer")) {
-			findBot(footer).setAttribute("mode", normalizedMode);
+			const bot = findBot(footer);
+			if ((bot.getAttribute("mode") ?? "auto") !== normalizedMode) {
+				bot.setAttribute("mode", normalizedMode);
+			}
 		}
 	}, [mode, character]);
 

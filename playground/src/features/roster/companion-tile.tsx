@@ -1,32 +1,67 @@
-import { memo, useLayoutEffect, useRef } from "react";
+import { memo, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Bot } from "@/lib/bot";
 import { cn } from "@/lib/utils";
-import type { Character } from "@/types/playground";
+import type { Character, NomiBotCharacter } from "@/types/playground";
 
-let cachedTwigPortrait: HTMLCanvasElement | null = null;
+interface PortraitDrawJob {
+	id: NomiBotCharacter;
+	frame: number;
+}
 
-function getTwigPortrait(): HTMLCanvasElement | null {
-	if (cachedTwigPortrait) return cachedTwigPortrait;
-	if (typeof document === "undefined") return null;
+const PORTRAITS_PER_FRAME = 4;
+const pendingJobs = new Map<HTMLCanvasElement, PortraitDrawJob>();
+const observedJobs = new Map<HTMLCanvasElement, PortraitDrawJob>();
+let flushRafId = 0;
+let portraitObserver: IntersectionObserver | null = null;
 
-	const bot = document.createElement("nomi-bot");
-	bot.setAttribute("paused", "");
-	bot.setAttribute("mode", "idle");
-	bot.hidden = true;
-	document.body.append(bot);
+function drawPortrait(canvas: HTMLCanvasElement, job: PortraitDrawJob) {
+	const ctx = canvas.getContext("2d");
+	if (!ctx) return;
+	ctx.clearRect(0, 0, 32, 36);
+	Bot.preview(canvas, job.id, job.frame);
+}
 
-	const source = bot.shadowRoot?.querySelector("canvas");
-	if (source) {
-		const buffer = document.createElement("canvas");
-		buffer.width = 32;
-		buffer.height = 36;
-		const ctx = buffer.getContext("2d");
-		ctx?.drawImage(source, -16, 0);
-		cachedTwigPortrait = buffer;
+function flushPortraitQueue() {
+	flushRafId = 0;
+	let drawn = 0;
+	for (const [canvas, job] of pendingJobs) {
+		pendingJobs.delete(canvas);
+		drawPortrait(canvas, job);
+		if (++drawn >= PORTRAITS_PER_FRAME) break;
 	}
-	bot.remove();
-	return cachedTwigPortrait;
+	if (pendingJobs.size > 0) {
+		flushRafId = window.requestAnimationFrame(flushPortraitQueue);
+	}
+}
+
+function enqueuePortrait(canvas: HTMLCanvasElement, job: PortraitDrawJob) {
+	pendingJobs.set(canvas, job);
+	if (!flushRafId) {
+		flushRafId = window.requestAnimationFrame(flushPortraitQueue);
+	}
+}
+
+function getPortraitObserver(): IntersectionObserver | null {
+	if (typeof IntersectionObserver === "undefined") return null;
+	if (!portraitObserver) {
+		portraitObserver = new IntersectionObserver(
+			(entries) => {
+				for (const entry of entries) {
+					if (!entry.isIntersecting) continue;
+					const canvas = entry.target as HTMLCanvasElement;
+					const job = observedJobs.get(canvas);
+					portraitObserver?.unobserve(canvas);
+					observedJobs.delete(canvas);
+					if (job) {
+						enqueuePortrait(canvas, job);
+					}
+				}
+			},
+			{ rootMargin: "200px 0px" },
+		);
+	}
+	return portraitObserver;
 }
 
 export interface CompanionPortraitProps {
@@ -38,21 +73,24 @@ export interface CompanionPortraitProps {
 export function CompanionPortrait({ character, frame = 0, className }: CompanionPortraitProps) {
 	const canvasRef = useRef<HTMLCanvasElement>(null);
 
-	useLayoutEffect(() => {
+	useEffect(() => {
 		const canvas = canvasRef.current;
 		if (!canvas) return;
-		const ctx = canvas.getContext("2d");
-		if (!ctx) return;
-		ctx.clearRect(0, 0, 32, 36);
+		const job: PortraitDrawJob = { id: character.id, frame };
+		const observer = getPortraitObserver();
 
-		if (character.id === "twig") {
-			const snapshot = getTwigPortrait();
-			if (snapshot) {
-				ctx.drawImage(snapshot, 0, 0);
-			}
+		if (observer) {
+			observedJobs.set(canvas, job);
+			observer.observe(canvas);
 		} else {
-			Bot.preview(canvas, character.id, frame);
+			enqueuePortrait(canvas, job);
 		}
+
+		return () => {
+			observer?.unobserve(canvas);
+			observedJobs.delete(canvas);
+			pendingJobs.delete(canvas);
+		};
 	}, [character.id, frame]);
 
 	return (
