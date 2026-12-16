@@ -170,7 +170,7 @@ Call methods after `await customElements.whenDefined("nomi-bot")` and after moun
 
 Only a trust score and its timestamp are saved in local storage per character under `nomibot.<id>.trust.v1` and `nomibot.<id>.trust.v1.time`. Instances of the same character share a mood. Switching characters resets the current pose and restores the selected character’s trust. Listen on `document` for `nomibot-mood` to refresh a display. If storage is blocked, memory lasts for the page session.
 
-Repeated throws lower trust. Negative scores recover one point every five minutes toward neutral. Petting speeds recovery. The local clock also influences idle actions. No account, analytics or network service is involved.
+Repeated throws lower trust. Negative scores recover one point every five minutes toward neutral. Petting speeds recovery. The local clock also influences idle actions. The `nomibot` library uses no account, analytics or network service.
 
 ## Troubleshooting
 

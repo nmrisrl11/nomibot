@@ -15,12 +15,12 @@ This plan tracks the architectural modernization and visual-craft overhaul of th
 
 ## Phase 1 — Design System, Dependencies & Core Foundation (`playground/`) — Complete
 
-- [x] Install self-hosted font stack in `playground/package.json`: `@fontsource-variable/bricolage-grotesque`, `@fontsource-variable/plus-jakarta-sans`, `@fontsource-variable/jetbrains-mono`, `@fontsource/silkscreen`, plus `clsx` and `tailwind-merge` (retiring unused `@fontsource-variable/geist`).
+- [x] Install self-hosted font stack in `playground/package.json`: `@fontsource-variable/bricolage-grotesque`, `@fontsource-variable/plus-jakarta-sans`, `@fontsource-variable/jetbrains-mono` (plus `@fontsource/silkscreen`, retired in Phase 5), `clsx`, and `tailwind-merge` (retiring unused `@fontsource-variable/geist`).
 - [x] Preserve subpath base (migrated to `base: "/"` for Vercel in Phase 5) and `server.fs.allow: [".."]` in `playground/vite.config.ts`; verify `@/*` path alias in `tsconfig.json`, `vite.config.ts`, and `components.json`.
 - [x] Upgrade `playground/index.html` with `<meta name="color-scheme" content="light dark">`, light/dark `<meta name="theme-color">`, zero-FOUC theme & `colorScheme` initialization script, refined metadata, and `/bot.svg` favicon.
 - [x] Replace monolithic `playground/src/index.css` with ordered `@import` entrypoint delegating to `src/styles/{fonts,tokens,base,scrollbars,stage}.css` using the Warm Retro-Terminal Meadow palette (`#c34315` light / `#ff7d45` dark `--primary`, `color-mix(in oklab, ...)` only, >= 3:1 custom scrollbar contrast with arrow-free Chromium styling, respectful `prefers-reduced-motion`).
 - [x] Audit & add 11 logic-free shadcn/ui Radix primitives (`Badge`, `Button`, `Card`, `Field`, `Input`, `Label`, `Select`, `Separator`, `Switch`, `Tabs`, `Tooltip`) enforcing `@/lib/utils` and Lucide `*Icon` suffix imports.
-- [x] Implement `src/config/site.ts`, `src/types/{playground.ts,nomibot-src.d.ts}`, `src/lib/{utils,bot,meadow,export,storage}.ts` (with offscreen-cached meadow layers and enriched per-character `accent`/`shade`/`eyes`), 5 reusable `src/hooks/*`, and bespoke Twig SVG brand artwork (`src/components/brand/`).
+- [x] Implement `src/config/site.ts`, `src/types/playground.ts`, `src/lib/{utils,bot,meadow,export,storage}.ts` (with offscreen-cached meadow layers and `Bot.roster` bridge), 5 reusable `src/hooks/*`, and bespoke Twig SVG brand artwork (`src/components/brand/`).
 
 ---
 
@@ -38,10 +38,10 @@ This plan tracks the architectural modernization and visual-craft overhaul of th
 
 ## Phase 3 — SEO, PWA Assets, Zero-CLS Ergonomics, SVG Pause Icon, Hooks & Multi-Job CI — Complete
 
-- [x] Centralize site metadata, canonical URL, links (including `links.support`), `@graph` JSON-LD, and PWA manifest in `playground/src/config/site.ts`; generate pixel-crisp `bot.svg`-derived icon/PWA/OG/SEO assets in `playground/public/` (`favicon.ico`, `icons/*`, `apple-touch-icon.png`, evergreen Light Editorial Card `og-image.jpg` 1200×630 progressive 4:4:4 JPEG, `manifest.webmanifest`, `robots.txt`, `sitemap.xml`, `llms.txt`); keep canonical static `document.title`; add descriptive `title` attributes on all `<a>` links (`0` untitled links) and explicit `name`/`id` attributes on all 12 Radix/HTML form controls (`0` Chrome DevTools Issues); add FOUC/FOUT preloads and Vite 8 Rolldown chunk splitting (`react`, `radix`, `icons`).
+- [x] Centralize runtime site metadata & links (including `links.support`) in `playground/src/config/site.ts`, maintain static canonical URL, `@graph` JSON-LD, and PWA manifest in `playground/index.html` & `playground/public/manifest.webmanifest`, and generate pixel-crisp `bot.svg`-derived icon/PWA/OG/SEO assets in `playground/public/` (`favicon.ico`, `icons/*`, `apple-touch-icon.png`, evergreen Light Editorial Card `og-image.jpg` 1200×630 progressive 4:4:4 JPEG, `manifest.webmanifest`, `robots.txt`, `sitemap.xml`, `llms.txt`); keep canonical static `document.title`; add descriptive `title` attributes on all `<a>` links (`0` untitled links) and explicit `name`/`id` attributes on all 12 Radix/HTML form controls (`0` Chrome DevTools Issues); add FOUC/FOUT preloads and Vite 8 Rolldown chunk splitting (`react`, `radix`, `icons`).
 - [x] Fix arrow-free Windows Chromium scrollbars (`@supports selector(::-webkit-scrollbar)` resetting both `scrollbar-width: auto` and `scrollbar-color: auto`), Radix Select body scroll-lock zero-shift (`html body[data-scroll-locked]`), mobile-native touch rules, and calm flat motion without jumpy hover/active transforms.
 - [x] Replace `<nomi-footer>` Unicode `"Ⅱ"` / `"▶"` pause glyphs (`src/footer.js`) with a CSP-safe inline SVG `<path>` (`fill: currentColor`).
-- [x] Configure parallel/multithreaded `lefthook.yml` Git hooks and refactor `.github/workflows/ci.yml` into grouped multi-job cached workflows (`checks` matrix, `test-library`, `build-playground`, `test-playground`, `pages`).
+- [x] Configure parallel/multithreaded `lefthook.yml` Git hooks and refactor `.github/workflows/ci.yml` into grouped multi-job cached workflows (`checks` matrix, `test-library`, `build-playground`, `test-playground`, and deployment job — migrated from `pages` to Vercel `deploy` in Phase 5).
 
 ---
 
@@ -52,7 +52,7 @@ This plan tracks the architectural modernization and visual-craft overhaul of th
   - `npm.cmd run lint`
   - `npm.cmd run format:check`
   - `npm.cmd run typecheck`
-  - `npm.cmd run check:pack` — verified **`23,839 B`** compressed tarball across 5 files (`<= 25,000 B` cap)
+  - `npm.cmd run check:pack` — verified **`23,844 B`** compressed tarball across 5 files (`<= 25,000 B` cap)
   - `npm.cmd run lint:tailwind --prefix playground`
   - `npm.cmd test`
   - `npm.cmd run build --prefix playground` — verified `tsc --noEmit` + Vite 8 production build with Rolldown vendor chunk splitting
@@ -65,5 +65,5 @@ This plan tracks the architectural modernization and visual-craft overhaul of th
 
 - [x] **Vercel Infrastructure & CI Gate:** Add repo-root `vercel.json` (`framework: "vite"`, `cleanUrls: true`, `git.deploymentEnabled: false`, security + `Cache-Control` headers, `/ph/capture` PostHog rewrite, true HTTP 404 without SPA catch-all), switch `playground/vite.config.ts` to `base: "/"` + `appType: "mpa"` (`index.html` + `404.html`) + `/ph/capture` dev/preview proxy, update `.gitignore` (`.vercel/`, `!.env.example`, `!playground/.env.example`) and `playground/.env.example`, and migrate `.github/workflows/ci.yml` from GitHub Pages to CI-gated Vercel CLI prebuilt production deploys (`https://nomibot-app.vercel.app/`).
 - [x] **404, ErrorBoundary & Loading States:** Add static Warm Retro-Terminal Meadow `playground/404.html` (`styles/not-found.css`), zero-RTT `#startup-screen` + crawler-friendly `.startup-intro` (`playground/index.html`, `styles/startup.css`), runtime `AppErrorBoundary` + `ErrorState` with stale-chunk recovery, and zero-CLS `SectionFallback` for progressive below-fold mounting.
-- [x] **Privacy-First Playground Analytics:** Install `@vercel/analytics` in `playground/package.json` only (removing unused `@fontsource/silkscreen`), guard Vercel Web Analytics off on dev/loopback hosts (`components/analytics/vercel-analytics.tsx`), and add SDK-less PostHog (`lib/analytics.ts` + `tests/analytics.test.mjs`) with `/ph/capture` first-party proxying, stateless UUIDs, GPC/DNT/loopback/offline guards, and zero PII — while preserving the 5-file `<= 25,000 B` zero-dependency root `nomibot` npm package.
-- [x] **Canonical SEO & Docs Sync:** Synchronize canonical URLs (`https://nomibot-app.vercel.app/`) across `playground/src/config/site.ts`, `playground/index.html`, `playground/public/{robots.txt,sitemap.xml,llms.txt}`, and all repository and playground documentation.
+- [x] **Privacy-First Playground Analytics:** Install `@vercel/analytics` (`^2.0.1`) in `playground/package.json` only (removing unused `@fontsource/silkscreen`), guard Vercel Web Analytics off on dev/loopback hosts (`components/analytics/vercel-analytics.tsx`), and add SDK-less PostHog (`lib/analytics.ts` + `tests/analytics.test.mjs`) with `/ph/capture` first-party proxying, stateless UUIDs, GPC/DNT/loopback/offline guards, and zero PII — while preserving the 5-file `<= 25,000 B` (`23,844 B`) zero-dependency root `nomibot` npm package.
+- [x] **Canonical SEO & Docs Sync:** Synchronize canonical URLs (`https://nomibot-app.vercel.app/`) across `playground/index.html`, `playground/public/{robots.txt,sitemap.xml,llms.txt}`, and all repository and playground documentation.

@@ -55,9 +55,9 @@ NomiBot is a **dual-package repository** with an unbreakable boundary between th
    - Root `nomibot.js` is gitignored and generated from `src/element.js` by `esbuild` (`npm.cmd run build`). Always edit source modules under `src/`.
 4. **Playground Isolation & Direct Source Imports:**
    - `playground/` has its own private `package.json` and `package-lock.json`.
-   - It imports the local runtime directly (`../../../src/element.js`, `../../../src/profiles.js`, `../../../src/sprites.js`, and `../../../index` types) via `server.fs.allow: [".."]` in `playground/vite.config.ts`. After changing custom element definitions in `src/`, reload the browser so the updated element registers.
+   - It imports the local runtime directly (`../../../src/element.js` and `../../../index` types) via `server.fs.allow: [".."]` in `playground/vite.config.ts`. After changing custom element definitions in `src/`, reload the browser so the updated element registers.
 5. **Privacy & Analytics Boundary:**
-   - The published `nomibot` npm library is 100% zero-network and local-only: trust memory (`nomibot.<id>.trust.v1`) and theme (`nomibot.theme`) remain strictly in `localStorage` with zero accounts or network requests.
+   - The published `nomibot` npm library is 100% zero-network and local-only: per-character trust memory (`nomibot.<id>.trust.v1` and `nomibot.<id>.trust.v1.time`) stays strictly in `localStorage` with zero accounts, analytics, or network requests (the playground also stores theme preference in `nomibot.theme`).
    - The private playground uses cookie-free, privacy-first analytics only in production on non-loopback hosts: Vercel Web Analytics (`@vercel/analytics` in `playground/package.json`) and SDK-less PostHog (`playground/src/lib/analytics.ts` proxied via `/ph/capture`, stateless per-event UUID, `$process_person_profile: false`, `$geoip_disable: true`, respecting GPC/DNT and offline state, zero PII).
 
 ---
@@ -69,7 +69,7 @@ Organize `playground/src/` by domain feature and clear responsibility:
 ```text
 playground/src/
 ├── App.tsx, main.tsx, index.css
-├── config/               # Centralized site metadata, links, JSON-LD & PWA manifest (`site.ts`)
+├── config/               # Centralized runtime site metadata & links (`site.ts`)
 ├── components/
 │   ├── analytics/        # Production-guarded Vercel Web Analytics wrapper (`vercel-analytics.tsx`)
 │   ├── brand/            # Bespoke Twig SVG logo mark & terminal dots ornament
@@ -85,7 +85,7 @@ playground/src/
 ├── hooks/                # Reusable hooks (useTheme, useCharacterRoute, usePlaygroundState, useCopyToClipboard, useReducedMotion)
 ├── lib/                  # Pure TS helpers (analytics.ts, bot.ts, meadow.ts, export.ts, storage.ts, utils.ts)
 ├── styles/               # Modular CSS (fonts.css, tokens.css, base.css, scrollbars.css, stage.css, startup.css, not-found.css)
-└── types/                # Shared playground TypeScript interfaces (playground.ts, nomibot-src.d.ts)
+└── types/                # Shared playground TypeScript interfaces (playground.ts)
 ```
 
 - Keep feature-specific sub-components and helpers inside `playground/src/features/<feature>/`. Promote to `components/`, `hooks/`, or `lib/` only when shared by 2+ features.
@@ -99,7 +99,7 @@ playground/src/
    - Each module, hook, and component owns **one clear job**. Separate browser/state orchestration (`hooks/`, `lib/storage.ts`) from pure formatting/code generation (`lib/export.ts`, `lib/meadow.ts`) and presentational UI (`features/`).
    - Once a component approaches **~200–250 lines** or mixes state, validation, and dense JSX, extract focused sub-components or custom hooks.
 2. **DRY Without Over-Abstraction:**
-   - Maintain a single source of truth for site metadata/links (`playground/src/config/site.ts`), the 17-character roster (`src/characters.js` / `src/profiles.js` typed via `playground/src/lib/bot.ts`), customization defaults & URL validation (`playground/src/lib/export.ts`), and domain types (`playground/src/types/playground.ts`).
+   - Maintain a single source of truth for runtime site metadata/links (`playground/src/config/site.ts`), the 17-character roster (`Bot.roster` from `src/element.js` typed via `playground/src/lib/bot.ts`), customization defaults & URL validation (`playground/src/lib/export.ts`), and domain types (`playground/src/types/playground.ts`).
    - Reuse shared hooks (`useCopyToClipboard`, `useTheme`, `useCharacterRoute`, `usePlaygroundState`) instead of duplicating clipboard, storage, or validation logic.
 3. **Strict TypeScript & Clean Control Flow:**
    - Zero `any`, zero `@ts-ignore` / `@ts-expect-error` (`oxlint` enforces `typescript/no-explicit-any`; `tsconfig.json` enforces `strict`, `noUnusedLocals`, `noUnusedParameters`).
@@ -137,7 +137,7 @@ playground/src/
      @import "./styles/scrollbars.css";
      @import "./styles/stage.css";
      ```
-   - Theme tokens follow the **Warm Retro-Terminal Meadow** palette anchored in Twig (`#202034` midnight indigo, `#ff7335` terracotta-amber with WCAG AA `--primary` `#c34315` light / `#ff7d45` dark, `#fff3d9` warm cream, `#68f6e2` terminal mint) with self-hosted Latin variable fonts (`Bricolage Grotesque`, `Plus Jakarta Sans`, `JetBrains Mono` in `styles/fonts.css`, all 3 preloaded in `index.html`; unused `Silkscreen` is omitted from `styles/fonts.css`).
+   - Theme tokens follow the **Warm Retro-Terminal Meadow** palette anchored in Twig (`#202034` midnight indigo, `#ff7335` terracotta-amber with WCAG AA `--primary` `#c34315` light / `#ff7d45` dark, `#fff3d9` warm cream, `#68f6e2` terminal mint) with self-hosted Latin variable fonts (`Bricolage Grotesque`, `Plus Jakarta Sans`, `JetBrains Mono` in `styles/fonts.css`, all 3 preloaded in `index.html`; unused `@fontsource/silkscreen` was removed).
    - For dynamic tinting, use **`color-mix(in oklab, ...)`** only — never `in oklch` with low-chroma neutrals (avoids Chromium neutral hue-shift bug).
 2. **Custom Scrollbar Standard (`styles/scrollbars.css`):**
    - Use standard `scrollbar-width: thin` and `scrollbar-color` (Firefox) ensuring **>= 3:1 contrast** for the thumb against both track and container background, plus `@media (prefers-contrast: more)` overrides.
@@ -165,7 +165,7 @@ playground/src/
 
 - Preserve `base: "/"` and `appType: "mpa"` (with `index.html` and `404.html` entries) in `playground/vite.config.ts`, plus the `/ph/capture` dev/preview proxy.
 - Maintain repo-root `vercel.json` (`framework: "vite"`, `installCommand: "npm ci --prefix playground"`, `buildCommand: "npm run build --prefix playground"`, `outputDirectory: "playground/dist"`, `cleanUrls: true`, `git.deploymentEnabled: false`, security + `Cache-Control` headers, and `/ph/capture` PostHog rewrite with NO SPA catch-all rewrite so unknown paths return true HTTP 404 via `playground/404.html`).
-- Keep `playground/public/` SEO, PWA, and icon assets (`bot.svg`, `favicon.ico`, `icons/*`, `apple-touch-icon.png`, `og-image.jpg`, `manifest.webmanifest`, `robots.txt`, `sitemap.xml`, `llms.txt`) synchronized with `playground/src/config/site.ts` (`https://nomibot-app.vercel.app/`) and `playground/index.html` (which includes `@graph` JSON-LD, FOUC/FOUT preloads, `#startup-screen` loading shell, and crawler-friendly `.startup-intro`).
+- Keep `playground/public/` SEO, PWA, and icon assets (`bot.svg`, `favicon.ico`, `icons/*`, `apple-touch-icon.png`, `og-image.jpg`, `manifest.webmanifest`, `robots.txt`, `sitemap.xml`, `llms.txt`) synchronized with `playground/index.html` (`https://nomibot-app.vercel.app/`, `@graph` JSON-LD, FOUC/FOUT preloads, `#startup-screen` loading shell, and crawler-friendly `.startup-intro`) and runtime links in `playground/src/config/site.ts`.
 - Preserve `?character=<id>` deep-linking and `#companions`, `#footer-studio`, `#install-guide`, and `#how-it-works` section anchor navigation.
 - Local Git hooks are managed by parallel/multithreaded `lefthook.yml` (`pre-commit` runs `oxlint`, `tailwind-lint`, `oxfmt`, and `lefthook-validate`; `pre-push` runs `typecheck` in parallel with piped `check-pack` → `test`), mirroring the grouped multi-job cached `.github/workflows/ci.yml` that gates Vercel CLI prebuilt production deploys.
 

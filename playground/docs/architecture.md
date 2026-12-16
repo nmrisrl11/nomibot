@@ -28,8 +28,8 @@ nomibot/ (Repository Root — Published npm Package)
 ### Protecting the 25 kB Library Budget
 
 - Root `package.json` declares `"files": ["nomibot.js", "index.js", "index.d.ts"]` with zero `dependencies`.
-- `npm.cmd run check:pack` executes `tests/package.mjs`, verifies the exact 5-file npm tarball (`README.md`, `index.d.ts`, `index.js`, `nomibot.js`, `package.json`), and fails if the compressed archive exceeds **25,000 bytes** (verified at **23,839 bytes** including the crisp inline SVG pause/play icon in `src/footer.js` and Twig `Bot.preview` / default-character guard in `src/bot.js`).
-- The playground imports root library source directly (`../../../src/element.js`, `../../../src/profiles.js`, `../../../src/sprites.js`, plus `../../../index` types) enabled by `server.fs.allow: [".."]` in `playground/vite.config.ts`. During `vite build`, Vite bundles those modules into `playground/dist/` without touching root outputs.
+- `npm.cmd run check:pack` executes `tests/package.mjs`, verifies the exact 5-file npm tarball (`README.md`, `index.d.ts`, `index.js`, `nomibot.js`, `package.json`), and fails if the compressed archive exceeds **25,000 bytes** (verified at **23,844 bytes** including the crisp inline SVG pause/play icon in `src/footer.js` and Twig `Bot.preview` / default-character guard in `src/bot.js`).
+- The playground imports root library source directly (`../../../src/element.js` plus `../../../index` types) enabled by `server.fs.allow: [".."]` in `playground/vite.config.ts`. During `vite build`, Vite bundles that module tree into `playground/dist/` without touching root outputs.
 
 ---
 
@@ -58,7 +58,7 @@ playground/src/
 ├── App.tsx                         # Top-level page shell, <AppErrorBoundary>, <SectionFallback>, <TooltipProvider>, progressive mounting & section composition
 ├── index.css                       # Ordered @import entrypoint ONLY
 ├── config/
-│   └── site.ts                     # Single source of truth for SITE_CONFIG, canonical URL, links, @graph JSON-LD & PWA manifest
+│   └── site.ts                     # Runtime SITE_CONFIG metadata, links & privacy note (static SEO/JSON-LD/PWA live in index.html & public/)
 ├── styles/
 │   ├── fonts.css                   # Trimmed Latin-subset @font-face rules for the 3 active Fontsource variable fonts
 │   ├── tokens.css                  # Light/dark semantic tokens, @theme inline, motion curves
@@ -68,18 +68,17 @@ playground/src/
 │   ├── startup.css                 # Zero-RTT #startup-screen loading overlay (500ms delay) & crawler-friendly .startup-intro styles
 │   └── not-found.css               # Standalone styles for static MPA playground/404.html
 ├── types/
-│   ├── playground.ts               # Character, ThemeMode, CodeLanguage, CustomizationState, FooterPreset, MoodState, VisitAction
-│   └── nomibot-src.d.ts            # Ambient module declarations for ../../../src/profiles.js & ../../../src/sprites.js
+│   └── playground.ts               # Character, ThemeMode, CodeLanguage, CustomizationState, FooterPreset, MoodState, VisitAction
 ├── lib/
 │   ├── analytics.ts                # SDK-less PostHog capture helper (proxied via /ph/capture, GPC/DNT/loopback/offline guards, stateless UUID, zero PII)
 │   ├── utils.ts                    # cn(...inputs) backed by clsx + tailwind-merge
-│   ├── bot.ts                      # Typed bridge to ../../../src/{element,profiles,sprites}.js & 17-character metadata (accent, shade, eyes, signature, trait)
+│   ├── bot.ts                      # Typed bridge to ../../../src/element.js (Bot.roster, animations, visits, mood normalization)
 │   ├── meadow.ts                   # Offscreen-cached day/night pixel meadow renderer (stars, clouds, wildflowers)
 │   ├── export.ts                   # Pure React/HTML snippet builder, syntax highlighter tokenizer, URL validation, presets & defaults
 │   └── storage.ts                  # Safe localStorage & URL ?character= helpers
 ├── hooks/
 │   ├── use-theme.ts                # Theme state, html.dark + color-scheme sync, cross-tab storage sync
-│   ├── use-copy-to-clipboard.ts    # Race-safe clipboard copy ({ status, copied, failed, copy, reset }) with DOM selection fallback & unmount cleanup
+│   ├── use-copy-to-clipboard.ts    # Race-safe clipboard copy ({ status, copied, copy }) with DOM selection fallback & unmount cleanup
 │   ├── use-reduced-motion.ts       # Reactive matchMedia("(prefers-reduced-motion: reduce)") hook
 │   ├── use-character-route.ts      # ?character=<id> & section hash sync (keeps canonical static document.title intact)
 │   └── use-playground-state.ts     # Consolidated customization & playback state with deferred code derivation
@@ -104,7 +103,7 @@ playground/src/
 
 ## 4. Custom Element Bridge & Synchronization
 
-1. **Single Lazy Registration (`lib/bot.ts`):** Importing `../../../src/element.js` registers `<nomi-bot>` and `<nomi-footer>` once in the browser's `CustomElementRegistry` and exposes `Bot.roster` enriched with profile colors (`accent`, `shade`, `eyes`).
+1. **Single Lazy Registration (`lib/bot.ts`):** Importing `../../../src/element.js` registers `<nomi-bot>` and `<nomi-footer>` once in the browser's `CustomElementRegistry` and exposes `Bot.roster` with typed companion metadata (`id`, `name`, `personality`, `signature`, `trait`).
 2. **Synchronized Playback & Moods:**
    - The hero stage `<nomi-bot>` and the two `<nomi-footer>` sandboxes (Light & Dark) reflect the active `character`, `mode` (`auto`, `signature`, or any of the 20 animation modes), and `paused` state.
    - Listening to `nomibot-mood` on `document` updates the live mood badge (`Wary`, `Curious`, `Friendly`, `Affectionate`) whenever a visitor pets, taps, or tosses any instance of the active character.
@@ -115,8 +114,8 @@ playground/src/
 
 ## 5. Vercel Routing, Caching & Persistence Contract
 
-- **Base Path, MPA Build & Caching:** `playground/vite.config.ts` locks `base: "/"` and `appType: "mpa"` with multi-entry Rolldown inputs (`index.html` + `404.html`), `es2022` target, `cssCodeSplit`, `assetsInlineLimit: 4096`, content-hashed `assets/[name]-[hash]` filenames, Rolldown `codeSplitting.groups` (`react`, `radix`, `icons`), and a `/ph/capture` dev/preview proxy. Repo-root `vercel.json` configures `framework: "vite"`, `installCommand: "npm ci --prefix playground"`, `buildCommand: "npm run build --prefix playground"`, `outputDirectory: "playground/dist"`, `cleanUrls: true`, `git.deploymentEnabled: false`, security + `Cache-Control` headers (immutable 1-year `/assets/*`, 30-day icons, `max-age=0, must-revalidate` HTML), and `/ph/capture` PostHog rewrite — with **no SPA catch-all rewrite** so unknown paths return a true **HTTP 404** via `404.html` at `https://nomibot-app.vercel.app/`.
-- **SEO, PWA & Brand Assets (`playground/public/`):** Derived pixel-crisp from `bot.svg`: `favicon.ico` (16/32/48), `icons/favicon-16x16.png`, `icons/favicon-32x32.png`, `apple-touch-icon.png` (180×180), `icons/icon-192.png`, `icons/icon-512.png`, `icons/icon-maskable-192.png`, `icons/icon-maskable-512.png`, evergreen Light Editorial Card `og-image.jpg` (1200×630 progressive 4:4:4 JPEG, no static character count), `manifest.webmanifest` (relative `./` URLs), `robots.txt`, `sitemap.xml`, and `llms.txt`, synchronized with `playground/src/config/site.ts` and `playground/index.html` (`@graph` JSON-LD, FOUC/FOUT preloads, `#startup-screen`, crawler-friendly `.startup-intro`). Every `<a>` carries a descriptive `title` attribute and every form control carries an explicit `name`/`id`.
+- **Base Path, MPA Build & Caching:** `playground/vite.config.ts` locks `base: "/"` and `appType: "mpa"` with multi-entry Rolldown inputs (`index.html` + `404.html`), `es2022` target, `cssCodeSplit`, `assetsInlineLimit: 4096`, content-hashed `assets/[name]-[hash]` filenames, Rolldown `codeSplitting.groups` (`react`, `radix`, `icons`), and a `/ph/capture` dev/preview proxy. Repo-root `vercel.json` configures `framework: "vite"`, `installCommand: "npm ci --prefix playground"`, `buildCommand: "npm run build --prefix playground"`, `outputDirectory: "playground/dist"`, `cleanUrls: true`, `git.deploymentEnabled: false`, security + `Cache-Control` headers (immutable 1-year `/assets/*`, 30-day icons, 1-hour `og-image.jpg`/`manifest.webmanifest`/`robots.txt`/`sitemap.xml`/`llms.txt`, `max-age=0, must-revalidate` HTML), and `/ph/capture` PostHog rewrite — with **no SPA catch-all rewrite** so unknown paths return a true **HTTP 404** via `404.html` at `https://nomibot-app.vercel.app/`.
+- **SEO, PWA & Brand Assets (`playground/public/`):** Derived pixel-crisp from `bot.svg`: `favicon.ico` (16/32/48), `icons/favicon-16x16.png`, `icons/favicon-32x32.png`, `apple-touch-icon.png` (180×180), `icons/icon-192.png`, `icons/icon-512.png`, `icons/icon-maskable-192.png`, `icons/icon-maskable-512.png`, evergreen Light Editorial Card `og-image.jpg` (1200×630 progressive 4:4:4 JPEG, no static character count), `manifest.webmanifest` (relative `./` URLs), `robots.txt`, `sitemap.xml`, and `llms.txt`, synchronized with `playground/index.html` (`@graph` JSON-LD, FOUC/FOUT preloads, `#startup-screen`, crawler-friendly `.startup-intro`) and runtime links in `playground/src/config/site.ts`. Every `<a>` carries a descriptive `title` attribute and every form control carries an explicit `name`/`id`.
 - **URL State & Canonical Title:**
   - `document.title` remains fixed at `"NomiBot — Tiny pixel companions that live on your footer"` across character switches.
   - `?character=<id>` selects any of the 17 companions on initial load and updates via `history.replaceState` without reloading.

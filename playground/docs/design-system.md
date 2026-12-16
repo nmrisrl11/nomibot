@@ -8,20 +8,20 @@ The playground design system translates **Twig's Warm Retro-Terminal Meadow** pa
 
 Defined in `playground/src/styles/tokens.css` under `:root` (light parchment) and `.dark` (twilight indigo), mapped into Tailwind v4 via `@theme inline`.
 
-| Semantic Role            | CSS Variable                                   | Light Mode (`:root`) | Dark Mode (`.dark`) | Usage                                                       |
-| :----------------------- | :--------------------------------------------- | :------------------- | :------------------ | :---------------------------------------------------------- |
-| Page Canvas              | `--background`                                 | `#fbf9f4`            | `#11121c`           | App background; warm paper vs. deep twilight indigo         |
-| Primary Text             | `--foreground`                                 | `#202034`            | `#f7f3e8`           | Headings, body copy, strong labels (Twig ink / cream shell) |
-| Elevated Surface         | `--card`                                       | `#ffffff`            | `#181a28`           | Preview frames, code card, customize panel, guide cards     |
-| Subtle Surface           | `--muted` / `--secondary` / `--surface-subtle` | `#f3efe6`            | `#212437`           | Inset strips, secondary pills, toolbar wells                |
-| Muted Text (WCAG AA)     | `--muted-foreground`                           | `#56556e`            | `#a8a7be`           | Secondary descriptions, metadata, captions (>= 4.5:1)       |
-| Primary Accent           | `--primary`                                    | `#c34315`            | `#ff7d45`           | Primary CTAs, active indicators, Twig terracotta-amber      |
-| Primary Foreground       | `--primary-foreground`                         | `#fffdf9`            | `#141118`           | Text/icons placed directly on `--primary`                   |
-| Terminal Mint Accent     | `--brand-mint`                                 | `#0f766e`            | `#68f6e2`           | Terminal prompt, syntax highlights, live mood accents       |
-| Hairline Border          | `--border`                                     | `#e5dfd2`            | `#2d3047`           | Card dividers, bezel edges, surface outlines                |
-| Form Control Outline     | `--input`                                      | `#dcd4c4`            | `#363a54`           | Input fields, select triggers, control borders              |
-| Focus Ring               | `--ring`                                       | `#c34315`            | `#ff7d45`           | Visible `:focus-visible` indicator (>= 3:1 contrast)        |
-| Destructive / Validation | `--destructive`                                | `#c8332b`            | `#f4665c`           | Invalid URL feedback and reset emphasis                     |
+| Semantic Role            | CSS Variable                                     | Light Mode (`:root`)  | Dark Mode (`.dark`) | Usage                                                       |
+| :----------------------- | :----------------------------------------------- | :-------------------- | :------------------ | :---------------------------------------------------------- |
+| Page Canvas              | `--background`                                   | `#fbf9f4`             | `#11121c`           | App background; warm paper vs. deep twilight indigo         |
+| Primary Text             | `--foreground`                                   | `#202034`             | `#f7f3e8`           | Headings, body copy, strong labels (Twig ink / cream shell) |
+| Elevated Surface         | `--card`                                         | `#ffffff`             | `#181a28`           | Preview frames, code card, customize panel, guide cards     |
+| Subtle Surface           | `--muted` / `--secondary` / `--surface-subtle`   | `#f3efe6`             | `#212437`           | Inset strips, secondary pills, toolbar wells                |
+| Muted Text (WCAG AA)     | `--muted-foreground`                             | `#56556e`             | `#a8a7be`           | Secondary descriptions, metadata, captions (>= 4.5:1)       |
+| Primary Accent           | `--primary`                                      | `#c34315`             | `#ff7d45`           | Primary CTAs, active indicators, Twig terracotta-amber      |
+| Primary Foreground       | `--primary-foreground`                           | `#fffdf9`             | `#141118`           | Text/icons placed directly on `--primary`                   |
+| Syntax String / Mint     | `--syntax-string` (`--brand-mint` in `404.html`) | `#0f6e4b` (`#0f766e`) | `#68f6e2`           | Code string highlights & `404.html` terminal status dot     |
+| Hairline Border          | `--border`                                       | `#e5dfd2`             | `#2d3047`           | Card dividers, bezel edges, surface outlines                |
+| Form Control Outline     | `--input`                                        | `#dcd4c4`             | `#363a54`           | Input fields, select triggers, control borders              |
+| Focus Ring               | `--ring`                                         | `#c34315`             | `#ff7d45`           | Visible `:focus-visible` indicator (>= 3:1 contrast)        |
+| Destructive / Validation | `--destructive`                                  | `#c8332b`             | `#f4665c`           | Invalid URL feedback and reset emphasis                     |
 
 ### Color Mixing & Theme Rules
 
@@ -34,14 +34,13 @@ Defined in `playground/src/styles/tokens.css` under `:root` (light parchment) an
 
 ## 2. Typography Stack (Self-Hosted)
 
-All active fonts are self-hosted via Fontsource packages in `playground/package.json` and declared as trimmed Latin-subset `@font-face` blocks in `playground/src/styles/fonts.css` — zero third-party font CDN latency, minimal render-blocking CSS, and zero unused subsets (`Silkscreen` is omitted from `fonts.css` while `--font-pixel` remains available as a token).
+All active fonts are self-hosted via three `@fontsource-variable/*` packages in `playground/package.json` and declared as trimmed Latin-subset `@font-face` blocks in `playground/src/styles/fonts.css` — zero third-party font CDN latency, minimal render-blocking CSS, and zero unused subsets (unused `@fontsource/silkscreen` was removed from `playground/package.json`).
 
 | Token            | Font Family                                     | Package                                    | Role                                                                               |
 | :--------------- | :---------------------------------------------- | :----------------------------------------- | :--------------------------------------------------------------------------------- |
 | `--font-display` | `"Bricolage Grotesque Variable"`, sans-serif    | `@fontsource-variable/bricolage-grotesque` | Hero `h1`, section `h2` titles, character showcase names (preloaded Latin)         |
 | `--font-sans`    | `"Plus Jakarta Sans Variable"`, sans-serif      | `@fontsource-variable/plus-jakarta-sans`   | Body text, controls, buttons, form labels, helper microcopy (preloaded Latin)      |
 | `--font-mono`    | `"JetBrains Mono Variable"`, ui-monospace, mono | `@fontsource-variable/jetbrains-mono`      | Code exporter, `$ npm install nomibot`, `<kbd>` chips, `01 / 17` (preloaded Latin) |
-| `--font-pixel`   | `"Silkscreen"`, ui-monospace, monospace         | `@fontsource/silkscreen`                   | Optional pixel-bitmap token (not loaded in `fonts.css` while unused)               |
 
 - Use `font-mono tabular-nums` on every live numeric readout (`01 / 17`, character indices) to guarantee zero horizontal jitter.
 - Maintain a strict heading hierarchy (`h1` → `h2` → `h3`) with comfortable tracking (avoid overly tight negative tracking on short display titles like `"Meet Twig."`).
@@ -80,6 +79,8 @@ All active fonts are self-hosted via Fontsource packages in `playground/package.
 | `styles/base.css`       | `@layer base` defaults, Radix scroll-lock shift fix, mobile-native tap/input rules, focus-visible, reduced-motion, forced-colors |
 | `styles/scrollbars.css` | Standards-first thin scrollbars (Firefox) + arrow-free `@supports selector(::-webkit-scrollbar)` (Chromium/WebKit)               |
 | `styles/stage.css`      | Pixel-crisp canvas rules, restrained meadow bezel, code syntax tokens, opacity-only `@starting-style` disclosures                |
+| `styles/startup.css`    | Standalone entry stylesheet linked by `playground/index.html` for zero-RTT `#startup-screen` & crawler-friendly `.startup-intro` |
+| `styles/not-found.css`  | Standalone entry stylesheet linked by `playground/404.html` with `font-display: optional` for static HTTP 404 resilience         |
 
 ---
 

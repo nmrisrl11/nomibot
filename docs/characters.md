@@ -87,8 +87,8 @@ Add a matching case in [signatures.js](../src/signatures.js). Use the existing `
 ### 4. Connect the public API and previews
 
 - Append the ID to `NomiBotCharacter` in [index.d.ts](../index.d.ts) in registry order. The React wrapper and HTML selector already forward it.
-- The playground reads the roster automatically from `src/profiles.js` via [bot.ts](../playground/src/lib/bot.ts).
-- Update character counts (`playground/src/config/site.ts`, docs), the roster above, README previews, integration guide and changelog. Keep art in docs or playground.
+- The playground reads the roster automatically from `Bot.roster` (`src/element.js`) via [bot.ts](../playground/src/lib/bot.ts).
+- Update character counts (`playground/index.html`, `playground/public/llms.txt`, docs), the roster above, README previews, integration guide and changelog. Keep art in docs or playground.
 
 ### 5. Verify
 

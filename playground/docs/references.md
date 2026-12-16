@@ -19,9 +19,9 @@ Curated design engineering, web platform, accessibility, and companion-UX refere
 - **shadcn/ui (Radix Nova) & Radix UI Primitives:**
   - Accessible comboboxes (`Select`), `Tabs`, `Switch`, `Tooltip`, `Card`, `Badge`, `Field`, and `Separator` built on WAI-ARIA patterns while keeping `src/components/ui/` free of domain logic.
 - **Tailwind CSS v4 (`@tailwindcss/vite` + `@theme inline`):**
-  - CSS-first semantic token architecture split into modular stylesheets (`fonts.css`, `tokens.css`, `base.css`, `scrollbars.css`, `stage.css`) orchestrated by a pure `@import` entrypoint (`src/index.css`).
+  - CSS-first semantic token architecture split into modular stylesheets (`fonts.css`, `tokens.css`, `base.css`, `scrollbars.css`, `stage.css`) orchestrated by a pure `@import` entrypoint (`src/index.css`), plus standalone HTML-entry stylesheets (`startup.css` for `index.html`, `not-found.css` for `404.html`).
 - **Fontsource Self-Hosted Typography:**
-  - `@fontsource-variable/bricolage-grotesque`, `@fontsource-variable/plus-jakarta-sans`, `@fontsource-variable/jetbrains-mono`, and `@fontsource/silkscreen` bundled directly into Vite output for zero external requests and crisp rendering.
+  - `@fontsource-variable/bricolage-grotesque`, `@fontsource-variable/plus-jakarta-sans`, and `@fontsource-variable/jetbrains-mono` bundled directly into Vite output for zero external requests and crisp rendering.
 
 ---
 
