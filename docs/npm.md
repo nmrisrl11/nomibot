@@ -177,3 +177,14 @@ Repeated throws lower trust. Negative scores recover one point every five minute
 - **Credit interactions are missing.** Make sure the credit exists before connecting the bare bot, its ID matches, and Auto is active.
 - **Jumps are clipped.** Check ancestors for overflow clipping. Keep the parent visible above the credit.
 - **No component appears.** Verify the script loaded in the browser. Plain HTML needs a closing tag on both custom elements.
+
+## Publishing and maintaining the mirror
+
+Use **npm** for normal installs. The scoped GitHub Packages copy is optional and requires GitHub registry authentication. Both distributions contain the same runtime and types.
+
+1. Test the release, update the changelog and package version, then publish the unscoped package to npm. Keep the repository URL in package.json.
+2. Verify the version on npm. Publish a stable [GitHub Release](https://github.com/nmrisrl11/nomibot/releases) with a matching tag such as `v0.2.0`.
+3. Check [the mirror workflow](https://github.com/nmrisrl11/nomibot/actions/workflows/github-packages.yml). It fetches that npm archive, checks its name, version and repository, then publishes `@nmrisrl11/nomibot` using the workflow token. It never publishes to npm.
+4. To retry or backfill an existing release, run the workflow from main with the release tag. Existing versions are skipped. Older releases use the GitHub registry’s `previous` tag so they cannot replace `latest`.
+
+The workflow skips prereleases. Leave the project’s default npm registry unchanged.

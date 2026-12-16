@@ -1,0 +1,72 @@
+name: Mirror npm release to GitHub Packages
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Published stable release tag, for example v0.2.0
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: github-packages-${{ github.repository }}
+  cancel-in-progress: false
+
+jobs:
+  mirror:
+    if: github.repository == 'nmrisrl11/nomibot' && !github.event.release.prerelease
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+      GH_REGISTRY: https://npm.pkg.github.com
+    steps:
+      - name: Verify release and fetch the exact npm archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft,isPrerelease --jq '(.isDraft or .isPrerelease) | not' | grep -qx true
+          version="${TAG#v}"
+          archive=$(npm pack "nomibot@$version" --ignore-scripts --silent --registry=https://registry.npmjs.org)
+          tar -xzf "$archive"
+          cd package
+          node --input-type=commonjs - "$version" <<'NODE'
+          const fs = require('node:fs');
+          const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+          if (pkg.name !== 'nomibot' || pkg.version !== process.argv[2] ||
+              pkg.repository?.url !== 'git+https://github.com/nmrisrl11/nomibot.git') {
+            throw new Error('Unexpected npm release metadata');
+          }
+          pkg.name = '@nmrisrl11/nomibot';
+          pkg.publishConfig = { registry: process.env.GH_REGISTRY };
+          fs.writeFileSync('package.json', JSON.stringify(pkg, null, 2));
+          NODE
+
+      - name: Publish the scoped mirror
+        working-directory: package
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          export NPM_CONFIG_USERCONFIG="$RUNNER_TEMP/github.npmrc"
+          echo '//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}' > "$NPM_CONFIG_USERCONFIG"
+          echo '@nmrisrl11:registry=https://npm.pkg.github.com' >> "$NPM_CONFIG_USERCONFIG"
+          spec="@nmrisrl11/nomibot@${TAG#v}"
+          if npm view "$spec" version --registry="$GH_REGISTRY" 2>/dev/null | grep -Fxq "${TAG#v}"; then
+            echo "$spec is already mirrored"
+            exit 0
+          fi
+          tag=previous
+          if [[ "$(npm view nomibot@latest version --registry=https://registry.npmjs.org)" == "${TAG#v}" ]]; then
+            tag=latest
+          fi
+          npm publish --ignore-scripts --registry="$GH_REGISTRY" --tag "$tag"
+          npm view "$spec" version --registry="$GH_REGISTRY" --prefer-online

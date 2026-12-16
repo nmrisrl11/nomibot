@@ -1,10 +1,14 @@
 # NomiBot
 
+[![npm version](https://img.shields.io/npm/v/nomibot?color=cb3837)](https://www.npmjs.com/package/nomibot)
+[![Monthly downloads](https://img.shields.io/npm/dm/nomibot)](https://www.npmjs.com/package/nomibot)
+[![v0.2.0 tarball size](https://img.shields.io/badge/v0.2.0%20tarball-22.6%20kB-41695a)](https://www.npmjs.com/package/nomibot/v/0.2.0)
+
 **NomiBot** adds a pixel companion to your footer. Meet **Twig**, the first character. He walks across the letters, curls up for a nap and remembers how you treat him.
 
 ![Twig waving, drinking coffee, sending a heart, debugging and dancing](https://raw.githubusercontent.com/nmrisrl11/nomibot/main/docs/twig.gif)
 
-[On npm](https://www.npmjs.com/package/nomibot) · [Integration guide](https://github.com/nmrisrl11/nomibot/blob/main/docs/npm.md) · [Report an issue](https://github.com/nmrisrl11/nomibot/issues)
+[GitHub releases](https://github.com/nmrisrl11/nomibot/releases) · [On npm](https://www.npmjs.com/package/nomibot) · [Integration guide](https://github.com/nmrisrl11/nomibot/blob/main/docs/npm.md) · [Report an issue](https://github.com/nmrisrl11/nomibot/issues)
 
 ## Add Twig to your footer
 
