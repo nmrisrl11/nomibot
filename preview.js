@@ -1,4 +1,43 @@
-const bots = document.querySelectorAll("nomi-bot");
+const footers = [...document.querySelectorAll("nomi-footer")];
+const bots = [
+	document.querySelector(".stage nomi-bot"),
+	...footers.map((el) => el.shadowRoot.querySelector("nomi-bot")),
+];
+const form = document.querySelector("#customize");
+const colors = document.querySelectorAll(".theme input");
+const defaults = [...colors].map((input) => input.value);
+function customize() {
+	const text = form.querySelector("#label").value;
+	const visible = form.querySelector("#show").checked && !!text.trim();
+	for (const [i, footer] of footers.entries()) {
+		footer.style.color = colors[2 * i].value;
+		footer.style.backgroundColor = colors[2 * i + 1].value;
+		footer.style.fontFamily = form.querySelector("#font").value;
+		footer.style.fontSize = form.querySelector("#size").value + "px";
+		footer.toggleAttribute("seasonal", form.querySelector("#seasonal").checked);
+		footer.toggleAttribute("hide-credit", !visible);
+		if (text === "Created by Nomer") footer.removeAttribute("credit");
+		else footer.setAttribute("credit", text);
+		if (form.querySelector("#linked").checked && visible) {
+			const link = document.createElement("a");
+			link.href = "https://github.com/nmrisrl11/nomibot";
+			link.title = "Visit NomiBot on GitHub";
+			link.slot = "credit";
+			link.textContent = text;
+			footer.replaceChildren(link);
+		} else footer.replaceChildren();
+	}
+	bots[0].toggleAttribute("seasonal", form.querySelector("#seasonal").checked);
+	for (const button of document.querySelectorAll("[data-visit]")) button.disabled = !visible;
+}
+form.onsubmit = (event) => event.preventDefault();
+form.oninput = customize;
+form.onreset = () => {
+	colors.forEach((color, i) => (color.value = defaults[i]));
+	requestAnimationFrame(customize);
+};
+for (const color of colors) color.oninput = customize;
+customize();
 const modes = document.querySelectorAll("[aria-pressed]");
 const pause = document.querySelector("#pause");
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -16,7 +55,8 @@ if (mood) {
 function updatePlayback() {
 	pause.disabled = motion.matches;
 	pause.textContent = motion.matches ? "Still" : paused ? "Play" : "Pause";
-	for (const bot of bots) bot.toggleAttribute("paused", paused);
+	bots[0].toggleAttribute("paused", paused);
+	for (const footer of footers) footer.toggleAttribute("paused", paused);
 }
 for (const greet of document.querySelectorAll("[data-visit]"))
 	greet.onclick = () => {

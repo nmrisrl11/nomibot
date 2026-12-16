@@ -1,7 +1,7 @@
 {
 	"name": "nomibot",
-	"version": "0.1.0",
-	"description": "Twig, a tiny interactive pixel-art footer companion for React and plain HTML. Includes the Created by Nomer credit.",
+	"version": "0.2.0",
+	"description": "A customizable pixel-art footer companion for React and plain HTML. Meet Twig, the first NomiBot character.",
 	"keywords": [
 		"canvas",
 		"footer",

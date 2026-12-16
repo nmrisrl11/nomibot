@@ -49,7 +49,7 @@
 				</nav>
 			</figure>
 			<section>
-				<h2>In the footer</h2>
+				<h2>Twig in the footer</h2>
 				<div class="visits" role="group" aria-label="Try a credit interaction">
 					<button data-visit="tour" title="Walk across the credit, sit, peek, then hop down">
 						Full tour
@@ -60,19 +60,46 @@
 					<button data-visit="lean">Lean &amp; nap</button>
 				</div>
 			</section>
-			<footer>
-				<button type="button" id="light-name" title="Say hello to Twig">
-					Created by <strong>Nomer</strong>
-				</button>
-				<nomi-bot credit="light-name"></nomi-bot>
-			</footer>
-			<footer class="dark">
-				<button type="button" id="dark-name" title="Say hello to Twig">
-					Created by <strong>Nomer</strong>
-				</button>
-				<nomi-bot credit="dark-name"></nomi-bot>
-			</footer>
+			<form id="customize">
+				<div class="controls">
+					<label>Credit<input id="label" value="Created by Nomer" maxlength="120" /></label>
+					<label
+						>Font<select id="font">
+							<option value="system-ui">System</option>
+							<option value="monospace">Mono</option>
+							<option value="Georgia, serif">Serif</option>
+						</select></label
+					>
+					<label
+						>Size<select id="size">
+							<option>12</option>
+							<option selected>14</option>
+							<option>16</option>
+							<option>20</option>
+							<option>24</option>
+						</select></label
+					>
+				</div>
+				<div class="options">
+					<label><input type="checkbox" id="show" checked /> Show credit</label>
+					<label><input type="checkbox" id="linked" /> Link text</label>
+					<label><input type="checkbox" id="seasonal" /> Seasonal</label>
+					<button type="reset">Reset styles</button>
+				</div>
+			</form>
+			<section class="theme">
+				<h2>Light</h2>
+				<label>Text<input type="color" value="#242338" /></label
+				><label>Background<input type="color" value="#ffffff" /></label>
+			</section>
+			<nomi-footer character="twig"></nomi-footer>
+			<section class="theme">
+				<h2>Dark</h2>
+				<label>Text<input type="color" value="#fff3d9" /></label
+				><label>Background<input type="color" value="#202034" /></label>
+			</section>
+			<nomi-footer character="twig"></nomi-footer>
 		</main>
-		<script src="preview.js"></script>
+		<script defer src="preview.js"></script>
 	</body>
 </html>

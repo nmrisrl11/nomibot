@@ -278,10 +278,15 @@
 	}
 
 	// Measure text nodes without wrapping or changing the credit's markup.
+	function creditContent(credit) {
+		return credit.querySelector('slot[name="credit"]')?.assignedElements()[0] ?? credit;
+	}
 	function letterCenters(credit) {
-		const walker = document.createTreeWalker(credit, NodeFilter.SHOW_TEXT);
+		const content = creditContent(credit);
+		const walker = document.createTreeWalker(content, NodeFilter.SHOW_TEXT);
 		const range = document.createRange();
 		const centers = [];
+		let firstLine;
 		const box = credit.getBoundingClientRect();
 		for (let node = walker.nextNode(); node; node = walker.nextNode()) {
 			let offset = 0;
@@ -291,10 +296,16 @@
 				if (!char.trim()) continue;
 				range.setEnd(node, offset);
 				const rect = range.getBoundingClientRect();
-				if (rect.width) centers.push((rect.left + rect.width / 2 - box.left) / box.width);
+				if (!rect.width || !box.width) continue;
+				// Walk the top line of wrapped credits. Sort physical positions for mixed scripts.
+				firstLine ??= rect.top + rect.height / 2;
+				if (rect.top <= firstLine && rect.bottom >= firstLine)
+					centers.push(
+						Math.max(0, Math.min(1, (rect.left + rect.width / 2 - box.left) / box.width)),
+					);
 			}
 		}
-		return centers.length ? centers : [0.5];
+		return centers.length ? centers.sort((a, b) => a - b) : [0.5];
 	}
 
 	function planVisit(state, credit, start) {
@@ -736,7 +747,7 @@
 			clip: dip ? home.clip : undefined,
 		};
 	}
-	function draw(ctx, frame, mode, reaction, age, pointer, state, pose) {
+	function drawTwig(ctx, frame, mode, reaction, age, pointer, state, pose) {
 		function stamp(x, y, rows) {
 			rows.forEach((row, i) => {
 				for (let j = 0; j < row.length; j++) {
@@ -1113,9 +1124,13 @@
 			stamp(x + pose.impact * 13 - 2, 16, ["y...y", ".o.o.", "..h..", ".o.o.", "y...y"]);
 		}
 	}
+	const characters = new Map([["twig", { name: "Twig", draw: drawTwig }]]);
 	customElements.define(
 		"nomi-bot",
 		class extends HTMLElement {
+			get character() {
+				return characters.get(this.getAttribute("character")) ?? characters.get("twig");
+			}
 			get mood() {
 				return mood();
 			}
@@ -1123,7 +1138,7 @@
 				document.dispatchEvent(new Event("nomibot-reset"));
 				remember(0);
 			}
-			static observedAttributes = ["mode", "paused", "seasonal"];
+			static observedAttributes = ["mode", "paused", "seasonal", "character", "credit"];
 			connectedCallback() {
 				const root = this.shadowRoot ?? this.attachShadow({ mode: "open" });
 				const style = document.createElement("style");
@@ -1136,13 +1151,14 @@
  button:focus-visible{background:#5387ec30;outline:2px solid #5387ec;outline-offset:-3px}
 button:focus-visible canvas{box-shadow:inset 0 3px #4075d9,inset 0 -3px #4075d9}
  canvas{display:block;width:100%;height:auto;image-rendering:pixelated}`;
+				const character = this.character;
 				const button = document.createElement("button");
 				button.type = "button";
-				button.setAttribute("aria-label", "Say hello to Twig, Nomer’s robot");
+				button.setAttribute("aria-label", "Say hello to " + character.name);
 				button.setAttribute("aria-keyshortcuts", "P");
 				button.setAttribute(
 					"aria-description",
-					"Rub Twig’s head back and forth or press P to pet him.",
+					"Rub " + character.name + "’s head back and forth or press P to pet.",
 				);
 				const canvas = document.createElement("canvas");
 				canvas.width = 64;
@@ -1327,7 +1343,7 @@ button:focus-visible canvas{box-shadow:inset 0 3px #4075d9,inset 0 -3px #4075d9}
 							"inset(0 " + ((48 - x) / 64) * 100 + "% 0 " + ((x - 16) / 64) * 100 + "%)";
 					}
 					currentPose = pose;
-					draw(
+					character.draw(
 						ctx,
 						frame,
 						mode(),
@@ -1349,9 +1365,10 @@ button:focus-visible canvas{box-shadow:inset 0 3px #4075d9,inset 0 -3px #4075d9}
 					gift.hidden = !(giving || sending) || f < 12 || f >= 44;
 					if (gift.hidden) return;
 					const box = canvas.getBoundingClientRect();
-					const name = (
-						sending ? credit : (credit.querySelector("strong") ?? credit)
-					).getBoundingClientRect();
+					const target = sending
+						? credit
+						: (creditContent(credit).querySelector("strong") ?? credit);
+					const name = target.getBoundingClientRect();
 					const progress = Math.min(1, (f - 12) / 18);
 					const dx = name.left + name.width * (sending ? hello.target : 0.5) - box.left;
 					const dy = name.top - box.top - 18;
@@ -1794,7 +1811,13 @@ button:focus-visible canvas{box-shadow:inset 0 3px #4075d9,inset 0 -3px #4075d9}
 				};
 				refresh();
 			}
-			attributeChangedCallback(name) {
+			attributeChangedCallback(name, before, after) {
+				if (before === after) return;
+				if (this.update && (name === "character" || name === "credit")) {
+					this.cleanup();
+					this.connectedCallback();
+					return;
+				}
 				this.update?.(name !== "paused");
 			}
 			disconnectedCallback() {
@@ -1807,57 +1830,86 @@ button:focus-visible canvas{box-shadow:inset 0 3px #4075d9,inset 0 -3px #4075d9}
 	customElements.define(
 		"nomi-footer",
 		class extends HTMLElement {
-			static observedAttributes = ["seasonal"];
+			static observedAttributes = ["character", "credit", "hide-credit", "paused", "seasonal"];
 			attributeChangedCallback() {
-				this.shadowRoot
-					?.querySelector("nomi-bot")
-					?.toggleAttribute("seasonal", this.hasAttribute("seasonal"));
+				this.sync?.();
 			}
 			connectedCallback() {
 				if (!this.shadowRoot) {
 					const root = this.attachShadow({ mode: "open" });
 					const style = document.createElement("style");
 					style.textContent = `
-:host{display:block;color:inherit;font:14px/1.4 system-ui,sans-serif}
-div{display:flex;align-items:center;justify-content:center;gap:6px;padding:48px 18px 6px;position:relative;direction:ltr}
-button{background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;min-height:28px;white-space:nowrap}
-button:focus-visible{outline:2px solid currentColor;outline-offset:2px}
-button:last-child{position:absolute;top:2px;right:2px;width:28px;font-size:13px}
-nomi-bot{min-width:0}
-`;
+ :host{display:block;color:inherit;font:14px/1.4 system-ui,sans-serif}
+ .row{display:flex;align-items:center;justify-content:center;gap:6px;padding:48px 18px 6px;position:relative;direction:ltr}
+ #maker{min-width:0;overflow-wrap:anywhere;text-align:center}
+ #maker:not([hidden]){display:flex}
+ button,::slotted(button){background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;min-height:28px}
+ button:focus-visible,::slotted(button:focus-visible){outline:2px solid currentColor;outline-offset:2px}
+ ::slotted(*){min-width:0;overflow-wrap:anywhere}
+ #pause{position:absolute;top:2px;right:2px;width:28px;font-size:13px}
+ nomi-bot{flex:0 0 min(128px,46%)}
+ :host([hide-credit]) .row{padding-top:26px}
+ `;
 					const row = document.createElement("div");
-					const credit = document.createElement("button");
-					credit.type = "button";
-					credit.id = "maker";
-					credit.title = "Say hello to Twig";
-					const name = document.createElement("strong");
-					name.textContent = "Nomer";
-					credit.append("Created by ", name);
+					row.className = "row";
+					const maker = document.createElement("div");
+					maker.id = "maker";
+					const slot = document.createElement("slot");
+					slot.name = "credit";
+					const fallback = document.createElement("button");
+					fallback.type = "button";
+					fallback.setAttribute("part", "credit");
+					slot.append(fallback);
+					maker.append(slot);
 					const bot = document.createElement("nomi-bot");
-					bot.setAttribute("credit", "maker");
-					bot.toggleAttribute("seasonal", this.hasAttribute("seasonal"));
+					bot.setAttribute("part", "bot");
 					const pause = document.createElement("button");
+					pause.id = "pause";
 					pause.type = "button";
-					const update = () => {
-						pause.textContent = bot.hasAttribute("paused") ? "▶" : "Ⅱ";
-						pause.title = bot.hasAttribute("paused") ? "Play Twig" : "Pause Twig";
+					pause.setAttribute("part", "pause");
+					let localPause = false;
+					const motion = matchMedia("(prefers-reduced-motion: reduce)");
+					const playback = () => {
+						const forced = this.hasAttribute("paused");
+						bot.toggleAttribute("paused", forced || localPause);
+						pause.hidden = motion.matches || forced;
+						pause.textContent = localPause ? "▶" : "Ⅱ";
+						pause.title = (localPause ? "Play " : "Pause ") + bot.character.name;
 						pause.setAttribute("aria-label", pause.title);
 					};
 					pause.onclick = () => {
-						bot.toggleAttribute("paused");
-						update();
+						localPause = !localPause;
+						playback();
 					};
-					update();
-					row.append(credit, bot, pause);
+					this.sync = () => {
+						const label = this.getAttribute("credit");
+						const hidden =
+							this.hasAttribute("hide-credit") ||
+							(label !== null && !label.trim() && !slot.assignedElements().length);
+						maker.hidden = hidden;
+						if (label === null) {
+							const name = document.createElement("strong");
+							name.textContent = "Nomer";
+							fallback.replaceChildren("Created by ", name);
+						} else fallback.textContent = label;
+						bot.setAttribute("character", this.getAttribute("character") || "twig");
+						if (hidden) bot.removeAttribute("credit");
+						else bot.setAttribute("credit", "maker");
+						bot.toggleAttribute("seasonal", this.hasAttribute("seasonal"));
+						playback();
+					};
+					slot.onslotchange = this.sync;
+					this.subscribe = () => {
+						motion.addEventListener("change", playback);
+						this.cleanup = () => motion.removeEventListener("change", playback);
+					};
+					row.append(maker, bot, pause);
+					// Configure the bot before connecting it to the shadow tree.
+					this.sync();
 					root.append(style, row);
 				}
-				const motion = matchMedia("(prefers-reduced-motion: reduce)");
-				const sync = () => {
-					this.shadowRoot.querySelector("button:last-child").hidden = motion.matches;
-				};
-				sync();
-				motion.addEventListener("change", sync);
-				this.cleanup = () => motion.removeEventListener("change", sync);
+				this.subscribe();
+				this.sync();
 			}
 			disconnectedCallback() {
 				this.cleanup?.();

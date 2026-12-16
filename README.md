@@ -1,6 +1,6 @@
 # NomiBot
 
-Meet **Twig**, a tiny pixel robot who lives beside **Created by Nomer**. He walks across the letters, curls up for a nap and remembers how you treat him.
+**NomiBot** adds a pixel companion to your footer. Meet **Twig**, the first character. He walks across the letters, curls up for a nap and remembers how you treat him.
 
 ![Twig waving, drinking coffee, sending a heart, debugging and dancing](https://raw.githubusercontent.com/nmrisrl11/nomibot/main/docs/twig.gif)
 
@@ -28,13 +28,29 @@ export default function Footer() {
 
 React 18+ with TypeScript declarations included. Add `seasonal` to give Twig holly in December or a pumpkin in October.
 
+### Make it yours
+
+```tsx
+<NomiBot
+	character="twig"
+	credit="Built by Alex"
+	className="rounded-xl bg-neutral-950 text-white"
+	creditClassName="font-mono text-sm"
+	creditStyle={{ color: "#ffe4ad" }}
+/>
+```
+
+Use a string or a React element with a link. Set `showCredit={false}` for Twig alone, or `paused` to suspend playback. [See every prop and example](https://github.com/nmrisrl11/nomibot/blob/main/docs/npm.md).
+
+![A custom serif credit with a link and a dark monospace signature](https://raw.githubusercontent.com/nmrisrl11/nomibot/main/docs/custom.png)
+
 ### Plain HTML
 
 With a bundler, import `"nomibot/element"` once in your JavaScript and use `<nomi-footer></nomi-footer>`. For a static site, copy `node_modules/nomibot/nomibot.js` alongside your HTML.
 
 ```html
 <script defer src="./nomibot.js"></script>
-<nomi-footer></nomi-footer>
+<nomi-footer credit="Made by Alex"></nomi-footer>
 ```
 
 ## Light and dark
@@ -58,8 +74,10 @@ Trust stays in the visitor’s browser, per site. [Read about memory, custom cre
 
 ## Explore locally
 
-Clone the repository and open `index.html` to try individual animations and credit interactions in both themes. No build is required.
+Clone the repository and open `index.html` to try custom credits, fonts, colors, animations and interactions in both themes. No build is required.
 
 For the browser suite, use Node 22+ and run `npm ci`, `npx playwright install chromium`, then `npm test`. Set `NOMIBOT_BROWSER=chrome` to use an installed Chrome.
+
+[Adding future characters](https://github.com/nmrisrl11/nomibot/blob/main/docs/characters.md) · [Changelog and migration](https://github.com/nmrisrl11/nomibot/blob/main/CHANGELOG.md)
 
 Created by [Nomer Icban Israel](https://github.com/nmrisrl11). All rights reserved.

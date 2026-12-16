@@ -92,6 +92,24 @@ test("Twig's footer", async (t) => {
 		});
 		assert.ok(actions.includes("sit") && actions.includes("peek"), JSON.stringify(actions));
 	}
+	// A slotted credit without strong text must not send the heart to the hidden fallback.
+	await page.locator("nomi-footer").evaluate((el) => {
+		el.innerHTML = '<span slot="credit">By Alex</span>';
+	});
+	await bot.evaluate((el) => {
+		el.setAttribute("mode", "auto");
+		el.greet("credit");
+	});
+	assert.ok(
+		await bot.evaluate((el) => {
+			const gift = el.shadowRoot.querySelector("i");
+			const name = el.getRootNode().host.querySelector("span").getBoundingClientRect();
+			for (let i = 0; i < 100 && gift.hidden; i++) window.step(1);
+			window.step(20);
+			const rect = gift.getBoundingClientRect();
+			return !gift.hidden && Math.abs(rect.left + rect.width / 2 - name.left - name.width / 2) < 2;
+		}),
+	);
 	for (const action of [
 		"debug",
 		"scarf",
@@ -133,5 +151,56 @@ test("Twig's footer", async (t) => {
 	await page.waitForFunction(() => window.active() === 1);
 	await page.evaluate(() => document.querySelector("nomi-footer").remove());
 	assert.equal(await page.evaluate(() => window.active()), 0);
+	assert.deepEqual(errors, []);
+});
+
+test("custom credits, navigation, responsive layout and playback", async (t) => {
+	const browser = await chromium.launch({ channel: process.env.NOMIBOT_BROWSER || undefined });
+	t.after(() => browser.close());
+	const p = await browser.newPage({ viewport: { width: 320, height: 520 } });
+	const errors = [];
+	p.on("pageerror", (err) => errors.push(err.message));
+	await p.setContent(
+		'<style>.host{background:#202034;color:white}.label{font:italic 18px monospace}</style><nomi-footer class="host" character="twig" credit="By Alex" paused></nomi-footer>',
+	);
+	await p.addScriptTag({ content: source });
+	const host = p.locator("nomi-footer");
+	const bot = p.locator("nomi-bot");
+	const credit = p.locator("#maker");
+	assert.equal(await credit.innerText(), "By Alex");
+	assert.ok(await bot.locator("button").isDisabled());
+	assert.ok(await p.locator("#pause").isHidden());
+	await host.evaluate((el) => {
+		el.removeAttribute("paused");
+		el.innerHTML =
+			'<span class="label" slot="credit">Built with care by <a href="#alex">Alex</a></span>';
+	});
+	assert.equal(
+		await p.locator(".label").evaluate((el) => getComputedStyle(el).fontStyle),
+		"italic",
+	);
+	assert.equal(
+		await p.locator(".label").evaluate((el) => getComputedStyle(el).color),
+		"rgb(255, 255, 255)",
+	);
+	await p.locator("a").press("Enter");
+	assert.equal(await p.evaluate(() => location.hash), "#alex");
+	await host.evaluate((el) => el.toggleAttribute("hide-credit", true));
+	assert.ok(await credit.isHidden());
+	assert.equal(await bot.getAttribute("credit"), null);
+	await host.evaluate((el) => {
+		el.replaceChildren();
+		el.removeAttribute("hide-credit");
+		el.setAttribute("credit", "VeryLongCredit".repeat(4));
+		el.setAttribute("character", "unknown");
+	});
+	assert.equal(await bot.evaluate((el) => el.character.name), "Twig");
+	assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), 320);
+	await host.evaluate((el) => el.setAttribute("credit", "<b>Plain text</b>"));
+	assert.equal(await credit.innerText(), "<b>Plain text</b>");
+	await host.evaluate((el) => el.setAttribute("credit", ""));
+	assert.ok(await credit.isHidden());
+	await host.evaluate((el) => el.removeAttribute("credit"));
+	assert.equal(await credit.innerText(), "Created by Nomer");
 	assert.deepEqual(errors, []);
 });

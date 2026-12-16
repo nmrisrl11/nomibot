@@ -10,21 +10,64 @@ Install with `npm install nomibot`. Choose one integration per footer.
 | `nomibot/element`    | Register both custom elements in a browser bundle without React |
 | `nomibot/nomibot.js` | Standalone script for static sites                              |
 
-## React
+## React props
+
+React 18+ is an optional peer. The client entry supports Next.js and exports `NomiBotProps` and `NomiBotCharacter` for TypeScript. Server rendering emits the host and visible credit. The browser adds the canvas and controls.
+
+| Prop                              | Default              | Purpose                                                             |
+| --------------------------------- | -------------------- | ------------------------------------------------------------------- |
+| `character`                       | `"twig"`             | Select the character. Twig is the only current choice               |
+| `credit`                          | Created by **Nomer** | String, number or React node. Empty text, null and booleans hide it |
+| `className` / `style`             | —                    | Classes and React CSS properties on the host                        |
+| `creditClassName` / `creditStyle` | —                    | Classes and React CSS properties on the credit                      |
+| `showCredit`                      | `true`               | Set false to hide the credit and skip visits                        |
+| `paused`                          | `false`              | Force playback off and hide the local play control                  |
+| `seasonal`                        | `false`              | Local October pumpkin or December holly                             |
+
+Standard host attributes such as `id` and `aria-label` pass through. Supply content through `credit` instead of children. Releasing a forced pause preserves any pause the visitor chose. Reduced motion takes priority.
+
+### Inline styles
 
 ```tsx
 import { NomiBot, type NomiBotProps } from "nomibot";
 
-const options: NomiBotProps = { seasonal: true };
+const options: NomiBotProps = {
+	character: "twig",
+	credit: "Made by Alex",
+	style: { backgroundColor: "#202034", borderRadius: 16, color: "#fff" },
+	creditStyle: { color: "#ffe4ad", fontSize: 16, fontFamily: "monospace", fontStyle: "italic" },
+};
 
 export function Signature() {
-	return <NomiBot {...options} className="signature" />;
+	return <NomiBot {...options} />;
 }
 ```
 
-The React entry is a client component. Server rendering emits the host element. Twig and the credit appear when JavaScript loads. Host attributes such as `id`, `className` and `style` pass through. Children are unsupported.
+### Tailwind and links
 
-The optional `seasonal` prop defaults to false. In HTML use `<nomi-footer seasonal></nomi-footer>`. Omit the attribute to disable accessories.
+```tsx
+<NomiBot
+	className="rounded-xl bg-neutral-950 text-white"
+	creditClassName="text-sm font-medium"
+	credit={
+		<span>
+			Made by{" "}
+			<a className="underline" href="/about">
+				Alex
+			</a>
+		</span>
+	}
+/>
+```
+
+Plain text uses a native button. Rich content sits inside a span, so links keep normal focus, keyboard activation and navigation. Use inline markup with visible text. If a rich credit needs keyboard activation, give it an anchor or button. Global CSS can style these elements. Set the host color for pause control contrast, too.
+
+The bot measures rendered letters, including nested text. Long labels wrap and visits use the top line. Keep short labels for the best results. Avoid clipping ancestors and fixed heights.
+
+```tsx
+<NomiBot showCredit={false} />
+<NomiBot paused={isPanelOpen} seasonal />
+```
 
 ## HTML and browser bundles
 
@@ -38,11 +81,41 @@ import "nomibot/element";
 </footer>
 ```
 
-Both default integrations include a pause button and the interactive **Created by Nomer** credit. Change the surrounding footer’s background and text colors together. Internal styles stay inside the shadow DOM.
+On `nomi-footer`, use `credit` for literal text or one child with `slot="credit"` for markup. The slot takes precedence. Use `character="twig"` and the boolean attributes `seasonal`, `paused` and `hide-credit`. Omit a boolean attribute to turn it off. Ordinary classes and inline styles work on the host and slotted child.
+
+```html
+<nomi-footer credit="Designed by Sam" class="signature"></nomi-footer>
+
+<nomi-footer class="signature">
+	<span slot="credit">Designed by <a href="/about">Sam</a></span>
+</nomi-footer>
+```
+
+```css
+.signature {
+	background: #202034;
+	color: white;
+	border-radius: 1rem;
+}
+.signature::part(credit),
+.signature [slot="credit"] {
+	font:
+		italic 16px Georgia,
+		serif;
+}
+.signature a {
+	color: inherit;
+}
+.signature::part(pause) {
+	color: #ffe4ad;
+}
+```
+
+The default HTML credit exposes `::part(credit)`. The robot and playback control expose `::part(bot)` and `::part(pause)`. To extend the character list, see [Adding a character](characters.md).
 
 ## Bring your own credit
 
-Use the bare element when the page already has a credit. Put the credit first, in the same parent and DOM root. Keep the text on one line and leave space for jumps.
+Use the bare element when the page already has a credit. Put the credit first, in the same parent and DOM root. Leave space above the credit for jumps. The bare element’s credit attribute references an ID, unlike the footer’s literal text.
 
 ```html
 <div class="signature-row">
@@ -82,7 +155,7 @@ playback.addEventListener("click", () => {
 
 | Member          | Behavior                                                                                      |
 | --------------- | --------------------------------------------------------------------------------------------- |
-| `credit`        | ID of the target at connection time. Omit for a solo bot                                      |
+| `credit`        | ID of the credit element. Omit for a solo bot                                                 |
 | `mode`          | Defaults to `auto`. Try `idle`, `walk`, `wave`, `coffee`, `debug` or `nap`                    |
 | `paused`        | Boolean attribute that stops playback and disables Twig’s button                              |
 | `seasonal`      | Enables the local calendar accessories                                                        |
