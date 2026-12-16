@@ -1,0 +1,80 @@
+@layer base {
+	* {
+		@apply border-border outline-ring/50;
+	}
+
+	html {
+		color-scheme: light;
+		scroll-behavior: smooth;
+		scrollbar-gutter: stable;
+	}
+
+	html.dark {
+		color-scheme: dark;
+	}
+
+	body {
+		@apply min-h-dvh bg-background font-sans text-foreground antialiased;
+		text-rendering: optimizeLegibility;
+	}
+
+	h1,
+	h2,
+	h3 {
+		font-family: var(--font-display);
+		text-wrap: balance;
+	}
+
+	p {
+		text-wrap: pretty;
+	}
+
+	code,
+	pre,
+	kbd {
+		font-family: var(--font-mono);
+	}
+
+	::selection {
+		background-color: color-mix(in oklab, var(--brand-terracotta) 26%, transparent);
+		color: var(--foreground);
+	}
+
+	button:not(:disabled),
+	[role="button"]:not(:disabled),
+	input[type="color"]:not(:disabled) {
+		cursor: pointer;
+	}
+
+	a,
+	button {
+		touch-action: manipulation;
+	}
+
+	:focus-visible {
+		outline: 2px solid var(--ring);
+		outline-offset: 2px;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		html {
+			scroll-behavior: auto;
+		}
+	}
+
+	@media (forced-colors: active) {
+		button,
+		a,
+		input,
+		[role="combobox"],
+		[data-slot="card"],
+		[data-slot="badge"] {
+			border-color: ButtonText;
+		}
+
+		:focus-visible {
+			outline: 2px solid Highlight;
+			outline-offset: 2px;
+		}
+	}
+}

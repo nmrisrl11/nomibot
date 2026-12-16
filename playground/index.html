@@ -2,21 +2,27 @@
 <html lang="en">
 	<head>
 		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width,initial-scale=1" />
-		<title>NomiBot — Interactive pixel companions</title>
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="color-scheme" content="light dark" />
+		<meta name="theme-color" content="#fbf9f4" media="(prefers-color-scheme: light)" />
+		<meta name="theme-color" content="#11121c" media="(prefers-color-scheme: dark)" />
+		<title>NomiBot — Interactive pixel companions for your footer</title>
 		<meta
 			name="description"
-			content="Meet 17 tiny robots for your footer. Play, customize, and copy your companion into React or HTML."
+			content="Meet Twig and 16 pixel-art robot companions for your website footer. Play in the meadow, customize styles, and copy zero-dependency React or HTML code."
 		/>
-		<link rel="icon" href="/bot.svg" />
+		<link rel="icon" type="image/svg+xml" href="/bot.svg" />
 		<script>
 			try {
-				const t = localStorage.getItem("nomibot.theme");
-				document.documentElement.classList.toggle(
-					"dark",
-					t ? t === "dark" : matchMedia("(prefers-color-scheme:dark)").matches,
-				);
-			} catch {}
+				const stored = localStorage.getItem("nomibot.theme");
+				const dark = stored
+					? stored === "dark"
+					: window.matchMedia("(prefers-color-scheme: dark)").matches;
+				document.documentElement.classList.toggle("dark", dark);
+				document.documentElement.style.colorScheme = dark ? "dark" : "light";
+			} catch {
+				/* Storage can be disabled in restricted browsing contexts. */
+			}
 		</script>
 	</head>
 	<body>

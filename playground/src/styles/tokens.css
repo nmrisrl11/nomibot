@@ -1,0 +1,176 @@
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+	/* Typography */
+	--font-display: "Bricolage Grotesque Variable", system-ui, sans-serif;
+	--font-sans: "Plus Jakarta Sans Variable", system-ui, sans-serif;
+	--font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
+	--font-pixel: "Silkscreen", ui-monospace, monospace;
+
+	/* Concentric Radii */
+	--radius-sm: calc(var(--radius) * 0.5);
+	--radius-md: calc(var(--radius) * 0.75);
+	--radius-lg: var(--radius);
+	--radius-xl: calc(var(--radius) * 1.333);
+	--radius-2xl: calc(var(--radius) * 1.75);
+	--radius-3xl: calc(var(--radius) * 2.167);
+
+	/* Semantic UI Colors */
+	--color-background: var(--background);
+	--color-foreground: var(--foreground);
+	--color-card: var(--card);
+	--color-card-foreground: var(--card-foreground);
+	--color-popover: var(--popover);
+	--color-popover-foreground: var(--popover-foreground);
+	--color-primary: var(--primary);
+	--color-primary-foreground: var(--primary-foreground);
+	--color-secondary: var(--secondary);
+	--color-secondary-foreground: var(--secondary-foreground);
+	--color-muted: var(--muted);
+	--color-muted-foreground: var(--muted-foreground);
+	--color-accent: var(--accent);
+	--color-accent-foreground: var(--accent-foreground);
+	--color-destructive: var(--destructive);
+	--color-destructive-foreground: var(--destructive-foreground);
+	--color-border: var(--border);
+	--color-input: var(--input);
+	--color-ring: var(--ring);
+
+	/* Warm Retro-Terminal Meadow Brand Tokens */
+	--color-surface-subtle: var(--surface-subtle);
+	--color-brand-terracotta: var(--brand-terracotta);
+	--color-brand-mint: var(--brand-mint);
+	--color-brand-indigo: var(--brand-indigo);
+	--color-brand-cream: var(--brand-cream);
+
+	/* Syntax Highlighting Tokens */
+	--color-syntax-keyword: var(--syntax-keyword);
+	--color-syntax-tag: var(--syntax-tag);
+	--color-syntax-string: var(--syntax-string);
+	--color-syntax-prop: var(--syntax-prop);
+	--color-syntax-comment: var(--syntax-comment);
+}
+
+:root {
+	--radius: 0.75rem;
+
+	/* Motion Curves */
+	--ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+	--ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+	--ease-spring: linear(
+		0,
+		0.009,
+		0.035 2.1%,
+		0.141,
+		0.281 6.7%,
+		0.723 12.9%,
+		0.938 16.7%,
+		1.017,
+		1.077,
+		1.121,
+		1.149 24.3%,
+		1.159,
+		1.163,
+		1.161,
+		1.154 29.9%,
+		1.129 32.8%,
+		1.051 39.6%,
+		1.017 43.1%,
+		0.991,
+		0.977 51%,
+		0.974 53.8%,
+		0.975 57.1%,
+		0.997 69.8%,
+		1.003 76.9%,
+		1.004 83.8%,
+		1
+	);
+
+	/* Warm Retro-Terminal Meadow — Light */
+	--background: #fbf9f4;
+	--foreground: #202034;
+	--card: #ffffff;
+	--card-foreground: #202034;
+	--popover: #ffffff;
+	--popover-foreground: #202034;
+	--surface-subtle: #f3efe6;
+
+	--primary: #c34315;
+	--primary-foreground: #fffdf9;
+	--secondary: #f3efe6;
+	--secondary-foreground: #202034;
+	--muted: #f3efe6;
+	--muted-foreground: #56556e;
+	--accent: #f3efe6;
+	--accent-foreground: #202034;
+	--destructive: #c8332b;
+	--destructive-foreground: #fffdf9;
+
+	--border: #e5dfd2;
+	--input: #dcd4c4;
+	--ring: #c34315;
+
+	/* Brand DNA */
+	--brand-terracotta: #ff7335;
+	--brand-mint: #0f766e;
+	--brand-indigo: #202034;
+	--brand-cream: #fff3d9;
+
+	/* Syntax Tokens (WCAG AA on light card) */
+	--syntax-keyword: #862c8a;
+	--syntax-tag: #1851a8;
+	--syntax-string: #0f6e4b;
+	--syntax-prop: #b44318;
+	--syntax-comment: #66657c;
+
+	/* Stage Framing */
+	--stage-bezel: #e5dfd2;
+	--stage-glow: color-mix(in oklab, #ff7335 14%, transparent);
+	--stage-pill-bg: color-mix(in oklab, #ffffff 88%, transparent);
+	--stage-pill-border: color-mix(in oklab, #202034 12%, transparent);
+}
+
+.dark {
+	/* Warm Retro-Terminal Meadow — Dark */
+	--background: #11121c;
+	--foreground: #f7f3e8;
+	--card: #181a28;
+	--card-foreground: #f7f3e8;
+	--popover: #181a28;
+	--popover-foreground: #f7f3e8;
+	--surface-subtle: #212437;
+
+	--primary: #ff7d45;
+	--primary-foreground: #141118;
+	--secondary: #212437;
+	--secondary-foreground: #f7f3e8;
+	--muted: #212437;
+	--muted-foreground: #a8a7be;
+	--accent: #212437;
+	--accent-foreground: #f7f3e8;
+	--destructive: #f4665c;
+	--destructive-foreground: #141118;
+
+	--border: #2d3047;
+	--input: #363a54;
+	--ring: #ff7d45;
+
+	/* Brand DNA */
+	--brand-terracotta: #ff7d45;
+	--brand-mint: #68f6e2;
+	--brand-indigo: #202034;
+	--brand-cream: #fff3d9;
+
+	/* Syntax Tokens (WCAG AA on dark card) */
+	--syntax-keyword: #e8a2f7;
+	--syntax-tag: #8ec5ff;
+	--syntax-string: #68f6e2;
+	--syntax-prop: #ffab76;
+	--syntax-comment: #9190ab;
+
+	/* Stage Framing */
+	--stage-bezel: #2d3047;
+	--stage-glow: color-mix(in oklab, #68f6e2 12%, transparent);
+	--stage-pill-bg: color-mix(in oklab, #181a28 84%, transparent);
+	--stage-pill-border: color-mix(in oklab, #f7f3e8 14%, transparent);
+}

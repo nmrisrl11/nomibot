@@ -1,133 +1,513 @@
-// Draw once on a small grid. Resizing changes the horizon width, never the robot.
-export function landscape(meadow: HTMLCanvasElement, night: boolean) {
-	const nightColors: Record<string, string> = {
-		"#fff6bc": "#fbf0c1",
-		"#ffdf82": "#fffbde",
-		"#fffcf0": "#544c88",
-		"#91c9ca": "#675898",
-		"#5eb3aa": "#41477a",
-		"#378f82": "#283b66",
-		"#22665d": "#151f40",
-		"#3d9971": "#323e69",
-		"#31826b": "#23305b",
-		"#7dbd68": "#505785",
-		"#98d755": "#596393",
-		"#bde86f": "#3d527f",
-		"#d6ed82": "#536695",
-		"#97d45b": "#2f4166",
-		"#e3f694": "#7c87ae",
-		"#a9db5f": "#546494",
-		"#6db543": "#5d7396",
-		"#468858": "#25315c",
+// Layered pixel-art meadow renderer with offscreen static terrain caching.
+// Static sky/hills/trees/meadow are cached per (width, height, night) so
+// animation frames only redraw lightweight drifting clouds, twinkling stars,
+// and swaying wildflowers while respecting prefers-reduced-motion & visibility.
+
+const NIGHT_COLORS: Readonly<Record<string, string>> = {
+	"#fff6bc": "#fbf0c1",
+	"#ffdf82": "#fffbde",
+	"#fffcf0": "#544c88",
+	"#91c9ca": "#675898",
+	"#5eb3aa": "#41477a",
+	"#378f82": "#283b66",
+	"#22665d": "#151f40",
+	"#3d9971": "#323e69",
+	"#31826b": "#23305b",
+	"#7dbd68": "#505785",
+	"#98d755": "#596393",
+	"#bde86f": "#3d527f",
+	"#d6ed82": "#536695",
+	"#97d45b": "#2f4166",
+	"#e3f694": "#7c87ae",
+	"#a9db5f": "#546494",
+	"#6db543": "#5d7396",
+	"#468858": "#25315c",
+};
+
+interface Star {
+	x: number;
+	y: number;
+	phase: number;
+	sparkle: boolean;
+}
+
+interface Cloud {
+	baseX: number;
+	y: number;
+	radius: number;
+	speed: number;
+}
+
+interface Flower {
+	x: number;
+	y: number;
+	color: string;
+	phase: number;
+}
+
+interface StaticLayerCache {
+	key: string;
+	width: number;
+	height: number;
+	night: boolean;
+	skyCanvas: HTMLCanvasElement;
+	terrainCanvas: HTMLCanvasElement;
+	stars: Star[];
+	clouds: Cloud[];
+	flowers: Flower[];
+}
+
+const MEADOW_HEIGHT = 128;
+const FRAME_INTERVAL_MS = 1000 / 12;
+
+let cachedLayer: StaticLayerCache | null = null;
+
+function createRng(initialSeed = 143) {
+	let seed = initialSeed;
+	return {
+		next(max: number) {
+			seed = (seed * 16807) % 2147483647;
+			return Math.floor((seed / 2147483647) * max);
+		},
+		reset(nextSeed = initialSeed) {
+			seed = nextSeed;
+		},
 	};
-	const ctx = meadow.getContext("2d")!;
-	if (!meadow.clientHeight) return;
-	const h = 128,
-		w = Math.round((h * meadow.clientWidth) / meadow.clientHeight);
-	if (!w) return;
-	meadow.width = w;
-	meadow.height = h;
-	let seed = 143;
-	function rand(n: number) {
-		seed = (seed * 16807) % 2147483647;
-		return Math.floor((seed / 2147483647) * n);
+}
+
+function resolveColor(color: string, night: boolean): string {
+	return night ? (NIGHT_COLORS[color] ?? color) : color;
+}
+
+function drawBox(
+	ctx: CanvasRenderingContext2D,
+	x: number,
+	y: number,
+	width: number,
+	height: number,
+	color: string,
+	night: boolean,
+) {
+	ctx.fillStyle = resolveColor(color, night);
+	ctx.fillRect(Math.round(x), Math.round(y), width, height);
+}
+
+function drawDisc(
+	ctx: CanvasRenderingContext2D,
+	x: number,
+	y: number,
+	radius: number,
+	color: string,
+	night: boolean,
+) {
+	for (let i = -radius; i <= radius; i++) {
+		const span = Math.round(Math.sqrt(radius * radius - i * i));
+		drawBox(ctx, x - span, y + i, 2 * span + 1, 1, color, night);
 	}
-	function box(x: number, y: number, a: number, b: number, c: string) {
-		ctx.fillStyle = night ? (nightColors[c] ?? c) : c;
-		ctx.fillRect(Math.round(x), Math.round(y), a, b);
+}
+
+function drawCloud(
+	ctx: CanvasRenderingContext2D,
+	x: number,
+	y: number,
+	radius: number,
+	night: boolean,
+) {
+	const puffs: readonly [number, number, number][] = [
+		[0, 0, 1],
+		[1, -0.5, 1.35],
+		[2, 0, 0.9],
+		[3, 0.2, 0.55],
+	];
+	for (const [dx, dy, scale] of puffs) {
+		drawDisc(ctx, x + dx * radius, y + dy * radius, Math.round(scale * radius), "#fffcf0", night);
 	}
-	function disc(x: number, y: number, r: number, c: string) {
-		for (let i = -r; i <= r; i++) {
-			const a = Math.round(Math.sqrt(r * r - i * i));
-			box(x - a, y + i, 2 * a + 1, 1, c);
-		}
+	drawBox(ctx, x - radius - 4, y + 2, 5 * radius + 8, 2, "#fffcf0", night);
+	drawBox(ctx, x - 2 * radius, y + 6, 3 * radius, 1, "#fffcf0", night);
+}
+
+function buildStaticLayer(width: number, height: number, night: boolean): StaticLayerCache {
+	const key = `${width}x${height}:${night ? "night" : "day"}`;
+	if (cachedLayer && cachedLayer.key === key) {
+		return cachedLayer;
 	}
-	const sky = ctx.createLinearGradient(0, 0, 0, 85);
+
+	const skyCanvas = document.createElement("canvas");
+	skyCanvas.width = width;
+	skyCanvas.height = height;
+	const skyCtx = skyCanvas.getContext("2d")!;
+
+	const terrainCanvas = document.createElement("canvas");
+	terrainCanvas.width = width;
+	terrainCanvas.height = height;
+	const terrainCtx = terrainCanvas.getContext("2d")!;
+
+	const rng = createRng(143);
+
+	// Sky gradient
+	const sky = skyCtx.createLinearGradient(0, 0, 0, 85);
 	sky.addColorStop(0, night ? "#191940" : "#8ed3fb");
 	sky.addColorStop(1, night ? "#b681ba" : "#fdf7ce");
-	ctx.fillStyle = sky;
-	ctx.fillRect(0, 0, w, h);
+	skyCtx.fillStyle = sky;
+	skyCtx.fillRect(0, 0, width, height);
+
+	// Night stars metadata (static dots painted on sky, sparkles animated)
+	const stars: Star[] = [];
 	if (night) {
 		for (let i = 0; i < 60; i++) {
-			const x = rand(w),
-				y = rand(60);
-			box(x, y, 1, 1, "#fff5c9");
-			if (i % 9 === 0) {
-				box(x - 1, y, 3, 1, "#fff5c9");
-				box(x, y - 1, 1, 3, "#fff5c9");
-			}
+			const x = rng.next(width);
+			const y = rng.next(60);
+			const sparkle = i % 9 === 0;
+			stars.push({ x, y, phase: (i * 0.7) % (Math.PI * 2), sparkle });
+			drawBox(skyCtx, x, y, 1, 1, "#fff5c9", night);
 		}
-		seed = 143;
+		rng.reset(143);
 	}
-	disc(w * 0.24, 30, 13, "#fff6bc");
-	disc(w * 0.24, 30, 11, "#ffdf82");
-	function cloud(x: number, y: number, r: number) {
-		for (const [dx, dy, k] of [
-			[0, 0, 1],
-			[1, -0.5, 1.35],
-			[2, 0, 0.9],
-			[3, 0.2, 0.55],
-		])
-			disc(x + dx * r, y + dy * r, Math.round(k * r), "#fffcf0");
-		box(x - r - 4, y + 2, 5 * r + 8, 2, "#fffcf0");
-		box(x - 2 * r, y + 6, 3 * r, 1, "#fffcf0");
-	}
-	cloud(4, 33, 8);
-	cloud(w * 0.3, 41, 4);
-	cloud(w * 0.68, 24, 6);
-	cloud(w - 18, 47, 10);
-	for (const [y, c, d] of [
+
+	// Sun or moon
+	drawDisc(skyCtx, width * 0.24, 30, 13, "#fff6bc", night);
+	drawDisc(skyCtx, width * 0.24, 30, 11, "#ffdf82", night);
+
+	// Cloud metadata (drifts smoothly behind hills, in front of sky)
+	const clouds: Cloud[] = [
+		{ baseX: 4, y: 33, radius: 8, speed: 1.4 },
+		{ baseX: width * 0.3, y: 41, radius: 4, speed: 0.9 },
+		{ baseX: width * 0.68, y: 24, radius: 6, speed: 1.15 },
+		{ baseX: width - 18, y: 47, radius: 10, speed: 1.65 },
+	];
+
+	// Layered hills (on terrain layer so clouds drift naturally behind hills)
+	const hills: readonly [number, string, number][] = [
 		[67, "#91c9ca", 0],
 		[80, "#5eb3aa", 5],
 		[92, "#378f82", 9],
-	] as const) {
-		for (let x = 0; x < w; x += 2) {
+	];
+	for (const [baseY, color, offset] of hills) {
+		for (let x = 0; x < width; x += 2) {
 			const z =
 				Math.round(
-					(y +
-						Math.sin(x * 0.05 + d) * 7 +
-						Math.sin(x * 0.13 + d) * 2 -
-						12 * Math.abs(x / w - 0.5)) /
+					(baseY +
+						Math.sin(x * 0.05 + offset) * 7 +
+						Math.sin(x * 0.13 + offset) * 2 -
+						12 * Math.abs(x / width - 0.5)) /
 						2,
 				) * 2;
-			box(x, z, 2, 112 - z, c);
-			if (rand(4) === 0) box(x, z - rand(4), 2, 5, c);
-		}
-	}
-	function pine(x: number, b: number, r: number) {
-		box(x - 1, b - r, 3, r, "#385961");
-		for (let i = 0; i < 3; i++) {
-			const k = Math.round(r * (0.23 + i * 0.05)),
-				y = b - r * 2 + i * r * 0.43;
-			for (let j = 0; j < k; j++) {
-				const a = Math.floor(j * 0.75) + 1;
-				box(x - a, y + j * 2, 2 * a + 1, 3, "#22665d");
-				box(x - a, y + j * 2, a + rand(3), 2, j < k * 0.7 ? "#3d9971" : "#31826b");
-				if (j % 3 === 0) box(x - a, y + j * 2, 3, 1, "#7dbd68");
+			drawBox(terrainCtx, x, z, 2, 112 - z, color, night);
+			if (rng.next(4) === 0) {
+				drawBox(terrainCtx, x, z - rng.next(4), 2, 5, color, night);
 			}
 		}
 	}
-	for (const side of [0, 1]) {
-		for (let i = 0; i < 8; i++) pine(side ? w - i * 7 : i * 7, 99, 8 + rand(10));
-		pine(side ? w - 24 : 23, 103, 22);
-		pine(side ? w - 6 : 4, 105, 31);
-	}
-	box(0, 99, w, 29, "#98d755");
-	box(0, 103, w, 25, "#bde86f");
-	box(0, 106, w, 3, "#d6ed82");
-	for (let i = 0; i < w; i++)
-		box(rand(w), 99 + rand(28), rand(5) + 1, 1, ["#97d45b", "#e3f694", "#a9db5f"][rand(3)]);
-	for (let i = 0; i < w / 3; i++) {
-		const x = rand(w),
-			y = 98 + rand(29);
-		if (Math.abs(x - w / 2) < w * 0.22 && y < 117) continue;
-		box(x, y, 1, 4, "#468858");
-		box(x - 1, y + 2, 3, 1, "#6db543");
-		if (rand(3) === 0) {
-			const c = ["#fffbe9", "#ff8464", "#ffcf32"][rand(3)];
-			box(x - 1, y - 1, 3, 1, c);
-			box(x, y - 2, 1, 3, c);
-			box(x, y - 1, 1, 1, "#ffb538");
+
+	// Pine trees framing left & right edges
+	function drawPine(x: number, baseY: number, radius: number) {
+		drawBox(terrainCtx, x - 1, baseY - radius, 3, radius, "#385961", night);
+		for (let tier = 0; tier < 3; tier++) {
+			const rows = Math.round(radius * (0.23 + tier * 0.05));
+			const topY = baseY - radius * 2 + tier * radius * 0.43;
+			for (let j = 0; j < rows; j++) {
+				const half = Math.floor(j * 0.75) + 1;
+				drawBox(terrainCtx, x - half, topY + j * 2, 2 * half + 1, 3, "#22665d", night);
+				drawBox(
+					terrainCtx,
+					x - half,
+					topY + j * 2,
+					half + rng.next(3),
+					2,
+					j < rows * 0.7 ? "#3d9971" : "#31826b",
+					night,
+				);
+				if (j % 3 === 0) {
+					drawBox(terrainCtx, x - half, topY + j * 2, 3, 1, "#7dbd68", night);
+				}
+			}
 		}
 	}
+
+	for (const side of [0, 1]) {
+		for (let i = 0; i < 8; i++) {
+			drawPine(side ? width - i * 7 : i * 7, 99, 8 + rng.next(10));
+		}
+		drawPine(side ? width - 24 : 23, 103, 22);
+		drawPine(side ? width - 6 : 4, 105, 31);
+	}
+
+	// Meadow ground planes
+	drawBox(terrainCtx, 0, 99, width, 29, "#98d755", night);
+	drawBox(terrainCtx, 0, 103, width, 25, "#bde86f", night);
+	drawBox(terrainCtx, 0, 106, width, 3, "#d6ed82", night);
+
+	const grassTones = ["#97d45b", "#e3f694", "#a9db5f"] as const;
+	for (let i = 0; i < width; i++) {
+		drawBox(
+			terrainCtx,
+			rng.next(width),
+			99 + rng.next(28),
+			rng.next(5) + 1,
+			1,
+			grassTones[rng.next(3)],
+			night,
+		);
+	}
+
+	// Grass blades & swaying wildflower metadata
+	const flowerColors = ["#fffbe9", "#ff8464", "#ffcf32"] as const;
+	const flowers: Flower[] = [];
+	for (let i = 0; i < width / 3; i++) {
+		const x = rng.next(width);
+		const y = 98 + rng.next(29);
+		if (Math.abs(x - width / 2) < width * 0.22 && y < 117) continue;
+
+		drawBox(terrainCtx, x, y, 1, 4, "#468858", night);
+		drawBox(terrainCtx, x - 1, y + 2, 3, 1, "#6db543", night);
+
+		if (rng.next(3) === 0) {
+			flowers.push({
+				x,
+				y,
+				color: flowerColors[rng.next(3)],
+				phase: (x * 0.17 + y * 0.11) % (Math.PI * 2),
+			});
+		}
+	}
+
+	cachedLayer = {
+		key,
+		width,
+		height,
+		night,
+		skyCanvas,
+		terrainCanvas,
+		stars,
+		clouds,
+		flowers,
+	};
+	return cachedLayer;
+}
+
+function renderMeadowFrame(
+	ctx: CanvasRenderingContext2D,
+	layer: StaticLayerCache,
+	elapsedSeconds: number,
+) {
+	const { width, night, skyCanvas, terrainCanvas, stars, clouds, flowers } = layer;
+
+	// 1. Static sky + sun/moon
+	ctx.drawImage(skyCanvas, 0, 0);
+
+	// 2. Twinkling night stars
+	if (night) {
+		for (const star of stars) {
+			if (!star.sparkle) continue;
+			const glow = Math.sin(elapsedSeconds * 1.9 + star.phase);
+			if (glow > -0.15) {
+				drawBox(ctx, star.x - 1, star.y, 3, 1, "#fff5c9", night);
+				drawBox(ctx, star.x, star.y - 1, 1, 3, "#fff5c9", night);
+			}
+		}
+	}
+
+	// 3. Gentle drifting clouds behind hills
+	const wrapSpan = width + 72;
+	for (const cloud of clouds) {
+		const drifted = ((cloud.baseX + 36 + elapsedSeconds * cloud.speed) % wrapSpan) - 36;
+		drawCloud(ctx, drifted, cloud.y, cloud.radius, night);
+	}
+
+	// 4. Cached static hills, pines, and meadow terrain
+	ctx.drawImage(terrainCanvas, 0, 0);
+
+	// 5. Gently swaying pixel wildflowers
+	for (const flower of flowers) {
+		const sway =
+			elapsedSeconds === 0 ? 0 : Math.round(Math.sin(elapsedSeconds * 1.5 + flower.phase) * 0.65);
+		const fx = flower.x + sway;
+		drawBox(ctx, fx - 1, flower.y - 1, 3, 1, flower.color, night);
+		drawBox(ctx, fx, flower.y - 2, 1, 3, flower.color, night);
+		drawBox(ctx, fx, flower.y - 1, 1, 1, "#ffb538", night);
+	}
+}
+
+function computeCanvasWidth(meadow: HTMLCanvasElement): number {
+	if (!meadow.clientHeight) return 0;
+	return Math.round((MEADOW_HEIGHT * meadow.clientWidth) / meadow.clientHeight);
+}
+
+/**
+ * Draw a single crisp meadow frame on a canvas. Uses cached static terrain layers
+ * keyed by `(width, height, night)` so resizing or theme toggles remain fast.
+ */
+export function landscape(meadow: HTMLCanvasElement, night: boolean): void {
+	const ctx = meadow.getContext("2d");
+	if (!ctx) return;
+	const width = computeCanvasWidth(meadow);
+	if (!width) return;
+
+	if (meadow.width !== width || meadow.height !== MEADOW_HEIGHT) {
+		meadow.width = width;
+		meadow.height = MEADOW_HEIGHT;
+	}
+
+	const layer = buildStaticLayer(width, MEADOW_HEIGHT, night);
+	renderMeadowFrame(ctx, layer, 0);
+}
+
+export interface MeadowAnimatorOptions {
+	night: boolean;
+	reducedMotion?: boolean;
+	paused?: boolean;
+}
+
+export interface MeadowAnimator {
+	start(): void;
+	stop(): void;
+	resize(): void;
+	setNight(night: boolean): void;
+	setPaused(paused: boolean): void;
+	setReducedMotion(reducedMotion: boolean): void;
+	destroy(): void;
+}
+
+/**
+ * Animated meadow controller with offscreen terrain caching, IntersectionObserver
+ * offscreen pausing, tab visibility pausing, and prefers-reduced-motion support.
+ */
+export function createMeadowAnimator(
+	meadow: HTMLCanvasElement,
+	options: MeadowAnimatorOptions,
+): MeadowAnimator {
+	const ctx = meadow.getContext("2d");
+	let night = options.night;
+	let reducedMotion = options.reducedMotion ?? false;
+	let paused = options.paused ?? false;
+	let visible = true;
+	let running = false;
+	let rafId = 0;
+	let lastFrameTime = 0;
+	let elapsedSeconds = 0;
+	let currentLayer: StaticLayerCache | null = null;
+
+	function syncSize(): StaticLayerCache | null {
+		if (!ctx) return null;
+		const width = computeCanvasWidth(meadow);
+		if (!width) return null;
+
+		if (meadow.width !== width || meadow.height !== MEADOW_HEIGHT) {
+			meadow.width = width;
+			meadow.height = MEADOW_HEIGHT;
+		}
+		currentLayer = buildStaticLayer(width, MEADOW_HEIGHT, night);
+		return currentLayer;
+	}
+
+	function drawNow(seconds: number) {
+		if (!ctx) return;
+		const layer = currentLayer ?? syncSize();
+		if (!layer) return;
+		renderMeadowFrame(ctx, layer, seconds);
+	}
+
+	function shouldAnimate() {
+		return running && !reducedMotion && !paused && visible && !document.hidden;
+	}
+
+	function cancelLoop() {
+		if (rafId) {
+			window.cancelAnimationFrame(rafId);
+			rafId = 0;
+		}
+	}
+
+	function tick(now: number) {
+		rafId = 0;
+		if (!shouldAnimate()) return;
+
+		if (!lastFrameTime || now - lastFrameTime >= FRAME_INTERVAL_MS) {
+			const delta = lastFrameTime ? Math.min((now - lastFrameTime) / 1000, 0.25) : 0;
+			lastFrameTime = now;
+			elapsedSeconds += delta;
+			drawNow(elapsedSeconds);
+		}
+		rafId = window.requestAnimationFrame(tick);
+	}
+
+	function syncLoop() {
+		if (shouldAnimate()) {
+			if (!rafId) {
+				lastFrameTime = 0;
+				rafId = window.requestAnimationFrame(tick);
+			}
+		} else {
+			cancelLoop();
+		}
+	}
+
+	function handleVisibilityChange() {
+		syncLoop();
+	}
+
+	const resizeObserver =
+		typeof ResizeObserver !== "undefined"
+			? new ResizeObserver(() => {
+					syncSize();
+					drawNow(reducedMotion ? 0 : elapsedSeconds);
+				})
+			: null;
+
+	const intersectionObserver =
+		typeof IntersectionObserver !== "undefined"
+			? new IntersectionObserver((entries) => {
+					const entry = entries[0];
+					if (!entry) return;
+					visible = entry.isIntersecting;
+					syncLoop();
+				})
+			: null;
+
+	resizeObserver?.observe(meadow);
+	intersectionObserver?.observe(meadow);
+	document.addEventListener("visibilitychange", handleVisibilityChange);
+
+	return {
+		start() {
+			running = true;
+			syncSize();
+			drawNow(reducedMotion ? 0 : elapsedSeconds);
+			syncLoop();
+		},
+		stop() {
+			running = false;
+			cancelLoop();
+		},
+		resize() {
+			syncSize();
+			drawNow(reducedMotion ? 0 : elapsedSeconds);
+		},
+		setNight(nextNight: boolean) {
+			if (night === nextNight) return;
+			night = nextNight;
+			syncSize();
+			drawNow(reducedMotion ? 0 : elapsedSeconds);
+		},
+		setPaused(nextPaused: boolean) {
+			if (paused === nextPaused) return;
+			paused = nextPaused;
+			syncLoop();
+		},
+		setReducedMotion(nextReduced: boolean) {
+			if (reducedMotion === nextReduced) return;
+			reducedMotion = nextReduced;
+			if (reducedMotion) {
+				drawNow(0);
+			}
+			syncLoop();
+		},
+		destroy() {
+			running = false;
+			cancelLoop();
+			resizeObserver?.disconnect();
+			intersectionObserver?.disconnect();
+			document.removeEventListener("visibilitychange", handleVisibilityChange);
+		},
+	};
 }

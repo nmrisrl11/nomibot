@@ -1,0 +1,121 @@
+/* Pixel-art crisp rendering for NomiBot canvases and portraits */
+.pixel-crisp,
+.stage canvas,
+#characters canvas,
+.sample canvas,
+nomi-bot,
+nomi-footer {
+	image-rendering: pixelated;
+}
+
+/* Tactile meadow stage bezel & subtle ambient frame */
+.stage-bezel {
+	border: 1px solid var(--stage-bezel);
+	box-shadow:
+		0 1px 0 color-mix(in oklab, var(--card) 80%, transparent) inset,
+		0 18px 40px -24px color-mix(in oklab, var(--brand-indigo) 32%, transparent),
+		0 0 0 4px var(--stage-glow);
+}
+
+.dark .stage-bezel {
+	box-shadow:
+		0 1px 0 color-mix(in oklab, #ffffff 10%, transparent) inset,
+		0 22px 48px -22px color-mix(in oklab, #000000 72%, transparent),
+		0 0 0 4px var(--stage-glow);
+}
+
+/* Subtle retro dot-matrix backdrop for editorial cards & terminal panels */
+.pixel-grid-bg {
+	background-image: radial-gradient(
+		color-mix(in oklab, var(--foreground) 11%, transparent) 1px,
+		transparent 1px
+	);
+	background-size: 16px 16px;
+}
+
+/* Signature pixel heart mark */
+.pixel-heart {
+	display: inline-block;
+	width: 14px;
+	height: 12px;
+	background: var(--brand-terracotta);
+	clip-path: polygon(
+		0 14%,
+		14% 14%,
+		14% 0,
+		43% 0,
+		43% 14%,
+		57% 14%,
+		57% 0,
+		86% 0,
+		86% 14%,
+		100% 14%,
+		100% 56%,
+		86% 56%,
+		86% 70%,
+		72% 70%,
+		72% 85%,
+		58% 85%,
+		58% 100%,
+		42% 100%,
+		42% 85%,
+		28% 85%,
+		28% 70%,
+		14% 70%,
+		14% 56%,
+		0 56%
+	);
+}
+
+/* Syntax highlighting token classes */
+.syntax-keyword,
+.keyword {
+	color: var(--syntax-keyword);
+}
+
+.syntax-tag,
+.tag {
+	color: var(--syntax-tag);
+}
+
+.syntax-string,
+.literal {
+	color: var(--syntax-string);
+}
+
+.syntax-prop {
+	color: var(--syntax-prop);
+}
+
+.syntax-comment {
+	color: var(--syntax-comment);
+}
+
+/* Smooth discrete panel entry/exit (e.g., Customize drawer) */
+.disclosure-panel {
+	opacity: 1;
+	transform: translateY(0);
+}
+
+.disclosure-panel[hidden] {
+	display: none;
+	opacity: 0;
+	transform: translateY(-6px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.disclosure-panel {
+		transition:
+			opacity 220ms var(--ease-out),
+			transform 220ms var(--ease-out),
+			display 220ms allow-discrete;
+		transition-behavior: allow-discrete;
+	}
+
+	@starting-style {
+		.disclosure-panel:not([hidden]) {
+			opacity: 0;
+			transform: translateY(-6px);
+		}
+	}
+}
