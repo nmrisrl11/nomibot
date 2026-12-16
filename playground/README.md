@@ -1,12 +1,118 @@
-# NomiBot playground
+![NomiBot Playground — Tiny pixel companions that live on your footer](./public/og-image.jpg)
 
-[Live demo](https://nomibot-app.vercel.app/) · [Integration guide](../docs/npm.md) · [Characters](../docs/characters.md)
+# NomiBot Playground
 
-The playground is a private React 19 + Vite 8 + TypeScript 7 + Tailwind CSS v4 + shadcn/ui (Radix UI) app with self-hosted Latin variable fonts (`Bricolage Grotesque`, `Plus Jakarta Sans`, `JetBrains Mono`). It has a separate `package.json` and lockfile — the published `nomibot` npm library remains zero-dependency and uses none of the playground's dependencies or production assets.
+**Tiny pixel companions that live on your footer.**
+
+[![Live Demo](https://img.shields.io/badge/Live_Demo-nomibot--app.vercel.app-ff7335?logo=vercel&logoColor=white)](https://nomibot-app.vercel.app/)
+[![CI](https://github.com/nmrisrl11/nomibot/actions/workflows/ci.yml/badge.svg)](https://github.com/nmrisrl11/nomibot/actions/workflows/ci.yml)
+[![nomibot on npm](https://img.shields.io/npm/v/nomibot?label=nomibot&color=cb3837&logo=npm&logoColor=white)](https://www.npmjs.com/package/nomibot)
+![React 19](https://img.shields.io/badge/React-19-20232a?logo=react&logoColor=61dafb)
+![Vite 8](https://img.shields.io/badge/Vite-8-646cff?logo=vite&logoColor=white)
+![TypeScript 7](https://img.shields.io/badge/TypeScript-7-3178c6?logo=typescript&logoColor=white)
+![Tailwind CSS v4](https://img.shields.io/badge/Tailwind_CSS-v4-06b6d4?logo=tailwindcss&logoColor=white)
+![shadcn/ui](https://img.shields.io/badge/shadcn%2Fui-Radix_Nova-18181b?logo=shadcnui&logoColor=white)
+
+[Live Demo](https://nomibot-app.vercel.app/) · [Features](#features) · [Tech Stack](#tech-stack) · [Analytics & Privacy](#analytics--privacy) · [Local Development](#local-development) · [Verification & CI](#verification--ci) · [Docs](#documentation)
+
+---
+
+**NomiBot Playground** is the private interactive studio and showcase web app hosted at [nomibot-app.vercel.app](https://nomibot-app.vercel.app/). Meet **Twig** and all **16 companion bots** in a live pixel meadow, preview transparent light and dark footers, customize credits and palettes, and copy ready-to-paste React or plain HTML code.
+
+### Dual-package boundary
+
+This repository keeps an intentional, strict isolation boundary between the private web app and the published npm package:
+
+- **Private playground (`playground/`):** Has its own [`package.json`](package.json) and `package-lock.json`, and imports the local library custom element directly (`../src/element.js`) via `server.fs.allow: [".."]` in [`vite.config.ts`](vite.config.ts).
+- **Published library (`nomibot` on npm):** Remains **100% zero-dependency**, **zero-network**, and **<= 25 kB compressed** (enforced by `npm run check:pack`). It publishes only `README.md`, `index.d.ts`, `index.js`, `nomibot.js`, and `package.json`, pulling in none of the playground’s dependencies, fonts, CSS, or analytics.
+
+## Features
+
+| Feature                           | What you can do                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Interactive pixel-meadow stage    | Play with any companion on an offscreen-cached pixel-meadow canvas (pauses offscreen, hidden, or under `prefers-reduced-motion`). Try signature moves, 20 animation modes, petting (or focus + **P**), drag-and-toss physics, and the live mood badge (`Wary`, `Curious`, `Friendly`, `Affectionate`).                                                                                                                             |
+| 17-companion roster & deep links  | Browse all 17 companions with crisp pixel portrait canvases and share direct links with `?character=<id>` (for example, [`?character=orbit`](https://nomibot-app.vercel.app/?character=orbit)) plus `#companions`, `#footer-studio`, `#install-guide`, and `#how-it-works` anchors.                                                                                                                                                |
+| Light & dark Footer Studio        | Inspect side-by-side light and dark `<nomi-footer>` previews anchored above **6 visit triggers** (`Full tour`, `Heart`, `Walk across`, `Sit`, `Peek`, `Lean & nap`), **4 palette presets** (`Twig Meadow`, `Warm Paper`, `Mint Terminal`, `Terracotta`), and a collapsible **Customize** panel (credit text, validated HTTP/HTTPS link, 3 fonts, 5 sizes `12–24px`, custom surface colors, seasonal props, and credit visibility). |
+| React & HTML code exporter        | Copy `npm install nomibot` in one click, inspect integration highlights, and switch between syntax-highlighted **React** (`<NomiBot />`) and plain **HTML** (`<nomi-footer>`) snippets across Light/Dark surfaces with race-safe, fixed-width copy buttons.                                                                                                                                                                        |
+| MPA resilience & loading craft    | Multi-entry Vite MPA (`index.html` + static `404.html` returning true HTTP 404), zero-FOUC theme initialization, zero-RTT `#startup-screen` with crawler-friendly `.startup-intro`, progressive below-the-fold mounting with zero-CLS `SectionFallback`, and runtime `AppErrorBoundary` + `ErrorState` with stale-chunk recovery.                                                                                                  |
+| Accessibility & restrained motion | WCAG AA contrast in light and dark themes, Skip link, strict `h1 → h2 → h3` hierarchy, valid `aria-controls` targets, `@media (forced-colors: active)` safe borders, zero layout shift (`CLS = 0`), and `prefers-reduced-motion` support.                                                                                                                                                                                          |
+
+## Tech stack
+
+### UI & build
+
+| Layer        | Technology                                                                                                                                    |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Application  | React 19 (`19.3`), TypeScript 7 (`7.0`, strict mode with `@/` path aliases)                                                                   |
+| Build        | Vite 8 (`8.4`, `appType: "mpa"`, Rolldown chunk splitting for `react`, `radix`, and `icons`, `es2022` target)                                 |
+| Styling & UI | Tailwind CSS v4 (`@tailwindcss/vite`), modular CSS (`src/styles/`), shadcn/ui (`radix-nova` on `radix-ui`)                                    |
+| Icons & type | Lucide React (strict `*Icon` imports) and self-hosted `@fontsource-variable/*` (`Bricolage Grotesque`, `Plus Jakarta Sans`, `JetBrains Mono`) |
+
+### Quality & testing
+
+| Layer      | Technology                                                                                                                                             |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Linting    | Oxlint (`--deny-warnings`) and `tailwind-lint` (against `src/index.css`)                                                                               |
+| Formatting | Oxfmt (code formatting and Tailwind class sorting)                                                                                                     |
+| Git hooks  | Lefthook (`../lefthook.yml`) running parallel `pre-commit` and `pre-push` checks                                                                       |
+| Testing    | Node test runner (`node --test`) + Playwright Chromium E2E (`tests/site.test.mjs`, `320–1440px`) and analytics unit tests (`tests/analytics.test.mjs`) |
+
+### Hosting & observability
+
+| Layer         | Technology                                                                                                                                   |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Hosting       | Vercel MPA static deployment (`../vercel.json`: immutable `/assets/*` caching, strict security headers, `cleanUrls: true`, no SPA catch-all) |
+| CI/CD         | GitHub Actions (`../.github/workflows/ci.yml`) grouped cached pipeline with prebuilt Vercel CLI production deploys                           |
+| Observability | `@vercel/analytics` (production-only pageviews) + SDK-less PostHog HTTP capture (`0 kB` SDK, `/ph/capture` proxy)                            |
+
+## Analytics & privacy
+
+- **Published `nomibot` library:** 100% zero-network and local-only. Theme (`nomibot.theme`) and per-character trust (`nomibot.<id>.trust.v1`) live exclusively in `localStorage` with no accounts or remote storage.
+- **Playground pageviews:** [`src/components/analytics/vercel-analytics.tsx`](src/components/analytics/vercel-analytics.tsx) renders cookie-free `@vercel/analytics` only in production builds on non-loopback hostnames.
+- **SDK-less PostHog conversion events:** [`src/lib/analytics.ts`](src/lib/analytics.ts) sends lightweight HTTP `POST` requests (`keepalive: true`, `credentials: "omit"`, `referrerPolicy: "no-referrer"`) routed through the first-party `/ph/capture` rewrite proxy ([`../vercel.json`](../vercel.json) & [`vite.config.ts`](vite.config.ts)) to `https://us.i.posthog.com/i/v0/e/`.
+- **Hard privacy guards:** Every event uses a fresh stateless `crypto.randomUUID()` `distinct_id` with `$process_person_profile: false` and `$geoip_disable: true`. Capture automatically no-ops in dev builds, on loopback hosts (`localhost`, `127.0.0.1`, `::1`), when offline, or when **Global Privacy Control** (`navigator.globalPrivacyControl`) or **Do Not Track** (`DNT = "1"`) is enabled. Zero cookies, zero `localStorage` tracking IDs, and zero PII.
+
+| Event                       | Properties                                                                                                        | Trigger                                     |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| `nomibot_install_copy`      | `character_id`                                                                                                    | Copying `npm install nomibot`               |
+| `nomibot_snippet_copy`      | `character_id`, `language`, `surface`, `credit_visible`, `has_link`, `seasonal`, `has_custom_colors`, `font_size` | Copying the generated React or HTML snippet |
+| `nomibot_character_select`  | `character_id`                                                                                                    | Selecting a companion from the roster       |
+| `nomibot_signature_trigger` | `character_id`                                                                                                    | Triggering a companion’s signature move     |
+| `nomibot_preset_apply`      | `character_id`, `preset_id`                                                                                       | Applying a Footer Studio palette preset     |
+| `nomibot_outbound_click`    | `destination` (`npm`, `github`, `docs`, `characters_doc`, `changelog`, `support`)                                 | Clicking an outbound documentation or link  |
+
+## Architecture
+
+`playground/src/` follows a feature-first layout with modular Tailwind v4 stylesheets and strict `@/` TypeScript aliases:
+
+| Path                                                   | Responsibility                                                                                                                                                                         |
+| ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [index.html](index.html) & [404.html](404.html)        | Multi-entry MPA documents: zero-FOUC theme init, font preloads, zero-RTT `#startup-screen`, crawler `.startup-intro`, `@graph` JSON-LD, and static HTTP 404 page                       |
+| [src/main.tsx](src/main.tsx)                           | Minimal React 19 entrypoint (`index.css`, `loadBot()`, `<StrictMode><App /><VercelAnalytics /></StrictMode>`)                                                                          |
+| [src/App.tsx](src/App.tsx)                             | Top-level page composition (`AppErrorBoundary`, progressive `SectionFallback`, `HeroSection`, `CompanionRoster`, `FooterStudio`, `CodeExporter`, `PlayGuide`)                          |
+| [src/index.css](src/index.css)                         | Ordered Tailwind v4 CSS `@import` entrypoint (referenced by `components.json`, `tailwind-lint`, and Oxfmt)                                                                             |
+| [src/config/site.ts](src/config/site.ts)               | Runtime site metadata, tagline, external links, and privacy copy (`SITE_CONFIG`; static SEO, `@graph` JSON-LD, and PWA manifest live in `index.html` and `public/`)                    |
+| [src/components/analytics/](src/components/analytics/) | Production- and host-guarded Vercel Web Analytics wrapper (`vercel-analytics.tsx`)                                                                                                     |
+| [src/components/brand/](src/components/brand/)         | Bespoke Twig SVG logo mark (`nomibot-mark.tsx`) and terminal window dots ornament (`pixel-accents.tsx`)                                                                                |
+| [src/components/layout/](src/components/layout/)       | Shared page chrome (`skip-link.tsx`, `site-header.tsx`, `theme-toggle.tsx`, `site-footer.tsx`)                                                                                         |
+| [src/components/states/](src/components/states/)       | Runtime `app-error-boundary.tsx`, `error-state.tsx` (with stale-chunk recovery), and zero-CLS `section-fallback.tsx`                                                                   |
+| [src/components/ui/](src/components/ui/)               | 11 business-logic-free shadcn/ui (Radix UI) primitives (`badge`, `button`, `card`, `field`, `input`, `label`, `select`, `separator`, `switch`, `tabs`, `tooltip`)                      |
+| [src/features/hero/](src/features/hero/)               | Hero copy, fixed-height `mood-badge.tsx`, primary/secondary CTAs, locked-grid `Try live` controls, and `meadow-stage.tsx`                                                              |
+| [src/features/roster/](src/features/roster/)           | 17-companion interactive selector grid (`companion-roster.tsx`, `companion-tile.tsx`) with pixel portrait canvases                                                                     |
+| [src/features/studio/](src/features/studio/)           | Light & dark `footer-preview-card.tsx`, `visit-triggers.tsx`, and collapsible `customize-panel.tsx` (`studio-options-row.tsx`, `surface-colors-section.tsx`, `color-swatch-input.tsx`) |
+| [src/features/exporter/](src/features/exporter/)       | `install-command-bar.tsx`, integration highlights, and syntax-highlighted `code-block.tsx` inside `code-exporter.tsx`                                                                  |
+| [src/features/guide/](src/features/guide/)             | `play-guide.tsx` and `gesture-card.tsx` explaining interactive gestures, daily routines, privacy, and bundle weight                                                                    |
+| [src/hooks/](src/hooks/)                               | `use-theme.ts`, `use-character-route.ts`, `use-playground-state.ts`, `use-copy-to-clipboard.ts`, `use-reduced-motion.ts`                                                               |
+| [src/lib/](src/lib/)                                   | `analytics.ts`, `bot.ts`, `meadow.ts` (offscreen-cached canvas), `export.ts`, `storage.ts`, `utils.ts`                                                                                 |
+| [src/styles/](src/styles/)                             | Modular CSS (`fonts.css`, `tokens.css`, `base.css`, `scrollbars.css`, `stage.css`) plus standalone `startup.css` and `not-found.css`                                                   |
+| [src/types/](src/types/)                               | Shared playground TypeScript interfaces (`playground.ts`)                                                                                                                              |
+| [public/](public/) & [tests/](tests/)                  | SEO/PWA assets (`og-image.jpg`, icons, `manifest.webmanifest`, `robots.txt`, `sitemap.xml`, `llms.txt`) and `analytics.test.mjs` / `site.test.mjs`                                     |
+
+To extend the 17-character roster, follow [Adding a character](../docs/characters.md#adding-a-character). To add shadcn primitives from `playground/`, run `npx shadcn@latest add <component>` and audit the output for `@/` aliases and Lucide `*Icon` imports.
 
 ## Local development
 
-Use Node 24 (on Windows PowerShell where `.ps1` execution is restricted, use `npm.cmd` and `npx.cmd`). Run these commands from the repository root:
+Use **Node.js 24** (on Windows PowerShell where `.ps1` execution policy may be restricted, invoke `npm.cmd` and `npx.cmd`). Run from the repository root:
 
 ```sh
 npm ci
@@ -14,63 +120,27 @@ npm ci --prefix playground
 npm run dev --prefix playground
 ```
 
-Open the printed local URL (`http://localhost:5173/`). The dev server imports the local library source modules directly (`../src/element.js`, `../src/profiles.js`, `../src/sprites.js`). Reload after editing a custom element so the browser registers the updated definition. Copy `playground/.env.example` to `playground/.env.local` if you want to configure optional PostHog env vars (disabled automatically on localhost/dev).
+Open `http://localhost:5173/`. Because Vite imports `../src/element.js` directly, reload the browser after editing custom element definitions so the updated element registers.
 
-## Try a footer
+To inspect the production MPA build locally:
 
-1. Pick a companion from the 17-bot roster or open a direct link such as [Orbit](https://nomibot-app.vercel.app/?character=orbit). The URL shares the selected character only.
-2. Try the signature move, animation mode menu, petting, dragging, and mood indicator on the live pixel-meadow stage. In Auto, tap the credit or trigger a footer visit (`Full tour`, `Heart`, `Walk across`, `Sit`, `Peek`, `Lean & nap`). Keyboard users can focus a companion and press **P** to pet it.
-3. Open **Customize** below the live light and dark footer previews to set credit text, optional HTTP/HTTPS link, typography, palette presets or custom light/dark surface colors, seasonal props, and credit visibility.
-4. Under **Use this footer** (`#install-guide`), copy the `npm install nomibot` command, pick React or HTML, switch the Light/Dark surface tab, and click **Copy code**. Playback state and saved trust remain local to the demo; the HTML snippet loads a versioned script from jsDelivr (see the [integration guide](../docs/npm.md) for self-hosting).
+```sh
+npm run build --prefix playground
+npm run preview --prefix playground
+```
 
-The page follows the system color scheme until toggled. Theme (`nomibot.theme`) and per-character trust (`nomibot.<id>.trust.v1`) live exclusively in `localStorage` without an account or profile tracking. In production on Vercel, the playground uses cookie-free Vercel Web Analytics and SDK-less PostHog conversion events (proxied via `/ph/capture`, respecting GPC/DNT, zero PII), while the published `nomibot` npm library itself remains 100% zero-network. Reduced motion follows `prefers-reduced-motion`.
+### Environment variables
 
-## Architecture & where to edit
+No environment variables are required to run locally. To test optional PostHog settings, copy [`.env.example`](.env.example) to `playground/.env.local` (analytics remain automatically disabled in `dev` and on loopback hostnames):
 
-`playground/src/` is organized feature-first with modular Tailwind v4 stylesheets and strict TypeScript path aliases (`@/`):
+| Variable            | Default                    | Purpose                                                                                                            |
+| ------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `VITE_POSTHOG_KEY`  | _(empty)_                  | Public write-only PostHog project API key (`phc_...`) for production conversion events. Leave blank locally.       |
+| `VITE_POSTHOG_HOST` | `https://us.i.posthog.com` | PostHog ingestion host (`us.i.posthog.com` is proxied first-party via `/ph/capture`; supports `eu.i.posthog.com`). |
 
-| Path                                                   | Responsibility                                                                                                                                                    |
-| ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [index.html](index.html) & [404.html](404.html)        | Multi-entry MPA documents: zero-FOUC theme init, font preloads, zero-RTT `#startup-screen`, crawler `.startup-intro`, and static HTTP 404 page                    |
-| [src/main.tsx](src/main.tsx)                           | Minimal React 19 entrypoint (`index.css`, `loadBot()`, `<StrictMode><App /><VercelAnalytics /></StrictMode>`)                                                     |
-| [src/App.tsx](src/App.tsx)                             | Top-level page composition (`AppErrorBoundary`, `SectionFallback`, `HeroSection`, `CompanionRoster`, `FooterStudio`, `CodeExporter`, `PlayGuide`), shared hooks   |
-| [src/config/site.ts](src/config/site.ts)               | Single source of truth for site metadata, canonical URL, external links, `@graph` JSON-LD, and PWA manifest                                                       |
-| [src/components/analytics/](src/components/analytics/) | Production- and host-guarded Vercel Web Analytics wrapper (`vercel-analytics.tsx`)                                                                                |
-| [src/components/brand/](src/components/brand/)         | Bespoke Twig SVG logo mark (`NomiBotMark`) and terminal window dots ornament                                                                                      |
-| [src/components/layout/](src/components/layout/)       | Shared page chrome (`SkipLink`, editorial `SiteHeader`, `ThemeToggle`, 2-row `SiteFooter` colophon)                                                               |
-| [src/components/states/](src/components/states/)       | Runtime `AppErrorBoundary`, `ErrorState` (with stale-chunk recovery), and zero-CLS `SectionFallback`                                                              |
-| [src/components/ui/](src/components/ui/)               | 11 business-logic-free shadcn/ui (Radix UI) primitives (`Badge`, `Button`, `Card`, `Field`, `Input`, `Label`, `Select`, `Separator`, `Switch`, `Tabs`, `Tooltip`) |
-| [src/features/hero/](src/features/hero/)               | Hero copy, fixed-height `MoodBadge`, Primary/Secondary CTAs, locked-grid `Try live` bar, and clean `MeadowStage`                                                  |
-| [src/features/roster/](src/features/roster/)           | 17-companion interactive selector grid with crisp pixel portrait canvases and uniform active styling                                                              |
-| [src/features/studio/](src/features/studio/)           | Light & dark footer preview cards anchored above visit triggers and collapsible `CustomizePanel`                                                                  |
-| [src/features/exporter/](src/features/exporter/)       | `npm install nomibot` bar, integration highlights card, and syntax-highlighted React/HTML `CodeBlock` with fixed-width copy buttons                               |
-| [src/features/guide/](src/features/guide/)             | Generic `How NomiBot works` interactive gesture, daily routine, privacy, and weight cards                                                                         |
-| [src/hooks/](src/hooks/)                               | `useTheme`, `useCharacterRoute`, `usePlaygroundState`, race-safe `useCopyToClipboard`, `useReducedMotion`                                                         |
-| [src/lib/](src/lib/)                                   | `analytics.ts` (SDK-less PostHog), `bot.ts` (roster/custom elements), `meadow.ts` (offscreen-cached canvas), `export.ts`, `storage.ts`, `utils.ts`                |
-| [src/styles/](src/styles/)                             | Modular CSS (`fonts`, `tokens`, `base`, `scrollbars`, `stage`) plus standalone `startup.css` and `not-found.css`                                                  |
-| [src/types/](src/types/)                               | Shared playground TypeScript interfaces and ambient library source declarations                                                                                   |
+## Verification & CI
 
-Follow [Adding a character](../docs/characters.md#adding-a-character) to extend the roster. Add shadcn primitives from `playground/` with `npx shadcn@latest add <component>` (Radix Nova style, Lucide `*Icon` imports, `@/` aliases).
-
-## Playground documentation (`playground/docs/`)
-
-| Document                                                   | Purpose                                                                        |
-| ---------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| [docs/brand.md](docs/brand.md)                             | NomiBot & Twig brand story, Warm Retro-Terminal Meadow identity, microcopy     |
-| [docs/design-system.md](docs/design-system.md)             | Semantic light/dark tokens, typography, concentric radii, scrollbars & a11y    |
-| [docs/architecture.md](docs/architecture.md)               | Dual-repo boundary, React 19 / Vite 8 / Tailwind v4 stack & Vercel MPA routing |
-| [docs/mvp.md](docs/mvp.md)                                 | Section-by-section playground acceptance criteria                              |
-| [docs/implementation-plan.md](docs/implementation-plan.md) | Phased overhaul milestones and verification checklist                          |
-| [docs/roadmap.md](docs/roadmap.md)                         | Post-MVP enhancements and strict scope boundaries                              |
-| [docs/references.md](docs/references.md)                   | Design engineering, shadcn/ui, Modern Web Guidance & motion craft references   |
-| [docs/development.md](docs/development.md)                 | Dev setup, installed agent skills inventory, CI/lint/test gates & deploy       |
-| [docs/handoff.md](docs/handoff.md)                         | Verified toolchain, conventions, and maintenance guide                         |
-
-Project-level agent skills are tracked in `../.agents/skills/` and `../skills-lock.json` and installed or updated via `npx skills@latest` (see [docs/development.md](docs/development.md)).
-
-## Checks and deployment
-
-Install the recommended OXC and Tailwind CSS VS Code extensions. Oxfmt handles save formatting and class sorting, and parallel/multithreaded `lefthook.yml` runs pre-commit and pre-push gates locally. Run the full verification gate from the repository root:
+Run the full verification gate from the repository root (**0 errors, 0 warnings**):
 
 ```sh
 npm run lint
@@ -84,6 +154,47 @@ npm run build --prefix playground
 npm test --prefix playground
 ```
 
-Use `npm run format` and `npm run lint:tailwind --prefix playground -- --fix` to apply fixes. The root tests build the standalone `nomibot.js` bundle used by the HTML export test. The playground tests launch Vite preview on a temporary loopback port and verify character switching, valid `aria-controls` targets, zero layout shift, SVG pause icons, exports, themes, SEO/PWA discovery assets, and responsive viewports (`320`–`1440`px). For manual inspection run `npm run preview --prefix playground` after building.
+Use `npm run format` and `npm run lint:tailwind --prefix playground -- --fix` to apply automatic fixes. Inside a Git checkout, `npm ci` installs parallel/multithreaded [`lefthook.yml`](../lefthook.yml) hooks (`pre-commit` runs `oxlint`, `tailwind-lint`, `oxfmt`, and `lefthook validate`; `pre-push` runs `typecheck` in parallel with piped `check:pack` → `test`).
 
-[CI](../.github/workflows/ci.yml) runs grouped, cached multi-job checks (`checks` matrix, `test-library`, `build-playground`, `test-playground`, and `deploy`) with lockfile-scoped npm caches, TypeScript/Vite caches, and Playwright Chromium caches. Only a green `main` push deploys the prebuilt Vercel artifact (`vercel.json` disables Git auto-deploy) to `https://nomibot-app.vercel.app/`. Keep Vite `base` at `"/"` (`appType: "mpa"`) and keep `playground/public/` SEO/PWA assets in sync with `src/config/site.ts`. Releasing the npm library is a separate [npm and mirror workflow](../docs/npm.md#publishing-and-maintaining-the-mirror).
+### CI & Vercel deployment
+
+[`.github/workflows/ci.yml`](../.github/workflows/ci.yml) runs a grouped, cached multi-job pipeline on Node.js 24:
+
+1. **`checks` matrix:** Independently verifies `Lint & Hooks`, `Format Check`, `Typecheck Playground` (incremental TS cache), and `Package Budget` (`<= 25 kB`).
+2. **`test-library`:** Runs the root library browser test suite against the built `nomibot.js` bundle with cached Playwright Chromium.
+3. **`build-playground`:** Builds the MPA bundle once (using `vercel build --prod` on `main` pushes when Vercel secrets are present, or `npm run build --prefix playground` on PRs) and uploads `playground-dist` + `vercel-output`.
+4. **`test-playground`:** Downloads the exact built `playground-dist` artifact without rebuilding and runs `analytics.test.mjs` and the full Playwright `site.test.mjs` suite (character switching, `aria-controls`, zero CLS, exports, themes, SEO/PWA assets, and `320–1440px` viewports).
+5. **`deploy`:** Deploys the prebuilt Vercel artifact (`vercel deploy --prebuilt --prod`) to `https://nomibot-app.vercel.app/` only after every check and test suite succeeds on `main`.
+
+[`../vercel.json`](../vercel.json) disables automatic Git deployments (`"git": { "deploymentEnabled": false }`) so unverified commits never deploy, enforces security and `Cache-Control` headers, rewrites `/ph/capture` to PostHog US Cloud, and omits any SPA catch-all rewrite so unknown paths return true HTTP 404 via [`404.html`](404.html). Publishing the `nomibot` npm package is handled separately in the [npm and mirror workflow](../docs/npm.md#publishing-and-maintaining-the-mirror).
+
+## Documentation
+
+### Playground docs (`playground/docs/`)
+
+| Document                                                   | Purpose                                                                        |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| [docs/brand.md](docs/brand.md)                             | NomiBot & Twig brand story, Warm Retro-Terminal Meadow identity, microcopy     |
+| [docs/design-system.md](docs/design-system.md)             | Semantic light/dark tokens, typography, concentric radii, scrollbars & a11y    |
+| [docs/architecture.md](docs/architecture.md)               | Dual-repo boundary, React 19 / Vite 8 / Tailwind v4 stack & Vercel MPA routing |
+| [docs/mvp.md](docs/mvp.md)                                 | Section-by-section playground acceptance criteria                              |
+| [docs/implementation-plan.md](docs/implementation-plan.md) | Phased overhaul milestones and verification checklist                          |
+| [docs/roadmap.md](docs/roadmap.md)                         | Post-MVP enhancements and strict scope boundaries                              |
+| [docs/references.md](docs/references.md)                   | Design engineering, shadcn/ui, Modern Web Guidance & motion craft references   |
+| [docs/development.md](docs/development.md)                 | Dev setup, installed agent skills inventory, CI/lint/test gates & deploy       |
+| [docs/handoff.md](docs/handoff.md)                         | Verified toolchain, conventions, and maintenance guide                         |
+
+### Published library docs
+
+| Document                                       | Purpose                                                                          |
+| ---------------------------------------------- | -------------------------------------------------------------------------------- |
+| [../README.md](../README.md)                   | Public npm & GitHub overview, quick-start snippets, 17-character roster          |
+| [../docs/npm.md](../docs/npm.md)               | Full integration guide for React (`nomibot`), browser bundles, and plain HTML    |
+| [../docs/characters.md](../docs/characters.md) | Complete 17-character roster, behavior fields, sprite pipeline, onboarding guide |
+| [../CHANGELOG.md](../CHANGELOG.md)             | Release history and migration notes                                              |
+
+Project-level agent skills are tracked in `../.agents/skills/` and `../skills-lock.json` and installed or updated via `npx skills@latest` (see [docs/development.md](docs/development.md)).
+
+---
+
+Created and maintained by [Nomer Israel (`nmrisrl11`)](https://github.com/nmrisrl11). All rights reserved.
