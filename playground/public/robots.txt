@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://nmrisrl11.github.io/nomibot/sitemap.xml

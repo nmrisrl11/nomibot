@@ -1,32 +1,192 @@
 <!doctype html>
 <html lang="en">
 	<head>
-		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 		<meta name="color-scheme" content="light dark" />
-		<meta name="theme-color" content="#fbf9f4" media="(prefers-color-scheme: light)" />
-		<meta name="theme-color" content="#11121c" media="(prefers-color-scheme: dark)" />
-		<title>NomiBot — Interactive pixel companions for your footer</title>
+		<meta name="theme-color" content="#fbf9f4" />
+		<meta name="referrer" content="strict-origin" />
+		<style>
+			html {
+				background: #fbf9f4;
+				color: #202034;
+				color-scheme: light;
+			}
+			html.dark {
+				background: #11121c;
+				color: #f7f3e8;
+				color-scheme: dark;
+			}
+		</style>
+		<script>
+			(() => {
+				const root = document.documentElement;
+				root.toggleAttribute(
+					"data-ios-standalone",
+					navigator.standalone === true ||
+						("standalone" in navigator && matchMedia("(display-mode: standalone)").matches),
+				);
+				let stored = null;
+				try {
+					stored = localStorage.getItem("nomibot.theme");
+				} catch {
+					/* Storage can be disabled in restricted browsing contexts. */
+				}
+				const dark =
+					stored === "dark" ||
+					(stored !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
+				root.classList.toggle("dark", dark);
+				root.style.colorScheme = dark ? "dark" : "light";
+				const themeMeta = document.querySelector('meta[name="theme-color"]');
+				if (themeMeta) {
+					themeMeta.setAttribute("content", dark ? "#11121c" : "#fbf9f4");
+				}
+			})();
+		</script>
+		<title>NomiBot — Tiny pixel companions that live on your footer</title>
 		<meta
 			name="description"
-			content="Meet Twig and 16 pixel-art robot companions for your website footer. Play in the meadow, customize styles, and copy zero-dependency React or HTML code."
+			content="Meet Twig and 16 interactive pixel-art robot companions for your website footer. Play in the meadow, customize styles, and copy zero-dependency React or HTML code."
+		/>
+		<meta
+			name="keywords"
+			content="NomiBot, pixel-art footer companion, interactive footer mascot, React footer component, web component, custom element, zero-dependency npm package, Twig mascot, canvas pixel art, website footer widget"
+		/>
+		<meta name="application-name" content="NomiBot" />
+		<meta name="author" content="Nomer Israel" />
+		<meta name="robots" content="index, follow, max-image-preview:large" />
+		<link rel="canonical" href="https://nmrisrl11.github.io/nomibot/" />
+		<meta property="og:type" content="website" />
+		<meta property="og:locale" content="en_US" />
+		<meta property="og:site_name" content="NomiBot" />
+		<meta property="og:url" content="https://nmrisrl11.github.io/nomibot/" />
+		<meta property="og:title" content="NomiBot — Tiny pixel companions that live on your footer" />
+		<meta
+			property="og:description"
+			content="17 interactive pixel-art footer companions for React and plain HTML. Zero dependencies, under 25 kB, and 100% local in your browser."
+		/>
+		<meta property="og:image" content="https://nmrisrl11.github.io/nomibot/og-image.jpg" />
+		<meta property="og:image:type" content="image/jpeg" />
+		<meta property="og:image:width" content="1200" />
+		<meta property="og:image:height" content="630" />
+		<meta
+			property="og:image:alt"
+			content="NomiBot — Tiny pixel companions that live on your footer. Warm parchment card featuring waving pixel-art Twig beside a footer preview, React &amp; HTML support, zero dependencies, and under 25 kB."
+		/>
+		<meta name="twitter:card" content="summary_large_image" />
+		<meta name="twitter:title" content="NomiBot — Tiny pixel companions that live on your footer" />
+		<meta
+			name="twitter:description"
+			content="17 interactive pixel-art footer companions for React and plain HTML. Zero dependencies, under 25 kB, and 100% local in your browser."
+		/>
+		<meta name="twitter:image" content="https://nmrisrl11.github.io/nomibot/og-image.jpg" />
+		<meta
+			name="twitter:image:alt"
+			content="NomiBot — Tiny pixel companions that live on your footer. Warm parchment card featuring waving pixel-art Twig beside a footer preview, React &amp; HTML support, zero dependencies, and under 25 kB."
 		/>
 		<link rel="icon" type="image/svg+xml" href="/bot.svg" />
-		<script>
-			try {
-				const stored = localStorage.getItem("nomibot.theme");
-				const dark = stored
-					? stored === "dark"
-					: window.matchMedia("(prefers-color-scheme: dark)").matches;
-				document.documentElement.classList.toggle("dark", dark);
-				document.documentElement.style.colorScheme = dark ? "dark" : "light";
-			} catch {
-				/* Storage can be disabled in restricted browsing contexts. */
+		<link rel="icon" href="/favicon.ico" sizes="any" />
+		<link rel="icon" type="image/png" sizes="16x16" href="/icons/favicon-16x16.png" />
+		<link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32x32.png" />
+		<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+		<link rel="manifest" href="/manifest.webmanifest" />
+		<link
+			rel="preload"
+			href="/node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2"
+			as="font"
+			type="font/woff2"
+			crossorigin
+		/>
+		<link
+			rel="preload"
+			href="/node_modules/@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2"
+			as="font"
+			type="font/woff2"
+			crossorigin
+		/>
+		<script type="application/ld+json">
+			{
+				"@context": "https://schema.org",
+				"@graph": [
+					{
+						"@type": "WebSite",
+						"@id": "https://nmrisrl11.github.io/nomibot/#website",
+						"name": "NomiBot",
+						"alternateName": "NomiBot Playground",
+						"url": "https://nmrisrl11.github.io/nomibot/",
+						"description": "Meet Twig and 16 interactive pixel-art robot companions for your website footer. Play in the meadow, customize styles, and copy zero-dependency React or HTML code.",
+						"inLanguage": "en",
+						"about": { "@id": "https://nmrisrl11.github.io/nomibot/#app" },
+						"author": {
+							"@type": "Person",
+							"name": "Nomer Israel",
+							"url": "https://nmrisrl.dev",
+							"sameAs": ["https://github.com/nmrisrl11"]
+						}
+					},
+					{
+						"@type": "WebApplication",
+						"@id": "https://nmrisrl11.github.io/nomibot/#app",
+						"name": "NomiBot",
+						"url": "https://nmrisrl11.github.io/nomibot/",
+						"description": "Meet Twig and 16 interactive pixel-art robot companions for your website footer. Play in the meadow, customize styles, and copy zero-dependency React or HTML code.",
+						"applicationCategory": "DeveloperApplication",
+						"operatingSystem": "Any",
+						"browserRequirements": "Requires JavaScript and HTML5 Canvas 2D support.",
+						"inLanguage": "en",
+						"isAccessibleForFree": true,
+						"image": "https://nmrisrl11.github.io/nomibot/og-image.jpg",
+						"offers": {
+							"@type": "Offer",
+							"price": 0,
+							"priceCurrency": "USD"
+						},
+						"author": {
+							"@type": "Person",
+							"name": "Nomer Israel",
+							"url": "https://nmrisrl.dev"
+						},
+						"featureList": [
+							"17 interactive pixel-art robot companions led by Twig",
+							"Zero runtime dependencies and packed npm tarball under 25 kB",
+							"Works with React (<NomiBot />) and plain HTML (<nomi-footer>)",
+							"Interactive head-rubbing, gentle drag-and-toss physics, and letter visits",
+							"Per-site trust memory saved strictly locally in localStorage",
+							"Light and dark footer studio with live customization and code export"
+						]
+					},
+					{
+						"@type": "SoftwareSourceCode",
+						"@id": "https://nmrisrl11.github.io/nomibot/#library",
+						"name": "nomibot",
+						"description": "17 interactive pixel-art footer companions for React and plain HTML. Zero dependencies, under 25 kB, and 100% local in your browser.",
+						"url": "https://www.npmjs.com/package/nomibot",
+						"codeRepository": "https://github.com/nmrisrl11/nomibot",
+						"programmingLanguage": ["JavaScript", "TypeScript"],
+						"runtimePlatform": "Web Browser, React, Web Components",
+						"author": {
+							"@type": "Person",
+							"name": "Nomer Israel",
+							"url": "https://nmrisrl.dev"
+						}
+					}
+				]
 			}
 		</script>
 	</head>
 	<body>
-		<div id="root"></div>
+		<div id="root">
+			<noscript>
+				<main>
+					<h1>NomiBot</h1>
+					<p>Tiny pixel companions that live on your footer.</p>
+					<p>
+						Meet Twig and 16 zero-dependency pixel-art robot companions for React and plain HTML.
+						Enable JavaScript to explore the interactive playground.
+					</p>
+				</main>
+			</noscript>
+		</div>
 		<script type="module" src="/src/main.tsx"></script>
 	</body>
 </html>

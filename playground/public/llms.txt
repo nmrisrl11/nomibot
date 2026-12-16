@@ -1,0 +1,19 @@
+# NomiBot
+
+> NomiBot is a zero-dependency interactive pixel-art footer companion library (`nomibot` on npm) featuring Twig and 16 other procedural pixel-art robot companions for React and plain HTML, packed under 25 kB compressed.
+
+Tiny pixel companions that live on your footer.
+
+- [Interactive Playground](https://nmrisrl11.github.io/nomibot/): Preview all 17 companions in the live pixel meadow, test animations and signature moves, customize light and dark footer bars, and copy ready-to-paste React (`<NomiBot />`) or plain HTML (`<nomi-footer>`) snippets.
+- 17-character roster: Twig (default), Pixel, Byte, Sprite, Glitch, Cache, Patch, Voxel, Echo, Kernel, Syntax, Dash, Orbit, Proxy, Vector, Bug, and Flux — each with a distinct pixel silhouette, accent palette, and signature move.
+- Interactions: Companions walk across footer letters, peek around your credit, nap when idle, respond to head rubs (`P` key or pointer pet) and gentle drag-and-toss gestures, and build trust locally (`Wary` -> `Curious` -> `Friendly` -> `Affectionate`).
+- Technical profile: Zero runtime dependencies, zero external sprite image requests (procedural Canvas 2D pixel rendering), strict <= 25 kB compressed npm tarball budget, and `prefers-reduced-motion` support.
+- Privacy: 100% client-side with no accounts, backend, or analytics. Companion trust memory and playground preferences stay strictly in the visitor's browser `localStorage`.
+
+## Links
+
+- [NomiBot Playground](https://nmrisrl11.github.io/nomibot/)
+- [nomibot on npm](https://www.npmjs.com/package/nomibot)
+- [GitHub repository](https://github.com/nmrisrl11/nomibot)
+- [Integration docs (React & HTML)](https://github.com/nmrisrl11/nomibot/blob/main/docs/npm.md)
+- [17-character roster docs](https://github.com/nmrisrl11/nomibot/blob/main/docs/characters.md)
