@@ -1,0 +1,298 @@
+* {
+	box-sizing: border-box;
+}
+body {
+	margin: 0;
+	color: #202034;
+	background: #f6f5f1;
+	font:
+		15px/1.45 system-ui,
+		sans-serif;
+}
+main {
+	width: min(1040px, 94%);
+	margin: 12px auto 42px;
+}
+header,
+.reference,
+.toolbar,
+.filters,
+.filters label,
+.legend,
+.caption,
+.sample {
+	display: flex;
+	align-items: center;
+}
+header,
+.legend,
+.toolbar {
+	justify-content: space-between;
+}
+header {
+	border-bottom: 1px solid #d8d7de;
+}
+a,
+button {
+	color: #393754;
+	font: inherit;
+	font-weight: 600;
+	text-underline-offset: 4px;
+}
+.reference,
+.legend,
+.trait,
+footer {
+	font-size: 14px;
+	color: #56556a;
+}
+.reference {
+	font-weight: 600;
+}
+.reference nomi-bot {
+	margin: 0 -25px;
+}
+h1 {
+	margin: 24px 0 4px;
+	letter-spacing: -0.055em;
+	font-size: clamp(32px, 5vw, 52px);
+	line-height: 1.1;
+}
+h1 span {
+	color: #e6551c;
+}
+p {
+	color: #535268;
+	margin: 10px 0 14px;
+	max-width: 64ch;
+}
+.toolbar {
+	position: sticky;
+	top: 0;
+	z-index: 1;
+	padding: 10px 0;
+	background: #f6f5f1;
+	gap: 12px;
+	flex-wrap: wrap;
+}
+fieldset {
+	margin: 0;
+	min-width: 0;
+	display: flex;
+	background: white;
+	padding: 4px;
+	border: 1px solid #d8d7de;
+	border-radius: 14px;
+}
+legend,
+fieldset input {
+	position: absolute;
+	clip-path: inset(50%);
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+}
+label,
+button,
+input {
+	cursor: pointer;
+}
+fieldset span {
+	display: block;
+	font-size: 14px;
+	font-weight: 600;
+	padding: 10px 18px;
+	text-align: center;
+	border-radius: 10px;
+	color: #55546b;
+}
+input:checked + span {
+	background: #202034;
+	color: white;
+}
+:focus-visible,
+fieldset input:focus-visible + span {
+	outline: 3px solid #3563cb;
+	outline-offset: 2px;
+}
+.filters {
+	gap: 18px;
+}
+.filters label {
+	gap: 7px;
+	font-weight: 600;
+	font-size: 14px;
+	min-height: 36px;
+}
+.filters input {
+	width: 17px;
+	height: 17px;
+	accent-color: #202034;
+	margin: 0;
+}
+output {
+	font: 600 13px monospace;
+	background: #e6e4de;
+	min-width: 23px;
+	text-align: center;
+	padding: 3px;
+	border-radius: 6px;
+}
+.legend {
+	margin: 8px 2px 12px;
+}
+.legend b {
+	margin: 0 6px;
+}
+section {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 16px;
+}
+article {
+	background: white;
+	border: 1px solid #dedde4;
+	border-radius: 16px;
+	overflow: hidden;
+}
+.caption {
+	padding: 4px 8px 4px 18px;
+	gap: 10px;
+	border-bottom: 1px solid #ecebf0;
+}
+.dot {
+	width: 10px;
+	height: 10px;
+	box-shadow: inset 0 0 0 1px #20203426;
+}
+h2 {
+	font-size: 18px;
+	letter-spacing: -0.025em;
+	margin: 0;
+}
+.star {
+	margin-left: auto;
+	display: grid;
+	place-items: center;
+	width: 40px;
+	height: 40px;
+	background: transparent;
+	border: 0;
+	fill: none;
+	border-radius: 10px;
+}
+.star[aria-pressed="true"] {
+	fill: #ffcb63;
+	color: #85450b;
+}
+@media (hover: hover) {
+	.star:hover,
+	fieldset input:not(:checked) + span:hover {
+		background: #f3f2ef;
+	}
+}
+.pair {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.sample {
+	gap: clamp(9px, 1.5vw, 18px);
+	justify-content: center;
+	padding: 8px 0 13px;
+	font-size: 14px;
+}
+.sample svg {
+	color: #807e97;
+}
+.dark {
+	background: #202034;
+	color: #fff;
+}
+.dark svg {
+	color: #afaec2;
+}
+.dark canvas {
+	filter: drop-shadow(1px 0 #fff6) drop-shadow(-1px 0 #fff6) drop-shadow(0 1px #fff6)
+		drop-shadow(0 -1px #fff6);
+}
+.portrait {
+	display: block;
+	width: 36px;
+	height: 36px;
+	overflow: hidden;
+	margin-top: 12px;
+	flex: none;
+}
+img {
+	display: block;
+}
+canvas {
+	display: block;
+	width: 64px;
+	height: 72px;
+	image-rendering: pixelated;
+	flex: none;
+}
+.credit {
+	display: none;
+	white-space: nowrap;
+	margin-top: 12px;
+}
+.with-credit .credit {
+	display: block;
+}
+section.with-credit {
+	grid-template-columns: 1fr;
+}
+footer {
+	margin: 24px 0;
+}
+@media (max-width: 760px) {
+	main {
+		max-width: 540px;
+	}
+	section,
+	.with-credit .pair {
+		grid-template-columns: 1fr;
+	}
+	.toolbar {
+		gap: 4px;
+	}
+	fieldset,
+	.filters {
+		width: 100%;
+	}
+	fieldset label {
+		flex: auto;
+	}
+	fieldset span {
+		padding: 10px 4px;
+		font-size: 13px;
+	}
+	.filters {
+		justify-content: space-between;
+	}
+	.sample {
+		gap: clamp(3px, 1.5vw, 10px);
+	}
+	.reference {
+		font-size: 12px;
+	}
+	.caption {
+		padding-left: 12px;
+	}
+}
+@media (max-width: 360px) {
+	.sample {
+		font-size: 12px;
+	}
+	.sample svg {
+		width: 14px;
+	}
+	.trait {
+		font-size: 12px;
+	}
+}
+.reference {
+	overflow: clip;
+}

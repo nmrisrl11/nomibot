@@ -1,5 +1,22 @@
 import type { CSSProperties, HTMLAttributes, ReactElement, ReactNode } from "react";
-export type NomiBotCharacter = "twig";
+export type NomiBotCharacter =
+	| "twig"
+	| "pixel"
+	| "byte"
+	| "sprite"
+	| "glitch"
+	| "cache"
+	| "patch"
+	| "voxel"
+	| "echo"
+	| "kernel"
+	| "syntax"
+	| "dash"
+	| "orbit"
+	| "proxy"
+	| "vector"
+	| "bug"
+	| "flux";
 export type NomiBotProps = Omit<
 	HTMLAttributes<HTMLElement>,
 	"children" | "dangerouslySetInnerHTML"

@@ -4,20 +4,27 @@
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<title>NomiBot · Playground</title>
-		<script defer src="nomibot.js"></script>
+		<script defer src="../nomibot.js"></script>
 		<link rel="stylesheet" href="preview.css" />
 	</head>
 	<body>
 		<main class="twig">
 			<header>
 				<h1>NomiBot</h1>
+				<a class="gallery-link" href="gallery.html" title="Compare all 16 visitor robots"
+					>Visitor gallery →</a
+				>
 				<a href="https://github.com/nmrisrl11/nomibot#readme" title="Read NomiBot documentation"
 					>Documentation →</a
 				>
 			</header>
+			<div class="cast">
+				<label>Character<select id="character"></select></label><span id="personality"></span
+				><button type="button" id="signature">Signature</button>
+			</div>
 			<p>
-				Rub Twig’s head or focus him and press P. In Auto, move your cursor near him to see how he
-				feels.
+				Rub the robot’s head or focus him and press P. In Auto, move your cursor near him to see how
+				he feels.
 			</p>
 			<div class="memory">
 				<output id="mood" aria-live="polite"></output>
@@ -38,7 +45,7 @@
 					<button aria-pressed="false">Coffee</button>
 					<button aria-pressed="false">Nap</button>
 					<button aria-pressed="false">Type</button>
-					<button aria-pressed="false">Scarf</button>
+					<button aria-pressed="false" id="special">Scarf</button>
 					<button aria-pressed="false">Inspect</button>
 					<button aria-pressed="false">Proud</button>
 					<button aria-pressed="false">Stretch</button>
@@ -49,7 +56,7 @@
 				</nav>
 			</figure>
 			<section>
-				<h2>Twig in the footer</h2>
+				<h2><span id="chosen">Twig</span> in the footer</h2>
 				<div class="visits" role="group" aria-label="Try a credit interaction">
 					<button data-visit="tour" title="Walk across the credit, sit, peek, then hop down">
 						Full tour

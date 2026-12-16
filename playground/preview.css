@@ -266,3 +266,61 @@ nomi-footer a {
 		margin: 0;
 	}
 }
+header {
+	flex-wrap: wrap;
+	gap: 8px 18px;
+}
+.gallery-link {
+	margin-left: auto;
+}
+@media (max-width: 500px) {
+	header h1 {
+		width: 100%;
+	}
+	.gallery-link {
+		margin-left: 0;
+	}
+}
+
+.cast {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	flex-wrap: wrap;
+	margin-top: 18px;
+}
+.cast label {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+.cast select {
+	background: white;
+	color: inherit;
+	font: 600 15px system-ui;
+	border-radius: 9px;
+	border: 1px solid #cac8d3;
+	padding: 8px 16px 8px 10px;
+}
+#personality {
+	color: #535268;
+	font-size: 14px;
+}
+.twig #signature {
+	background: #202034;
+	color: white;
+	padding: 0 14px;
+	margin-left: auto;
+}
+@media (max-width: 480px) {
+	.cast {
+		gap: 8px;
+	}
+	.twig #signature {
+		margin-left: 0;
+	}
+	.twig nav button {
+		padding: 0 2px;
+		font-size: 12px;
+	}
+}

@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.3.0
+
+- Add all 16 visitor robots alongside Twig, with distinct expressions, signature moves, preferences and separate trust memory.
+- Add the character picker, light and dark comparison gallery and favorites. Twig keeps the original scarf and saved memory.
+- Split the source into modules and minify the standalone browser script. The npm entry points stay the same.
+- Add OXC, parallel CI checks and a compressed package size check.
+
+### Upgrading from 0.2.0
+
+Run `npm install nomibot@0.3.0`. Twig remains the default. Set `character="pixel"` to try a new companion. For local development, run `npm ci` and `npm run build` before opening `playground/index.html`.
+
 ## 0.2.0
 
 - Customize the footer and credit independently with React classes and inline styles. Supply plain text or rich credit content, including links.

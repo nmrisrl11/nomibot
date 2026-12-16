@@ -45,7 +45,7 @@ let paused = false;
 const mood = document.querySelector("#mood");
 if (mood) {
 	const showMood = () => {
-		mood.textContent = "Twig feels " + bots[0].mood.toLowerCase();
+		mood.textContent = bots[0].character.name + " feels " + bots[0].mood.toLowerCase();
 	};
 	customElements.whenDefined("nomi-bot").then(showMood);
 	document.addEventListener("nomibot-mood", showMood);
@@ -77,3 +77,25 @@ for (const button of modes) {
 }
 motion.addEventListener("change", updatePlayback);
 updatePlayback();
+
+const select = document.querySelector("#character");
+const roster = customElements.get("nomi-bot").roster;
+for (const { id, name } of roster) select.add(new Option(name, id));
+const special = document.querySelector("#special");
+const signature = document.querySelector("#signature");
+function selectCharacter() {
+	const { name, id, personality, signature: move } = roster[select.selectedIndex];
+	for (const el of [bots[0], ...footers]) el.setAttribute("character", id);
+	special.textContent = id === "twig" ? "Scarf" : "Signature";
+	document.querySelector("#chosen").textContent = name;
+	document.querySelector("#personality").textContent = personality;
+	signature.textContent = "▶ " + move;
+	signature.title = "Preview " + name + "’s signature move";
+	mood.textContent = name + " feels " + bots[0].mood.toLowerCase();
+	modes[0].click();
+}
+signature.onclick = () => special.click();
+select.onchange = selectCharacter;
+const initial = new URLSearchParams(location.search).get("character");
+if (roster.some((c) => c.id === initial)) select.value = initial;
+selectCharacter();

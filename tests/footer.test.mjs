@@ -1,9 +1,10 @@
+import { buildSync } from "esbuild";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
 const { chromium } = createRequire(import.meta.url)("playwright");
-const source = readFileSync(new URL("./nomibot.js", import.meta.url), "utf8");
+const source = readFileSync(new URL("../nomibot.js", import.meta.url), "utf8");
 
 test("Twig's footer", async (t) => {
 	const browser = await chromium.launch({ channel: process.env.NOMIBOT_BROWSER || undefined });
@@ -36,8 +37,11 @@ test("Twig's footer", async (t) => {
 	});
 	// Probe the internal clock only in tests. The package exposes no test hooks.
 	await page.addScriptTag({
-		content: source
-			.replace("function daily(hour) {", "window.daily=daily; function daily(hour) {")
+		content: buildSync({ entryPoints: ["src/element.js"], bundle: true, write: false })
+			.outputFiles[0].text.replace(
+				"function daily(hour) {",
+				"window.daily=daily; function daily(hour) {",
+			)
 			.replace(
 				"const walking = action",
 				"window.scene={action, resting:state.resting, x:state.x}; const walking = action",
@@ -202,5 +206,81 @@ test("custom credits, navigation, responsive layout and playback", async (t) => 
 	assert.ok(await credit.isHidden());
 	await host.evaluate((el) => el.removeAttribute("credit"));
 	assert.equal(await credit.innerText(), "Created by Nomer");
+	assert.deepEqual(errors, []);
+});
+
+test("the full cast shares controls, keeps separate memories and has distinct signatures", async (t) => {
+	const browser = await chromium.launch({ channel: process.env.NOMIBOT_BROWSER || undefined });
+	t.after(() => browser.close());
+	const page = await browser.newPage({ viewport: { width: 390, height: 480 } });
+	const errors = [];
+	page.on("pageerror", (error) => errors.push(error.message));
+	await page.setContent("<nomi-footer></nomi-footer>");
+	await page.evaluate(() => {
+		const callbacks = new Set();
+		window.setInterval = (fn) => {
+			callbacks.add(fn);
+			return fn;
+		};
+		window.clearInterval = (fn) => callbacks.delete(fn);
+		window.step = (n) => {
+			while (n--) for (const fn of callbacks) fn();
+		};
+		window.active = () => callbacks.size;
+	});
+	await page.addScriptTag({ content: source });
+	const roster = await page.evaluate(() => customElements.get("nomi-bot").roster);
+	assert.equal(roster.length, 17);
+	const types = readFileSync(new URL("../index.d.ts", import.meta.url), "utf8");
+	assert.deepEqual(
+		roster.map((c) => c.id),
+		Array.from(types.matchAll(/\| "([a-z]+)"/g), (m) => m[1]).slice(0, roster.length),
+	);
+	assert.equal(new Set(roster.map((c) => c.signature)).size, 17);
+	const host = page.locator("nomi-footer"),
+		bot = page.locator("nomi-bot");
+	const signatures = new Set();
+	for (const { name, id } of roster) {
+		await host.evaluate((el, id) => el.setAttribute("character", id), id);
+		await page.waitForFunction(() => window.active() === 1);
+		assert.equal(await bot.evaluate((el) => el.mood), "Curious", name);
+		const button = bot.locator("button");
+		assert.equal(await button.getAttribute("aria-label"), "Say hello to " + name);
+		await button.press("p");
+		assert.equal(await bot.evaluate((el) => el.mood), "Friendly");
+		const result = await bot.evaluate((el) => {
+			const canvas = el.shadowRoot.querySelector("canvas");
+			const frames = new Set();
+			el.setAttribute("mode", "signature");
+			for (let i = 0; i < 40; i++) {
+				window.step(1);
+				frames.add(canvas.toDataURL());
+			}
+			const signature = canvas.toDataURL();
+			for (const action of ["nap", "wave", "hop", "debug", "dance", "coffee", "walk", "idle"]) {
+				el.setAttribute("mode", action);
+				window.step(12);
+			}
+			el.setAttribute("mode", "auto");
+			el.greet("lean");
+			window.step(41);
+			const resting = el.shadowRoot.querySelector("button").style.transform;
+			window.step(100);
+			return { count: frames.size, signature, resting };
+		});
+		assert.ok(result.count >= 3, name);
+		assert.ok(result.resting, name);
+		signatures.add(result.signature);
+	}
+	assert.equal(signatures.size, 17);
+	await host.evaluate((el) => el.setAttribute("character", "twig"));
+	assert.equal(await bot.evaluate((el) => el.mood), "Friendly");
+	await bot.evaluate((el) => el.resetTrust());
+	await host.evaluate((el) => el.setAttribute("character", "orbit"));
+	assert.equal(await bot.evaluate((el) => el.mood), "Friendly");
+	await page.emulateMedia({ reducedMotion: "reduce" });
+	await page.waitForFunction(() => !window.active());
+	await host.evaluate((el) => el.setAttribute("character", "dash"));
+	assert.equal(await page.evaluate(() => window.active()), 0);
 	assert.deepEqual(errors, []);
 });

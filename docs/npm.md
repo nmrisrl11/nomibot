@@ -16,7 +16,7 @@ React 18+ is an optional peer. The client entry supports Next.js and exports `No
 
 | Prop                              | Default              | Purpose                                                             |
 | --------------------------------- | -------------------- | ------------------------------------------------------------------- |
-| `character`                       | `"twig"`             | Select the character. Twig is the only current choice               |
+| `character`                       | `"twig"`             | Select one of the [17 characters](characters.md)                    |
 | `credit`                          | Created by **Nomer** | String, number or React node. Empty text, null and booleans hide it |
 | `className` / `style`             | —                    | Classes and React CSS properties on the host                        |
 | `creditClassName` / `creditStyle` | —                    | Classes and React CSS properties on the credit                      |
@@ -155,19 +155,20 @@ playback.addEventListener("click", () => {
 
 | Member          | Behavior                                                                                      |
 | --------------- | --------------------------------------------------------------------------------------------- |
+| `character`     | Lowercase character ID. Defaults to `twig`                                                    |
 | `credit`        | ID of the credit element. Omit for a solo bot                                                 |
-| `mode`          | Defaults to `auto`. Try `idle`, `walk`, `wave`, `coffee`, `debug` or `nap`                    |
+| `mode`          | Defaults to `auto`. Try `signature`, `idle`, `walk`, `wave`, `coffee`, `debug` or `nap`       |
 | `paused`        | Boolean attribute that stops playback and disables Twig’s button                              |
 | `seasonal`      | Enables the local calendar accessories                                                        |
 | `greet("tour")` | Starts a visit in Auto with a credit. Also accepts `credit`, `cross`, `sit`, `peek` or `lean` |
 | `mood`          | Reads Curious, Friendly, Affectionate or Wary                                                 |
-| `resetTrust()`  | Returns the shared trust score to neutral                                                     |
+| `resetTrust()`  | Returns this character’s trust score to neutral                                               |
 
 Call methods after `await customElements.whenDefined("nomi-bot")` and after mounting the bot. With the default footer, find it via `document.querySelector("nomi-footer").shadowRoot.querySelector("nomi-bot")` after both elements are ready.
 
 ## Privacy and behavior
 
-Only a trust score and its timestamp are saved in local storage under `nomibot.twig.trust.v1` and `nomibot.twig.trust.v1.time`. Instances in the same page share a mood. Listen on `document` for `nomibot-mood` to refresh a display. If storage is blocked, memory lasts for the page session.
+Only a trust score and its timestamp are saved in local storage per character under `nomibot.<id>.trust.v1` and `nomibot.<id>.trust.v1.time`. Instances of the same character share a mood. Switching characters resets the current pose and restores the selected character’s trust. Listen on `document` for `nomibot-mood` to refresh a display. If storage is blocked, memory lasts for the page session.
 
 Repeated throws lower trust. Negative scores recover one point every five minutes toward neutral. Petting speeds recovery. The local clock also influences idle actions. No account, analytics or network service is involved.
 
@@ -182,8 +183,8 @@ Repeated throws lower trust. Negative scores recover one point every five minute
 
 Use **npm** for normal installs. The scoped GitHub Packages copy is optional and requires GitHub registry authentication. Both distributions contain the same runtime and types.
 
-1. Test the release, update the changelog and package version, then publish the unscoped package to npm. Keep the repository URL in package.json.
-2. Verify the version on npm. Publish a stable [GitHub Release](https://github.com/nmrisrl11/nomibot/releases) with a matching tag such as `v0.2.0`.
+1. Run `npm ci`, `npm run lint`, `npm run format:check` and `npm test` with Chromium installed. Run `npm run check:pack` to verify the five published files and compressed size. Before publishing, update the changelog and package version, then publish the unscoped package to npm. Keep the repository URL in package.json.
+2. Verify the version on npm. Publish a stable [GitHub Release](https://github.com/nmrisrl11/nomibot/releases) with a matching tag such as `v0.3.0`.
 3. Check [the mirror workflow](https://github.com/nmrisrl11/nomibot/actions/workflows/github-packages.yml). It fetches that npm archive, checks its name, version and repository, then publishes `@nmrisrl11/nomibot` using the workflow token. It never publishes to npm.
 4. To retry or backfill an existing release, run the workflow from main with the release tag. Existing versions are skipped. Older releases use the GitHub registry’s `previous` tag so they cannot replace `latest`.
 

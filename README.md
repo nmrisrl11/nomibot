@@ -2,9 +2,9 @@
 
 [![npm version](https://img.shields.io/npm/v/nomibot?color=cb3837)](https://www.npmjs.com/package/nomibot)
 [![Monthly downloads](https://img.shields.io/npm/dm/nomibot)](https://www.npmjs.com/package/nomibot)
-[![v0.2.0 tarball size](https://img.shields.io/badge/v0.2.0%20tarball-22.6%20kB-41695a)](https://www.npmjs.com/package/nomibot/v/0.2.0)
+[![CI](https://github.com/nmrisrl11/nomibot/actions/workflows/ci.yml/badge.svg)](https://github.com/nmrisrl11/nomibot/actions/workflows/ci.yml)
 
-**NomiBot** adds a pixel companion to your footer. Meet **Twig**, the first character. He walks across the letters, curls up for a nap and remembers how you treat him.
+**NomiBot** adds a pixel companion to your footer. Choose from **17 characters**. Meet **Twig**, the default. He walks across the letters, curls up for a nap and remembers how you treat him.
 
 ![Twig waving, drinking coffee, sending a heart, debugging and dancing](https://raw.githubusercontent.com/nmrisrl11/nomibot/main/docs/twig.gif)
 
@@ -32,7 +32,35 @@ export default function Footer() {
 
 React 18+ with TypeScript declarations included. Add `seasonal` to give Twig holly in December or a pumpkin in October.
 
-### Make it yours
+## Meet the cast
+
+Try `<NomiBot character="echo" />` or `<nomi-footer character="orbit"></nomi-footer>`. Each character has its own expressions, signature move and trust memory. [Compare personalities and favorite actions](https://github.com/nmrisrl11/nomibot/blob/main/docs/characters.md).
+
+![Pixel, Byte, Sprite, Glitch, Cache, Patch, Voxel, Echo, Kernel, Syntax, Dash, Orbit, Proxy, Vector, Bug and Flux performing their signature moves](https://raw.githubusercontent.com/nmrisrl11/nomibot/main/docs/signatures.gif)
+
+| ID       | Personality  | Signature       |
+| -------- | ------------ | --------------- |
+| `twig`   | Friendly     | Scarf flutter   |
+| `pixel`  | Affectionate | Heart burst     |
+| `byte`   | Quick-witted | Binary cascade  |
+| `sprite` | Playful      | Leaf flurry     |
+| `glitch` | Mischievous  | Signal scramble |
+| `cache`  | Drowsy       | Sleep cycle     |
+| `patch`  | Caring       | Pixel repair    |
+| `voxel`  | Methodical   | Cube spin       |
+| `echo`   | Musical      | Beat drop       |
+| `kernel` | Steady       | Power surge     |
+| `syntax` | Studious     | Code compile    |
+| `dash`   | Restless     | Turbo dash      |
+| `orbit`  | Dreamy       | Star orbit      |
+| `proxy`  | Cautious     | Lockdown        |
+| `vector` | Curious      | Compass sweep   |
+| `bug`    | Clumsy       | Error bounce    |
+| `flux`   | Magnetic     | Magnet pull     |
+
+Use the ID exactly as shown. Every character shares the same controls. Only Twig wears the scarf.
+
+## Make it yours
 
 ```tsx
 <NomiBot
@@ -78,10 +106,14 @@ Trust stays in the visitor’s browser, per site. [Read about memory, custom cre
 
 ## Explore locally
 
-Clone the repository and open `index.html` to try custom credits, fonts, colors, animations and interactions in both themes. No build is required.
+With Node 24, clone the repository, run `npm ci` and `npm run build`, then open `playground/index.html` to try custom credits, fonts, colors, animations and interactions in both themes. Open `playground/gallery.html` for the original visitor artwork alongside the playable designs.
 
-For the browser suite, use Node 22+ and run `npm ci`, `npx playwright install chromium`, then `npm test`. Set `NOMIBOT_BROWSER=chrome` to use an installed Chrome.
+For the browser suite, run `npx playwright install chromium`, then `npm test`. Set `NOMIBOT_BROWSER=chrome` to use an installed Chrome.
+
+Edit the modules in `src/` and rebuild after changes. OXC powers `npm run lint` and `npm run format`. Install the recommended VS Code extension for format on save. CI runs quality and browser checks in parallel.
+
+Run `npm run check:pack` to verify the 25 kB compressed budget. The package ships one minified browser script, a React wrapper, types, README and manifest. No required runtime dependencies.
 
 [Adding future characters](https://github.com/nmrisrl11/nomibot/blob/main/docs/characters.md) · [Changelog and migration](https://github.com/nmrisrl11/nomibot/blob/main/CHANGELOG.md)
 
-Created by [Nomer Icban Israel](https://github.com/nmrisrl11). All rights reserved.
+Created by [Nomer Israel](https://github.com/nmrisrl11). All rights reserved.
