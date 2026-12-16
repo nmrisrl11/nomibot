@@ -1,0 +1,178 @@
+# NomiBot — Agent Instructions (`AGENTS.md`)
+
+> **NomiBot** is a zero-dependency interactive pixel-art footer companion library (`nomibot` on npm — 17 characters, led by **Twig**) paired with a private React 19 + Vite 8 + TypeScript 7 + Tailwind CSS v4 + shadcn/ui (Radix UI) playground deployed to GitHub Pages.
+>
+> **Tagline:** _Tiny pixel companions that live on your footer._
+
+---
+
+## 1. Documentation Map
+
+Read the relevant guide before modifying the published library, character roster, or playground UI:
+
+### Published Library (`docs/`)
+
+| Document             | Purpose                                                                                             |
+| :------------------- | :-------------------------------------------------------------------------------------------------- |
+| `README.md`          | Public npm & GitHub overview, quick-start snippets, 17-character table, interaction summary         |
+| `docs/npm.md`        | Full integration guide for React (`nomibot`), browser bundles (`nomibot/element`), and plain HTML   |
+| `docs/characters.md` | Complete 17-character roster, behavior fields, sprite/head/signature pipeline, and onboarding guide |
+| `CHANGELOG.md`       | Release history and migration notes                                                                 |
+
+### Playground Documentation (`playground/docs/`)
+
+| Document                                 | Purpose                                                                                               |
+| :--------------------------------------- | :---------------------------------------------------------------------------------------------------- |
+| `playground/docs/brand.md`               | NomiBot & Twig brand story, Warm Retro-Terminal Meadow identity, 17-bot matrix, voice & microcopy     |
+| `playground/docs/design-system.md`       | Light & dark semantic tokens, typography stack, concentric radii, modular CSS map, scrollbar & a11y   |
+| `playground/docs/architecture.md`        | Dual-repo boundary, React 19 / Vite 8 / Tailwind v4 stack, feature-first tree, GitHub Pages routing   |
+| `playground/docs/mvp.md`                 | Playground landing page, hero stage, 17-bot roster, footer studio, exporter, and gallery acceptance   |
+| `playground/docs/implementation-plan.md` | Phased playground overhaul plan, migration milestones, and verification checklist                     |
+| `playground/docs/roadmap.md`             | Post-MVP playground enhancements and strict scope boundaries                                          |
+| `playground/docs/references.md`          | Design engineering, shadcn/ui, Modern Web Guidance, motion craft, and pixel-companion UX references   |
+| `playground/docs/development.md`         | Local dev setup, installed agent skills inventory & update flow, CI/lint/test gates, Pages deployment |
+| `playground/docs/handoff.md`             | Verified toolchain, locked-in conventions, architecture snapshot, and maintenance guide               |
+
+### Installed Project Skills (`.agents/skills/` & `skills-lock.json`)
+
+- Start a fresh session or handoff with **`$load-project-context`**; use **`$sync-and-push`** when asked to sync docs, commit, and push.
+- Run **`$review-ui-quality`** and **`$audit-seo-and-discovery`** before shipping playground UI or metadata updates.
+- Pull in **`shadcn`**, **`vercel-react-best-practices`**, **`web-design-guidelines`**, **`frontend-a11y`**, **`emil-design-eng`**, **`break-ui`**, **`fix-layout-shift`**, **`mobile-native`**, **`animation-performance`**, and **`frontend-design`** only when relevant to the current task.
+- Always install or update skills via `npx.cmd skills@latest` — never hand-copy skill folders from other repositories.
+
+---
+
+## 2. Repository Layout & Strict Library Isolation
+
+NomiBot is a **dual-package repository** with an unbreakable boundary between the published npm library and the private playground app:
+
+1. **Zero Runtime Dependencies on npm:**
+   - Root `package.json` publishes **only five files**: `README.md`, `index.d.ts`, `index.js`, `nomibot.js`, and `package.json`.
+   - Never add runtime dependencies, UI libraries, fonts, CSS, or playground assets to root `package.json` or `src/`.
+2. **Hard 25 kB Compressed Budget:**
+   - The packed npm tarball must stay **<= 25,000 bytes compressed**, enforced by `npm.cmd run check:pack` (`tests/package.mjs`).
+3. **Never Hand-Edit `nomibot.js`:**
+   - Root `nomibot.js` is gitignored and generated from `src/element.js` by `esbuild` (`npm.cmd run build`). Always edit source modules under `src/`.
+4. **Playground Isolation & Direct Source Imports:**
+   - `playground/` has its own private `package.json` and `package-lock.json`.
+   - It imports the local runtime directly (`../../../src/element.js`, `../../../src/profiles.js`, `../../../src/sprites.js`, and `../../../index` types) via `server.fs.allow: [".."]` in `playground/vite.config.ts`. After changing custom element definitions in `src/`, reload the browser so the updated element registers.
+5. **Client-Only Privacy:**
+   - No backend, accounts, or analytics. Trust memory (`nomibot.<id>.trust.v1`), theme (`nomibot.theme`), and gallery stars (`nomibot.gallery.stars`) remain strictly in `localStorage`.
+
+---
+
+## 3. Feature-First Folder Structure (`playground/src/`)
+
+Organize `playground/src/` by domain feature and clear responsibility:
+
+```text
+playground/src/
+├── App.tsx, main.tsx, index.css
+├── components/
+│   ├── brand/            # Bespoke Twig SVG logo mark & pixel-craft ornaments
+│   ├── layout/           # Shared page chrome (SiteHeader, SiteFooter, SkipLink, ThemeToggle)
+│   └── ui/               # shadcn/ui (Radix) primitives ONLY — zero business logic
+├── features/             # Domain modules grouped by responsibility
+│   ├── hero/             # Meadow stage, mood badge, signature CTA, mode Select, stage controls
+│   ├── roster/           # 17-companion interactive selector strip/grid
+│   ├── studio/           # Light & dark footer sandbox, visit triggers, Customize panel
+│   ├── exporter/         # Copyable npm install bar & React/HTML syntax-highlighted snippet card
+│   ├── guide/            # Scannable interactive gesture & privacy/weight highlights
+│   └── gallery/          # Original visitor portraits vs. playable companions & favorites
+├── hooks/                # Reusable hooks (useTheme, useCopyToClipboard, useReducedMotion, ...)
+├── lib/                  # Pure TS helpers (bot.ts, meadow.ts, export.ts, storage.ts, utils.ts)
+├── styles/               # Modular CSS (fonts.css, tokens.css, base.css, scrollbars.css, stage.css)
+└── types/                # Shared playground TypeScript interfaces (playground.ts, nomibot-src.d.ts)
+```
+
+- Keep feature-specific sub-components and helpers inside `playground/src/features/<feature>/`. Promote to `components/`, `hooks/`, or `lib/` only when shared by 2+ features.
+- Delete unused template files, dead code, legacy components, and orphaned CSS immediately.
+
+---
+
+## 4. Code Quality: DRY, SRP & Anti-Spaghetti Rules
+
+1. **Single Responsibility Principle (SRP):**
+   - Each module, hook, and component owns **one clear job**. Separate browser/state orchestration (`hooks/`, `lib/storage.ts`) from pure formatting/code generation (`lib/export.ts`, `lib/meadow.ts`) and presentational UI (`features/`).
+   - Once a component approaches **~200–250 lines** or mixes state, validation, and dense JSX, extract focused sub-components or custom hooks.
+2. **DRY Without Over-Abstraction:**
+   - Maintain a single source of truth for the 17-character roster (`src/characters.js` / `src/profiles.js` typed via `playground/src/lib/bot.ts`), customization defaults & URL validation (`playground/src/lib/export.ts`), and domain types (`playground/src/types/playground.ts`).
+   - Reuse shared hooks (`useCopyToClipboard`, `useTheme`, `useFavorites`) instead of duplicating clipboard, storage, or validation logic.
+3. **Strict TypeScript & Clean Control Flow:**
+   - Zero `any`, zero `@ts-ignore` / `@ts-expect-error` (`oxlint` enforces `typescript/no-explicit-any`; `tsconfig.json` enforces `strict`, `noUnusedLocals`, `noUnusedParameters`).
+   - Model UI modes and route/validation states with explicit discriminated unions (`"playground" | "gallery"`, `"react" | "html"`, `"light" | "dark"`) instead of tangled booleans.
+   - Always use non-relative `@/` path aliases for cross-folder imports inside `playground/src/`.
+
+---
+
+## 5. Modern React 19 & Performance Rules
+
+1. **Derive During Render — Never Mirror in `useEffect`:**
+   - Compute active character metadata, filtered gallery lists, URL validation errors, and generated React/HTML snippets directly during render (using `useMemo` only when computation is genuinely non-trivial). Never mirror derived values with `useEffect` + `setState`.
+2. **Modern React 19 Primitives & Effect Hygiene:**
+   - Use `useDeferredValue` or `useTransition` to keep typing and color picking responsive while regenerating previews or code snippets.
+   - Use `useId` for accessible form labels and `aria-describedby` bindings.
+   - Clean up all timers, event listeners, `IntersectionObserver`s, and `requestAnimationFrame` loops on unmount to prevent leaks or stale-state races.
+3. **Canvas & Render Performance:**
+   - Cache static pixel-meadow layers (`playground/src/lib/meadow.ts`) on an offscreen canvas keyed by `(width, height, dark)` so animation frames only redraw lightweight moving elements (stars, clouds, wildflowers). Pause meadow animation when offscreen, hidden, or under `prefers-reduced-motion`.
+   - Apply `useMemo`, `useCallback`, and `React.memo` intentionally where they eliminate measurable re-render churn (e.g., 17 roster tiles or memoized gallery cards). Avoid cargo-cult memoization on trivial primitives.
+   - Use `font-mono tabular-nums` on live counters (`01 / 17`) and explicit `width`/`height` + `loading="lazy"` on gallery WebP images for zero layout shift (CLS = 0).
+
+---
+
+## 6. Modular CSS, Icons, shadcn/ui, A11y & Motion
+
+1. **Modular Tailwind v4 CSS Architecture (No Monolithic Stylesheets):**
+   - Keep `playground/src/index.css` strictly as an ordered `@import` entrypoint (referenced by `components.json`, `tailwind-lint`, `.oxfmtrc.json`, and `.vscode/settings.json`):
+     ```css
+     @import "tailwindcss" source("./");
+     @import "tw-animate-css";
+     @import "shadcn/tailwind.css";
+     @import "./styles/fonts.css";
+     @import "./styles/tokens.css";
+     @import "./styles/base.css";
+     @import "./styles/scrollbars.css";
+     @import "./styles/stage.css";
+     ```
+   - Theme tokens follow the **Warm Retro-Terminal Meadow** palette anchored in Twig (`#202034` midnight indigo, `#ff7335` terracotta-amber with WCAG AA `--primary` `#c34315` light / `#ff7d45` dark, `#fff3d9` warm cream, `#68f6e2` terminal mint) with self-hosted fonts (`Bricolage Grotesque`, `Plus Jakarta Sans`, `JetBrains Mono`, `Silkscreen`).
+   - For dynamic tinting, use **`color-mix(in oklab, ...)`** only — never `in oklch` with low-chroma neutrals (avoids Chromium neutral hue-shift bug).
+2. **Custom Scrollbar Standard (`styles/scrollbars.css`):**
+   - Use standard `scrollbar-width: thin` and `scrollbar-color` ensuring **>= 3:1 contrast** for the thumb against both track and container background, plus `@media (prefers-contrast: more)` overrides.
+   - Never animate or transition `scrollbar-color`.
+   - Scope `::-webkit-scrollbar` fallbacks inside `@supports not (scrollbar-color: auto)` with `scrollbar-width: auto` reset inside that block.
+3. **Strict Lucide `*Icon` Suffix Rule:**
+   - Always import Lucide icons directly from `lucide-react` using the canonical **`*Icon` suffix** (`CopyIcon`, `CheckIcon`, `SunIcon`, `MoonIcon`, `PlayIcon`, `PauseIcon`, `RotateCcwIcon`, `SparklesIcon`, `XIcon`, etc.).
+   - Never import unsuffixed icon names or rename aliases (`Copy as CopyIcon`). Type icon props with `type LucideIcon`.
+   - After running `npx.cmd shadcn@latest add <component>`, audit the generated file in `playground/src/components/ui/` to verify `@/lib/utils` `cn` imports and `*Icon` Lucide imports.
+4. **shadcn/ui (Radix UI) Primitives Over Native Controls:**
+   - Compose `@/components/ui/*` Radix primitives (`Badge`, `Button`, `Card`, `Field`, `Input`, `Label`, `ScrollArea`, `Select`, `Separator`, `Switch`, `Tabs`, `Tooltip`) instead of native `<select>` or unstyled raw controls.
+   - Keep `playground/src/components/ui/` strictly business-logic-free.
+   - Maintain flat, crisp active states and concentric radii (`rounded-2xl` + `p-2` → `rounded-xl`, `rounded-xl` + `p-1.5` → `rounded-lg`); avoid decorative eyebrow pill clutter or heavy drop-shadow soup.
+5. **WCAG AA Accessibility & Restrained Motion:**
+   - Enforce WCAG AA contrast (`>= 4.5:1` body text, `>= 3:1` UI/focus) — use full `text-muted-foreground` or stronger, never sub-AA opacity modifiers (`/60`, `/75`) on readable text.
+   - Include a Skip-to-main-content link, single `<main>`, strict `h1 -> h2 -> h3` hierarchy, dynamic `document.title` when toggling Playground vs. `#gallery`, explicit `aria-label` on icon-only buttons, visible `:focus-visible` outlines, and `@media (forced-colors: active)` safe borders.
+   - Animate compositor-only properties (`opacity`, `transform`) with `--ease-out: cubic-bezier(0.23, 1, 0.32, 1)` (`150–200ms`); **never use `transition-all`**. Gate hover polish behind `@media (hover: hover) and (pointer: fine)`. Use `@starting-style` + `transition-behavior: allow-discrete` for disclosure panels. Respect `prefers-reduced-motion` without blanket `0.01ms` kills.
+
+---
+
+## 7. GitHub Pages Constraints & Verification Gate
+
+### GitHub Pages Invariants
+
+- Preserve `base: "/nomibot/"` in `playground/vite.config.ts`.
+- Keep asset references relative (`originals/<id>.webp` in JSX; `/bot.svg` favicon in `index.html` rewritten by Vite `base`).
+- Preserve `playground/public/gallery.html` (`meta refresh` redirect to `./#gallery`), `?character=<id>` deep-linking, and `#gallery` / `#install-guide` hash navigation.
+
+### Verification Gate (Windows PowerShell)
+
+Use Node 24. On Windows PowerShell where `.ps1` execution policy may be restricted, invoke `npm.cmd` and `npx.cmd`. Run all checks from the repository root before wrapping up any milestone — **0 errors, 0 warnings**:
+
+```powershell
+npm.cmd run lint
+npm.cmd run format:check
+npm.cmd run check:pack
+npm.cmd run lint:tailwind --prefix playground
+npm.cmd test
+npm.cmd run build --prefix playground
+npm.cmd test --prefix playground
+```

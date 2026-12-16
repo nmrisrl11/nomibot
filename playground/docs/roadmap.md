@@ -1,0 +1,32 @@
+# NomiBot Playground — Roadmap (`playground/docs/roadmap.md`)
+
+This roadmap outlines thoughtful post-MVP enhancements for the playground while preserving NomiBot's strict core invariants.
+
+---
+
+## 1. Non-Negotiable Scope Boundaries
+
+- **Root Library Stays Tiny & Zero-Dep:** No playground feature may add dependencies to root `package.json`, bloat `nomibot.js`, or push the packed npm archive past its **25,000-byte compressed** limit.
+- **100% Client-Side & Privacy-First:** Never introduce accounts, tracking scripts, telemetry, or external API dependencies. Everything continues to run as a static bundle on GitHub Pages.
+- **Zero Visual Clutter:** New controls or presets must earn their space and preserve the immediate "land and play with Twig in 1 second" experience.
+
+---
+
+## 2. Post-MVP Phases
+
+### v1.1 — Extended Presets & Shareable Configs
+
+- **Additional Footer Recipes:** Expand beyond the 4 built-in palette presets (`Twig Meadow`, `Warm Paper`, `Mint Terminal`, `Terracotta`) with layout-focused recipes (e.g., _Minimal Monochrome_, _Link-Only Signature_) that populate both typography and surface options cleanly.
+- **Optional URL Config Sharing:** Copy a shareable playground link encoding character + non-default style options (while keeping `?character=<id>` clean and default-first).
+- **Framework Snippet Tabs:** Optional copyable Next.js App Router (`"use client"`) and Astro integration tabs alongside React and Plain HTML.
+
+### v1.2 — Companion Deep-Dive & Interactive Sandbox
+
+- **Daily Routine Time Scrubber:** Preview how each companion's idle schedule shifts across morning coffee, afternoon hops, evening scarf/yawn, and late-night coding without changing the visitor's system clock.
+- **Seasonal Preview Toggle:** Preview October pumpkin and December holly props on demand directly inside the Hero Stage as well as the Footer Studio.
+- **Character Comparison Drawer:** Compare two companions side by side (signature moves, favorite idle weights, and palette swatches).
+
+### v2.0 — Community & Creator Tooling
+
+- **Character Contribution Workbench:** A local-dev-only inspector mode for contributors following `docs/characters.md` to preview `32 × 36` head frames (`0–4`), chest badges, and 40-frame signature animations frame-by-frame with hitbox overlays.
+- **Automated Visual Regression Checks:** Optional Playwright screenshot baselines for light/dark hero, studio, and gallery states on desktop and mobile viewports.

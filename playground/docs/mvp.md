@@ -1,0 +1,51 @@
+# NomiBot Playground — MVP Scope & Acceptance Criteria (`playground/docs/mvp.md`)
+
+The NomiBot Playground is both the **front door for developers discovering `nomibot`** and a **live interactive workbench** for testing, customizing, and exporting any of the 17 pixel-art footer companions.
+
+---
+
+## 1. Core User Flows
+
+1. **Meet & Play Immediately (Hero Stage):**
+   - Visitor lands on `https://nmrisrl11.github.io/nomibot/` (or deep-links directly to `?character=orbit`).
+   - Twig (or the selected companion) is alive inside a framed day/night pixel meadow synchronized with the page theme.
+   - Visitor triggers the character's **Signature move**, explores all **20 animation modes** via an accessible Radix `Select`, pets (`P` key or head rub) or drags the bot, observes the live mood readout (`Friendly · Feels curious`), and can pause/resume or reset trust in one click.
+2. **Switch Across All 17 Companions (Roster):**
+   - Visitor browses all 17 companions in a balanced responsive roster where each tile previews the bot's sprite and lights up with that companion's own accent color when selected.
+   - Selecting a companion updates `?character=<id>` via `history.replaceState` without losing scroll position.
+3. **Preview & Customize Live Footers (Footer Studio):**
+   - Two side-by-side live `<nomi-footer>` previews show the companion simultaneously on **Light surface** and **Dark surface** frames.
+   - Six interactive visit triggers (`Full tour`, `Heart`, `Walk across`, `Sit`, `Peek`, `Lean & nap`) let visitors watch the companion interact with the credit text on demand.
+   - Toggling **Customize** smoothly reveals controls for credit text, optional HTTP/HTTPS link (with inline validation), font/size, 4 one-click palette presets (`Twig Meadow`, `Warm Paper`, `Mint Terminal`, `Terracotta`), seasonal accessories (October pumpkin / December holly), credit visibility, light/dark surface & credit colors, and Reset to defaults.
+4. **Copy Production-Ready Code (Exporter):**
+   - Dedicated copyable terminal bar for `$ npm install nomibot`.
+   - Switch between **React** (`Footer.tsx`) and **Plain HTML** (`index.html`), and between **Light** and **Dark** output palettes.
+   - Syntax-highlighted JetBrains Mono snippet updates live with the current character and customizer settings; **Copy code** writes to clipboard (falling back to selecting `#snippet` when clipboard permission is unavailable) and disables cleanly when the custom link URL is invalid.
+5. **Explore Interaction Guide & Visitor Gallery:**
+   - Scannable gesture cards explain Tap/hover, Pet (`P`), Drag & toss, Living daily routines, local-only trust memory, and `< 25 kB` zero-dep footprint, plus a character favorites strip.
+   - Navigating to `#gallery` opens the `React.lazy` code-split **Visitor Gallery** comparing all **16 original visitor portraits** (`originals/<id>.webp`) alongside live playable companions, with a shared expression selector, a `Starred` filter with live count, persistent local favorites (`Star <Name>`), and one-click character links back to the main playground.
+
+---
+
+## 2. In-Scope vs. Deferred Boundaries
+
+| In-Scope (Playground v1 Overhaul)                                      | Deferred (Post-MVP — see `roadmap.md`)                     |
+| :--------------------------------------------------------------------- | :--------------------------------------------------------- |
+| Warm Retro-Terminal Meadow light & dark theme with zero-FOUC sync      | Custom user-authored sprite/pixel editor                   |
+| Self-hosted display, sans, mono, and pixel fonts (`@fontsource`)       | Cloud sync, user accounts, or shareable backend shortlinks |
+| Modular `src/styles/` CSS + accessible thin custom scrollbars          | Exporting full CSS/Tailwind config theme presets           |
+| Feature-first React 19 architecture + Radix shadcn/ui primitives       | Multi-bot stage scenes or collaborative cursors            |
+| Offscreen-cached meadow canvas with reduced-motion & offscreen pausing | Audio/chiptune sound effects                               |
+| Full Playwright coverage across 5 viewport widths (`320px`–`1440px`)   | Automated visual diff snapshots in CI                      |
+
+---
+
+## 3. Acceptance Criteria (Verified Complete)
+
+- [x] **Zero Library Regression:** Root `package.json` remains dependency-free; `npm.cmd run check:pack` confirms the 5 published files stay **<= 25,000 bytes compressed** (**`23,444 B`** verified); `npm.cmd test` passes 100%.
+- [x] **Character Deep-Link & Roster Contract:** `?character=orbit` selects Orbit (`#chosen` reads `"Orbit"`); `#characters button` renders all 17 companions with exact character names (`textContent === who.name`).
+- [x] **Live Synchronization:** Clicking `#signature` sets `#animation` (`data-value="signature"`) and syncs all 3 `nomi-bot` instances (stage + 2 footers); `[data-visit="tour"]` triggers the credit visit and returns animation mode to `"auto"`.
+- [x] **Customize & Export Integrity:** Editing `#label`, toggling `#linked` + `#url` validation, `#seasonal`, `#show`, palette/language selectors, and `button[type="reset"]` update both live footers and `#snippet`; `#copy-code` disables on invalid URLs and copies cleanly on valid state.
+- [x] **Theme & Gallery Persistence:** Toggling dark mode (`[aria-label="Dark mode"]`) persists `html.dark` across reload; lazy-loaded `#gallery` displays all 16 articles, persists starred favorites across reload, supports legacy `gallery.html` redirect, and links any character back to `#chosen`.
+- [x] **Accessibility & Responsive Invariant:** Skip link, single `<main>`, `h1 → h2 → h3` hierarchy, dynamic `document.title`, WCAG AA contrast (`#c34315` light / `#ff7d45` dark `--primary`), keyboard petting (`P`), reduced-motion pause behavior (`#pause:disabled`), zero horizontal overflow (`scrollWidth <= innerWidth`) at `320`, `390`, `768`, `1024`, and `1440`px, and zero console/page/network errors.
+- [x] **Clean Quality Gate:** `lint`, `format:check`, `lint:tailwind`, `check:pack`, `tsc --noEmit`, `vite build` (with `React.lazy` gallery code-splitting and verified `/nomibot/` GitHub Pages preview), and both Playwright test suites pass with **0 errors and 0 warnings**.

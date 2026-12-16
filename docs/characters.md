@@ -87,7 +87,7 @@ Add a matching case in [signatures.js](../src/signatures.js). Use the existing `
 ### 4. Connect the public API and previews
 
 - Append the ID to `NomiBotCharacter` in [index.d.ts](../index.d.ts) in registry order. The React wrapper and HTML selector already forward it.
-- The playground reads the roster automatically. Add a matching lowercase WebP sheet to [originals](../playground/public/originals/) using the existing 2 × 2 layout, or exclude designs without an original from the comparison list in [gallery.tsx](../playground/src/components/gallery.tsx).
+- The playground reads the roster automatically. Add a matching lowercase WebP sheet to [originals](../playground/public/originals/) using the existing 2 × 2 layout, or exclude designs without an original from the comparison list in [visitor-gallery.tsx](../playground/src/features/gallery/visitor-gallery.tsx).
 - Update character counts, the roster above, README previews, integration guide and changelog. Keep art in docs or playground.
 
 ### 5. Verify

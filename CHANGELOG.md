@@ -2,7 +2,8 @@
 
 ## Unreleased
 
-- Move the playground to a private React, TypeScript and Vite app with day and night scenes, a comparison gallery and highlighted React and HTML exports. See the [playground guide](playground/README.md). The published library API is unchanged.
+- Move the playground to a private React 19, TypeScript and Vite app and redesign it with the Warm Retro-Terminal Meadow palette, self-hosted typography (`Bricolage Grotesque`, `Plus Jakarta Sans`, `JetBrains Mono`, `Silkscreen`), a modular Tailwind v4 design system, feature-first architecture, shadcn/ui Radix controls, day and night pixel-meadow scenes, a comparison gallery and highlighted React and HTML exports.
+- Add root `AGENTS.md`, project-scoped agent skills and the `playground/docs/` reference suite. See the [playground guide](playground/README.md). The published library API is unchanged.
 
 ## 0.3.0
 
