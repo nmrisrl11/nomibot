@@ -1,0 +1,273 @@
+/* Cold 404 uses font-display: optional so fallback text never reflows mid-visit. */
+@font-face {
+	font-family: "Bricolage Grotesque Variable";
+	font-style: normal;
+	font-display: optional;
+	font-weight: 200 800;
+	src: url("@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2")
+		format("woff2");
+}
+
+@font-face {
+	font-family: "Plus Jakarta Sans Variable";
+	font-style: normal;
+	font-display: optional;
+	font-weight: 200 800;
+	src: url("@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2")
+		format("woff2");
+}
+
+@font-face {
+	font-family: "JetBrains Mono Variable";
+	font-style: normal;
+	font-display: optional;
+	font-weight: 100 800;
+	src: url("@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2")
+		format("woff2");
+}
+
+:root {
+	--font-display: "Bricolage Grotesque Variable", system-ui, sans-serif;
+	--font-sans: "Plus Jakarta Sans Variable", system-ui, sans-serif;
+	--font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
+	--ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+
+	--background: #fbf9f4;
+	--foreground: #202034;
+	--card: #ffffff;
+	--surface-subtle: #f3efe6;
+	--muted-foreground: #56556e;
+	--primary: #c34315;
+	--primary-foreground: #fffdf9;
+	--border: #e5dfd2;
+	--input: #dcd4c4;
+	--ring: #c34315;
+	--brand-mint: #0f766e;
+
+	color-scheme: light;
+	background: var(--background);
+	color: var(--foreground);
+	font: 400 1rem / 1.5 var(--font-sans);
+	-webkit-font-smoothing: antialiased;
+	-webkit-tap-highlight-color: transparent;
+}
+
+html.dark {
+	--background: #11121c;
+	--foreground: #f7f3e8;
+	--card: #181a28;
+	--surface-subtle: #212437;
+	--muted-foreground: #a8a7be;
+	--primary: #ff7d45;
+	--primary-foreground: #141118;
+	--border: #2d3047;
+	--input: #363a54;
+	--ring: #ff7d45;
+	--brand-mint: #68f6e2;
+
+	color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+body {
+	margin: 0;
+	min-height: 100dvh;
+	background: var(--background);
+	color: var(--foreground);
+	font-family: var(--font-sans);
+}
+
+.not-found {
+	display: grid;
+	width: 100%;
+	min-height: 100dvh;
+	place-items: center;
+	padding-block: max(1.5rem, env(safe-area-inset-top, 0px))
+		max(1.5rem, env(safe-area-inset-bottom, 0px));
+	padding-inline: max(1rem, env(safe-area-inset-left, 0px))
+		max(1rem, env(safe-area-inset-right, 0px));
+}
+
+.not-found-card {
+	display: grid;
+	width: 100%;
+	max-width: 32rem;
+	min-width: 0;
+	justify-items: center;
+	gap: 1.5rem;
+	padding: clamp(1.75rem, 5vw, 2.5rem);
+	border: 1px solid var(--border);
+	border-radius: 1.25rem;
+	background: var(--card);
+	text-align: center;
+}
+
+.not-found-stage {
+	position: relative;
+	isolation: isolate;
+	display: grid;
+	width: 7rem;
+	height: 7rem;
+	place-items: center;
+	border: 1px solid var(--border);
+	border-radius: 1rem;
+	background: var(--surface-subtle);
+}
+
+.not-found-stage::before,
+.not-found-stage::after {
+	position: absolute;
+	z-index: -1;
+	content: "";
+}
+
+.not-found-stage::before {
+	inset: 50% 0.625rem auto;
+	border-block-start: 1px dashed var(--border);
+}
+
+.not-found-stage::after {
+	inset: 0.625rem auto 0.625rem 50%;
+	border-inline-start: 1px dashed var(--border);
+}
+
+.not-found-mark {
+	display: block;
+	width: 4.5rem;
+	height: 4.5rem;
+}
+
+.not-found-copy {
+	display: grid;
+	width: 100%;
+	min-width: 0;
+	justify-items: center;
+	gap: 0.75rem;
+}
+
+.not-found-status {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
+	margin: 0;
+	padding: 0.25rem 0.625rem;
+	border: 1px solid var(--border);
+	border-radius: 0.5rem;
+	background: var(--surface-subtle);
+	color: var(--muted-foreground);
+	font-family: var(--font-mono);
+	font-size: 0.75rem;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+	letter-spacing: 0.06em;
+	line-height: 1.25;
+}
+
+.not-found-dot {
+	width: 0.5rem;
+	height: 0.5rem;
+	border-radius: 999px;
+	background: var(--brand-mint);
+	flex-shrink: 0;
+}
+
+.not-found-heading {
+	margin: 0;
+	color: var(--foreground);
+	font-family: var(--font-display);
+	font-size: clamp(1.625rem, 5vw, 2.25rem);
+	font-weight: 700;
+	letter-spacing: -0.03em;
+	line-height: 1.1;
+	text-wrap: balance;
+	overflow-wrap: break-word;
+}
+
+.not-found-description {
+	max-width: 26rem;
+	margin: 0;
+	color: var(--muted-foreground);
+	font-size: 0.9375rem;
+	line-height: 1.6;
+	text-wrap: pretty;
+	overflow-wrap: break-word;
+}
+
+.not-found-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: center;
+	gap: 0.625rem;
+	width: 100%;
+}
+
+.not-found-action {
+	display: inline-flex;
+	min-height: 2.625rem;
+	align-items: center;
+	justify-content: center;
+	padding: 0.5rem 1.125rem;
+	border: 1px solid transparent;
+	border-radius: 0.625rem;
+	font-size: 0.875rem;
+	font-weight: 600;
+	line-height: 1.25;
+	text-decoration: none;
+	touch-action: manipulation;
+	transition:
+		background-color 150ms var(--ease-out),
+		border-color 150ms var(--ease-out),
+		color 150ms var(--ease-out);
+}
+
+.not-found-action-primary {
+	background: var(--primary);
+	color: var(--primary-foreground);
+}
+
+.not-found-action-secondary {
+	border-color: var(--input);
+	background: var(--card);
+	color: var(--foreground);
+}
+
+.not-found-action:focus-visible {
+	outline: 2px solid var(--ring);
+	outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+	.not-found-action-primary:hover {
+		background: color-mix(in oklab, var(--primary) 90%, var(--primary-foreground));
+	}
+
+	.not-found-action-secondary:hover {
+		background: var(--surface-subtle);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.not-found-action {
+		transition: none;
+	}
+}
+
+@media (forced-colors: active) {
+	.not-found-card,
+	.not-found-stage,
+	.not-found-status,
+	.not-found-action {
+		border-color: ButtonText;
+	}
+
+	.not-found-action:focus-visible {
+		outline: 2px solid Highlight;
+		outline-offset: 2px;
+	}
+}

@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+		<meta name="color-scheme" content="light dark" />
+		<meta name="theme-color" content="#fbf9f4" />
+		<meta name="robots" content="noindex" />
+		<meta name="referrer" content="strict-origin" />
+		<style>
+			html {
+				background: #fbf9f4;
+				color: #202034;
+				color-scheme: light;
+			}
+			html.dark {
+				background: #11121c;
+				color: #f7f3e8;
+				color-scheme: dark;
+			}
+		</style>
+		<script>
+			(() => {
+				const root = document.documentElement;
+				let stored = null;
+				try {
+					stored = localStorage.getItem("nomibot.theme");
+				} catch {
+					/* Storage can be disabled in restricted browsing contexts. */
+				}
+				const dark =
+					stored === "dark" ||
+					(stored !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
+				root.classList.toggle("dark", dark);
+				root.style.colorScheme = dark ? "dark" : "light";
+				const themeMeta = document.querySelector('meta[name="theme-color"]');
+				if (themeMeta) {
+					themeMeta.setAttribute("content", dark ? "#11121c" : "#fbf9f4");
+				}
+			})();
+		</script>
+		<title>Page not found — NomiBot</title>
+		<link rel="icon" type="image/svg+xml" href="/bot.svg" />
+		<link rel="icon" href="/favicon.ico" sizes="any" />
+		<link
+			rel="preload"
+			href="/node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2"
+			as="font"
+			type="font/woff2"
+			crossorigin
+		/>
+		<link
+			rel="preload"
+			href="/node_modules/@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2"
+			as="font"
+			type="font/woff2"
+			crossorigin
+		/>
+		<link
+			rel="preload"
+			href="/node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2"
+			as="font"
+			type="font/woff2"
+			crossorigin
+		/>
+		<link rel="stylesheet" href="/src/styles/not-found.css" />
+	</head>
+	<body>
+		<main class="not-found">
+			<div class="not-found-card">
+				<div class="not-found-stage" aria-hidden="true">
+					<svg
+						class="not-found-mark"
+						xmlns="http://www.w3.org/2000/svg"
+						viewBox="0 0 24 24"
+						width="72"
+						height="72"
+						shape-rendering="crispEdges"
+						focusable="false"
+					>
+						<rect x="11" y="4" width="2" height="2" fill="#202034" />
+						<rect x="7" y="2" width="4" height="2" fill="#ff7335" />
+						<rect x="13" y="1" width="4" height="2" fill="#ff7335" />
+						<rect x="14" y="2" width="2" height="1" fill="#ffcb63" />
+						<path fill="#202034" d="M5 6h14v1h1v1h1v9h-1v1h-1v1H5v-1H4v-1H3V8h1V7h1z" />
+						<rect x="5" y="7" width="14" height="11" fill="#fff3d9" />
+						<rect x="6" y="7" width="12" height="1" fill="#fffef2" />
+						<rect x="5" y="17" width="14" height="1" fill="#e5d4b7" />
+						<rect x="6" y="9" width="12" height="7" fill="#202034" />
+						<rect x="8" y="10" width="1" height="1" fill="#68f6e2" />
+						<rect x="9" y="11" width="1" height="1" fill="#68f6e2" />
+						<rect x="10" y="12" width="1" height="1" fill="#68f6e2" />
+						<rect x="9" y="13" width="1" height="1" fill="#68f6e2" />
+						<rect x="8" y="14" width="1" height="1" fill="#68f6e2" />
+						<rect x="12" y="14" width="4" height="1" fill="#68f6e2" />
+						<rect x="6" y="19" width="12" height="2" fill="#ff7335" />
+						<rect x="15" y="20" width="5" height="2" fill="#ff7335" />
+						<rect x="18" y="21" width="3" height="1" fill="#cc4230" />
+						<rect x="8" y="21" width="8" height="1" fill="#202034" />
+					</svg>
+				</div>
+
+				<div class="not-found-copy">
+					<p class="not-found-status">
+						<span class="not-found-dot" aria-hidden="true"></span>
+						<span>404 · OFF THE MEADOW</span>
+					</p>
+					<h1 class="not-found-heading">Twig wandered off the meadow</h1>
+					<p class="not-found-description">
+						This address doesn’t lead to a page in NomiBot Playground. Head back home to meet Twig
+						and all 16 pixel-art footer companions.
+					</p>
+				</div>
+
+				<div class="not-found-actions">
+					<a
+						class="not-found-action not-found-action-primary"
+						href="/"
+						title="Return to the NomiBot Playground home page"
+					>
+						Back to the meadow
+					</a>
+					<a
+						class="not-found-action not-found-action-secondary"
+						href="/?character=twig"
+						title="Open NomiBot Playground with Twig selected"
+					>
+						Say hi to Twig
+					</a>
+				</div>
+			</div>
+		</main>
+	</body>
+</html>

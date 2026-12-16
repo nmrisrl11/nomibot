@@ -2,7 +2,10 @@
 <html lang="en">
 	<head>
 		<meta charset="UTF-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+		<meta
+			name="viewport"
+			content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
+		/>
 		<meta name="color-scheme" content="light dark" />
 		<meta name="theme-color" content="#fbf9f4" />
 		<meta name="referrer" content="strict-origin" />
@@ -55,17 +58,17 @@
 		<meta name="application-name" content="NomiBot" />
 		<meta name="author" content="Nomer Israel" />
 		<meta name="robots" content="index, follow, max-image-preview:large" />
-		<link rel="canonical" href="https://nmrisrl11.github.io/nomibot/" />
+		<link rel="canonical" href="https://nomibot-app.vercel.app/" />
 		<meta property="og:type" content="website" />
 		<meta property="og:locale" content="en_US" />
 		<meta property="og:site_name" content="NomiBot" />
-		<meta property="og:url" content="https://nmrisrl11.github.io/nomibot/" />
+		<meta property="og:url" content="https://nomibot-app.vercel.app/" />
 		<meta property="og:title" content="NomiBot — Tiny pixel companions that live on your footer" />
 		<meta
 			property="og:description"
 			content="17 interactive pixel-art footer companions for React and plain HTML. Zero dependencies, under 25 kB, and 100% local in your browser."
 		/>
-		<meta property="og:image" content="https://nmrisrl11.github.io/nomibot/og-image.jpg" />
+		<meta property="og:image" content="https://nomibot-app.vercel.app/og-image.jpg" />
 		<meta property="og:image:type" content="image/jpeg" />
 		<meta property="og:image:width" content="1200" />
 		<meta property="og:image:height" content="630" />
@@ -79,7 +82,7 @@
 			name="twitter:description"
 			content="17 interactive pixel-art footer companions for React and plain HTML. Zero dependencies, under 25 kB, and 100% local in your browser."
 		/>
-		<meta name="twitter:image" content="https://nmrisrl11.github.io/nomibot/og-image.jpg" />
+		<meta name="twitter:image" content="https://nomibot-app.vercel.app/og-image.jpg" />
 		<meta
 			name="twitter:image:alt"
 			content="NomiBot — Tiny pixel companions that live on your footer. Warm parchment card featuring waving pixel-art Twig beside a footer preview, React &amp; HTML support, zero dependencies, and under 25 kB."
@@ -111,19 +114,20 @@
 			type="font/woff2"
 			crossorigin
 		/>
+		<link rel="stylesheet" href="/src/styles/startup.css" />
 		<script type="application/ld+json">
 			{
 				"@context": "https://schema.org",
 				"@graph": [
 					{
 						"@type": "WebSite",
-						"@id": "https://nmrisrl11.github.io/nomibot/#website",
+						"@id": "https://nomibot-app.vercel.app/#website",
 						"name": "NomiBot",
 						"alternateName": "NomiBot Playground",
-						"url": "https://nmrisrl11.github.io/nomibot/",
+						"url": "https://nomibot-app.vercel.app/",
 						"description": "Meet Twig and 16 interactive pixel-art robot companions for your website footer. Play in the meadow, customize styles, and copy zero-dependency React or HTML code.",
 						"inLanguage": "en",
-						"about": { "@id": "https://nmrisrl11.github.io/nomibot/#app" },
+						"about": { "@id": "https://nomibot-app.vercel.app/#app" },
 						"author": {
 							"@type": "Person",
 							"name": "Nomer Israel",
@@ -133,16 +137,16 @@
 					},
 					{
 						"@type": "WebApplication",
-						"@id": "https://nmrisrl11.github.io/nomibot/#app",
+						"@id": "https://nomibot-app.vercel.app/#app",
 						"name": "NomiBot",
-						"url": "https://nmrisrl11.github.io/nomibot/",
+						"url": "https://nomibot-app.vercel.app/",
 						"description": "Meet Twig and 16 interactive pixel-art robot companions for your website footer. Play in the meadow, customize styles, and copy zero-dependency React or HTML code.",
 						"applicationCategory": "DeveloperApplication",
 						"operatingSystem": "Any",
 						"browserRequirements": "Requires JavaScript and HTML5 Canvas 2D support.",
 						"inLanguage": "en",
 						"isAccessibleForFree": true,
-						"image": "https://nmrisrl11.github.io/nomibot/og-image.jpg",
+						"image": "https://nomibot-app.vercel.app/og-image.jpg",
 						"offers": {
 							"@type": "Offer",
 							"price": 0,
@@ -164,7 +168,7 @@
 					},
 					{
 						"@type": "SoftwareSourceCode",
-						"@id": "https://nmrisrl11.github.io/nomibot/#library",
+						"@id": "https://nomibot-app.vercel.app/#library",
 						"name": "nomibot",
 						"description": "17 interactive pixel-art footer companions for React and plain HTML. Zero dependencies, under 25 kB, and 100% local in your browser.",
 						"url": "https://www.npmjs.com/package/nomibot",
@@ -183,17 +187,99 @@
 	</head>
 	<body>
 		<div id="root">
-			<noscript>
-				<main>
-					<h1>NomiBot</h1>
-					<p>Tiny pixel companions that live on your footer.</p>
-					<p>
-						Meet Twig and 16 zero-dependency pixel-art robot companions for React and plain HTML.
-						Enable JavaScript to explore the interactive playground.
-					</p>
-				</main>
-			</noscript>
+			<main class="startup-intro">
+				<h1>NomiBot</h1>
+				<p>Tiny pixel companions that live on your footer.</p>
+				<p>
+					Meet Twig and 16 zero-dependency pixel-art robot companions for React and plain HTML. Play
+					in the meadow, customize light and dark footer styles, and copy ready-to-use code.
+				</p>
+				<noscript><p>Enable JavaScript to explore the interactive playground.</p></noscript>
+			</main>
 		</div>
+		<div id="startup-screen" class="startup-screen">
+			<div class="startup-brand" aria-hidden="true">
+				<svg
+					class="startup-mark"
+					xmlns="http://www.w3.org/2000/svg"
+					viewBox="0 0 24 24"
+					width="56"
+					height="56"
+					shape-rendering="crispEdges"
+					focusable="false"
+				>
+					<rect x="11" y="4" width="2" height="2" fill="#202034" />
+					<rect x="7" y="2" width="4" height="2" fill="#ff7335" />
+					<rect x="13" y="1" width="4" height="2" fill="#ff7335" />
+					<rect x="14" y="2" width="2" height="1" fill="#ffcb63" />
+					<path fill="#202034" d="M5 6h14v1h1v1h1v9h-1v1h-1v1H5v-1H4v-1H3V8h1V7h1z" />
+					<rect x="5" y="7" width="14" height="11" fill="#fff3d9" />
+					<rect x="6" y="7" width="12" height="1" fill="#fffef2" />
+					<rect x="5" y="17" width="14" height="1" fill="#e5d4b7" />
+					<rect x="6" y="9" width="12" height="7" fill="#202034" />
+					<rect x="8" y="10" width="1" height="1" fill="#68f6e2" />
+					<rect x="9" y="11" width="1" height="1" fill="#68f6e2" />
+					<rect x="10" y="12" width="1" height="1" fill="#68f6e2" />
+					<rect x="9" y="13" width="1" height="1" fill="#68f6e2" />
+					<rect x="8" y="14" width="1" height="1" fill="#68f6e2" />
+					<rect x="12" y="14" width="4" height="1" fill="#68f6e2" />
+					<rect x="6" y="19" width="12" height="2" fill="#ff7335" />
+					<rect x="15" y="20" width="5" height="2" fill="#ff7335" />
+					<rect x="18" y="21" width="3" height="1" fill="#cc4230" />
+					<rect x="8" y="21" width="8" height="1" fill="#202034" />
+				</svg>
+				<span translate="no">NomiBot</span>
+			</div>
+			<p class="startup-status" role="status"></p>
+			<div class="startup-progress" aria-hidden="true"></div>
+			<button class="startup-reload" type="button" hidden>Reload playground</button>
+		</div>
+		<script>
+			(() => {
+				const root = document.getElementById("root");
+				const screen = document.getElementById("startup-screen");
+				if (!root || !screen) return;
+				const status = screen.querySelector(".startup-status");
+				const reloadButton = screen.querySelector(".startup-reload");
+				if (reloadButton) {
+					reloadButton.addEventListener("click", () => {
+						window.location.reload();
+					});
+				}
+				const opening = window.setTimeout(() => {
+					screen.dataset.startup = "branded";
+					if (status) {
+						status.textContent = "Waking up the meadow…";
+					}
+				}, 500);
+				function showLoadError(event) {
+					if (event.target?.tagName !== "SCRIPT") return;
+					stopWatching();
+					screen.dataset.startup = "failed";
+					if (status) {
+						status.textContent = "NomiBot couldn’t load. Reload the page to try again.";
+					}
+					if (reloadButton) {
+						reloadButton.hidden = false;
+					}
+				}
+				function stopWatching() {
+					window.clearTimeout(opening);
+					observer.disconnect();
+					document.removeEventListener("error", showLoadError, true);
+				}
+				function dismissIfMounted() {
+					if (!root.hasChildNodes() || root.querySelector(".startup-intro")) return;
+					stopWatching();
+					screen.dataset.startupComplete = "";
+					screen.setAttribute("aria-hidden", "true");
+				}
+				const observer = new MutationObserver(dismissIfMounted);
+				observer.observe(root, { childList: true });
+				document.addEventListener("error", showLoadError, true);
+				dismissIfMounted();
+			})();
+		</script>
 		<script type="module" src="/src/main.tsx"></script>
 	</body>
 </html>
