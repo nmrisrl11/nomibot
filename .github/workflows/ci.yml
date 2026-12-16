@@ -22,20 +22,15 @@ jobs:
         with:
           node-version: 24
           cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            playground/package-lock.json
       - run: npm ci --no-audit --no-fund
+      - run: npm ci --prefix playground --no-audit --no-fund
       - run: npm run lint
       - run: npm run format:check
       - run: npm run check:pack
-      - name: Prepare the static playground
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-        run: |
-          cp -R playground _site
-          cp nomibot.js _site/
-          sed -i 's|src="../nomibot.js"|src="./nomibot.js"|' _site/*.html
-      - uses: actions/upload-pages-artifact@v3
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-        with:
-          path: _site
+      - run: npm run lint:tailwind --prefix playground
 
   browser:
     runs-on: ubuntu-latest
@@ -46,13 +41,23 @@ jobs:
         with:
           node-version: 24
           cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            playground/package-lock.json
       - run: npm ci --no-audit --no-fund
+      - run: npm ci --prefix playground --no-audit --no-fund
       - uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
           key: chromium-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('package-lock.json') }}
       - run: npx playwright install --with-deps --only-shell chromium
       - run: npm test
+      - run: npm run build --prefix playground
+      - run: npm test --prefix playground
+      - uses: actions/upload-pages-artifact@v3
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        with:
+          path: playground/dist
 
   pages:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
