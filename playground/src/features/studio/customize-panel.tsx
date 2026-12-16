@@ -1,18 +1,9 @@
 import { useId } from "react";
-import {
-	AlertCircleIcon,
-	Link2Icon,
-	MoonIcon,
-	RotateCcwIcon,
-	SparklesIcon,
-	SunIcon,
-	TypeIcon,
-} from "lucide-react";
+import { AlertCircleIcon, RotateCcwIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import {
 	Select,
 	SelectContent,
@@ -21,8 +12,8 @@ import {
 	SelectValue,
 } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
-import { Switch } from "@/components/ui/switch";
-import { ColorSwatchInput } from "@/features/studio/color-swatch-input";
+import { StudioOptionsRow } from "@/features/studio/studio-options-row";
+import { SurfaceColorsSection } from "@/features/studio/surface-colors-section";
 import { FOOTER_FONTS, FOOTER_PRESETS, FOOTER_SIZES } from "@/lib/export";
 import type { CustomizationState, FooterPreset, FooterSurface } from "@/types/playground";
 
@@ -58,8 +49,9 @@ export function CustomizePanel({
 	onApplyPreset,
 	onReset,
 }: CustomizePanelProps) {
-	const urlErrorId = useId();
+	const urlFeedbackId = useId();
 	const activePresetId = findMatchingPresetId(settings);
+	const urlEnabled = settings.linked && creditVisible;
 
 	function handleSurfaceColorChange(
 		surface: FooterSurface,
@@ -92,12 +84,12 @@ export function CustomizePanel({
 				onReset();
 			}}
 		>
-			<Card className="gap-0 overflow-hidden py-0">
+			<Card className="gap-0 overflow-hidden py-0 shadow-none">
 				<div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-muted/40 px-4 py-3 sm:px-5">
 					<div className="min-w-0">
 						<p className="text-sm font-medium text-foreground">Footer appearance &amp; credit</p>
 						<p className="text-xs text-muted-foreground">
-							Updates both live previews and the generated snippet immediately.
+							Changes update both live previews above and the generated snippet immediately.
 						</p>
 					</div>
 					<Button type="reset" variant="ghost" size="sm">
@@ -106,39 +98,51 @@ export function CustomizePanel({
 					</Button>
 				</div>
 
-				<div className="space-y-5 p-4 sm:p-5">
+				<div className="space-y-4 p-4 sm:p-5">
 					<div className="grid gap-4 md:grid-cols-2">
-						<Field className={settings.linked && creditVisible ? undefined : "md:col-span-2"}>
+						<Field>
 							<FieldLabel htmlFor="label">Credit text</FieldLabel>
 							<Input
 								id="label"
+								name="credit"
 								maxLength={120}
 								placeholder="Created by Nomer"
 								value={settings.label}
 								onChange={(event) => onPatch({ label: event.target.value })}
 							/>
+							<p className="min-h-4 text-xs text-muted-foreground">
+								Shown beside your companion unless hidden below.
+							</p>
 						</Field>
 
-						{settings.linked && creditVisible && (
-							<Field data-invalid={isInvalidUrl}>
-								<FieldLabel htmlFor="url">Link URL</FieldLabel>
-								<Input
-									id="url"
-									type="url"
-									placeholder="https://example.com"
-									aria-invalid={isInvalidUrl}
-									aria-describedby={isInvalidUrl ? urlErrorId : undefined}
-									value={settings.url}
-									onChange={(event) => onPatch({ url: event.target.value })}
-								/>
-								{isInvalidUrl && (
-									<FieldError id={urlErrorId} className="flex items-center gap-1.5 text-xs">
+						<Field data-invalid={isInvalidUrl}>
+							<FieldLabel htmlFor="url">Link URL</FieldLabel>
+							<Input
+								id="url"
+								name="url"
+								type="url"
+								disabled={!urlEnabled}
+								placeholder="https://example.com"
+								aria-invalid={isInvalidUrl}
+								aria-describedby={urlFeedbackId}
+								value={settings.url}
+								onChange={(event) => onPatch({ url: event.target.value })}
+							/>
+							<div className="min-h-4">
+								{isInvalidUrl ? (
+									<FieldError id={urlFeedbackId} className="flex items-center gap-1.5 text-xs">
 										<AlertCircleIcon className="size-3.5 shrink-0" aria-hidden="true" />
 										<span>Use an https:// or http:// URL.</span>
 									</FieldError>
+								) : (
+									<p id={urlFeedbackId} className="text-xs text-muted-foreground">
+										{urlEnabled
+											? "Accepts https:// or http:// URLs."
+											: "Enable Link credit below to wrap the credit in a link."}
+									</p>
 								)}
-							</Field>
-						)}
+							</div>
+						</Field>
 					</div>
 
 					<Separator />
@@ -146,7 +150,11 @@ export function CustomizePanel({
 					<div className="grid gap-4 sm:grid-cols-3">
 						<Field>
 							<FieldLabel htmlFor="font">Font family</FieldLabel>
-							<Select value={settings.font} onValueChange={(value) => onPatch({ font: value })}>
+							<Select
+								name="font"
+								value={settings.font}
+								onValueChange={(value) => onPatch({ font: value })}
+							>
 								<SelectTrigger id="font" className="w-full">
 									<SelectValue />
 								</SelectTrigger>
@@ -162,7 +170,11 @@ export function CustomizePanel({
 
 						<Field>
 							<FieldLabel htmlFor="size">Text size</FieldLabel>
-							<Select value={settings.size} onValueChange={(value) => onPatch({ size: value })}>
+							<Select
+								name="size"
+								value={settings.size}
+								onValueChange={(value) => onPatch({ size: value })}
+							>
 								<SelectTrigger id="size" className="w-full">
 									<SelectValue />
 								</SelectTrigger>
@@ -178,7 +190,7 @@ export function CustomizePanel({
 
 						<Field>
 							<FieldLabel htmlFor="palette">Palette preset</FieldLabel>
-							<Select value={activePresetId} onValueChange={handlePresetChange}>
+							<Select name="palette" value={activePresetId} onValueChange={handlePresetChange}>
 								<SelectTrigger id="palette" className="w-full">
 									<SelectValue />
 								</SelectTrigger>
@@ -210,89 +222,14 @@ export function CustomizePanel({
 
 					<Separator />
 
-					<div className="grid gap-4 md:grid-cols-2">
-						<div className="space-y-2.5 rounded-xl border border-border bg-muted/35 p-3.5">
-							<div className="flex items-center gap-1.5 text-xs font-medium text-foreground">
-								<SunIcon className="size-3.5 text-muted-foreground" aria-hidden="true" />
-								<span>Light surface</span>
-							</div>
-							<div className="grid gap-2.5 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2">
-								<ColorSwatchInput
-									label="Text"
-									surfaceLabel="Light surface"
-									value={settings.light.color}
-									onChange={(value) => handleSurfaceColorChange("light", "color", value)}
-								/>
-								<ColorSwatchInput
-									label="Background"
-									surfaceLabel="Light surface"
-									value={settings.light.backgroundColor}
-									onChange={(value) => handleSurfaceColorChange("light", "backgroundColor", value)}
-								/>
-							</div>
-						</div>
-
-						<div className="space-y-2.5 rounded-xl border border-border bg-muted/35 p-3.5">
-							<div className="flex items-center gap-1.5 text-xs font-medium text-foreground">
-								<MoonIcon className="size-3.5 text-muted-foreground" aria-hidden="true" />
-								<span>Dark surface</span>
-							</div>
-							<div className="grid gap-2.5 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2">
-								<ColorSwatchInput
-									label="Text"
-									surfaceLabel="Dark surface"
-									value={settings.dark.color}
-									onChange={(value) => handleSurfaceColorChange("dark", "color", value)}
-								/>
-								<ColorSwatchInput
-									label="Background"
-									surfaceLabel="Dark surface"
-									value={settings.dark.backgroundColor}
-									onChange={(value) => handleSurfaceColorChange("dark", "backgroundColor", value)}
-								/>
-							</div>
-						</div>
-					</div>
+					<SurfaceColorsSection
+						settings={settings}
+						onSurfaceColorChange={handleSurfaceColorChange}
+					/>
 
 					<Separator />
 
-					<div className="grid gap-3 sm:grid-cols-3">
-						<div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-muted/35 px-3.5 py-2.5">
-							<Label htmlFor="show" className="flex-1 cursor-pointer">
-								<TypeIcon className="size-3.5 text-muted-foreground" aria-hidden="true" />
-								<span>Show credit</span>
-							</Label>
-							<Switch
-								id="show"
-								checked={settings.show}
-								onCheckedChange={(checked) => onPatch({ show: checked })}
-							/>
-						</div>
-
-						<div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-muted/35 px-3.5 py-2.5">
-							<Label htmlFor="linked" className="flex-1 cursor-pointer">
-								<Link2Icon className="size-3.5 text-muted-foreground" aria-hidden="true" />
-								<span>Link credit</span>
-							</Label>
-							<Switch
-								id="linked"
-								checked={settings.linked}
-								onCheckedChange={(checked) => onPatch({ linked: checked })}
-							/>
-						</div>
-
-						<div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-muted/35 px-3.5 py-2.5">
-							<Label htmlFor="seasonal" className="flex-1 cursor-pointer">
-								<SparklesIcon className="size-3.5 text-muted-foreground" aria-hidden="true" />
-								<span>Seasonal props</span>
-							</Label>
-							<Switch
-								id="seasonal"
-								checked={settings.seasonal}
-								onCheckedChange={(checked) => onPatch({ seasonal: checked })}
-							/>
-						</div>
-					</div>
+					<StudioOptionsRow settings={settings} onPatch={onPatch} />
 				</div>
 			</Card>
 		</form>

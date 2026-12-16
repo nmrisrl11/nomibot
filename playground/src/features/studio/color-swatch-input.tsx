@@ -20,6 +20,7 @@ export function ColorSwatchInput({
 }: ColorSwatchInputProps) {
 	const generatedId = useId();
 	const inputId = id ?? generatedId;
+	const inputName = `${surfaceLabel}-${label}`.toLowerCase().replaceAll(/\s+/g, "-");
 
 	return (
 		<label
@@ -36,6 +37,7 @@ export function ColorSwatchInput({
 				>
 					<input
 						id={inputId}
+						name={inputName}
 						type="color"
 						value={value}
 						aria-label={`${surfaceLabel} ${label.toLowerCase()} color`}

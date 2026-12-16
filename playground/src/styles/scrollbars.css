@@ -2,17 +2,17 @@
 	@media screen and (pointer: fine) and (forced-colors: none) {
 		:root {
 			--scrollbar-track: #f3efe6;
-			--scrollbar-thumb: #847f94;
-			--scrollbar-thumb-hover: #d44d1c;
+			--scrollbar-thumb: #78748a;
+			--scrollbar-thumb-hover: #c34315;
 			--scrollbar-thumb-active: #202034;
 			--scrollbar-size: 0.5625rem;
 		}
 
 		.dark {
 			--scrollbar-track: #181a28;
-			--scrollbar-thumb: #6f7192;
+			--scrollbar-thumb: #727496;
 			--scrollbar-thumb-hover: #ff7d45;
-			--scrollbar-thumb-active: #68f6e2;
+			--scrollbar-thumb-active: #c8c7dc;
 		}
 
 		@media (prefers-contrast: more) {
@@ -24,16 +24,21 @@
 			}
 		}
 
+		html {
+			scrollbar-gutter: stable;
+		}
+
 		html,
 		* {
 			scrollbar-width: thin;
 			scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
 		}
 
-		@supports not (scrollbar-color: auto) {
+		@supports selector(::-webkit-scrollbar) {
 			html,
 			* {
 				scrollbar-width: auto;
+				scrollbar-color: auto;
 			}
 
 			html::-webkit-scrollbar,
@@ -54,7 +59,7 @@
 				background: var(--scrollbar-thumb) padding-box;
 			}
 
-			@media (hover: hover) {
+			@media (hover: hover) and (pointer: fine) {
 				html::-webkit-scrollbar-thumb:hover,
 				*::-webkit-scrollbar-thumb:hover {
 					background: var(--scrollbar-thumb-hover) padding-box;

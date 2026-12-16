@@ -1,26 +1,20 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
-export type CopyStatus = "idle" | "copied" | "fallback";
-
-export interface UseCopyToClipboardOptions {
-	timeoutMs?: number;
-	fallbackSelector?: string;
-	promptLabel?: string;
-}
+export type CopyStatus = "idle" | "copied" | "failed";
 
 export interface UseCopyToClipboardResult {
 	status: CopyStatus;
 	copied: boolean;
-	copy: (text: string) => Promise<CopyStatus>;
+	failed: boolean;
+	copy: (text: string, fallbackElementId?: string) => Promise<boolean>;
 	reset: () => void;
 }
 
-export function useCopyToClipboard(
-	options: UseCopyToClipboardOptions = {},
-): UseCopyToClipboardResult {
-	const { timeoutMs = 1800, fallbackSelector, promptLabel } = options;
+export function useCopyToClipboard(resetDelayMs = 1800): UseCopyToClipboardResult {
 	const [status, setStatus] = useState<CopyStatus>("idle");
 	const timerRef = useRef<number | null>(null);
+	const requestIdRef = useRef(0);
+	const mountedRef = useRef(true);
 
 	const clearTimer = useCallback(() => {
 		if (timerRef.current !== null) {
@@ -29,46 +23,73 @@ export function useCopyToClipboard(
 		}
 	}, []);
 
-	useEffect(() => clearTimer, [clearTimer]);
+	useEffect(() => {
+		mountedRef.current = true;
+		return () => {
+			mountedRef.current = false;
+			clearTimer();
+		};
+	}, [clearTimer]);
+
+	const scheduleReset = useCallback(
+		(requestId: number) => {
+			if (resetDelayMs <= 0) return;
+			timerRef.current = window.setTimeout(() => {
+				if (mountedRef.current && requestIdRef.current === requestId) {
+					setStatus("idle");
+					timerRef.current = null;
+				}
+			}, resetDelayMs);
+		},
+		[resetDelayMs],
+	);
 
 	const reset = useCallback(() => {
+		requestIdRef.current += 1;
 		clearTimer();
 		setStatus("idle");
 	}, [clearTimer]);
 
 	const copy = useCallback(
-		async (text: string): Promise<CopyStatus> => {
-			if (!text) return "idle";
+		async (text: string, fallbackElementId?: string): Promise<boolean> => {
+			if (!text) return false;
+			const requestId = ++requestIdRef.current;
 			clearTimer();
 
 			try {
+				if (!navigator.clipboard?.writeText) {
+					throw new Error("Clipboard API unavailable");
+				}
 				await navigator.clipboard.writeText(text);
+				if (!mountedRef.current || requestIdRef.current !== requestId) {
+					return false;
+				}
 				setStatus("copied");
-				timerRef.current = window.setTimeout(() => {
-					setStatus("idle");
-					timerRef.current = null;
-				}, timeoutMs);
-				return "copied";
+				scheduleReset(requestId);
+				return true;
 			} catch {
-				if (fallbackSelector) {
-					const target = document.querySelector<HTMLElement>(fallbackSelector);
+				if (!mountedRef.current || requestIdRef.current !== requestId) {
+					return false;
+				}
+				if (fallbackElementId) {
+					const target = document.getElementById(fallbackElementId.replace(/^#/, ""));
 					if (target) {
 						target.focus();
 						window.getSelection()?.selectAllChildren(target);
 					}
-				} else if (promptLabel) {
-					window.prompt(promptLabel, text);
 				}
-				setStatus("fallback");
-				return "fallback";
+				setStatus("failed");
+				scheduleReset(requestId);
+				return false;
 			}
 		},
-		[clearTimer, fallbackSelector, promptLabel, timeoutMs],
+		[clearTimer, scheduleReset],
 	);
 
 	return {
 		status,
 		copied: status === "copied",
+		failed: status === "failed",
 		copy,
 		reset,
 	};

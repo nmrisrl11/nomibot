@@ -24,7 +24,7 @@ export function FooterPreviewCard({
 	const surfaceTitle = isLight ? "Light surface" : "Dark surface";
 
 	return (
-		<div className="min-w-0 rounded-2xl border border-border bg-card p-2 shadow-xs">
+		<div className="min-w-0 rounded-2xl border border-border bg-card p-2">
 			<div className="flex items-center justify-between gap-2 px-2 pt-0.5 pb-2">
 				<div className="flex min-w-0 items-center gap-2">
 					<TerminalWindowDots />
@@ -40,7 +40,7 @@ export function FooterPreviewCard({
 			</div>
 
 			<div
-				className="overflow-hidden rounded-xl border border-border/80"
+				className="flex min-h-35 items-end overflow-hidden rounded-xl border border-border/80"
 				style={{ backgroundColor: resolved.style.backgroundColor }}
 			>
 				<nomi-footer
@@ -56,6 +56,7 @@ export function FooterPreviewCard({
 						<a
 							slot="credit"
 							href={resolved.link}
+							title={settings.label.trim() || resolved.link}
 							style={{ color: "inherit", textDecoration: "underline" }}
 						>
 							{settings.label}

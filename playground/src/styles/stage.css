@@ -1,85 +1,78 @@
+/* Sticky header GPU layer promotion to prevent mobile scroll subpixel jitter */
+.site-header {
+	transform: translate3d(0, 0, 0);
+	backface-visibility: hidden;
+	isolation: isolate;
+	contain: layout style;
+}
+
 /* Pixel-art crisp rendering for NomiBot canvases and portraits */
 .pixel-crisp,
 .stage canvas,
 #characters canvas,
-.sample canvas,
 nomi-bot,
 nomi-footer {
 	image-rendering: pixelated;
 }
 
-/* Tactile meadow stage bezel & subtle ambient frame */
+/* Live dogfood <nomi-footer> embedded in site colophon */
+.site-footer-bot {
+	display: inline-block;
+	width: auto;
+	max-width: 100%;
+	color: var(--foreground);
+	font-family: var(--font-sans);
+	font-size: 0.875rem;
+	line-height: 1.4;
+}
+
+.site-footer-bot::part(pause) {
+	display: none;
+}
+
+.site-footer-bot::part(credit) {
+	font-family: var(--font-sans);
+	font-size: 0.875rem;
+	font-weight: 500;
+	color: var(--foreground);
+	letter-spacing: -0.01em;
+}
+
+/* Tactile meadow stage bezel & subtle neutral frame */
 .stage-bezel {
 	border: 1px solid var(--stage-bezel);
 	box-shadow:
 		0 1px 0 color-mix(in oklab, var(--card) 80%, transparent) inset,
-		0 18px 40px -24px color-mix(in oklab, var(--brand-indigo) 32%, transparent),
-		0 0 0 4px var(--stage-glow);
+		0 14px 32px -22px color-mix(in oklab, var(--brand-indigo) 24%, transparent),
+		0 0 0 3px var(--stage-glow);
 }
 
 .dark .stage-bezel {
 	box-shadow:
-		0 1px 0 color-mix(in oklab, #ffffff 10%, transparent) inset,
-		0 22px 48px -22px color-mix(in oklab, #000000 72%, transparent),
-		0 0 0 4px var(--stage-glow);
+		0 1px 0 color-mix(in oklab, #ffffff 8%, transparent) inset,
+		0 18px 40px -22px color-mix(in oklab, #000000 64%, transparent),
+		0 0 0 3px var(--stage-glow);
 }
 
 /* Subtle retro dot-matrix backdrop for editorial cards & terminal panels */
 .pixel-grid-bg {
 	background-image: radial-gradient(
-		color-mix(in oklab, var(--foreground) 11%, transparent) 1px,
+		color-mix(in oklab, var(--foreground) 8%, transparent) 1px,
 		transparent 1px
 	);
 	background-size: 16px 16px;
 }
 
-/* Signature pixel heart mark */
-.pixel-heart {
-	display: inline-block;
-	width: 14px;
-	height: 12px;
-	background: var(--brand-terracotta);
-	clip-path: polygon(
-		0 14%,
-		14% 14%,
-		14% 0,
-		43% 0,
-		43% 14%,
-		57% 14%,
-		57% 0,
-		86% 0,
-		86% 14%,
-		100% 14%,
-		100% 56%,
-		86% 56%,
-		86% 70%,
-		72% 70%,
-		72% 85%,
-		58% 85%,
-		58% 100%,
-		42% 100%,
-		42% 85%,
-		28% 85%,
-		28% 70%,
-		14% 70%,
-		14% 56%,
-		0 56%
-	);
-}
-
 /* Syntax highlighting token classes */
-.syntax-keyword,
-.keyword {
+.syntax-keyword {
 	color: var(--syntax-keyword);
 }
 
-.syntax-tag,
-.tag {
+.syntax-tag {
 	color: var(--syntax-tag);
 }
 
-.syntax-string,
-.literal {
+.syntax-string {
 	color: var(--syntax-string);
 }
 
@@ -91,31 +84,27 @@ nomi-footer {
 	color: var(--syntax-comment);
 }
 
-/* Smooth discrete panel entry/exit (e.g., Customize drawer) */
+/* Crisp discrete panel entry/exit (opacity only, zero vertical shift) */
 .disclosure-panel {
 	opacity: 1;
-	transform: translateY(0);
 }
 
 .disclosure-panel[hidden] {
 	display: none;
 	opacity: 0;
-	transform: translateY(-6px);
 }
 
 @media (prefers-reduced-motion: no-preference) {
 	.disclosure-panel {
 		transition:
-			opacity 220ms var(--ease-out),
-			transform 220ms var(--ease-out),
-			display 220ms allow-discrete;
+			opacity 160ms var(--ease-out),
+			display 160ms allow-discrete;
 		transition-behavior: allow-discrete;
 	}
 
 	@starting-style {
 		.disclosure-panel:not([hidden]) {
 			opacity: 0;
-			transform: translateY(-6px);
 		}
 	}
 }

@@ -34,7 +34,7 @@ export function CodeExporter({
 		<section
 			id="install-guide"
 			aria-labelledby={headingId}
-			className="grid scroll-mt-20 items-start gap-8 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.35fr)]"
+			className="grid scroll-mt-20 items-start gap-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.3fr)]"
 		>
 			<div className="min-w-0 space-y-5">
 				<div className="space-y-2">
@@ -47,7 +47,7 @@ export function CodeExporter({
 					<p
 						id="code-help"
 						role="status"
-						className="text-sm leading-relaxed text-muted-foreground sm:text-base"
+						className="min-h-10 text-sm leading-relaxed text-muted-foreground sm:text-base"
 					>
 						{helperText}
 					</p>

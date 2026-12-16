@@ -6,9 +6,8 @@ import {
 	PlayIcon,
 	RotateCcwIcon,
 } from "lucide-react";
-import { PixelCompanionDot, PixelCornerBrackets } from "@/components/brand/pixel-accents";
 import { Button } from "@/components/ui/button";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { normalizeMood, roster } from "@/lib/bot";
 import { createMeadowAnimator, type MeadowAnimator } from "@/lib/meadow";
@@ -30,7 +29,7 @@ export interface MeadowStageProps {
 }
 
 const hudPillClass =
-	"inline-flex items-center rounded-lg border border-(--stage-pill-border) bg-(--stage-pill-bg) p-0.5 text-foreground shadow-xs backdrop-blur-sm";
+	"inline-flex items-center rounded-lg border border-(--stage-pill-border) bg-(--stage-pill-bg) p-0.5 text-foreground backdrop-blur-sm";
 
 const hudButtonClass = "size-8 rounded-md text-foreground hover:bg-muted/85";
 
@@ -100,115 +99,100 @@ export function MeadowStage({
 			: "Pause animation";
 
 	return (
-		<TooltipProvider>
-			<div className={cn("stage-bezel rounded-2xl bg-card/85 p-2", className)}>
-				<div className="stage relative isolate h-61 overflow-hidden rounded-xl bg-muted sm:h-74.5 lg:h-87">
-					<canvas
-						ref={canvasRef}
-						aria-hidden="true"
-						className="pixel-crisp absolute inset-0 -z-10 h-full w-full"
-					/>
+		<div className={cn("stage-bezel rounded-2xl bg-card/85 p-2", className)}>
+			<div className="stage relative isolate h-61 overflow-hidden rounded-xl bg-muted sm:h-74.5 lg:h-87">
+				<canvas
+					ref={canvasRef}
+					aria-hidden="true"
+					className="pixel-crisp absolute inset-0 -z-10 h-full w-full"
+				/>
 
-					<PixelCornerBrackets className="z-10 opacity-75" />
+				<nomi-bot
+					ref={robotRef}
+					mode={mode}
+					paused={paused || reducedMotion ? "" : undefined}
+					seasonal={seasonal ? "" : undefined}
+					className="absolute bottom-[13%] left-1/2 z-10 w-60 max-w-[92%] -translate-x-1/2 sm:w-69 lg:w-78"
+				/>
 
-					<nomi-bot
-						ref={robotRef}
-						mode={mode}
-						paused={paused || reducedMotion ? "" : undefined}
-						seasonal={seasonal ? "" : undefined}
-						className="absolute bottom-[13%] left-1/2 z-10 w-60 max-w-[92%] -translate-x-1/2 sm:w-69 lg:w-78"
-					/>
+				<div className={cn(hudPillClass, "absolute top-3 left-3 z-20 gap-0.5")}>
+					<Tooltip>
+						<TooltipTrigger asChild>
+							<Button
+								type="button"
+								variant="ghost"
+								size="icon-sm"
+								aria-label="Previous companion"
+								onClick={() => onStepCharacter(-1)}
+								className={hudButtonClass}
+							>
+								<ChevronLeftIcon className="size-4" aria-hidden="true" />
+							</Button>
+						</TooltipTrigger>
+						<TooltipContent side="bottom">Previous companion</TooltipContent>
+					</Tooltip>
 
-					<div className={cn(hudPillClass, "absolute top-3 left-3 z-20 gap-0.5")}>
-						<Tooltip>
-							<TooltipTrigger asChild>
-								<Button
-									type="button"
-									variant="ghost"
-									size="icon-sm"
-									aria-label="Previous companion"
-									onClick={() => onStepCharacter(-1)}
-									className={hudButtonClass}
-								>
-									<ChevronLeftIcon className="size-4" aria-hidden="true" />
-								</Button>
-							</TooltipTrigger>
-							<TooltipContent side="bottom">Previous companion</TooltipContent>
-						</Tooltip>
+					<span className="px-1.5 font-mono text-xs font-semibold text-foreground tabular-nums">
+						{indexStr} / {totalStr}
+					</span>
 
-						<span className="px-1.5 font-mono text-xs font-semibold text-foreground tabular-nums">
-							{indexStr} / {totalStr}
-						</span>
+					<Tooltip>
+						<TooltipTrigger asChild>
+							<Button
+								type="button"
+								variant="ghost"
+								size="icon-sm"
+								aria-label="Next companion"
+								onClick={() => onStepCharacter(1)}
+								className={hudButtonClass}
+							>
+								<ChevronRightIcon className="size-4" aria-hidden="true" />
+							</Button>
+						</TooltipTrigger>
+						<TooltipContent side="bottom">Next companion</TooltipContent>
+					</Tooltip>
+				</div>
 
-						<Tooltip>
-							<TooltipTrigger asChild>
-								<Button
-									type="button"
-									variant="ghost"
-									size="icon-sm"
-									aria-label="Next companion"
-									onClick={() => onStepCharacter(1)}
-									className={hudButtonClass}
-								>
-									<ChevronRightIcon className="size-4" aria-hidden="true" />
-								</Button>
-							</TooltipTrigger>
-							<TooltipContent side="bottom">Next companion</TooltipContent>
-						</Tooltip>
-					</div>
+				<div className={cn(hudPillClass, "absolute top-3 right-3 z-20 gap-0.5")}>
+					<Tooltip>
+						<TooltipTrigger asChild>
+							<Button
+								type="button"
+								variant="ghost"
+								size="icon-sm"
+								aria-label="Reset memory"
+								onClick={() => robotRef.current?.resetTrust()}
+								className={hudButtonClass}
+							>
+								<RotateCcwIcon className="size-4" aria-hidden="true" />
+							</Button>
+						</TooltipTrigger>
+						<TooltipContent side="bottom">Reset memory</TooltipContent>
+					</Tooltip>
 
-					<div className={cn(hudPillClass, "absolute top-3 right-3 z-20 gap-0.5")}>
-						<Tooltip>
-							<TooltipTrigger asChild>
-								<Button
-									type="button"
-									variant="ghost"
-									size="icon-sm"
-									aria-label="Reset memory"
-									onClick={() => robotRef.current?.resetTrust()}
-									className={hudButtonClass}
-								>
-									<RotateCcwIcon className="size-4" aria-hidden="true" />
-								</Button>
-							</TooltipTrigger>
-							<TooltipContent side="bottom">Reset memory</TooltipContent>
-						</Tooltip>
-
-						<Tooltip>
-							<TooltipTrigger asChild>
-								<Button
-									id="pause"
-									type="button"
-									variant="ghost"
-									size="icon-sm"
-									disabled={reducedMotion}
-									aria-label={pauseLabel}
-									onClick={onTogglePause}
-									className={hudButtonClass}
-								>
-									{paused || reducedMotion ? (
-										<PlayIcon className="size-4" aria-hidden="true" />
-									) : (
-										<PauseIcon className="size-4" aria-hidden="true" />
-									)}
-								</Button>
-							</TooltipTrigger>
-							<TooltipContent side="bottom">{pauseTooltip}</TooltipContent>
-						</Tooltip>
-					</div>
-
-					<div className="pointer-events-none absolute bottom-3 left-3 z-20 inline-flex items-center gap-1.5 rounded-lg border border-(--stage-pill-border) bg-(--stage-pill-bg) px-2.5 py-1 font-mono text-[11px] font-medium text-foreground backdrop-blur-sm">
-						<PixelCompanionDot color={character.accent} />
-						<span className="font-pixel text-[10px] leading-none tracking-wide uppercase">
-							{isDark ? "Night meadow" : "Day meadow"}
-						</span>
-						<span aria-hidden="true" className="text-muted-foreground">
-							·
-						</span>
-						<span className="text-muted-foreground">{character.name}’s stage</span>
-					</div>
+					<Tooltip>
+						<TooltipTrigger asChild>
+							<Button
+								id="pause"
+								type="button"
+								variant="ghost"
+								size="icon-sm"
+								disabled={reducedMotion}
+								aria-label={pauseLabel}
+								onClick={onTogglePause}
+								className={hudButtonClass}
+							>
+								{paused || reducedMotion ? (
+									<PlayIcon className="size-4" aria-hidden="true" />
+								) : (
+									<PauseIcon className="size-4" aria-hidden="true" />
+								)}
+							</Button>
+						</TooltipTrigger>
+						<TooltipContent side="bottom">{pauseTooltip}</TooltipContent>
+					</Tooltip>
 				</div>
 			</div>
-		</TooltipProvider>
+		</div>
 	);
 }

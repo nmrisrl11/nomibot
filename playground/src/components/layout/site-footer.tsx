@@ -1,70 +1,173 @@
-import { ArrowUpRightIcon, BookOpenIcon, Code2Icon, PackageIcon } from "lucide-react";
+import { useId } from "react";
+import { ArrowUpIcon, ArrowUpRightIcon } from "lucide-react";
 import { NomiBotMark } from "@/components/brand/nomibot-mark";
-import { PixelSparkle } from "@/components/brand/pixel-accents";
-import { Badge } from "@/components/ui/badge";
-import { Separator } from "@/components/ui/separator";
-import { repo } from "@/lib/bot";
+import { Button } from "@/components/ui/button";
+import { SITE_CONFIG } from "@/config/site";
 import { cn } from "@/lib/utils";
+import type { NomiBotCharacter } from "@/types/playground";
 
 export interface SiteFooterProps {
+	characterId?: NomiBotCharacter;
 	className?: string;
 }
 
-const footerLinkClass =
-	"inline-flex items-center gap-1.5 rounded-md text-sm font-medium text-muted-foreground transition-colors duration-150 hover:text-foreground";
+const PLAYGROUND_LINKS = [
+	{ href: "#companions", label: "Companions", title: "Browse all 17 pixel-art companions" },
+	{
+		href: "#footer-studio",
+		label: "Footer studio",
+		title: "Preview and customize light and dark footers",
+	},
+	{
+		href: "#install-guide",
+		label: "Use this footer",
+		title: "Install nomibot and copy React or HTML code",
+	},
+	{
+		href: "#how-it-works",
+		label: "How it works",
+		title: "See gestures, local trust memory, and bundle details",
+	},
+] as const;
 
-export function SiteFooter({ className }: SiteFooterProps) {
+const RESOURCE_LINKS = [
+	{
+		href: SITE_CONFIG.links.docs,
+		label: "Integration guide",
+		title: "Read the NomiBot npm and HTML integration guide",
+	},
+	{
+		href: SITE_CONFIG.links.charactersDoc,
+		label: "Character roster",
+		title: "Explore all 17 companion profiles and behaviors",
+	},
+	{
+		href: SITE_CONFIG.links.changelog,
+		label: "Changelog",
+		title: "View NomiBot release history and changelog",
+	},
+	{
+		href: SITE_CONFIG.links.npm,
+		label: "npm",
+		title: "View the nomibot package on npm",
+	},
+	{
+		href: SITE_CONFIG.links.repository,
+		label: "GitHub",
+		title: "View the NomiBot source code on GitHub",
+	},
+	{
+		href: SITE_CONFIG.links.issues,
+		label: "Issues",
+		title: "Report a bug or request a feature on GitHub",
+	},
+	{
+		href: SITE_CONFIG.links.support,
+		label: "Buy me a coffee",
+		title: "Support NomiBot on Buy Me a Coffee",
+	},
+] as const;
+
+const footerLinkClass =
+	"inline-flex items-center gap-1 rounded-sm text-sm text-muted-foreground transition-colors duration-150 ease-out hover:text-foreground";
+
+function handleScrollToTop() {
+	const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+	window.scrollTo({ top: 0, behavior: prefersReduced ? "auto" : "smooth" });
+}
+
+export function SiteFooter({ characterId = "twig", className }: SiteFooterProps) {
+	const playgroundHeadingId = useId();
+	const resourcesHeadingId = useId();
+
 	return (
-		<footer className={cn("mt-14 bg-background", className)}>
-			<Separator />
-			<div className="mx-auto flex max-w-5xl flex-col gap-5 px-4 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-				<div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-					<span className="inline-flex items-center gap-2">
-						<NomiBotMark size={22} />
-						<PixelSparkle size={10} className="text-brand-terracotta" />
-					</span>
-					<a
-						href="https://nmrisrl.dev"
-						target="_blank"
-						rel="noreferrer"
-						className="text-sm font-medium text-foreground transition-colors duration-150 hover:text-primary"
-					>
-						Created by Nomer
-					</a>
-					<Badge
-						variant="outline"
-						className="border-border/80 bg-muted/50 font-mono text-[11px] font-normal text-muted-foreground"
-					>
-						Zero deps · &lt;25 kB gzip
-					</Badge>
+		<footer className={cn("mt-0 border-t border-border/80 bg-card/50", className)}>
+			<div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-12">
+				<div className="grid gap-8 md:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] md:items-start md:gap-12">
+					<div className="min-w-0 space-y-3">
+						<a
+							href="./"
+							title="NomiBot playground home"
+							className="inline-flex w-fit items-center gap-2.5 rounded-lg text-foreground transition-opacity duration-150 ease-out hover:opacity-85"
+						>
+							<NomiBotMark size={26} />
+							<span className="font-display text-base font-bold tracking-tight">
+								{SITE_CONFIG.name}
+							</span>
+						</a>
+						<p className="max-w-sm text-sm font-medium text-foreground">{SITE_CONFIG.slogan}</p>
+						<p className="max-w-sm text-xs leading-relaxed text-muted-foreground">
+							Zero runtime dependencies · Under 25 kB · React 18+ &amp; plain HTML
+						</p>
+						<div className="-ml-3 overflow-visible pt-1 sm:-ml-4.5">
+							<nomi-footer
+								character={characterId}
+								credit="Created by Nomer"
+								className="site-footer-bot"
+							/>
+						</div>
+					</div>
+
+					<div className="grid grid-cols-2 gap-8 sm:gap-10">
+						<nav aria-labelledby={playgroundHeadingId}>
+							<p
+								id={playgroundHeadingId}
+								className="mb-3 font-mono text-[11px] font-medium tracking-wider text-foreground uppercase"
+							>
+								Playground
+							</p>
+							<ul className="space-y-2">
+								{PLAYGROUND_LINKS.map((link) => (
+									<li key={link.href}>
+										<a href={link.href} title={link.title} className={footerLinkClass}>
+											{link.label}
+										</a>
+									</li>
+								))}
+							</ul>
+						</nav>
+
+						<nav aria-labelledby={resourcesHeadingId}>
+							<p
+								id={resourcesHeadingId}
+								className="mb-3 font-mono text-[11px] font-medium tracking-wider text-foreground uppercase"
+							>
+								Resources
+							</p>
+							<ul className="space-y-2">
+								{RESOURCE_LINKS.map((link) => (
+									<li key={link.href}>
+										<a
+											href={link.href}
+											title={link.title}
+											target="_blank"
+											rel="noreferrer noopener"
+											className={footerLinkClass}
+										>
+											{link.label}
+											<ArrowUpRightIcon className="size-3 shrink-0" aria-hidden="true" />
+										</a>
+									</li>
+								))}
+							</ul>
+						</nav>
+					</div>
 				</div>
 
-				<nav aria-label="Footer links" className="flex flex-wrap items-center gap-x-5 gap-y-2">
-					<a
-						href="https://www.npmjs.com/package/nomibot"
-						target="_blank"
-						rel="noreferrer"
-						className={footerLinkClass}
+				<div className="mt-8 flex flex-col gap-3 border-t border-border/70 pt-6 sm:flex-row sm:items-center sm:justify-between">
+					<p className="text-xs text-muted-foreground">{SITE_CONFIG.stats.privacyNote}</p>
+
+					<Button
+						type="button"
+						variant="outline"
+						size="sm"
+						onClick={handleScrollToTop}
+						className="w-fit shrink-0 gap-1.5 text-xs"
 					>
-						<PackageIcon className="size-3.5" aria-hidden="true" />
-						View on npm
-						<ArrowUpRightIcon className="size-3.5" aria-hidden="true" />
-					</a>
-					<a
-						href={`${repo}/blob/main/docs/npm.md`}
-						target="_blank"
-						rel="noreferrer"
-						className={footerLinkClass}
-					>
-						<BookOpenIcon className="size-3.5" aria-hidden="true" />
-						Docs
-					</a>
-					<a href={repo} target="_blank" rel="noreferrer" className={footerLinkClass}>
-						<Code2Icon className="size-3.5" aria-hidden="true" />
-						GitHub
-						<ArrowUpRightIcon className="size-3.5" aria-hidden="true" />
-					</a>
-				</nav>
+						<ArrowUpIcon className="size-3.5" aria-hidden="true" />
+						Back to top
+					</Button>
+				</div>
 			</div>
 		</footer>
 	);

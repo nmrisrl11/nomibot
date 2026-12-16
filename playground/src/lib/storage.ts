@@ -1,7 +1,6 @@
-import type { NomiBotCharacter, RouteView } from "@/types/playground";
+import type { NomiBotCharacter } from "@/types/playground";
 
 export const THEME_STORAGE_KEY = "nomibot.theme";
-export const FAVORITES_STORAGE_KEY = "nomibot.gallery.stars";
 
 export function readStorage(key: string): string | null {
 	try {
@@ -27,24 +26,6 @@ export function removeStorage(key: string): void {
 	}
 }
 
-export function readJsonStorage<T>(key: string, fallback: T): T {
-	const raw = readStorage(key);
-	if (!raw) return fallback;
-	try {
-		return JSON.parse(raw) as T;
-	} catch {
-		return fallback;
-	}
-}
-
-export function writeJsonStorage<T>(key: string, value: T): void {
-	try {
-		writeStorage(key, JSON.stringify(value));
-	} catch {
-		/* Ignore serialization failures. */
-	}
-}
-
 export function getCharacterIdFromSearch(search: string = window.location.search): string | null {
 	return new URLSearchParams(search).get("character");
 }
@@ -57,8 +38,4 @@ export function replaceCharacterSearchParam(id: NomiBotCharacter): void {
 	} catch {
 		window.history.replaceState(null, "", `?character=${id}`);
 	}
-}
-
-export function getRouteViewFromHash(hash: string = window.location.hash): RouteView {
-	return hash === "#gallery" ? "gallery" : "playground";
 }

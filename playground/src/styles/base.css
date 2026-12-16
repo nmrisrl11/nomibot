@@ -6,7 +6,8 @@
 	html {
 		color-scheme: light;
 		scroll-behavior: smooth;
-		scrollbar-gutter: stable;
+		-webkit-tap-highlight-color: transparent;
+		-webkit-text-size-adjust: 100%;
 	}
 
 	html.dark {
@@ -14,8 +15,18 @@
 	}
 
 	body {
-		@apply min-h-dvh bg-background font-sans text-foreground antialiased;
+		@apply min-h-svh bg-background font-sans text-foreground antialiased;
 		text-rendering: optimizeLegibility;
+	}
+
+	/* Prevent Radix react-remove-scroll double-compensation horizontal shift */
+	html body[data-scroll-locked] {
+		margin-right: 0 !important;
+		padding-right: 0 !important;
+	}
+
+	section[id] {
+		scroll-margin-top: 4.5rem;
 	}
 
 	h1,
@@ -36,7 +47,7 @@
 	}
 
 	::selection {
-		background-color: color-mix(in oklab, var(--brand-terracotta) 26%, transparent);
+		background-color: color-mix(in oklab, var(--brand-terracotta) 22%, transparent);
 		color: var(--foreground);
 	}
 
@@ -47,8 +58,24 @@
 	}
 
 	a,
-	button {
+	button,
+	[role="button"] {
 		touch-action: manipulation;
+	}
+
+	button,
+	[role="button"] {
+		user-select: none;
+		-webkit-user-select: none;
+		-webkit-touch-callout: none;
+	}
+
+	@media (pointer: coarse) {
+		input,
+		textarea,
+		select {
+			font-size: 16px;
+		}
 	}
 
 	:focus-visible {

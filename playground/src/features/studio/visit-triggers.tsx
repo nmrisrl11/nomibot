@@ -54,10 +54,10 @@ export function VisitTriggers({ creditVisible, onTriggerVisit }: VisitTriggersPr
 	}
 
 	return (
-		<div className="rounded-xl border border-border bg-muted/50 px-3 py-2.5 sm:px-4 sm:py-3">
+		<div className="rounded-xl border border-border bg-muted/45 px-3 py-2.5 sm:px-4">
 			<div className="flex flex-wrap items-center justify-between gap-2.5">
 				<div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
-					<SparklesIcon className="size-3.5 shrink-0 text-primary" aria-hidden="true" />
+					<SparklesIcon className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
 					<span>
 						{creditVisible ? "Trigger a footer visit" : "Enable credit text to preview visits"}
 					</span>
@@ -75,9 +75,13 @@ export function VisitTriggers({ creditVisible, onTriggerVisit }: VisitTriggersPr
 								disabled={!creditVisible}
 								data-visit={action}
 								onClick={() => handleClick(action)}
-								className={isActive ? "border-primary/40 text-foreground" : undefined}
+								className={isActive ? "border-foreground/30 text-foreground" : "bg-card"}
 							>
-								<Icon data-icon="inline-start" aria-hidden="true" />
+								<Icon
+									data-icon="inline-start"
+									className="text-muted-foreground"
+									aria-hidden="true"
+								/>
 								{label}
 							</Button>
 						);

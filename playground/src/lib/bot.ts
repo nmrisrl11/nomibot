@@ -10,7 +10,6 @@ import type {
 	Robot,
 	VisitAction,
 } from "@/types/playground";
-import { readStorage, writeStorage } from "@/lib/storage";
 
 export type { Character, Robot };
 
@@ -92,31 +91,37 @@ export interface AnimationOption {
 
 export const modes = [
 	"Auto",
+	"Catch",
+	"Coffee",
+	"Dance",
+	"Debug",
+	"Hop",
 	"Idle",
+	"Inspect",
+	"Look",
+	"Love",
+	"Nap",
+	"Proud",
+	"Signature",
+	"Sneeze",
+	"Stretch",
+	"Type",
 	"Walk",
 	"Wave",
-	"Hop",
-	"Look",
 	"Wink",
-	"Love",
-	"Dance",
-	"Coffee",
-	"Nap",
-	"Type",
-	"Signature",
-	"Inspect",
-	"Proud",
-	"Stretch",
 	"Yawn",
-	"Sneeze",
-	"Catch",
-	"Debug",
 ] as const;
 
-export const animations: readonly AnimationOption[] = modes.map((label) => ({
-	value: label.toLowerCase() as AnimationMode,
-	label,
-}));
+export const animations: readonly AnimationOption[] = [
+	{ value: "auto", label: "Auto" },
+	...modes
+		.slice(1)
+		.sort((a, b) => a.localeCompare(b))
+		.map((label) => ({
+			value: label.toLowerCase() as AnimationMode,
+			label,
+		})),
+];
 
 export const visits: Readonly<Record<VisitAction, string>> = {
 	tour: "Full tour",
@@ -157,7 +162,3 @@ export function loadBot() {
 		visits,
 	};
 }
-
-/** Legacy storage aliases kept for backwards compatibility during Phase 3 migration. */
-export const read = readStorage;
-export const remember = writeStorage;

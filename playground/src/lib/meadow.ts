@@ -333,25 +333,6 @@ function computeCanvasWidth(meadow: HTMLCanvasElement): number {
 	return Math.round((MEADOW_HEIGHT * meadow.clientWidth) / meadow.clientHeight);
 }
 
-/**
- * Draw a single crisp meadow frame on a canvas. Uses cached static terrain layers
- * keyed by `(width, height, night)` so resizing or theme toggles remain fast.
- */
-export function landscape(meadow: HTMLCanvasElement, night: boolean): void {
-	const ctx = meadow.getContext("2d");
-	if (!ctx) return;
-	const width = computeCanvasWidth(meadow);
-	if (!width) return;
-
-	if (meadow.width !== width || meadow.height !== MEADOW_HEIGHT) {
-		meadow.width = width;
-		meadow.height = MEADOW_HEIGHT;
-	}
-
-	const layer = buildStaticLayer(width, MEADOW_HEIGHT, night);
-	renderMeadowFrame(ctx, layer, 0);
-}
-
 export interface MeadowAnimatorOptions {
 	night: boolean;
 	reducedMotion?: boolean;

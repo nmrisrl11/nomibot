@@ -57,9 +57,6 @@ export const defaults: CustomizationState = {
 	dark: { color: "#fff3d9", backgroundColor: "#202034" },
 };
 
-export type Settings = CustomizationState;
-export type Theme = FooterSurface;
-
 export function isValidHttpUrl(value: string): boolean {
 	if (!URL.canParse(value)) return false;
 	const { protocol } = new URL(value);
@@ -104,7 +101,7 @@ export function resolveFooter(
 
 const quote = (text: string) => JSON.stringify(text).replaceAll("<", "\\u003c");
 
-export function generate(
+function generate(
 	id: string,
 	settings: CustomizationState,
 	surface: FooterSurface,

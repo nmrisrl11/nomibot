@@ -5,7 +5,6 @@ export type { NomiBotCharacter };
 export type ThemeMode = "light" | "dark";
 export type FooterSurface = "light" | "dark";
 export type CodeLanguage = "react" | "html";
-export type RouteView = "playground" | "gallery";
 export type MoodState = "wary" | "curious" | "friendly" | "affectionate";
 export type VisitAction = "tour" | "credit" | "cross" | "sit" | "peek" | "lean";
 

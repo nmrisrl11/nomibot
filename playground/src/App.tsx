@@ -1,4 +1,4 @@
-import { Suspense, lazy, useCallback } from "react";
+import { useCallback } from "react";
 import { SiteFooter, SiteHeader, SkipLink } from "@/components/layout";
 import { Separator } from "@/components/ui/separator";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -12,13 +12,9 @@ import { usePlaygroundState } from "@/hooks/use-playground-state";
 import { useTheme } from "@/hooks/use-theme";
 import type { Character } from "@/types/playground";
 
-const VisitorGallery = lazy(() =>
-	import("@/features/gallery").then((module) => ({ default: module.VisitorGallery })),
-);
-
 export function App() {
 	const { isDark, toggleTheme } = useTheme();
-	const { view, character, characterIndex, selectCharacter, stepCharacter } = useCharacterRoute();
+	const { character, characterIndex, selectCharacter, stepCharacter } = useCharacterRoute();
 	const {
 		settings,
 		mode,
@@ -60,74 +56,64 @@ export function App() {
 		<TooltipProvider delayDuration={250}>
 			<div className="flex min-h-dvh flex-col bg-background text-foreground">
 				<SkipLink />
-				<SiteHeader view={view} isDark={isDark} onToggleTheme={toggleTheme} />
+				<SiteHeader isDark={isDark} onToggleTheme={toggleTheme} />
 
 				<main id="main-content" className="w-full flex-1">
-					{view === "gallery" ? (
-						<div className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
-							<Suspense fallback={<div className="min-h-96" aria-busy="true" />}>
-								<VisitorGallery />
-							</Suspense>
-						</div>
-					) : (
-						<>
-							<HeroSection
-								character={character}
-								characterIndex={characterIndex}
-								isDark={isDark}
-								mode={mode}
-								paused={paused}
-								seasonal={settings.seasonal}
-								onPlayMode={playMode}
-								onTogglePause={togglePaused}
-								onStepCharacter={handleStepCharacter}
-							/>
+					<HeroSection
+						character={character}
+						characterIndex={characterIndex}
+						isDark={isDark}
+						mode={mode}
+						paused={paused}
+						seasonal={settings.seasonal}
+						onPlayMode={playMode}
+						onTogglePause={togglePaused}
+						onStepCharacter={handleStepCharacter}
+					/>
 
-							<CompanionRoster
-								selectedId={character.id}
-								onSelect={handleSelectCharacter}
-								className="pt-2 pb-10 sm:pt-4 sm:pb-12"
-							/>
+					<CompanionRoster
+						selectedId={character.id}
+						onSelect={handleSelectCharacter}
+						className="pt-2 pb-10 sm:pt-4 sm:pb-12"
+					/>
 
-							<div className="mx-auto w-full max-w-5xl space-y-16 px-4 pt-2 pb-8 sm:space-y-20 sm:px-6 sm:pt-4 sm:pb-12">
-								<Separator />
+					<div className="mx-auto w-full max-w-5xl space-y-16 px-4 pt-2 pb-12 sm:space-y-20 sm:px-6 sm:pt-4 sm:pb-16">
+						<Separator />
 
-								<FooterStudio
-									character={character}
-									settings={settings}
-									resolvedLight={resolvedLight}
-									resolvedDark={resolvedDark}
-									isInvalidUrl={isInvalidUrl}
-									mode={mode}
-									paused={paused}
-									expanded={expanded}
-									onPatchSettings={patchSettings}
-									onApplyPreset={applyPreset}
-									onResetSettings={resetSettings}
-									onPlayMode={playMode}
-									onToggleExpanded={toggleExpanded}
-								/>
+						<FooterStudio
+							character={character}
+							settings={settings}
+							resolvedLight={resolvedLight}
+							resolvedDark={resolvedDark}
+							isInvalidUrl={isInvalidUrl}
+							mode={mode}
+							paused={paused}
+							expanded={expanded}
+							onPatchSettings={patchSettings}
+							onApplyPreset={applyPreset}
+							onResetSettings={resetSettings}
+							onPlayMode={playMode}
+							onToggleExpanded={toggleExpanded}
+						/>
 
-								<Separator />
+						<Separator />
 
-								<CodeExporter
-									snippet={snippet}
-									language={codeLanguage}
-									surface={codeSurface}
-									isInvalidUrl={isInvalidUrl}
-									onLanguageChange={setCodeLanguage}
-									onSurfaceChange={setCodeSurface}
-								/>
+						<CodeExporter
+							snippet={snippet}
+							language={codeLanguage}
+							surface={codeSurface}
+							isInvalidUrl={isInvalidUrl}
+							onLanguageChange={setCodeLanguage}
+							onSurfaceChange={setCodeSurface}
+						/>
 
-								<Separator />
+						<Separator />
 
-								<PlayGuide character={character} />
-							</div>
-						</>
-					)}
+						<PlayGuide />
+					</div>
 				</main>
 
-				<SiteFooter />
+				<SiteFooter characterId={character.id} />
 			</div>
 		</TooltipProvider>
 	);

@@ -69,7 +69,7 @@ export function FooterStudio({
 	}
 
 	return (
-		<section id="customize" aria-labelledby={headingId} className="scroll-mt-20 space-y-5">
+		<section id="footer-studio" aria-labelledby={headingId} className="scroll-mt-20 space-y-4">
 			<div className="flex flex-wrap items-end justify-between gap-4">
 				<div className="max-w-xl space-y-1.5">
 					<h2
@@ -79,8 +79,8 @@ export function FooterStudio({
 						Try it in a footer
 					</h2>
 					<p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
-						Transparent background, inherited text color. Preview how {character.name} adapts to
-						light and dark surfaces before copying the code.
+						Transparent background, inherited text color. Preview light and dark surfaces and tune
+						styling before copying the code.
 					</p>
 				</div>
 				<Button
@@ -95,16 +95,6 @@ export function FooterStudio({
 					Customize
 				</Button>
 			</div>
-
-			<CustomizePanel
-				expanded={expanded}
-				settings={settings}
-				creditVisible={resolvedLight.visible}
-				isInvalidUrl={isInvalidUrl}
-				onPatch={onPatchSettings}
-				onApplyPreset={onApplyPreset}
-				onReset={onResetSettings}
-			/>
 
 			<div ref={samplesRef} className="grid gap-4 md:grid-cols-2">
 				<FooterPreviewCard
@@ -124,6 +114,16 @@ export function FooterStudio({
 			</div>
 
 			<VisitTriggers creditVisible={resolvedLight.visible} onTriggerVisit={handleTriggerVisit} />
+
+			<CustomizePanel
+				expanded={expanded}
+				settings={settings}
+				creditVisible={resolvedLight.visible}
+				isInvalidUrl={isInvalidUrl}
+				onPatch={onPatchSettings}
+				onApplyPreset={onApplyPreset}
+				onReset={onResetSettings}
+			/>
 		</section>
 	);
 }

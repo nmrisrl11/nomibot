@@ -30,14 +30,12 @@ interface CopySnippetButtonProps {
 }
 
 function CopySnippetButton({ snippet, disabled, onFallback }: CopySnippetButtonProps) {
-	const { copied, copy } = useCopyToClipboard({
-		fallbackSelector: "#snippet",
-	});
+	const { copied, copy } = useCopyToClipboard();
 	const ActionIcon = copied ? CheckIcon : CopyIcon;
 
 	async function handleCopy() {
-		const result = await copy(snippet);
-		if (result === "fallback") {
+		const ok = await copy(snippet, "snippet");
+		if (!ok) {
 			onFallback?.();
 		}
 	}
@@ -49,6 +47,7 @@ function CopySnippetButton({ snippet, disabled, onFallback }: CopySnippetButtonP
 			size="sm"
 			disabled={disabled}
 			aria-live="polite"
+			className="w-27 shrink-0 justify-center"
 			onClick={() => {
 				void handleCopy();
 			}}
@@ -86,7 +85,7 @@ export function CodeBlock({
 	);
 
 	return (
-		<div className="min-w-0 rounded-2xl border border-border bg-card p-2 shadow-xs">
+		<div className="min-w-0 rounded-2xl border border-border bg-card p-2">
 			<div className="flex flex-wrap items-center gap-2 px-2 pt-1 pb-2.5">
 				<div className="flex min-w-0 items-center gap-2.5">
 					<TerminalWindowDots />
@@ -97,6 +96,7 @@ export function CodeBlock({
 
 				<div className="ml-auto flex flex-wrap items-center gap-2">
 					<Select
+						name="language"
 						value={language}
 						onValueChange={(value) => onLanguageChange(value as CodeLanguage)}
 					>

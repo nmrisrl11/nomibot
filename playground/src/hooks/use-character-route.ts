@@ -1,14 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { getCharacterById, roster } from "@/lib/bot";
-import {
-	getCharacterIdFromSearch,
-	getRouteViewFromHash,
-	replaceCharacterSearchParam,
-} from "@/lib/storage";
-import type { Character, NomiBotCharacter, RouteView } from "@/types/playground";
+import { getCharacterIdFromSearch, replaceCharacterSearchParam } from "@/lib/storage";
+import type { Character, NomiBotCharacter } from "@/types/playground";
 
 export interface UseCharacterRouteResult {
-	view: RouteView;
 	character: Character;
 	characterIndex: number;
 	selectCharacter: (
@@ -19,28 +14,22 @@ export interface UseCharacterRouteResult {
 }
 
 export function useCharacterRoute(): UseCharacterRouteResult {
-	const [view, setView] = useState<RouteView>(() => getRouteViewFromHash());
 	const [character, setCharacter] = useState<Character>(() =>
 		getCharacterById(getCharacterIdFromSearch()),
 	);
 
 	useEffect(() => {
-		document.title =
-			view === "gallery" ? "Visitor gallery — NomiBot" : `Meet ${character.name} — NomiBot`;
-	}, [view, character.name]);
-
-	useEffect(() => {
 		function syncFromLocation() {
-			const nextView = getRouteViewFromHash();
-			setView(nextView);
 			setCharacter(getCharacterById(getCharacterIdFromSearch()));
 
-			if (window.location.hash === "#install-guide") {
+			const hash = window.location.hash;
+			if (hash && hash.length > 1) {
 				window.requestAnimationFrame(() => {
-					document.querySelector("#install-guide")?.scrollIntoView();
+					const target = document.getElementById(hash.slice(1));
+					if (target) {
+						target.scrollIntoView();
+					}
 				});
-			} else {
-				window.scrollTo(0, 0);
 			}
 		}
 
@@ -82,7 +71,6 @@ export function useCharacterRoute(): UseCharacterRouteResult {
 	);
 
 	return {
-		view,
 		character,
 		characterIndex,
 		selectCharacter,

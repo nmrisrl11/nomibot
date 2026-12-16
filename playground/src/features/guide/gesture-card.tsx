@@ -7,23 +7,15 @@ export interface GestureCardProps {
 	icon: LucideIcon;
 	title: string;
 	description: ReactNode;
-	accent: string;
 	hint?: string;
 	className?: string;
 }
 
-export function GestureCard({
-	icon: Icon,
-	title,
-	description,
-	accent,
-	hint,
-	className,
-}: GestureCardProps) {
+export function GestureCard({ icon: Icon, title, description, hint, className }: GestureCardProps) {
 	return (
 		<Card
 			className={cn(
-				"gap-0 py-0 shadow-2xs transition-[border-color,box-shadow] duration-200 ease-out [@media(hover:hover)_and_(pointer:fine)]:hover:border-foreground/20 [@media(hover:hover)_and_(pointer:fine)]:hover:shadow-xs",
+				"gap-0 rounded-xl py-0 shadow-none transition-[border-color] duration-150 ease-out [@media(hover:hover)_and_(pointer:fine)]:hover:border-foreground/20",
 				className,
 			)}
 		>
@@ -31,13 +23,9 @@ export function GestureCard({
 				<div className="flex items-center justify-between gap-3">
 					<span
 						aria-hidden="true"
-						className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl border text-foreground"
-						style={{
-							backgroundColor: `color-mix(in oklab, ${accent} 14%, var(--surface-subtle))`,
-							borderColor: `color-mix(in oklab, ${accent} 34%, var(--border))`,
-						}}
+						className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg border border-border/70 bg-muted/60 text-foreground"
 					>
-						<Icon className="size-4" aria-hidden="true" />
+						<Icon className="size-4 text-muted-foreground" aria-hidden="true" />
 					</span>
 					{hint ? (
 						<span className="rounded-md border border-border bg-surface-subtle px-2 py-0.5 font-mono text-[11px] font-medium text-muted-foreground">

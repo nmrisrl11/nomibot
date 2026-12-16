@@ -1,6 +1,5 @@
-import { memo, useLayoutEffect, useRef, type CSSProperties } from "react";
+import { memo, useLayoutEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { Bot } from "@/lib/bot";
 import { cn } from "@/lib/utils";
 import type { Character } from "@/types/playground";
@@ -78,41 +77,21 @@ export const CompanionTile = memo(function CompanionTile({
 	selected,
 	onSelect,
 }: CompanionTileProps) {
-	const tileStyle = {
-		"--tile-accent": character.accent,
-	} as CSSProperties;
-
 	return (
-		<Tooltip>
-			<TooltipTrigger asChild>
-				<Button
-					type="button"
-					variant="ghost"
-					aria-pressed={selected}
-					style={tileStyle}
-					onClick={() => onSelect(character)}
-					className={cn(
-						"relative h-auto min-h-20.5 w-full flex-col gap-1.5 rounded-xl border px-2 py-2.5 text-xs font-medium tracking-normal text-foreground transition-[transform,background-color,border-color,color] duration-150 ease-out",
-						selected
-							? "border-[color-mix(in_oklab,var(--tile-accent)_72%,var(--border))] bg-[color-mix(in_oklab,var(--tile-accent)_14%,transparent)] font-semibold hover:bg-[color-mix(in_oklab,var(--tile-accent)_18%,transparent)]"
-							: "border-border/80 bg-card/75 hover:border-[color-mix(in_oklab,var(--tile-accent)_50%,var(--border))] hover:bg-card pointer-fine:hover:-translate-y-0.5",
-					)}
-				>
-					<span
-						aria-hidden="true"
-						className={cn(
-							"absolute top-2 right-2 size-1.5 rounded-[2px] transition-opacity duration-150",
-							selected ? "opacity-100" : "opacity-0",
-						)}
-						style={{ backgroundColor: character.accent }}
-					/>
-					<CompanionPortrait character={character} />
-					{character.name}
-				</Button>
-			</TooltipTrigger>
-			<TooltipContent side="top">
-				{character.personality} · {character.signature}
-			</TooltipContent>
-		</Tooltip>
+		<Button
+			type="button"
+			variant="ghost"
+			aria-pressed={selected}
+			onClick={() => onSelect(character)}
+			className={cn(
+				"relative h-auto min-h-20.5 w-full flex-col gap-1.5 rounded-xl border px-2 py-2.5 text-xs font-medium tracking-normal text-foreground transition-[background-color,border-color,color] duration-150 ease-out",
+				selected
+					? "border-primary bg-[color-mix(in_oklab,var(--primary)_10%,var(--card))] font-semibold ring-1 ring-primary/25 hover:bg-[color-mix(in_oklab,var(--primary)_12%,var(--card))]"
+					: "border-border/80 bg-card/75 hover:border-foreground/25 hover:bg-card",
+			)}
+		>
+			<CompanionPortrait character={character} />
+			{character.name}
+		</Button>
 	);
 });

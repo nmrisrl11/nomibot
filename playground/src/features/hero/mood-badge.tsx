@@ -1,4 +1,3 @@
-import { PixelCompanionDot } from "@/components/brand/pixel-accents";
 import { cn } from "@/lib/utils";
 import type { Character, MoodState } from "@/types/playground";
 
@@ -12,21 +11,17 @@ export function MoodBadge({ character, mood, className }: MoodBadgeProps) {
 	return (
 		<div
 			className={cn(
-				"inline-flex w-fit max-w-full flex-wrap items-center gap-2 rounded-full border border-border bg-card/90 px-3 py-1.5 text-xs font-medium text-foreground shadow-2xs",
+				"inline-flex min-h-7 w-fit max-w-full items-center gap-2 rounded-md border border-border/80 bg-muted/55 px-2.5 py-1 text-xs font-medium text-foreground",
 				className,
 			)}
 		>
-			<span className="inline-flex items-center gap-1.5">
-				<span className="pixel-heart shrink-0" aria-hidden="true" />
-				<span>{character.personality}</span>
-				<span aria-hidden="true" className="text-muted-foreground">
-					·
-				</span>
-				<output className="text-muted-foreground">Feels {mood}</output>
+			<span className="shrink-0">{character.personality}</span>
+			<span aria-hidden="true" className="text-muted-foreground">
+				·
 			</span>
-			<span aria-hidden="true" className="h-3 w-px bg-border" />
-			<span className="inline-flex items-center gap-1.5 font-mono text-xs text-muted-foreground">
-				<PixelCompanionDot color={character.accent} />
+			<output className="shrink-0 text-muted-foreground">Feels {mood}</output>
+			<span aria-hidden="true" className="hidden h-3 w-px bg-border sm:inline-block" />
+			<span className="hidden min-w-0 truncate font-mono text-muted-foreground sm:inline">
 				{character.trait}
 			</span>
 		</div>

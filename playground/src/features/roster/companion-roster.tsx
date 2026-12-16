@@ -1,6 +1,4 @@
-import { ArrowUpRightIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { TooltipProvider } from "@/components/ui/tooltip";
 import { CompanionTile } from "@/features/roster/companion-tile";
 import { roster } from "@/lib/bot";
 import { cn } from "@/lib/utils";
@@ -21,10 +19,11 @@ export function CompanionRoster({
 }: CompanionRosterProps) {
 	return (
 		<section
+			id="companions"
 			aria-labelledby="roster-heading"
-			className={cn("mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10", className)}
+			className={cn("mx-auto max-w-5xl scroll-mt-20 px-4 py-8 sm:px-6 sm:py-10", className)}
 		>
-			<div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+			<div className="mb-5 flex flex-wrap items-baseline justify-between gap-3">
 				<div className="flex flex-wrap items-center gap-2.5">
 					<h2
 						id="roster-heading"
@@ -40,32 +39,26 @@ export function CompanionRoster({
 					</Badge>
 				</div>
 
-				<a
-					href="#gallery"
-					className="inline-flex items-center gap-1 rounded-md text-sm font-medium text-muted-foreground transition-colors duration-150 hover:text-foreground"
-				>
-					Visitor gallery
-					<ArrowUpRightIcon className="size-4" aria-hidden="true" />
-				</a>
+				<p className="text-xs text-muted-foreground">
+					Click any companion to preview in the stage and footer studio.
+				</p>
 			</div>
 
-			<TooltipProvider>
-				<div
-					id="characters"
-					role="group"
-					aria-label="Characters"
-					className="grid grid-cols-3 gap-2 sm:grid-cols-6 lg:grid-cols-9"
-				>
-					{characters.map((character) => (
-						<CompanionTile
-							key={character.id}
-							character={character}
-							selected={character.id === selectedId}
-							onSelect={onSelect}
-						/>
-					))}
-				</div>
-			</TooltipProvider>
+			<div
+				id="characters"
+				role="group"
+				aria-label="Characters"
+				className="grid grid-cols-3 gap-2 sm:grid-cols-6 lg:grid-cols-9"
+			>
+				{characters.map((character) => (
+					<CompanionTile
+						key={character.id}
+						character={character}
+						selected={character.id === selectedId}
+						onSelect={onSelect}
+					/>
+				))}
+			</div>
 		</section>
 	);
 }
