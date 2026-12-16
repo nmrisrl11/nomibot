@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Move the playground to a private React, TypeScript and Vite app with day and night scenes, a comparison gallery and highlighted React and HTML exports. See the [playground guide](playground/README.md). The published library API is unchanged.
+
 ## 0.3.0
 
 - Add all 16 visitor robots alongside Twig, with distinct expressions, signature moves, preferences and separate trust memory.

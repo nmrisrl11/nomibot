@@ -108,13 +108,9 @@ Trust stays in the visitor’s browser, per site. [Read about memory, custom cre
 
 ## Explore locally
 
-With Node 24, clone the repository, run `npm ci` and `npm run build`, then open `playground/index.html` to try custom credits, fonts, colors, animations and interactions in both themes. Open `playground/gallery.html` for the original visitor artwork alongside the playable designs.
+Use Node 24 and run `npm ci`, `npm ci --prefix playground` and `npm run dev --prefix playground` from the repository root. The [playground guide](https://github.com/nmrisrl11/nomibot/blob/main/playground/README.md) covers local development, browser tests, OXC, Tailwind and GitHub Pages.
 
-For the browser suite, run `npx playwright install chromium`, then `npm test`. Set `NOMIBOT_BROWSER=chrome` to use an installed Chrome.
-
-Edit the modules in `src/` and rebuild after changes. OXC powers `npm run lint` and `npm run format`. Install the recommended VS Code extension for format on save. CI runs quality and browser checks in parallel. After both pass on `main`, GitHub Pages deploys the playground and the built browser script.
-
-Run `npm run check:pack` to verify the 25 kB compressed budget. The package ships one minified browser script, a React wrapper, types, README and manifest. No required runtime dependencies.
+Run `npm run check:pack` to verify the 25 kB compressed budget. Only the standalone script, React wrapper, types, README and manifest ship on npm.
 
 [Adding future characters](https://github.com/nmrisrl11/nomibot/blob/main/docs/characters.md) · [Changelog and migration](https://github.com/nmrisrl11/nomibot/blob/main/CHANGELOG.md)
 

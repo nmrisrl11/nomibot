@@ -10,7 +10,7 @@ Twig is the default. Select a robot by its lowercase ID in React or HTML.
 <nomi-footer character="orbit"></nomi-footer>
 ```
 
-In the [playground](../playground/index.html), choose a character, then press the named signature button. Use Auto to see how their routines differ. The [gallery](../playground/gallery.html) compares the original visitor portraits with their playable designs. Select a name to open that character.
+In the [playground](https://nmrisrl11.github.io/nomibot/), choose a character, then press the named signature button. Use Auto to see how their routines differ. The [gallery](https://nmrisrl11.github.io/nomibot/#gallery) compares the original visitor portraits with their playable designs. Select a name to open that character.
 
 ![Sixteen signature moves](signatures.gif)
 
@@ -38,7 +38,7 @@ All characters share Twig’s movement, naps, letter visits, taps, petting and d
 
 ## Adding a character
 
-Use Pixel as a small working example. Run `npm ci` and `npm run build` with Node 24, then open [the playground](../playground/index.html). Rebuild and refresh after changing source files. The generated root `nomibot.js` is ignored and rebuilt before tests and packaging.
+Use Pixel as a small working example. Follow the [local setup](../playground/README.md#local-development) with Node 24. The playground imports the source modules directly. Reload after changing a custom element. The generated root `nomibot.js` is ignored and rebuilt before tests and packaging.
 
 ### 1. Design the profile
 
@@ -87,11 +87,11 @@ Add a matching case in [signatures.js](../src/signatures.js). Use the existing `
 ### 4. Connect the public API and previews
 
 - Append the ID to `NomiBotCharacter` in [index.d.ts](../index.d.ts) in registry order. The React wrapper and HTML selector already forward it.
-- The playground reads the roster automatically. Add a matching lowercase WebP sheet to [originals](../playground/originals/) using the existing 2 × 2 layout, or exclude designs without an original from the comparison list in [gallery.js](../playground/gallery.js).
+- The playground reads the roster automatically. Add a matching lowercase WebP sheet to [originals](../playground/public/originals/) using the existing 2 × 2 layout, or exclude designs without an original from the comparison list in [gallery.tsx](../playground/src/components/gallery.tsx).
 - Update character counts, the roster above, README previews, integration guide and changelog. Keep art in docs or playground.
 
 ### 5. Verify
 
-Update roster and signature expectations in [footer.test.mjs](../tests/footer.test.mjs). Run `npx playwright install chromium` once, then `npm test`. Check character switching, wide and wrapped credits, taps, petting, throws, keyboard focus, pauses and reduced motion on a narrow screen.
+Update the [playground tests](../playground/tests/site.test.mjs) and the roster and signature expectations in [footer.test.mjs](../tests/footer.test.mjs). Run `npx playwright install chromium` once, then `npm test`. Check character switching, wide and wrapped credits, taps, petting, throws, keyboard focus, pauses and reduced motion on a narrow screen.
 
 Run `npm run format`, `npm run lint` and `npm run check:pack`. The compressed budget is 25 kB for the five published files. Review growth before changing the budget. See [publishing](npm.md#publishing-and-maintaining-the-mirror).
