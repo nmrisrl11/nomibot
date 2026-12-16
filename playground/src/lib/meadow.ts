@@ -1,35 +1,67 @@
 // Draw once on a small grid. Resizing changes the horizon width, never the robot.
-const meadow = document.querySelector("#meadow");
-function landscape() {
-	const ctx = meadow.getContext("2d");
+export function landscape(meadow: HTMLCanvasElement, night: boolean) {
+	const nightColors: Record<string, string> = {
+		"#fff6bc": "#fbf0c1",
+		"#ffdf82": "#fffbde",
+		"#fffcf0": "#544c88",
+		"#91c9ca": "#675898",
+		"#5eb3aa": "#41477a",
+		"#378f82": "#283b66",
+		"#22665d": "#151f40",
+		"#3d9971": "#323e69",
+		"#31826b": "#23305b",
+		"#7dbd68": "#505785",
+		"#98d755": "#596393",
+		"#bde86f": "#3d527f",
+		"#d6ed82": "#536695",
+		"#97d45b": "#2f4166",
+		"#e3f694": "#7c87ae",
+		"#a9db5f": "#546494",
+		"#6db543": "#5d7396",
+		"#468858": "#25315c",
+	};
+	const ctx = meadow.getContext("2d")!;
+	if (!meadow.clientHeight) return;
 	const h = 128,
 		w = Math.round((h * meadow.clientWidth) / meadow.clientHeight);
 	if (!w) return;
 	meadow.width = w;
 	meadow.height = h;
 	let seed = 143;
-	function rand(n) {
+	function rand(n: number) {
 		seed = (seed * 16807) % 2147483647;
 		return Math.floor((seed / 2147483647) * n);
 	}
-	function box(x, y, a, b, c) {
-		ctx.fillStyle = c;
+	function box(x: number, y: number, a: number, b: number, c: string) {
+		ctx.fillStyle = night ? (nightColors[c] ?? c) : c;
 		ctx.fillRect(Math.round(x), Math.round(y), a, b);
 	}
-	function disc(x, y, r, c) {
+	function disc(x: number, y: number, r: number, c: string) {
 		for (let i = -r; i <= r; i++) {
 			const a = Math.round(Math.sqrt(r * r - i * i));
 			box(x - a, y + i, 2 * a + 1, 1, c);
 		}
 	}
 	const sky = ctx.createLinearGradient(0, 0, 0, 85);
-	sky.addColorStop(0, "#8ed3fb");
-	sky.addColorStop(1, "#fdf7ce");
+	sky.addColorStop(0, night ? "#191940" : "#8ed3fb");
+	sky.addColorStop(1, night ? "#b681ba" : "#fdf7ce");
 	ctx.fillStyle = sky;
 	ctx.fillRect(0, 0, w, h);
+	if (night) {
+		for (let i = 0; i < 60; i++) {
+			const x = rand(w),
+				y = rand(60);
+			box(x, y, 1, 1, "#fff5c9");
+			if (i % 9 === 0) {
+				box(x - 1, y, 3, 1, "#fff5c9");
+				box(x, y - 1, 1, 3, "#fff5c9");
+			}
+		}
+		seed = 143;
+	}
 	disc(w * 0.24, 30, 13, "#fff6bc");
 	disc(w * 0.24, 30, 11, "#ffdf82");
-	function cloud(x, y, r) {
+	function cloud(x: number, y: number, r: number) {
 		for (const [dx, dy, k] of [
 			[0, 0, 1],
 			[1, -0.5, 1.35],
@@ -48,7 +80,7 @@ function landscape() {
 		[67, "#91c9ca", 0],
 		[80, "#5eb3aa", 5],
 		[92, "#378f82", 9],
-	]) {
+	] as const) {
 		for (let x = 0; x < w; x += 2) {
 			const z =
 				Math.round(
@@ -62,7 +94,7 @@ function landscape() {
 			if (rand(4) === 0) box(x, z - rand(4), 2, 5, c);
 		}
 	}
-	function pine(x, b, r) {
+	function pine(x: number, b: number, r: number) {
 		box(x - 1, b - r, 3, r, "#385961");
 		for (let i = 0; i < 3; i++) {
 			const k = Math.round(r * (0.23 + i * 0.05)),
@@ -99,4 +131,3 @@ function landscape() {
 		}
 	}
 }
-new ResizeObserver(landscape).observe(meadow);

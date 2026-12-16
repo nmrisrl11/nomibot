@@ -2,167 +2,25 @@
 <html lang="en">
 	<head>
 		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<title>NomiBot — Pixel companion playground</title>
+		<meta name="viewport" content="width=device-width,initial-scale=1" />
+		<title>NomiBot — Interactive pixel companions</title>
 		<meta
 			name="description"
-			content="Play with 17 tiny pixel robots for React and plain HTML. Pick a companion, try its signature move and customize your footer."
+			content="Meet 17 tiny robots for your footer. Play, customize, and copy your companion into React or HTML."
 		/>
-		<link rel="icon" href="bot.svg" />
-		<link rel="stylesheet" href="preview.css" />
-		<script defer src="../nomibot.js"></script>
-		<script defer src="meadow.js"></script>
-		<script defer src="preview.js"></script>
+		<link rel="icon" href="/bot.svg" />
+		<script>
+			try {
+				const t = localStorage.getItem("nomibot.theme");
+				document.documentElement.classList.toggle(
+					"dark",
+					t ? t === "dark" : matchMedia("(prefers-color-scheme:dark)").matches,
+				);
+			} catch {}
+		</script>
 	</head>
 	<body>
-		<header>
-			<h1><img src="bot.svg" width="34" height="34" alt="" />NomiBot</h1>
-			<nav aria-label="Resources">
-				<a href="https://github.com/nmrisrl11/nomibot#readme" title="Read the integration guide"
-					>Docs ↗</a
-				>
-				<a href="https://github.com/nmrisrl11/nomibot" title="View source on GitHub">GitHub ↗</a>
-				<button id="install" title="Copy install command" aria-label="Copy npm install nomibot">
-					<code aria-live="polite">npm install nomibot</code
-					><svg viewBox="0 0 24 24" aria-hidden="true">
-						<rect x="8" y="8" width="13" height="13" rx="3" />
-						<path d="M15 5V4Q15 2 13 2H5Q2 2 2 5V13Q2 15 5 15" />
-					</svg>
-				</button>
-			</nav>
-		</header>
-		<main>
-			<section class="play" aria-label="Character playground">
-				<div class="stage">
-					<canvas id="meadow" aria-hidden="true"></canvas><nomi-bot></nomi-bot>
-					<button id="pause" title="Pause animation">Pause</button>
-				</div>
-				<div class="desk">
-					<div class="identity">
-						<h2 id="chosen" aria-live="polite">Twig</h2>
-						<span id="number"></span>
-					</div>
-					<div class="traits">
-						<span id="personality"></span><span aria-hidden="true">·</span
-						><output id="mood"></output>
-					</div>
-					<p>Tap to say hello, rub the head to pet, or drag and release for a little bounce.</p>
-					<div class="playback">
-						<button id="signature"></button>
-						<label class="action"
-							><span>Animation</span
-							><select id="animation" aria-label="Animation"></select
-						></label>
-					</div>
-					<button id="reset-trust" title="Reset this companion’s trust">↺ Reset memory</button>
-				</div>
-			</section>
-			<section class="cast">
-				<div class="heading">
-					<h2>Choose a companion</h2>
-					<a
-						href="gallery.html"
-						title="Compare the original visitor robots with their pixel versions"
-						>Visitor gallery ↗</a
-					>
-				</div>
-				<div id="characters" role="group" aria-label="Characters"></div>
-			</section>
-			<section class="foot">
-				<div class="heading">
-					<h2>Try it in a footer</h2>
-					<button id="edit" aria-expanded="false" aria-controls="styles">
-						<svg viewBox="0 0 24 24" aria-hidden="true">
-							<path d="M3 7h4m5 0h9M3 17h10m5 0h3" />
-							<circle cx="9.5" cy="7" r="2.5" />
-							<circle cx="15.5" cy="17" r="2.5" /></svg
-						>Customize
-					</button>
-				</div>
-				<div id="styles" hidden>
-					<form id="customize">
-						<div class="controls">
-							<label>Credit<input id="label" value="Created by Nomer" maxlength="120" /></label>
-							<label
-								>Font<select id="font">
-									<option value="system-ui">System</option>
-									<option value="monospace">Mono</option>
-									<option value="Georgia, serif">Serif</option>
-								</select></label
-							>
-							<label
-								>Size<select id="size">
-									<option>12</option>
-									<option selected>14</option>
-									<option>16</option>
-									<option>20</option>
-									<option>24</option>
-								</select></label
-							>
-						</div>
-						<div class="options">
-							<label><input type="checkbox" id="show" checked /> Show credit</label>
-							<label><input type="checkbox" id="linked" /> Link text</label>
-							<label><input type="checkbox" id="seasonal" /> Seasonal</label>
-							<button type="reset">Reset styles</button>
-						</div>
-						<label id="destination" hidden
-							>Link URL<input
-								type="url"
-								id="url"
-								required
-								value="https://github.com/nmrisrl11/nomibot"
-						/></label>
-					</form>
-					<section class="theme">
-						<h2>Light</h2>
-						<label>Text<input type="color" value="#242338" /></label
-						><label>Background<input type="color" value="#ffffff" /></label>
-					</section>
-
-					<section class="theme">
-						<h2>Dark</h2>
-						<label>Text<input type="color" value="#fff3d9" /></label
-						><label>Background<input type="color" value="#202034" /></label>
-					</section>
-				</div>
-				<div class="samples"><nomi-footer></nomi-footer><nomi-footer></nomi-footer></div>
-				<div class="visits" role="group" aria-label="Try a credit interaction">
-					<button data-visit="tour">Full tour</button><button data-visit="credit">Heart</button>
-					<button data-visit="cross">Walk across</button><button data-visit="sit">Sit</button>
-					<button data-visit="peek">Peek</button><button data-visit="lean">Lean &amp; nap</button>
-				</div>
-			</section>
-			<section class="foot export" aria-label="Footer code">
-				<div class="heading">
-					<h2>Use this footer</h2>
-					<button type="button" id="copy-code" aria-live="polite">Copy code</button>
-				</div>
-				<div class="codebox">
-					<div class="switches">
-						<label
-							>Code<select id="language">
-								<option value="react">React</option>
-								<option value="html">HTML</option>
-							</select></label
-						>
-						<label
-							>Theme<select id="palette">
-								<option>Light</option>
-								<option>Dark</option>
-							</select></label
-						>
-					</div>
-					<pre><code id="snippet" tabindex="0" aria-label="Generated footer code"></code></pre>
-				</div>
-				<p id="code-help" role="status"></p>
-			</section>
-		</main>
-		<footer>
-			<a href="https://nmrisrl.dev" title="Visit Nomer’s portfolio">Created by Nomer</a
-			><a href="https://www.npmjs.com/package/nomibot" title="Install NomiBot from npm"
-				>View on npm ↗</a
-			>
-		</footer>
+		<div id="root"></div>
+		<script type="module" src="/src/main.tsx"></script>
 	</body>
 </html>
