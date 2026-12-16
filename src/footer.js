@@ -18,7 +18,9 @@ export function defineFooter() {
  button,::slotted(button){background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;min-height:28px}
  button:focus-visible,::slotted(button:focus-visible){outline:2px solid currentColor;outline-offset:2px}
  ::slotted(*){min-width:0;overflow-wrap:anywhere}
- #pause{position:absolute;top:2px;right:2px;width:28px;font-size:13px}
+ #pause{position:absolute;top:2px;right:2px;width:28px;height:28px}
+ #pause:not([hidden]){display:grid;place-items:center}
+ #pause svg{width:12px;height:12px;fill:currentColor}
  nomi-bot{flex:0 0 min(128px,46%)}
  :host([hide-credit]) .row{padding-top:26px}
  `;
@@ -39,13 +41,20 @@ export function defineFooter() {
 					pause.id = "pause";
 					pause.type = "button";
 					pause.setAttribute("part", "pause");
+					const ns = "http://www.w3.org/2000/svg";
+					const svg = document.createElementNS(ns, "svg");
+					svg.setAttribute("viewBox", "0 0 12 12");
+					svg.setAttribute("aria-hidden", "true");
+					const icon = document.createElementNS(ns, "path");
+					svg.append(icon);
+					pause.append(svg);
 					let localPause = false;
 					const motion = matchMedia("(prefers-reduced-motion: reduce)");
 					const playback = () => {
 						const forced = this.hasAttribute("paused");
 						bot.toggleAttribute("paused", forced || localPause);
 						pause.hidden = motion.matches || forced;
-						pause.textContent = localPause ? "▶" : "Ⅱ";
+						icon.setAttribute("d", localPause ? "M3 2l7 4-7 4Z" : "M2.5 2H5v8H2.5ZM7 2h2.5v8H7Z");
 						pause.title = (localPause ? "Play " : "Pause ") + bot.character.name;
 						pause.setAttribute("aria-label", pause.title);
 					};
