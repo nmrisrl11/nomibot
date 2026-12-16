@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://nmrisrl11.github.io/nomibot/sitemap.xml
+Sitemap: https://nomibot-app.vercel.app/sitemap.xml

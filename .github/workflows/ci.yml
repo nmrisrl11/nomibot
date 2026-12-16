@@ -1,4 +1,4 @@
-name: NomiBot · CI & Pages Deployment
+name: NomiBot · CI & Vercel Deployment
 run-name: >-
   ${{ github.event_name == 'pull_request' && format('Check PR #{0} · {1}', github.event.pull_request.number, github.event.pull_request.title)
   || github.event_name == 'push' && format('Verify and deploy main · {0}', github.actor)
@@ -17,6 +17,9 @@ permissions:
 concurrency:
   group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+env:
+  VERCEL_CLI_VERSION: 65.12.1
 
 jobs:
   # Report each static quality and package gate independently so one failure never hides another.
@@ -146,11 +149,13 @@ jobs:
       - name: Run library browser suite
         run: npm test
 
-  # Build the playground once and share the exact output with E2E tests and GitHub Pages.
+  # Build the playground once and share the exact output with E2E tests and Vercel deployment.
   build-playground:
     name: Build Playground
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
+    outputs:
+      prebuilt: ${{ steps.vercel_meta.outputs.prebuilt }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -173,24 +178,50 @@ jobs:
             ${{ runner.os }}-vite-
 
       - name: Build playground bundle
-        run: npm run build --prefix playground
-
-      - name: Verify production output
-        run: test -s playground/dist/index.html
+        id: vercel_meta
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: |
+          if [ "${{ github.event_name }}" = "push" ] && [ "${{ github.ref }}" = "refs/heads/main" ] && [ -n "$VERCEL_TOKEN" ] && [ -n "$VERCEL_ORG_ID" ] && [ -n "$VERCEL_PROJECT_ID" ]; then
+            echo "Building production bundle via Vercel CLI (prebuilt)..."
+            npx --yes "vercel@${VERCEL_CLI_VERSION}" pull --yes --environment=production
+            if [ -f .vercel/.env.production.local ]; then
+              sed -i '/="\[SENSITIVE\]"/d' .vercel/.env.production.local
+            fi
+            npx --yes "vercel@${VERCEL_CLI_VERSION}" build --prod
+            test -s .vercel/output/static/index.html
+            test -s .vercel/output/static/404.html
+            # Keep pulled environment and project settings out of the deploy artifact.
+            tar -C .vercel -cf vercel-output.tar output
+            echo "prebuilt=true" >> "$GITHUB_OUTPUT"
+            echo "dist_path=.vercel/output/static" >> "$GITHUB_OUTPUT"
+          else
+            echo "Building standalone Vite production bundle..."
+            npm run build --prefix playground
+            test -s playground/dist/index.html
+            test -s playground/dist/404.html
+            echo "prebuilt=false" >> "$GITHUB_OUTPUT"
+            echo "dist_path=playground/dist" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Upload built playground for E2E
         uses: actions/upload-artifact@v6
         with:
           name: playground-dist
-          path: playground/dist
+          path: ${{ steps.vercel_meta.outputs.dist_path }}
           if-no-files-found: error
           retention-days: 1
 
-      - name: Upload GitHub Pages artifact
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-        uses: actions/upload-pages-artifact@v3
+      - name: Upload prebuilt Vercel output
+        if: steps.vercel_meta.outputs.prebuilt == 'true'
+        uses: actions/upload-artifact@v6
         with:
-          path: playground/dist
+          name: vercel-output
+          path: vercel-output.tar
+          if-no-files-found: error
+          retention-days: 1
 
   # Run playground E2E tests against the prebuilt production bundle without rebuilding.
   test-playground:
@@ -242,20 +273,65 @@ jobs:
         run: npm test --prefix playground
 
   # Deploy only after every quality gate, build, library test, and playground E2E suite passes.
-  pages:
-    name: Deploy to GitHub Pages
-    if: success() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+  deploy:
+    name: Deploy to Vercel
+    if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.build-playground.outputs.prebuilt == 'true'
     needs: [checks, test-library, build-playground, test-playground]
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    permissions:
-      contents: read
-      pages: write
-      id-token: write
     environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+      name: production
+      url: ${{ steps.deploy.outputs.url }}
     steps:
-      - name: Deploy playground
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+
+      - name: Download prebuilt Vercel output
+        uses: actions/download-artifact@v8
+        with:
+          name: vercel-output
+
+      - name: Deploy prebuilt output to Vercel
         id: deploy
-        uses: actions/deploy-pages@v4
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: |
+          mkdir -p .vercel
+          tar -xf vercel-output.tar -C .vercel
+          rm -f vercel-output.tar
+          URL=""
+          for attempt in 1 2; do
+            echo "Deploying prebuilt artifact to Vercel (attempt ${attempt}/2)..."
+            set +e
+            DEPLOYMENT=$(timeout 90s npx --yes "vercel@${VERCEL_CLI_VERSION}" deploy --prebuilt --prod --yes --archive=tgz --json)
+            STATUS=$?
+            set -e
+            if [ "$STATUS" -eq 0 ]; then
+              URL=$(node --input-type=module -e '
+                import { readFileSync } from "node:fs";
+                const result = JSON.parse(readFileSync(0, "utf8"));
+                const url = new URL(result.deployment?.url ?? result.url);
+                if (url.protocol !== "https:") throw new Error("Expected an HTTPS deployment URL");
+                console.log(url.href);
+              ' <<< "$DEPLOYMENT" 2>/dev/null || true)
+            fi
+            if [ -n "$URL" ]; then
+              break
+            fi
+            if [ "$attempt" -eq 2 ]; then
+              echo "::error::Vercel prebuilt deploy failed after 2 attempts (exit code ${STATUS})."
+              printf '%s\n' "$DEPLOYMENT" >&2
+              exit 1
+            fi
+            echo "::warning::Vercel deploy attempt ${attempt} failed or timed out (exit code ${STATUS}); retrying in 5s..."
+            sleep 5
+          done
+          printf 'url=%s\n' "$URL" >> "$GITHUB_OUTPUT"
+          echo "Deployed to $URL"

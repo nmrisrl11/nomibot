@@ -3,8 +3,18 @@ import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 
+const posthogDevProxy = {
+	"/ph/capture": {
+		target: "https://us.i.posthog.com",
+		changeOrigin: true,
+		rewrite: () => "/i/v0/e/",
+	},
+};
+
 export default defineConfig({
-	base: "/nomibot/",
+	base: "/",
+	// Query params (?character=<id>) and #anchors only request the root document; unknown paths return HTTP 404.
+	appType: "mpa",
 	plugins: [react(), tailwindcss()],
 	resolve: {
 		alias: {
@@ -15,12 +25,20 @@ export default defineConfig({
 		fs: {
 			allow: [".."],
 		},
+		proxy: posthogDevProxy,
+	},
+	preview: {
+		proxy: posthogDevProxy,
 	},
 	build: {
 		target: "es2022",
 		cssCodeSplit: true,
 		assetsInlineLimit: 4096,
 		rolldownOptions: {
+			input: {
+				app: fileURLToPath(new URL("./index.html", import.meta.url)),
+				notFound: fileURLToPath(new URL("./404.html", import.meta.url)),
+			},
 			output: {
 				entryFileNames: "assets/[name]-[hash].js",
 				chunkFileNames: "assets/[name]-[hash].js",

@@ -42,12 +42,40 @@ test("playground loads deep links, previews every character, and avoids layout s
 	t.after(() => browser.close());
 	const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
 	const errors = [];
+	const analyticsRequests = [];
 	page.on("pageerror", (error) => errors.push(error.message));
 	page.on("requestfailed", (request) => errors.push(request.url()));
+	page.on("request", (request) => {
+		const url = request.url();
+		if (url.includes("/_vercel/insights") || url.includes("/ph/capture")) {
+			analyticsRequests.push(url);
+		}
+	});
 	page.setDefaultTimeout(5000);
 	await page.goto(base + "?character=orbit");
 	await page.evaluate(() => document.fonts.ready);
 	assert.equal(await page.title(), EXPECTED_TITLE);
+
+	// Startup overlay is dismissed and non-blocking once React mounts.
+	const startupState = await page.evaluate(() => {
+		const el = document.getElementById("startup-screen");
+		if (!el) return null;
+		const style = getComputedStyle(el);
+		return {
+			complete: el.hasAttribute("data-startup-complete"),
+			ariaHidden: el.getAttribute("aria-hidden"),
+			visibility: style.visibility,
+			pointerEvents: style.pointerEvents,
+			introPresent: Boolean(document.querySelector("#root .startup-intro")),
+		};
+	});
+	assert.deepEqual(startupState, {
+		complete: true,
+		ariaHidden: "true",
+		visibility: "hidden",
+		pointerEvents: "none",
+		introPresent: false,
+	});
 	const chosen = page.locator("#chosen");
 	assert.equal(await chosen.textContent(), "Orbit");
 
@@ -173,6 +201,7 @@ test("playground loads deep links, previews every character, and avoids layout s
 			String(width),
 		);
 	}
+	assert.deepEqual(analyticsRequests, []);
 	assert.deepEqual(errors, []);
 });
 
@@ -180,6 +209,16 @@ test("footer export preserves custom text, links, styles and visibility without 
 	const browser = await chromium.launch({ channel: process.env.NOMIBOT_BROWSER || undefined });
 	t.after(() => browser.close());
 	const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+	const errors = [];
+	const analyticsRequests = [];
+	page.on("pageerror", (error) => errors.push(error.message));
+	page.on("requestfailed", (request) => errors.push(request.url()));
+	page.on("request", (request) => {
+		const url = request.url();
+		if (url.includes("/_vercel/insights") || url.includes("/ph/capture")) {
+			analyticsRequests.push(url);
+		}
+	});
 	await page.addInitScript(() =>
 		Object.defineProperty(navigator, "clipboard", {
 			value: {
@@ -268,6 +307,8 @@ test("footer export preserves custom text, links, styles and visibility without 
 		await page.evaluate(() => window.getSelection().toString()),
 		await page.textContent("#snippet"),
 	);
+	assert.deepEqual(analyticsRequests, []);
+	assert.deepEqual(errors, []);
 });
 
 test("theme, keyboard, reduced motion, and SEO discovery assets work across navigation", async (t) => {
@@ -328,4 +369,78 @@ test("theme, keyboard, reduced motion, and SEO discovery assets work across navi
 		const response = await page.request.get(base + asset);
 		assert.equal(response.status(), 200, asset);
 	}
+});
+
+test("404 page renders branded noindex fallback, respects dark theme, and avoids overflow", async (t) => {
+	const browser = await chromium.launch({ channel: process.env.NOMIBOT_BROWSER || undefined });
+	t.after(() => browser.close());
+	const page = await browser.newPage({
+		colorScheme: "light",
+		viewport: { width: 1280, height: 800 },
+	});
+	const errors = [];
+	const analyticsRequests = [];
+	page.on("pageerror", (error) => errors.push(error.message));
+	page.on("requestfailed", (request) => errors.push(request.url()));
+	page.on("request", (request) => {
+		const url = request.url();
+		if (url.includes("/_vercel/insights") || url.includes("/ph/capture")) {
+			analyticsRequests.push(url);
+		}
+	});
+	page.setDefaultTimeout(5000);
+
+	await page.goto(base + "404.html");
+	await page.evaluate(() => document.fonts.ready);
+
+	assert.equal(await page.title(), "Page not found — NomiBot");
+	assert.equal(await page.locator('meta[name="robots"]').getAttribute("content"), "noindex");
+
+	const status = page.locator(".not-found-status");
+	assert.equal(await status.isVisible(), true);
+	assert.match((await status.textContent()) ?? "", /404/);
+	assert.equal(await page.locator("h1").isVisible(), true);
+
+	// All links on 404 carry descriptive titles and include a home link.
+	assert.equal(
+		await page.evaluate(() => document.querySelectorAll("a:not([title]), a[title='']").length),
+		0,
+	);
+	assert.ok((await page.locator('a[href="/"]').count()) >= 1);
+
+	for (const width of [320, 1280]) {
+		await page.setViewportSize({ width, height: 800 });
+		assert.ok(
+			await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+			`404 light overflow at ${width}px`,
+		);
+	}
+
+	// Respects nomibot.theme = "dark" from localStorage without light FOUC.
+	await page.evaluate(() => {
+		localStorage.setItem("nomibot.theme", "dark");
+	});
+	await page.reload();
+	await page.waitForSelector("html.dark");
+	const darkState = await page.evaluate(() => ({
+		hasDarkClass: document.documentElement.classList.contains("dark"),
+		colorScheme: document.documentElement.style.colorScheme,
+		themeColor: document.querySelector('meta[name="theme-color"]')?.getAttribute("content") ?? null,
+	}));
+	assert.deepEqual(darkState, {
+		hasDarkClass: true,
+		colorScheme: "dark",
+		themeColor: "#11121c",
+	});
+
+	for (const width of [320, 1280]) {
+		await page.setViewportSize({ width, height: 800 });
+		assert.ok(
+			await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+			`404 dark overflow at ${width}px`,
+		);
+	}
+
+	assert.deepEqual(analyticsRequests, []);
+	assert.deepEqual(errors, []);
 });

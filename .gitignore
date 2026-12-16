@@ -3,6 +3,8 @@ node_modules/
 *.tgz
 *.log
 .env*
+!.env.example
+!playground/.env.example
 .npmrc
 coverage/
 test-results/
@@ -14,7 +16,8 @@ Thumbs.db
 !.vscode/settings.json
 !.vscode/extensions.json
 
-# Vite, TypeScript & local notes
+# Vite, TypeScript, Vercel & local notes
+.vercel/
 playground/dist/
 .vite/
 *.tsbuildinfo

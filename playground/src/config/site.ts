@@ -25,8 +25,8 @@ export const SITE_CONFIG = {
 		"canvas pixel art",
 		"website footer widget",
 	] as readonly string[],
-	canonicalUrl: "https://nmrisrl11.github.io/nomibot/",
-	basePath: "/nomibot/",
+	canonicalUrl: "https://nomibot-app.vercel.app/",
+	basePath: "/",
 	language: "en",
 	locale: "en_US",
 	author: {
@@ -36,7 +36,7 @@ export const SITE_CONFIG = {
 		githubUrl: "https://github.com/nmrisrl11",
 	},
 	links: {
-		home: "https://nmrisrl11.github.io/nomibot/",
+		home: "https://nomibot-app.vercel.app/",
 		repository: "https://github.com/nmrisrl11/nomibot",
 		docs: "https://github.com/nmrisrl11/nomibot/blob/main/docs/npm.md",
 		charactersDoc: "https://github.com/nmrisrl11/nomibot/blob/main/docs/characters.md",
@@ -63,7 +63,7 @@ export const SITE_CONFIG = {
 		characterCount: 17,
 		bundleBudget: "<25 kB",
 		badge: "Zero deps · <25 kB",
-		privacyNote: "100% local in your browser · No accounts, no tracking.",
+		privacyNote: "Trust memory stays local in your browser · Cookie-free analytics.",
 	},
 	assets: {
 		faviconSvg: "bot.svg",
