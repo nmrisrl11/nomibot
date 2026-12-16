@@ -2,7 +2,7 @@
 	"id": "./",
 	"name": "NomiBot",
 	"short_name": "NomiBot",
-	"description": "17 interactive pixel-art footer companions for React and plain HTML. Zero dependencies, under 25 kB, and 100% local in your browser.",
+	"description": "17 interactive pixel-art footer companions for React and plain HTML. Zero dependencies, under 25 kB, 100% local.",
 	"lang": "en",
 	"dir": "ltr",
 	"start_url": "./",
