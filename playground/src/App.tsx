@@ -1,4 +1,13 @@
-import { lazy, startTransition, Suspense, useCallback, useEffect, useState } from "react";
+import {
+	lazy,
+	type RefObject,
+	startTransition,
+	Suspense,
+	useCallback,
+	useEffect,
+	useRef,
+	useState,
+} from "react";
 import { SiteFooter, SiteHeader, SkipLink } from "@/components/layout";
 import { AppErrorBoundary } from "@/components/states/app-error-boundary";
 import { SectionFallback } from "@/components/states/section-fallback";
@@ -29,28 +38,58 @@ function hasBelowFoldHash(): boolean {
 	);
 }
 
-function useProgressiveMount(): number {
-	const [stage, setStage] = useState(() => (hasBelowFoldHash() ? 3 : 0));
+function useBelowFoldReady(sentinelRef: RefObject<HTMLDivElement | null>): boolean {
+	const [ready, setReady] = useState(() => hasBelowFoldHash());
 
 	useEffect(() => {
-		if (stage >= 3) return;
-		if (stage === 0) {
-			const rafId = window.requestAnimationFrame(() => {
-				startTransition(() => {
-					setStage(1);
-				});
-			});
-			return () => window.cancelAnimationFrame(rafId);
-		}
-		const id = window.setTimeout(() => {
-			startTransition(() => {
-				setStage((current) => current + 1);
-			});
-		}, 0);
-		return () => window.clearTimeout(id);
-	}, [stage]);
+		if (ready) return;
+		let active = true;
+		let observer: IntersectionObserver | null = null;
 
-	return stage;
+		const unlock = () => {
+			if (!active) return;
+			active = false;
+			cleanup();
+			startTransition(() => {
+				setReady(true);
+			});
+		};
+
+		const events = ["scroll", "pointerdown", "keydown", "touchstart", "hashchange"] as const;
+		const cleanup = () => {
+			observer?.disconnect();
+			observer = null;
+			for (const eventName of events) {
+				window.removeEventListener(eventName, unlock);
+			}
+		};
+
+		for (const eventName of events) {
+			window.addEventListener(eventName, unlock, { passive: true, once: true });
+		}
+
+		const node = sentinelRef.current;
+		if (node && typeof IntersectionObserver === "function") {
+			observer = new IntersectionObserver(
+				(entries) => {
+					if (entries.some((entry) => entry.isIntersecting)) {
+						unlock();
+					}
+				},
+				{ rootMargin: "120px 0px" },
+			);
+			observer.observe(node);
+		} else {
+			unlock();
+		}
+
+		return () => {
+			active = false;
+			cleanup();
+		};
+	}, [ready, sentinelRef]);
+
+	return ready;
 }
 
 const CharacterLabPage = import.meta.env.DEV
@@ -67,7 +106,8 @@ function isCharacterLabRoute(): boolean {
 
 function PlaygroundApp() {
 	const { isDark, toggleTheme } = useTheme();
-	const mountStage = useProgressiveMount();
+	const belowFoldSentinelRef = useRef<HTMLDivElement>(null);
+	const belowFoldReady = useBelowFoldReady(belowFoldSentinelRef);
 	const { character, characterIndex, selectCharacter, stepCharacter } = useCharacterRoute();
 	const {
 		settings,
@@ -160,10 +200,12 @@ function PlaygroundApp() {
 							className="pt-2 pb-10 sm:pt-4 sm:pb-12"
 						/>
 
+						<div ref={belowFoldSentinelRef} aria-hidden="true" className="h-px w-full" />
+
 						<div className="mx-auto w-full max-w-5xl space-y-16 px-4 pt-2 pb-12 sm:space-y-20 sm:px-6 sm:pt-4 sm:pb-16">
 							<Separator />
 
-							{mountStage >= 1 ? (
+							{belowFoldReady ? (
 								<Suspense fallback={studioFallback}>
 									<FooterStudio
 										character={character}
@@ -187,7 +229,7 @@ function PlaygroundApp() {
 
 							<Separator />
 
-							{mountStage >= 2 ? (
+							{belowFoldReady ? (
 								<Suspense fallback={exporterFallback}>
 									<CodeExporter
 										characterId={character.id}
@@ -210,7 +252,7 @@ function PlaygroundApp() {
 
 							<Separator />
 
-							{mountStage >= 3 ? (
+							{belowFoldReady ? (
 								<Suspense fallback={guideFallback}>
 									<PlayGuide />
 								</Suspense>
@@ -221,7 +263,7 @@ function PlaygroundApp() {
 					</AppErrorBoundary>
 				</main>
 
-				{mountStage >= 3 && <SiteFooter characterId={character.id} />}
+				<SiteFooter characterId={character.id} hydrateBot={belowFoldReady} />
 			</div>
 		</TooltipProvider>
 	);

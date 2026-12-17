@@ -9,6 +9,7 @@ import type { NomiBotCharacter } from "@/types/playground";
 
 export interface SiteFooterProps {
 	characterId?: NomiBotCharacter;
+	hydrateBot?: boolean;
 	className?: string;
 }
 
@@ -89,7 +90,11 @@ function handleScrollToTop() {
 	window.scrollTo({ top: 0, behavior: prefersReduced ? "auto" : "smooth" });
 }
 
-export function SiteFooter({ characterId = "twig", className }: SiteFooterProps) {
+export function SiteFooter({
+	characterId = "twig",
+	hydrateBot = true,
+	className,
+}: SiteFooterProps) {
 	const playgroundHeadingId = useId();
 	const resourcesHeadingId = useId();
 
@@ -112,12 +117,16 @@ export function SiteFooter({ characterId = "twig", className }: SiteFooterProps)
 						<p className="max-w-sm text-xs leading-relaxed text-muted-foreground">
 							Lightweight · Zero runtime dependencies · React &amp; plain HTML
 						</p>
-						<div className="-ml-3 overflow-visible pt-1 sm:-ml-4.5">
-							<nomi-footer
-								character={characterId}
-								credit="Created by Nomer"
-								className="site-footer-bot"
-							/>
+						<div className="-ml-3 min-h-11 overflow-visible pt-1 sm:-ml-4.5">
+							{hydrateBot ? (
+								<nomi-footer
+									character={characterId}
+									credit="Created by Nomer"
+									className="site-footer-bot"
+								/>
+							) : (
+								<div aria-hidden="true" className="h-10" />
+							)}
 						</div>
 					</div>
 

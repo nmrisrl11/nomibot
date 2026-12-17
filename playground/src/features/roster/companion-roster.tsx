@@ -22,7 +22,8 @@ import { cn } from "@/lib/utils";
 import type { Character, NomiBotCharacter } from "@/types/playground";
 
 const FILTER_COLLECTIONS: readonly CollectionFilter[] = ["all", ...COLLECTIONS];
-const INITIAL_VISIBLE_TILES = 35;
+const INITIAL_VISIBLE_TILES = 25;
+const TILE_REVEAL_STEP = 32;
 
 export interface CompanionRosterProps {
 	characters?: readonly Character[];
@@ -50,20 +51,20 @@ export function CompanionRoster({
 }: CompanionRosterProps) {
 	const [activeCollection, setActiveCollection] = useState<CollectionFilter>("all");
 	const [searchQuery, setSearchQuery] = useState("");
-	const [revealedAll, setRevealedAll] = useState(false);
+	const [visibleCount, setVisibleCount] = useState(INITIAL_VISIBLE_TILES);
 	const deferredQuery = useDeferredValue(searchQuery.trim().toLowerCase());
 	const gridRef = useRef<HTMLDivElement>(null);
 	const trayRef = useRef<HTMLDivElement>(null);
 
 	useEffect(() => {
-		if (revealedAll) return;
+		if (visibleCount >= characters.length) return;
 		const rafId = window.requestAnimationFrame(() => {
 			startTransition(() => {
-				setRevealedAll(true);
+				setVisibleCount((current) => Math.min(characters.length, current + TILE_REVEAL_STEP));
 			});
 		});
 		return () => window.cancelAnimationFrame(rafId);
-	}, [revealedAll]);
+	}, [visibleCount, characters.length]);
 
 	const collectionCounts = useMemo(() => {
 		const counts = new Map<CollectionFilter, number>([["all", characters.length]]);
@@ -197,9 +198,9 @@ export function CompanionRoster({
 	}, []);
 
 	const visibleCharacters =
-		revealedAll || filteredCharacters.length <= INITIAL_VISIBLE_TILES
+		filteredCharacters.length <= visibleCount
 			? filteredCharacters
-			: filteredCharacters.slice(0, INITIAL_VISIBLE_TILES);
+			: filteredCharacters.slice(0, visibleCount);
 
 	const collectionTotal = collectionCounts.get(activeCollection) ?? characters.length;
 

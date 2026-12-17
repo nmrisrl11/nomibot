@@ -125,9 +125,26 @@ test("playground loads deep links, previews every character, and supports roster
 	assert.doesNotMatch(bodyText, /\b\d+\s*kB\b/i);
 	assert.doesNotMatch(bodyText, /\b\d+\s+(?:pixel\s+)?bots\b/i);
 
-	// Header and footer omit static count badges; footer renders live .site-footer-bot (pause hidden via ::part) + Buy me a coffee in Resources.
+	// Header and footer omit static count badges; below-fold sections defer until scroll/interaction.
 	assert.doesNotMatch(await page.locator("header").textContent(), /\b\d+\s+bots\b/i);
 	assert.doesNotMatch(await page.locator("footer").textContent(), /\b\d+\s+bots\b/i);
+	assert.equal(await page.locator("#footer-studio nomi-footer").count(), 0);
+	assert.equal(await page.locator("footer nomi-footer.site-footer-bot").count(), 0);
+
+	// Initial load stays lean (Core 17 + intersecting collection only, not all 217 bots eagerly).
+	const initialRegistered = await page.evaluate(() => customElements.get("nomi-bot").roster.length);
+	assert.ok(
+		initialRegistered >= 17 && initialRegistered < 217,
+		`expected lazy load, got ${initialRegistered}`,
+	);
+
+	// Scrolling toward the below-fold studio hydrates FooterStudio, CodeExporter, PlayGuide, and footer bot.
+	await page.locator("#footer-studio").scrollIntoViewIfNeeded();
+	await page.waitForSelector("footer nomi-footer.site-footer-bot");
+	await page.waitForSelector("#install-command");
+	await page.evaluate(() => window.scrollTo(0, 0));
+
+	// Footer renders live .site-footer-bot (pause hidden via ::part) + Buy me a coffee in Resources.
 	const footerBot = page.locator("footer nomi-footer.site-footer-bot");
 	assert.equal(await footerBot.count(), 1);
 	assert.equal(await footerBot.getAttribute("character"), "orbit");
@@ -181,14 +198,13 @@ test("playground loads deep links, previews every character, and supports roster
 	});
 	assert.deepEqual(brokenAriaControls, []);
 
-	// Initial load stays lean (Core 17 + intersecting collection only, not all 217 bots eagerly).
-	const initialRegistered = await page.evaluate(() => customElements.get("nomi-bot").roster.length);
-	assert.ok(
-		initialRegistered >= 17 && initialRegistered < 217,
-		`expected lazy load, got ${initialRegistered}`,
-	);
-
 	// Desktop Collection Rail keeps uniform tile dimensions, locked tray height (0 CLS), and lazy-loads packs.
+	const waitForTileCount = (expected) =>
+		page.waitForFunction(
+			(count) => document.querySelectorAll("#characters button").length === count,
+			expected,
+		);
+	await waitForTileCount(217);
 	const collectionRail = page.getByRole("navigation", { name: "Collections" });
 	assert.equal(await collectionRail.isVisible(), true);
 	const trayBoxBaseline = await page.locator(".roster-tray").boundingBox();
@@ -242,11 +258,6 @@ test("playground loads deep links, previews every character, and supports roster
 	assert.equal(await page.locator("#characters button").count(), 217);
 
 	// Search filters by name, personality, signature, and collection with empty state & clear recovery.
-	const waitForTileCount = (expected) =>
-		page.waitForFunction(
-			(count) => document.querySelectorAll("#characters button").length === count,
-			expected,
-		);
 	const searchInput = page.locator("#companion-search");
 	await searchInput.fill("prism");
 	await waitForTileCount(1);
@@ -422,6 +433,8 @@ test("footer export preserves custom text, links, styles and unified single-pack
 	page.setDefaultTimeout(5000);
 	await page.goto(base);
 	assert.equal(await page.textContent("#chosen"), "Twig");
+	await page.locator("#install-guide").scrollIntoViewIfNeeded();
+	await page.waitForSelector("#install-command");
 	assert.equal(await page.textContent("#install-command"), `npm install nomibot@${version}`);
 	const defaultSnippet = await page.textContent("#snippet");
 	assert.equal(defaultSnippet.match(/^import /gm)?.length, 1);
@@ -566,6 +579,7 @@ test("footer export preserves custom text, links, styles and unified single-pack
 			id,
 		);
 		assert.equal(await page.locator(".stage nomi-bot").getAttribute("character"), id);
+		await page.locator("#footer-studio").scrollIntoViewIfNeeded();
 		await page.waitForFunction(
 			(target) =>
 				document.querySelectorAll(`#footer-studio nomi-footer[character="${target}"]`).length === 2,

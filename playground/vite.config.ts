@@ -142,14 +142,6 @@ export default defineConfig({
 							test: /[/\\]node_modules[/\\](?:react|react-dom|scheduler)[/\\]/u,
 						},
 						{
-							name: "radix",
-							test: /[/\\]node_modules[/\\](?:radix-ui|@radix-ui|@floating-ui)[/\\]/u,
-						},
-						{
-							name: "icons",
-							test: /[/\\]node_modules[/\\]lucide-react[/\\]/u,
-						},
-						{
 							name: "pack-fantasy",
 							test: /[/\\]src[/\\]collections[/\\](?:packs[/\\]fantasy|fantasy-wave[12])\.js$/u,
 						},
