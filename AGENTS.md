@@ -1,6 +1,6 @@
 # NomiBot — Agent Instructions (`AGENTS.md`)
 
-> **NomiBot** is a lightweight, zero-dependency interactive pixel-art footer companion library (`nomibot` on npm — led by **Twig**, with built-in Core, Fantasy, Everyday, and Space collections) paired with a private React 19 + Vite 8 + TypeScript 7 + Tailwind CSS v4 + shadcn/ui (Radix UI) playground deployed to Vercel (`https://try-nomibot.vercel.app/`).
+> **NomiBot** is a lightweight, zero-dependency interactive pixel-art footer companion library (`nomibot` on npm — led by **Twig**, with Core loaded by default and Fantasy, Everyday, Space, Nature, Ocean, Cafe, Arcade, Studio, Transit, and Cyber collections available via opt-in subpaths inside the same package) paired with a private React 19 + Vite 8 + TypeScript 7 + Tailwind CSS v4 + shadcn/ui (Radix UI) playground deployed to Vercel (`https://try-nomibot.vercel.app/`).
 >
 > **Tagline:** _Tiny pixel companions that live on your footer._
 
@@ -47,16 +47,16 @@ Read the relevant guide before modifying the published library, character roster
 
 NomiBot maintains an unbreakable boundary between the published `nomibot` npm library (root) and the private playground app (`playground/`):
 
-1. **Zero Runtime Dependencies on npm:**
-   - Root `package.json` publishes **only five files**: `README.md`, `index.d.ts`, `index.js`, `nomibot.js`, and `package.json`.
+1. **Zero Runtime Dependencies on npm (Single-Package Subpath Architecture):**
+   - Root `package.json` publishes **19 files** with zero runtime dependencies: `README.md`, `package.json`, `index.js`, `index.d.ts`, `nomibot.js` (Core 17 standalone), `bots.js`, `bots.d.ts` (tree-shakeable single-bot ESM exports), `packs/pack.d.ts`, and `packs/{fantasy,everyday,space,nature,ocean,cafe,arcade,studio,transit,cyber,all}.js` (self-registering collection subpaths that work identically in ESM and plain HTML in any load order).
    - Never add runtime dependencies, UI libraries, fonts, CSS, or playground assets to root `package.json` or `src/`.
 2. **Compressed Package Guard:**
-   - The packed npm tarball must stay within the compressed size guard enforced by `npm.cmd run check:pack` (`tests/package.mjs`).
-3. **Never Hand-Edit `nomibot.js`:**
-   - Root `nomibot.js` is gitignored and generated from `src/element.js` by `esbuild` (`npm.cmd run build`). Always edit source modules under `src/`.
+   - Core `nomibot.js`, every collection pack under `packs/`, and the packed npm tarball must stay within the raw and gzip size guards enforced by `npm.cmd run check:pack` (`tests/package.mjs`).
+3. **Never Hand-Edit Generated Build Outputs:**
+   - Root `nomibot.js`, `bots.js`, `bots.d.ts`, and `packs/` are gitignored and generated from `src/` by `node scripts/build.mjs` (`npm.cmd run build`). Always edit source modules under `src/` (Core 17 in `src/profiles.js`, `src/heads.js`, `src/signatures.js`; themed collections in `src/collections/*.js`).
 4. **Playground Isolation & Direct Source Imports:**
    - `playground/` has its own private `package.json` and `package-lock.json`.
-   - It imports the local runtime directly (`../../../src/element.js` and `../../../index` types) via `server.fs.allow: [".."]` in `playground/vite.config.ts`. After changing custom element definitions in `src/`, reload the browser so the updated element registers.
+   - It imports Core eagerly (`../../../src/element.js`) alongside a static metadata catalog (`playground/src/lib/catalog.ts`) and lazy-loads themed collections on demand (`../../../src/collections/packs/{fantasy..cyber}.js`, RLE-optimized during `vite build` via `optimizePixelCollections` in `playground/vite.config.ts`), enabled by `server.fs.allow: [".."]`. After changing custom element definitions in `src/`, reload the browser so the updated element registers.
 5. **Privacy & Analytics Boundary:**
    - The published `nomibot` npm library is 100% zero-network and local-only: per-character trust memory (`nomibot.<id>.trust.v1` and `nomibot.<id>.trust.v1.time`) stays strictly in `localStorage` with zero accounts, analytics, or network requests (the playground also stores theme preference in `nomibot.theme`).
    - The private playground uses cookie-free, privacy-first analytics only in production on non-loopback hosts: Vercel Web Analytics (`@vercel/analytics` in `playground/package.json`) and SDK-less PostHog (`playground/src/lib/analytics.ts` proxied via `/ph/capture`, stateless per-event UUID, `$process_person_profile: false`, `$geoip_disable: true`, respecting GPC/DNT and offline state, zero PII).
@@ -79,13 +79,13 @@ playground/src/
 │   └── ui/               # shadcn/ui (Radix) primitives ONLY — zero business logic
 ├── features/             # Domain modules grouped by responsibility
 │   ├── hero/             # Meadow stage, mood badge, primary/secondary CTAs, Try live bar
-│   ├── roster/           # Compact Companion Dock / Roster Browser (filters, search, shuffle, stepper, inspector)
+│   ├── roster/           # Split-Pane Companion Browser (desktop Collection Rail, mobile Select, search/utility strip, content-visibility lazy tiles, docked inspector)
 │   ├── studio/           # Light & dark footer previews anchored above visit triggers & Customize panel
-│   ├── exporter/         # Copyable npm install bar, integration highlights & React/HTML code card
+│   ├── exporter/         # Copyable npm install bar, integration highlights & subpath-aware React/HTML code card
 │   ├── guide/            # Generic "How NomiBot works" interactive gesture & privacy/weight cards
-│   └── character-lab/    # Local dev-only Character Lab (`/character-lab` lazy route in App.tsx, excluded from prod builds)
+│   └── character-lab/    # Local dev-only Character Lab Workbench (`/character-lab` lazy route in App.tsx: 6× loupe, f=0..39 scrubber, grid overlay, 5-frame strip, viewport-lazy Collection Sheet; excluded from prod builds)
 ├── hooks/                # Reusable hooks (useTheme, useCharacterRoute, usePlaygroundState, useCopyToClipboard, useReducedMotion)
-├── lib/                  # Pure TS helpers (analytics.ts, bot.ts, collections.ts, meadow.ts, export.ts, storage.ts, utils.ts)
+├── lib/                  # Pure TS helpers (analytics.ts, bot.ts, catalog.ts, collections.ts, meadow.ts, export.ts, storage.ts, utils.ts)
 ├── styles/               # Modular CSS (fonts.css, tokens.css, base.css, scrollbars.css, stage.css, startup.css, not-found.css)
 └── types/                # Shared playground TypeScript interfaces (playground.ts)
 ```
@@ -101,7 +101,7 @@ playground/src/
    - Each module, hook, and component owns **one clear job**. Separate browser/state orchestration (`hooks/`, `lib/storage.ts`) from pure formatting/code generation (`lib/export.ts`, `lib/meadow.ts`) and presentational UI (`features/`).
    - Once a component approaches **~200–250 lines** or mixes state, validation, and dense JSX, extract focused sub-components or custom hooks.
 2. **DRY Without Over-Abstraction:**
-   - Maintain a single source of truth for runtime site metadata/links (`playground/src/config/site.ts`), the dynamic companion roster (`Bot.roster` from `src/element.js` typed via `playground/src/lib/bot.ts`, categorized by theme in `playground/src/lib/collections.ts`), customization defaults & URL validation (`playground/src/lib/export.ts`), and domain types (`playground/src/types/playground.ts`).
+   - Maintain a single source of truth for runtime site metadata/links (`playground/src/config/site.ts`), the static companion catalog & lazy pack loader (`playground/src/lib/catalog.ts` + `playground/src/lib/bot.ts`, categorized by theme in `playground/src/lib/collections.ts`), customization defaults & URL validation (`playground/src/lib/export.ts`), and domain types (`playground/src/types/playground.ts`).
    - Reuse shared hooks (`useCopyToClipboard`, `useTheme`, `useCharacterRoute`, `usePlaygroundState`) instead of duplicating clipboard, storage, or validation logic.
 3. **Strict TypeScript & Clean Control Flow:**
    - Zero `any`, zero `@ts-ignore` / `@ts-expect-error` (`oxlint` enforces `typescript/no-explicit-any`; `tsconfig.json` enforces `strict`, `noUnusedLocals`, `noUnusedParameters`).

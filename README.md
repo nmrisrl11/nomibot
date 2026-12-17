@@ -4,7 +4,7 @@
 [![Monthly downloads](https://img.shields.io/npm/dm/nomibot)](https://www.npmjs.com/package/nomibot)
 [![CI](https://github.com/nmrisrl11/nomibot/actions/workflows/ci.yml/badge.svg)](https://github.com/nmrisrl11/nomibot/actions/workflows/ci.yml)
 
-**NomiBot** adds a lightweight, zero-dependency pixel companion to your footer. Meet **Twig**, the default, alongside a full cast spanning **Core**, **Fantasy**, **Everyday**, and **Space** collections. They walk across the letters, curl up for a nap and remember how you treat them.
+**NomiBot** adds a lightweight, zero-dependency pixel companion to your footer. Meet **Twig**, the default, alongside a full cast spanning **Core**, **Fantasy**, **Everyday**, **Space**, **Nature**, **Ocean**, **Cafe**, **Arcade**, **Studio**, **Transit**, and **Cyber** collections. They walk across the letters, curl up for a nap and remember how you treat them.
 
 ![Twig waving, drinking coffee, sending a heart, debugging and dancing](https://raw.githubusercontent.com/nmrisrl11/nomibot/main/docs/twig.gif)
 
@@ -62,15 +62,46 @@ Try `<NomiBot character="echo" />` or `<nomi-footer character="orbit"></nomi-foo
 
 Use the ID exactly as shown. Every character shares the same controls. Only Twig wears the scarf.
 
-### Fantasy, Everyday & Space
+### Themed collections
 
-Built directly into `nomibot` with zero extra installs or setup — pass any ID straight to `character` (for example `<NomiBot character="rune" />` or `<nomi-footer character="relay"></nomi-footer>`):
+All ten themed collections ship inside the single `nomibot` package with zero extra installs. The **Core** cast (`twig` through `flux`) loads by default to keep the base bundle lean (~20.1 KiB gzip). Load any themed collection with one subpath import, or pick a single tree-shaken companion:
 
-- **Fantasy:** `crown`, `folio`, `hex`, `prism`, `rune`, `veil`
-- **Everyday:** `crema`, `dial`, `slot`, `snap`, `spool`, `toast`
-- **Space:** `flare`, `hatch`, `lander`, `relay`, `scout`, `zenith`
+```tsx
+// Load a themed collection (~5.3–6.9 KiB gzip)
+import NomiBot from "nomibot";
+import "nomibot/cafe";
 
-![Fantasy, Everyday, and Space companions performing their signature moves](https://raw.githubusercontent.com/nmrisrl11/nomibot/main/docs/collections.gif)
+export default function Footer() {
+	return <NomiBot character="boba" />;
+}
+```
+
+```tsx
+// Or import a single tree-shaken companion (+0.4–0.8 KiB gzip)
+import NomiBot from "nomibot";
+import { boba } from "nomibot/bots";
+
+export default function Footer() {
+	return <NomiBot character={boba} />;
+}
+```
+
+Use `import "nomibot/all"` to register every themed collection at once (`"nomibot/fantasy"`, `"nomibot/everyday"`, `"nomibot/space"`, `"nomibot/nature"`, `"nomibot/ocean"`, `"nomibot/cafe"`, `"nomibot/arcade"`, `"nomibot/studio"`, `"nomibot/transit"`, `"nomibot/cyber"`).
+
+- **Fantasy (`nomibot/fantasy`):** `crown`, `folio`, `hex`, `prism`, `rune`, `veil`, `ember`, `brew`, `wick`, `mimic`, `briar`, `quill`, `spore`, `lute`, `slime`, `dice`, `anvil`, `golem`, `sands`, `moth`
+- **Everyday (`nomibot/everyday`):** `crema`, `dial`, `slot`, `snap`, `spool`, `toast`, `bell`, `whirl`, `lumi`, `kettle`, `gram`, `wash`, `keys`, `post`, `bento`, `cord`, `twist`, `tally`, `seam`, `globe`
+- **Space (`nomibot/space`):** `flare`, `hatch`, `lander`, `relay`, `scout`, `zenith`, `cosmo`, `halo`, `comet`, `dock`, `nova`, `void`, `luna`, `radar`, `gyro`, `probe`, `glide`, `quasar`, `crater`, `nebula`
+- **Nature (`nomibot/nature`):** `acorn`, `cloud`, `petal`, `pebble`, `breeze`, `frost`, `dew`, `pine`, `fern`, `hive`, `sunny`, `brook`, `maple`, `clover`, `cactus`, `bamboo`, `willow`, `moss`, `tulip`, `amber`
+- **Ocean (`nomibot/ocean`):** `beacon`, `buoy`, `helm`, `naut`, `sub`, `jelly`, `pearl`, `anchor`, `coral`, `squid`, `crab`, `bottle`, `whale`, `shell`, `otter`, `shark`, `manta`, `puffer`, `kelp`, `conch`
+- **Cafe (`nomibot/cafe`):** `boba`, `mochi`, `ramen`, `matcha`, `bao`, `donut`, `honey`, `berry`, `waffle`, `scoop`, `nori`, `pie`, `latte`, `scone`, `flan`, `cocoa`, `bagel`, `muffin`, `taco`, `sushi`
+- **Arcade (`nomibot/arcade`):** `cab`, `claw`, `kart`, `pawn`, `pin`, `token`, `juke`, `mecha`, `cube`, `card`, `yoyo`, `boom`, `joy`, `brick`, `paddle`, `medal`, `domino`, `gacha`, `dart`, `plush`
+- **Studio (`nomibot/studio`):** `brush`, `ink`, `clay`, `crane`, `ruler`, `film`, `lens`, `yarn`, `chalk`, `stamp`, `washi`, `easel`, `swatch`, `nib`, `kiln`, `loom`, `press`, `spray`, `sketch`, `carve`
+- **Transit (`nomibot/transit`):** `loco`, `tram`, `vespa`, `blimp`, `ferry`, `taxi`, `metro`, `prop`, `wagon`, `bike`, `heli`, `cable`, `tuktuk`, `canoe`, `sled`, `drift`, `signal`, `trunk`, `pass`, `jeep`
+- **Cyber (`nomibot/cyber`):** `floppy`, `modem`, `pager`, `crt`, `chip`, `laser`, `drone`, `visor`, `coil`, `servo`, `reel`, `vault`, `node`, `volt`, `holo`, `sentry`, `scan`, `plug`, `cell`, `term`
+
+![Sample themed preview: Fantasy, Everyday, and Space companions performing their signature moves](https://raw.githubusercontent.com/nmrisrl11/nomibot/main/docs/collections.gif)
+
+_Preview sample from Fantasy, Everyday, and Space — [browse all ten themed collections live in the playground](https://try-nomibot.vercel.app/#companions)._
 
 ## Make it yours
 
@@ -90,11 +121,15 @@ Use a string or a React element with a link. Set `showCredit={false}` for Twig a
 
 ### Plain HTML
 
-With a bundler, import `"nomibot/element"` once in your JavaScript and use `<nomi-footer></nomi-footer>`. For a static site, copy `node_modules/nomibot/nomibot.js` alongside your HTML.
+With a bundler, import `"nomibot/element"` (and any `"nomibot/<collection>"` pack) once in your JavaScript and use `<nomi-footer></nomi-footer>`. For a static site, copy `node_modules/nomibot/nomibot.js` (and any `packs/<collection>.js` file you use) alongside your HTML — pack scripts work in any load order.
 
 ```html
 <script defer src="./nomibot.js"></script>
 <nomi-footer credit="Made by Alex"></nomi-footer>
+
+<!-- Optional themed collection pack (load in any order) -->
+<script defer src="./packs/cafe.js"></script>
+<nomi-footer character="boba" credit="Made by Alex"></nomi-footer>
 ```
 
 ## Light and dark
@@ -120,7 +155,7 @@ Trust stays in the visitor’s browser, per site. [Read about memory, custom cre
 
 Use Node 24 and run `npm ci`, `npm ci --prefix playground` and `npm run dev --prefix playground` from the repository root. The [playground guide](https://github.com/nmrisrl11/nomibot/blob/main/playground/README.md) covers local development, browser tests, OXC, Tailwind and Vercel deployment.
 
-Run `npm run check:pack` to verify the npm package contents and compressed size guard. Only the standalone script, React wrapper, types, README and manifest ship on npm.
+Run `npm run check:pack` to verify the published npm package files and Core, per-pack, and tarball size guards. Only the Core runtime, React wrapper, collection packs, tree-shakeable `bots.js`, TypeScript declarations, README, and manifest ship on npm (19 files, zero runtime dependencies).
 
 [Adding future characters](https://github.com/nmrisrl11/nomibot/blob/main/docs/characters.md) · [Changelog and migration](https://github.com/nmrisrl11/nomibot/blob/main/CHANGELOG.md)
 

@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.6.0
+
+- **Single-Package Subpath Architecture:** Keep everything inside one zero-dependency `nomibot` npm package (19 published files) while keeping the default **Core 17** runtime ultra-lightweight (`nomibot.js` 20.1 KiB gzip / 18.0 KiB brotli):
+  - **Opt-in collection subpaths (`5.3–6.9 KiB` gzip each):** `nomibot/fantasy`, `nomibot/everyday`, `nomibot/space`, `nomibot/nature`, `nomibot/ocean`, `nomibot/cafe`, `nomibot/arcade`, `nomibot/studio`, `nomibot/transit`, `nomibot/cyber`, plus `nomibot/all` (`52.6 KiB` gzip). Each pack works identically as an ESM import (`import "nomibot/cafe"`) and as a plain HTML `<script defer src=".../packs/cafe.js">` in any load order, automatically upgrading already-mounted `<nomi-bot>` and `<nomi-footer>` instances via a shared global registry queue.
+  - **Tree-shakeable single-bot imports (`nomibot/bots`):** Pure side-effect-free ESM exporting all 200 individual themed companions (`import { boba } from "nomibot/bots"; <NomiBot character={boba} />`, adding `+0.4–0.8 KiB` gzip over Core), alongside `registerBot`, `registerBots`, and `Bot.register`.
+- Expand the cast to **217 zero-dependency companions** across **Core** (17), **Fantasy** (20), **Everyday** (20), **Space** (20), **Nature** (20), **Ocean** (20), **Cafe** (20), **Arcade** (20), **Studio** (20), **Transit** (20), and **Cyber** (20), each with an individual pixel silhouette, signature move, reactions, and local trust memory.
+- Add build-time RLE pixel compression, multiline trailing-dot trimming, and dev-only description stripping in `scripts/build.mjs`, guarded by Core, per-pack, and tarball size budgets in `tests/package.mjs`.
+- Redesign and optimize the playground (`https://try-nomibot.vercel.app/`): lazy-load all ten themed packs on demand via a static metadata catalog (`catalog.ts`) and build-time Vite RLE chunking (reducing the initial `nomibot` chunk **4.18×** gzip to `20.36 kB` gz), upgrade `#companions` to a Split-Pane Companion Browser (desktop Collection Rail + mobile Radix `Select` + `content-visibility: auto` lazy portrait tiles + upgraded Docked Inspector), emit clean 1-line Core snippets and automatic subpath/pack lines for themed companions in the Code Exporter, and upgrade the dev-only `/character-lab` route into a focused Pixel-Art Creator Workbench (`6×` Light/Dark loupe, `f=0..39` scrubber, pixel grid/bounds overlay, 5-frame expression strip, and viewport-lazy Collection Sheet).
+
+### Upgrading from 0.5.0
+
+Run `npm install nomibot@0.6.0`. All **Core** companions (`twig` through `flux`) work unchanged with zero extra imports. If you use a **Fantasy**, **Everyday**, or **Space** companion (or one of the new **Nature**, **Ocean**, **Cafe**, **Arcade**, **Studio**, **Transit**, or **Cyber** companions), add one matching subpath import (`import "nomibot/fantasy"`), pass a tree-shaken bot from `"nomibot/bots"` (`<NomiBot character={rune} />`), or load `"nomibot/all"` (or `packs/<collection>.js` in plain HTML). Saved local trust memory is preserved.
+
 ## 0.5.0
 
 - Build all Fantasy, Everyday, and Space companions directly into `nomibot`, eliminating separate pack setup and registration so every character ID works out of the box in React and plain HTML. The 5-file npm package remains zero-dependency, zero-network, and guarded by `npm run check:pack`.

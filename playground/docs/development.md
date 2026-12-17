@@ -18,7 +18,7 @@ npm.cmd ci --prefix playground
 npm.cmd run dev --prefix playground
 ```
 
-Open the printed local URL (`http://localhost:5173/`). Open `http://localhost:5173/character-lab` for the dev-only Character Lab (a lazy-loaded route inside the main app, rewritten by Vite `configureServer` in dev only and completely excluded from production builds) for side-by-side companion comparison in light and dark themes. Because `playground/vite.config.ts` imports root library source modules directly via `server.fs.allow: [".."]`, edits to `playground/src/` hot-reload immediately, while edits to custom element definitions under `src/` require a browser refresh to re-register `<nomi-bot>` / `<nomi-footer>`. Copy `playground/.env.example` to `playground/.env.local` if you need optional PostHog environment variables locally (analytics remain disabled in dev and on loopback hosts).
+Open the printed local URL (`http://localhost:5173/`). Open `http://localhost:5173/character-lab` for the dev-only Character Lab Workbench (a lazy-loaded route inside the main app, rewritten by Vite `configureServer` in dev only and completely excluded from production builds) featuring a `6×` Light/Dark loupe, `f=0..39` frame scrubber, pixel grid/bounds overlay, 5-frame expression strip, and viewport-lazy Collection Sheet. Because `playground/vite.config.ts` imports root library source modules directly via `server.fs.allow: [".."]`, edits to `playground/src/` hot-reload immediately, while edits to custom element definitions under `src/` require a browser refresh to re-register `<nomi-bot>` / `<nomi-footer>`. Copy `playground/.env.example` to `playground/.env.local` if you need optional PostHog environment variables locally (analytics remain disabled in dev and on loopback hosts).
 
 ---
 
@@ -81,9 +81,9 @@ Install Playwright's Chromium shell once (`npx.cmd playwright install chromium`)
 npm.cmd run lint                                   # oxlint --deny-warnings .
 npm.cmd run format:check                           # oxfmt --check . (with Tailwind class sorting)
 npm.cmd run typecheck                              # tsc --noEmit (playground TypeScript 7)
-npm.cmd run check:pack                             # Verifies 5 published files & compressed tarball guard (tests/package.mjs)
+npm.cmd run check:pack                             # Verifies 19 published files & Core, per-pack, and tarball size guards (tests/package.mjs)
 npm.cmd run lint:tailwind --prefix playground      # Canonical Tailwind v4 class & token validation
-npm.cmd test                                       # Builds nomibot.js & runs tests/footer.test.mjs
+npm.cmd test                                       # Builds nomibot.js, bots.js, bots.d.ts & packs/*.js and runs tests/footer.test.mjs
 npm.cmd run build --prefix playground              # tsc --noEmit && vite build (base: "/", MPA index + 404)
 npm.cmd test --prefix playground                   # Runs Playwright E2E & analytics unit suites
 ```

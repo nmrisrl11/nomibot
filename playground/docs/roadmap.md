@@ -28,5 +28,5 @@ This roadmap outlines thoughtful post-MVP enhancements for the playground while 
 
 ### v2.0 — Community & Creator Tooling
 
-- **Character Contribution Workbench:** A local-dev-only inspector mode for contributors following `docs/characters.md` to preview `32 × 36` head frames (`0–4`), chest badges, and 40-frame signature animations frame-by-frame with hitbox overlays.
+- **Character Contribution Workbench _(Shipped in dev `/character-lab`)_:** Local-dev-only Pixel-Art Creator Workbench with `6×` Light/Dark sprite loupe, `f=0..39` interactive frame scrubber (`f=0` / `f=12` / `f=20` presets), optional `32 × 36` pixel grid + visor/face/glove bounds SVG overlay, 5-frame head strip (`0–4`), live Light/Dark `<nomi-footer>` sandboxes, `1×` Core scale comparison, and a viewport-lazy Collection Sheet.
 - **Automated Visual Regression Checks:** Optional Playwright screenshot baselines for light/dark hero, roster, studio, and exporter states on desktop and mobile viewports.

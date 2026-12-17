@@ -4,27 +4,59 @@
 
 [Customize a footer and copy the code](https://try-nomibot.vercel.app/). Install with `npm install nomibot`. Choose one integration per footer.
 
-| Entry                | Use it for                                                      |
-| -------------------- | --------------------------------------------------------------- |
-| `nomibot`            | React 18+ and Next.js. Default and named `NomiBot` exports      |
-| `nomibot/element`    | Register both custom elements in a browser bundle without React |
-| `nomibot/nomibot.js` | Standalone script for static sites                              |
+| Entry                           | Use it for                                                                                                      |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `nomibot`                       | React 18+ and Next.js. Default & named `NomiBot`, `registerBot`, and `registerBots`                             |
+| `nomibot/element`               | Register `<nomi-bot>` and `<nomi-footer>` with Core 17 in a browser bundle                                      |
+| `nomibot/nomibot.js`            | Standalone Core 17 script for static sites (`~20.1 KiB` gzip)                                                   |
+| `nomibot/<collection>`          | Opt-in pack (`fantasy`, `everyday`, `space`, `nature`, `ocean`, `cafe`, `arcade`, `studio`, `transit`, `cyber`) |
+| `nomibot/all`                   | Register all 200 themed companions at once (`~52.6 KiB` gzip)                                                   |
+| `nomibot/bots`                  | Pure side-effect-free ESM exporting individual themed bots (`+0.4–0.8 KiB` gzip each)                           |
+| `nomibot/packs/<collection>.js` | Plain HTML / CDN pack scripts (identical files to `nomibot/<collection>`)                                       |
 
-Every companion across **Core**, **Fantasy**, **Everyday**, and **Space** ships inside the single `nomibot` package with zero extra installs or registration. Pass any ID from the [character guide](characters.md) directly to `character`.
+The playground pins both npm and jsDelivr exports to the same release. **Core** (`twig` through `flux`) loads by default inside `nomibot` so basic installs stay lean. All ten themed collections (**Fantasy**, **Everyday**, **Space**, **Nature**, **Ocean**, **Cafe**, **Arcade**, **Studio**, **Transit**, and **Cyber**) ship inside the same zero-dependency `nomibot` package as opt-in subpaths — no extra packages needed.
+
+### Loading themed collections
+
+Choose whichever pattern fits your bundle budget:
+
+```tsx
+// 1. Load one themed collection (~5.3–6.9 KiB gzip)
+import NomiBot from "nomibot";
+import "nomibot/cafe";
+
+export function CafeFooter() {
+	return <NomiBot character="boba" />;
+}
+```
+
+```tsx
+// 2. Tree-shake a single themed companion (+0.4–0.8 KiB gzip over Core)
+import NomiBot from "nomibot";
+import { boba } from "nomibot/bots";
+
+export function SingleBotFooter() {
+	return <NomiBot character={boba} />;
+}
+```
+
+> **Note on `void`:** Because `void` is a reserved JavaScript keyword, `nomibot/bots` exports it as `voidBot` (as well as `export { voidBot as void }`, e.g. `import { voidBot } from "nomibot/bots"`).
+
+Collection packs are race-free in any load order: they register via a shared global queue (`globalThis[Symbol.for("nomibot.registry")]`) and automatically upgrade any `<nomi-bot>` or `<nomi-footer>` elements that mounted before the pack finished loading. You can also register custom or individual bot definitions programmatically with `registerBot(def)` / `registerBots(defs)` (from `"nomibot"`) or `customElements.get("nomi-bot").register(defs)`.
 
 ## React props
 
-React 18+ is an optional peer. The client entry supports Next.js and exports `NomiBotProps` and `NomiBotCharacter` for TypeScript. Server rendering emits the host and visible credit. The browser adds the canvas and controls.
+React 18+ is an optional peer. The client entry supports Next.js and exports `NomiBot`, `registerBot`, `registerBots`, plus TypeScript types `NomiBotProps`, `NomiBotCoreCharacter` (17), `NomiBotThemedCharacter` (200), `NomiBotCharacter` (217), `NomiBotProfile`, `NomiBotHead`, `NomiBotSignatureContext`, and `NomiBotDefinition`. Server rendering emits the host and visible credit. The browser adds the canvas and controls.
 
-| Prop                              | Default              | Purpose                                                             |
-| --------------------------------- | -------------------- | ------------------------------------------------------------------- |
-| `character`                       | `"twig"`             | Select any [companion ID](characters.md)                            |
-| `credit`                          | Created by **Nomer** | String, number or React node. Empty text, null and booleans hide it |
-| `className` / `style`             | —                    | Classes and React CSS properties on the host                        |
-| `creditClassName` / `creditStyle` | —                    | Classes and React CSS properties on the credit                      |
-| `showCredit`                      | `true`               | Set false to hide the credit and skip visits                        |
-| `paused`                          | `false`              | Force playback off and hide the local play control                  |
-| `seasonal`                        | `false`              | Local October pumpkin or December holly                             |
+| Prop                              | Default              | Purpose                                                                        |
+| --------------------------------- | -------------------- | ------------------------------------------------------------------------------ |
+| `character`                       | `"twig"`             | Any [companion ID](characters.md) or a `NomiBotDefinition` from `nomibot/bots` |
+| `credit`                          | Created by **Nomer** | String, number or React node. Empty text, null and booleans hide it            |
+| `className` / `style`             | —                    | Classes and React CSS properties on the host                                   |
+| `creditClassName` / `creditStyle` | —                    | Classes and React CSS properties on the credit                                 |
+| `showCredit`                      | `true`               | Set false to hide the credit and skip visits                                   |
+| `paused`                          | `false`              | Force playback off and hide the local play control                             |
+| `seasonal`                        | `false`              | Local October pumpkin or December holly                                        |
 
 Standard host attributes such as `id` and `aria-label` pass through. Supply content through `credit` instead of children. Releasing a forced pause preserves any pause the visitor chose. Reduced motion takes priority.
 
@@ -75,12 +107,22 @@ The bot measures rendered letters, including nested text. Long labels wrap and v
 
 ```js
 import "nomibot/element";
+// Optional: load any themed collection pack
+import "nomibot/cafe";
 ```
 
 ```html
 <footer>
 	<nomi-footer></nomi-footer>
 </footer>
+```
+
+For static sites or CDNs without a bundler, load `nomibot.js` (Core 17) and add any `packs/<collection>.js` script in any order:
+
+```html
+<script defer src="https://cdn.jsdelivr.net/npm/nomibot/nomibot.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/nomibot/packs/cafe.js"></script>
+<nomi-footer character="boba" credit="Designed by Sam"></nomi-footer>
 ```
 
 On `nomi-footer`, use `credit` for literal text or one child with `slot="credit"` for markup. The slot takes precedence. Use `character="twig"` and the boolean attributes `seasonal`, `paused` and `hide-credit`. Omit a boolean attribute to turn it off. Ordinary classes and inline styles work on the host and slotted child.
@@ -185,7 +227,7 @@ Repeated throws lower trust. Negative scores recover one point every five minute
 
 Use **npm** for normal installs. The scoped GitHub Packages copy is optional and requires GitHub registry authentication. Both distributions contain the same runtime and types.
 
-1. Run `npm ci`, `npm run lint`, `npm run format:check` and `npm test` with Chromium installed. Run `npm run check:pack` to verify the five published files and compressed size. Before publishing, update the changelog and package version, then publish the unscoped package to npm. Keep the repository URL in package.json.
+1. Run `npm ci`, `npm run lint`, `npm run format:check` and `npm test` with Chromium installed. Run `npm run check:pack` to verify the 19 published files (`README.md`, `package.json`, `index.js`, `index.d.ts`, `nomibot.js`, `bots.js`, `bots.d.ts`, `packs/pack.d.ts`, and `packs/{fantasy,everyday,space,nature,ocean,cafe,arcade,studio,transit,cyber,all}.js`) and the Core, per-pack, and tarball size guards. Before publishing, update the changelog and package version, then publish the unscoped package to npm. Keep the repository URL in package.json.
 2. Verify the published version on npm, then publish a stable [GitHub Release](https://github.com/nmrisrl11/nomibot/releases) with a `v*` tag such as `v0.4.0`.
 3. Check [the mirror workflow](https://github.com/nmrisrl11/nomibot/actions/workflows/github-packages.yml). It fetches that npm archive, checks its name, version and repository, then publishes `@nmrisrl11/nomibot` using the workflow token. It never publishes to npm.
 4. To retry or backfill an existing release, run the workflow from main with the release tag. Existing versions are skipped. Older releases use the GitHub registry’s `previous` tag so they cannot replace `latest`.
