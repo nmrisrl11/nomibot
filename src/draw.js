@@ -2,7 +2,7 @@ import { boot, glove, sprout, shell, smile, heart, arc } from "./sprites.js";
 import { durations } from "./timing.js";
 import { spriteX } from "./credits.js";
 import { signatureEffect } from "./signatures.js";
-import { headFor } from "./heads.js";
+import { hasAnimatedHead, headFor } from "./heads.js";
 
 export function drawCharacter(ctx, frame, mode, reaction, age, pointer, state, pose) {
 	const { character } = state;
@@ -72,7 +72,7 @@ export function drawCharacter(ctx, frame, mode, reaction, age, pointer, state, p
 		? -2 + Number(f % 48 > 35)
 		: Number(
 				Math.abs(step) === 2 ||
-					(!walking && !reaction && !(signature && character.paint) && frame % 48 >= 36),
+					(!walking && !reaction && !(signature && hasAnimatedHead(name)) && frame % 48 >= 36),
 			);
 	const blink = (sitting ? f : frame) % 60 >= 58 || (action === "nod" && f >= 6 && f < 11);
 	ctx.clearRect(0, 0, 64, 36);

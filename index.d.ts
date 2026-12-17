@@ -1,7 +1,5 @@
 import type { CSSProperties, HTMLAttributes, ReactElement, ReactNode } from "react";
-export interface NomiBotPacks {}
 export type NomiBotCharacter =
-	| keyof NomiBotPacks
 	| "twig"
 	| "pixel"
 	| "byte"
@@ -18,7 +16,25 @@ export type NomiBotCharacter =
 	| "proxy"
 	| "vector"
 	| "bug"
-	| "flux";
+	| "flux"
+	| "crown"
+	| "folio"
+	| "hex"
+	| "prism"
+	| "rune"
+	| "veil"
+	| "crema"
+	| "dial"
+	| "slot"
+	| "snap"
+	| "spool"
+	| "toast"
+	| "flare"
+	| "hatch"
+	| "lander"
+	| "relay"
+	| "scout"
+	| "zenith";
 export type NomiBotProps = Omit<
 	HTMLAttributes<HTMLElement>,
 	"children" | "dangerouslySetInnerHTML"

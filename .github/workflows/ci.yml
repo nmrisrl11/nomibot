@@ -43,9 +43,6 @@ jobs:
           - id: pack
             name: Package Budget
             deps: root
-          - id: packs
-            name: Optional Packs
-            deps: playground
     steps:
       - uses: actions/checkout@v6
         with:
@@ -112,34 +109,9 @@ jobs:
           npm exec --prefix playground -- tsc -p playground/tsconfig.json --noEmit
           --incremental --tsBuildInfoFile playground/node_modules/.cache/typescript/tsconfig.tsbuildinfo
 
-      - name: Check npm package files and 25 kB budget
+      - name: Check npm package files and size budget
         if: matrix.id == 'pack'
         run: npm run check:pack
-
-      - name: Build and verify nomibot-packs archive
-        if: matrix.id == 'packs'
-        working-directory: packs
-        run: |
-          npm run build
-          npm pack --dry-run --json --silent | node --input-type=module -e '
-            import assert from "node:assert/strict";
-            import { readFileSync } from "node:fs";
-            const [pkg] = JSON.parse(readFileSync(0, "utf8"));
-            assert.equal(pkg.name, "nomibot-packs");
-            assert.deepEqual(pkg.files.map((f) => f.path).sort(), [
-              "README.md",
-              "dist/everyday.d.ts",
-              "dist/everyday.js",
-              "dist/fantasy.d.ts",
-              "dist/fantasy.js",
-              "dist/index.d.ts",
-              "dist/index.js",
-              "dist/space.d.ts",
-              "dist/space.js",
-              "package.json",
-            ]);
-            console.log(pkg.filename, pkg.size, "bytes compressed,", pkg.unpackedSize, "bytes unpacked");
-          '
 
   # Test the published library bundle in isolation with version-keyed Playwright caching.
   test-library:

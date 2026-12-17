@@ -148,3 +148,135 @@ export function signatureEffect(name, f, stamp) {
 			break;
 	}
 }
+
+export function layeredSignature(name, { f, pulse, beat, put, part }) {
+	switch (name) {
+		case "Crown": {
+			const rise = Math.floor(pulse / 2);
+			part(0, -rise);
+			put(8 + 6 * Math.floor(f / 13), 5 - rise, ".y./yhy/.y.");
+			break;
+		}
+		case "Folio":
+			part(-Math.min(3, pulse), 0);
+			put(20 - pulse * 3, 21, "..y./.yyy/yyyy/.yyy/..y.");
+			put(14 - pulse, 6, beat ? "hw/hw/hw/hw" : "wh/wh/wh/wh");
+			break;
+		case "Hex":
+			if (f < 11) put(26, 25 - f, ".c./chc/.c.");
+			else
+				for (let i = 0; i < 3; i++)
+					put(
+						26 - i * Math.min(6, 3 + Math.floor((f - 11) / 3)),
+						Math.max(1, 10 - Math.floor((f - 11) / 2)) + i,
+						beat ? ".c./c.c/.c." : ".y./yhy/.y.",
+					);
+			break;
+		case "Prism":
+			if (beat) put(14, 1, ".kk./.ck./khck/khck/kcdk/.dk./.kk.");
+			else part(0, 0);
+			for (let i = 1; i <= pulse * 2; i++) {
+				put(15 - i, 6 + Math.floor(i / 2), "c", true);
+				put(15, 6 + i, "yy");
+			}
+			put(14 + (f % 3), 3, "h");
+			break;
+		case "Rune": {
+			const depth = Math.min(6, pulse * 2);
+			for (let i = 0; i < depth; i++) put(10, 16 + i, i % 2 ? "dddddddddddd" : "aaaaaaaaaaaa");
+			if (depth === 6)
+				put(
+					13,
+					16,
+					beat ? "..hh../.h..h./h.hh.h/.h..h./..hh.." : "..yy../.y..y./y.yy.y/.y..y./..yy..",
+				);
+			break;
+		}
+		case "Veil":
+			put(10, 16 + (f % 5), beat ? "s.s..bs..s.s" : "..bss..bss..");
+			if (f > 7 && f < 33) put(12 + beat, 12, "cc...cc/cc...cc");
+			break;
+		case "Crema":
+			put(12 + beat, 1, beat ? "w./.w/w." : ".w/w./.w");
+			if (f > 9 && f < 35) put(15, 1, "p.p/ppp/.p.");
+			break;
+		case "Dial":
+			put(11, 12, "yyyyyyyyyy");
+			put(11 + pulse * 2, 11, "p/p/p");
+			if (f > 10) put(24, 9 - Math.floor(f / 5), "..ccc/..c.c/..c../ccc../ccc..");
+			break;
+		case "Slot":
+			part(0, f < 16 ? -Math.round(4 * Math.sin((f * Math.PI) / 16)) : 0);
+			if (f >= 14 && f < 35) {
+				put(11, 16, "kkkkkkkkkk/kkkkkkkkkk/kkkkkkkkkk/kkkkkkkkkk/kkkkkkkkkk");
+				put(
+					14,
+					16,
+					["ccc/..c/ccc/..c/ccc", "ccc/..c/ccc/c../ccc", ".c./cc./.c./.c./ccc"][
+						Math.floor((f - 14) / 7)
+					],
+				);
+			}
+			break;
+		case "Snap":
+			if (f < 14) put(23, 17, "ssss/kkkk/ssss");
+			if (f > 7)
+				put(
+					9 - Math.min(pulse * 2, 8),
+					8 - Math.floor(pulse / 2),
+					"kkkkkk/kwwwwk/kwyawk/kwaawk/kwwwwk/kkkkkk",
+				);
+			if (f === 8 || f === 9) put(20, 4, "..h../.hhh./hhhhh/.hhh./..h..");
+			break;
+		case "Spool":
+			put(
+				9,
+				5,
+				["h../.h./..h", ".h./.h./.h.", "..h/.h./h..", ".../hhh/..."][Math.floor(f / 2) % 4],
+				true,
+			);
+			for (let i = 0; i < 9; i++)
+				put(11 + i, 8 + Math.round(Math.sin((i * Math.PI) / 8) * pulse), "y");
+			break;
+		case "Toast": {
+			const lift = Math.min(3, Math.floor(Math.min(f, 39 - f) / 3));
+			part(0, -lift);
+			if (lift > 1) put(9, 6 - lift, "k..k/.kk.", true);
+			break;
+		}
+		case "Flare":
+			put(beat ? 3 : 26, 27, "yyy/.p./.y.");
+			if (pulse > 1) put(3, 28, ".h./.y./.p.", true);
+			break;
+		case "Hatch":
+			part(0, -pulse);
+			for (let i = 0; i < pulse * 3; i++) put(29, 23 - pulse - i, "y");
+			put(27, f < 18 ? 2 + Math.floor(f / 4) : 17 - pulse * 3, ".bb./bkkb/.bb.");
+			break;
+		case "Lander":
+			part(pulse > 2 ? -1 : 0, -Math.max(0, 3 - pulse));
+			if (f > 9 && f < 32) put(11, 4, "ppppppp/wwwwwww/ppppppp");
+			if (f > 14 && f < 26) put(0, 29, "b.b/.b.", true);
+			break;
+		case "Relay": {
+			const fold = Math.max(0, 5 - Math.abs(10 - f));
+			if (fold) {
+				for (let i = 0; i < 13; i++)
+					put(fold, 13 + i, (i % 4 ? "addddd" : "kkkkkk").slice(fold), true);
+			} else part(0, 0);
+			if (f >= 15 && f < 35) put(6 - Math.floor(((f - 15) % 10) / 2), 4, ".c/c./.c", true);
+			break;
+		}
+		case "Scout":
+			part(-pulse * 2, 0);
+			for (let i = 0; i < 6; i++) put(13 - pulse * 2 - i, 5 + i, "c");
+			put(6 - pulse, 12 + beat, "cc/c");
+			break;
+		case "Zenith":
+			part(pulse, 0);
+			put(24 + pulse, 2, ".y./yhy/.y.");
+			if (f > 8) put(3, 3, ".c.../..s../...c./....s/....c");
+			if (f > 16) put(1, 7, ".c./chc/.c.");
+			break;
+	}
+}

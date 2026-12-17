@@ -16,5 +16,5 @@ assert.deepEqual(pkg.files.map((f) => f.path).sort(), [
 	"nomibot.js",
 	"package.json",
 ]);
-assert.ok(pkg.size <= 25000, "Review changes exceeding the 25 kB package budget");
+assert.ok(pkg.size <= 40000, "Review changes exceeding the 40 kB package budget");
 await import("../nomibot.js");

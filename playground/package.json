@@ -7,7 +7,6 @@
 		"build": "tsc --noEmit && vite build",
 		"preview": "vite preview",
 		"lint:tailwind": "tailwind-lint --config src/index.css \"src/**/*.{ts,tsx,css}\"",
-		"pretest": "npm run build --prefix ../packs",
 		"test": "node --test tests/analytics.test.mjs tests/site.test.mjs"
 	},
 	"dependencies": {

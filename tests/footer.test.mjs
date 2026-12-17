@@ -229,33 +229,40 @@ test("the full cast shares controls, keeps separate memories and has distinct si
 		window.active = () => callbacks.size;
 	});
 	await page.addScriptTag({ content: source });
-	const original = await page.evaluate(() => customElements.get("nomi-bot").roster);
-	assert.equal(original.length, 17);
+	const roster = await page.evaluate(() => customElements.get("nomi-bot").roster);
+	assert.equal(roster.length, 35);
 	const types = readFileSync(new URL("../index.d.ts", import.meta.url), "utf8");
 	assert.deepEqual(
-		original.map((c) => c.id),
-		Array.from(types.matchAll(/\| "([a-z]+)"/g), (m) => m[1]).slice(0, original.length),
+		roster.map((c) => c.id),
+		Array.from(types.matchAll(/\| "([a-z]+)"/g), (m) => m[1]),
 	);
-	const packs = buildSync({
-		stdin: {
-			resolveDir: process.cwd(),
-			contents: `
-				import { registerBots } from "./packs/index.ts";
-				import * as fantasy from "./packs/fantasy.ts";
-				import * as everyday from "./packs/everyday.ts";
-				import * as space from "./packs/space.ts";
-				registerBots(fantasy.rune);
-				registerBots(...Object.values(fantasy), ...Object.values(everyday), ...Object.values(space));
-			`,
-		},
-		bundle: true,
-		write: false,
-	});
-	await page.addScriptTag({ content: packs.outputFiles[0].text });
-	const roster = await page.evaluate(() => customElements.get("nomi-bot").roster);
-	assert.deepEqual(roster.slice(0, 17), original);
-	assert.equal(roster.length, 35);
 	assert.equal(new Set(roster.map((c) => c.signature)).size, 35);
+	const layeredIds = new Set([
+		"crown",
+		"folio",
+		"hex",
+		"prism",
+		"rune",
+		"veil",
+		"crema",
+		"dial",
+		"slot",
+		"snap",
+		"spool",
+		"toast",
+		"flare",
+		"hatch",
+		"lander",
+		"relay",
+		"scout",
+		"zenith",
+	]);
+	for (const id of ["crown", "rune", "snap", "relay"]) {
+		assert.ok(
+			roster.some((c) => c.id === id),
+			`${id} is available natively in core nomibot`,
+		);
+	}
 	const host = page.locator("nomi-footer"),
 		bot = page.locator("nomi-bot");
 	const signatures = new Set();
@@ -293,7 +300,7 @@ test("the full cast shares controls, keeps separate memories and has distinct si
 		});
 		assert.ok(result.count >= 3, name);
 		assert.ok(result.resting, name);
-		if (original.every((bot) => bot.id !== id)) {
+		if (layeredIds.has(id)) {
 			assert.notEqual(result.signature, result.first, name + " has a reduced-motion pose");
 			assert.ok(result.looped, name + " returns to the starting pose");
 		}
