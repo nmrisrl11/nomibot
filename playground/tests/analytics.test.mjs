@@ -38,7 +38,7 @@ function createProdRuntime(overrides = {}) {
 				host: DEFAULT_POSTHOG_HOST,
 				...overrides.env,
 			},
-			hostname: "nomibot-app.vercel.app",
+			hostname: "try-nomibot.vercel.app",
 			navigator: {
 				onLine: true,
 				globalPrivacyControl: false,
@@ -103,7 +103,7 @@ test("isLoopbackHostname blocks localhost, 127.0.0.1, ::1, and empty hostnames",
 	assert.equal(isLoopbackHostname("127.0.0.1"), true);
 	assert.equal(isLoopbackHostname("::1"), true);
 	assert.equal(isLoopbackHostname("[::1]"), true);
-	assert.equal(isLoopbackHostname("nomibot-app.vercel.app"), false);
+	assert.equal(isLoopbackHostname("try-nomibot.vercel.app"), false);
 	assert.equal(isLoopbackHostname("example.com"), false);
 });
 
