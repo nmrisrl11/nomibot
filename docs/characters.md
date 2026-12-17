@@ -38,6 +38,8 @@ All characters share Twig’s movement, naps, letter visits, taps, petting and d
 
 ## Optional packs
 
+![Eighteen optional pack signature moves](packs.gif)
+
 Run `npm.cmd run dev --prefix playground` and open `/character-lab.html`. Auto uses the real footer engine for visits, taps, pets, dragging and trust. Signature loops each 40-frame move. Neutral and Happy show static poses. The three local collections share the core clock and gesture handlers.
 
 | Local module             | Named exports                              |
@@ -73,7 +75,7 @@ declare module "nomibot" {
 
 For a complete group, use `import * as fantasy from "nomibot-packs/fantasy"` and `registerBots(...Object.values(fantasy))`. The lab imports the source directly. Pack names must be unique across groups and the core roster because they determine the trust keys.
 
-After building the archives, run `node packs/measure.mjs` to compare minified browser JavaScript with the core alone, one named bot, each full group and all groups together. It gzips the core and selected code together. Use `npm.cmd run check:pack` for the separate five-file core archive limit.
+After building the archives, run `node packs/measure.mjs` to compare minified browser JavaScript with the core alone (`19,717 B` gz), one named bot (`+913 B` gz for `rune`), each full group (`+2,244 B` Fantasy, `+2,138 B` Everyday, `+2,231 B` Space), and all groups together (`+4,946 B` gz; `24,663 B` gz combined). The 10-file `nomibot-packs@0.1.0` tarball is `7,695 B` compressed (`25,661 B` unpacked). Use `npm.cmd run check:pack` for the separate five-file core archive limit (`24,002 B` compressed / `<= 25,000 B`).
 
 ## Adding a character
 

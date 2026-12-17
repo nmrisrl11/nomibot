@@ -62,6 +62,12 @@ Try `<NomiBot character="echo" />` or `<nomi-footer character="orbit"></nomi-foo
 
 Use the ID exactly as shown. Every character shares the same controls. Only Twig wears the scarf.
 
+### Optional packs
+
+Add 18 more companions across **Fantasy**, **Everyday**, and **Space** with `npm install nomibot@0.4.0 nomibot-packs@0.1.0` (`7.7 kB` packed; `+4.9 kB` gz for all 18). See the [packs guide](https://github.com/nmrisrl11/nomibot/blob/main/packs/README.md) for selective imports and plain HTML snippets.
+
+![Eighteen optional pack companions across Fantasy, Everyday, and Space performing their signature moves](https://raw.githubusercontent.com/nmrisrl11/nomibot/main/docs/packs.gif)
+
 ## Make it yours
 
 ```tsx

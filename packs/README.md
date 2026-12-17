@@ -1,6 +1,8 @@
 # NomiBot packs
 
-Add 18 optional companions to [NomiBot](https://www.npmjs.com/package/nomibot). Each shares the core engine for gestures, credit visits, local trust and reduced motion.
+Add 18 optional companions to [NomiBot](https://www.npmjs.com/package/nomibot). Each shares the core engine for gestures, credit visits, local trust and reduced motion. The 10-file `nomibot-packs` archive stays under 8 kB compressed; named imports keep bundles tiny (`+913 B` gz for one bot, `~2.1–2.2 kB` gz per collection, or `+4,946 B` gz for all 18 combined).
+
+![Eighteen optional pack companions across Fantasy, Everyday, and Space performing their signature moves](https://raw.githubusercontent.com/nmrisrl11/nomibot/main/docs/packs.gif)
 
 | Import path              | Named exports                              |
 | ------------------------ | ------------------------------------------ |

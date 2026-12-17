@@ -14,15 +14,17 @@ Read the relevant guide before modifying the published library, character roster
 
 | Document             | Purpose                                                                                             |
 | :------------------- | :-------------------------------------------------------------------------------------------------- |
-| `README.md`          | Public npm & GitHub overview, quick-start snippets, 17-character table, interaction summary         |
+| `README.md`          | Public npm & GitHub overview, quick-start snippets, 17-character core table & optional packs link   |
+| `packs/README.md`    | Optional `nomibot-packs` guide (18 companions across Fantasy, Everyday & Space)                     |
 | `docs/npm.md`        | Full integration guide for React (`nomibot`), browser bundles (`nomibot/element`), and plain HTML   |
 | `docs/characters.md` | Complete 35-character roster, behavior fields, sprite/head/signature pipeline, and onboarding guide |
 | `CHANGELOG.md`       | Release history and migration notes                                                                 |
 
-### Playground Documentation (`playground/docs/`)
+### Playground Documentation (`playground/README.md` & `playground/docs/`)
 
 | Document                                 | Purpose                                                                                                |
 | :--------------------------------------- | :----------------------------------------------------------------------------------------------------- |
+| `playground/README.md`                   | Playground showcase overview, dual-package boundary, stack, analytics, and local setup                 |
 | `playground/docs/brand.md`               | NomiBot & Twig brand story, Warm Retro-Terminal Meadow identity, 17-bot core matrix, voice & microcopy |
 | `playground/docs/design-system.md`       | Light & dark semantic tokens, typography stack, concentric radii, modular CSS map, scrollbar & a11y    |
 | `playground/docs/architecture.md`        | Dual-repo boundary, React 19 / Vite 8 / Tailwind v4 stack, feature-first tree, Vercel MPA routing      |
@@ -57,7 +59,7 @@ The optional `packs/` package builds separately against the core peer. Keep its 
    - Root `nomibot.js` is gitignored and generated from `src/element.js` by `esbuild` (`npm.cmd run build`). Always edit source modules under `src/`.
 4. **Playground Isolation & Direct Source Imports:**
    - `playground/` has its own private `package.json` and `package-lock.json`.
-   - It imports the local runtime directly (`../../../src/element.js` and `../../../index` types) via `server.fs.allow: [".."]` in `playground/vite.config.ts`. After changing custom element definitions in `src/`, reload the browser so the updated element registers.
+   - It imports the local runtime and optional pack sources directly (`../../../src/element.js`, `../../../index` types, `../../../packs/index`, and `../../../packs/{fantasy,everyday,space}`) via `server.fs.allow: [".."]` in `playground/vite.config.ts`. After changing custom element definitions in `src/`, reload the browser so the updated element registers.
 5. **Privacy & Analytics Boundary:**
    - The published `nomibot` npm library is 100% zero-network and local-only: per-character trust memory (`nomibot.<id>.trust.v1` and `nomibot.<id>.trust.v1.time`) stays strictly in `localStorage` with zero accounts, analytics, or network requests (the playground also stores theme preference in `nomibot.theme`).
    - The private playground uses cookie-free, privacy-first analytics only in production on non-loopback hosts: Vercel Web Analytics (`@vercel/analytics` in `playground/package.json`) and SDK-less PostHog (`playground/src/lib/analytics.ts` proxied via `/ph/capture`, stateless per-event UUID, `$process_person_profile: false`, `$geoip_disable: true`, respecting GPC/DNT and offline state, zero PII).
@@ -70,7 +72,7 @@ Organize `playground/src/` by domain feature and clear responsibility:
 
 ```text
 playground/src/
-├── App.tsx, main.tsx, index.css
+├── App.tsx, main.tsx, not-found.ts, index.css
 ├── config/               # Centralized runtime site metadata & links (`site.ts`)
 ├── components/
 │   ├── analytics/        # Production-guarded Vercel Web Analytics wrapper (`vercel-analytics.tsx`)
@@ -83,9 +85,10 @@ playground/src/
 │   ├── roster/           # 35-companion interactive selector grid with uniform active state
 │   ├── studio/           # Light & dark footer previews anchored above visit triggers & Customize panel
 │   ├── exporter/         # Copyable npm install bar, integration highlights & React/HTML code card
-│   └── guide/            # Generic "How NomiBot works" interactive gesture & privacy/weight cards
+│   ├── guide/            # Generic "How NomiBot works" interactive gesture & privacy/weight cards
+│   └── character-lab/    # Local dev-only Character Lab (`character-lab.html`, excluded from prod builds)
 ├── hooks/                # Reusable hooks (useTheme, useCharacterRoute, usePlaygroundState, useCopyToClipboard, useReducedMotion)
-├── lib/                  # Pure TS helpers (analytics.ts, bot.ts, meadow.ts, export.ts, storage.ts, utils.ts)
+├── lib/                  # Pure TS helpers (analytics.ts, bot.ts, collections.ts, meadow.ts, export.ts, storage.ts, utils.ts)
 ├── styles/               # Modular CSS (fonts.css, tokens.css, base.css, scrollbars.css, stage.css, startup.css, not-found.css)
 └── types/                # Shared playground TypeScript interfaces (playground.ts)
 ```

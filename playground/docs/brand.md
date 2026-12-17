@@ -15,7 +15,7 @@ A single component (`<NomiBot />` in React or `<nomi-footer></nomi-footer>` in p
 ## 2. The Name & Mascot
 
 - **NomiBot** blends creator **Nomer Israel** (`Nomi`) with **Bot** — approachable, compact, memorable as an npm package (`nomibot`), HTML custom element (`<nomi-footer>` / `<nomi-bot>`), and character universe.
-- **Twig** is the default companion and brand ambassador. Drawn on a crisp `32 × 36` logical pixel canvas, Twig combines a cozy cream CRT monitor chassis (`#fff3d9`), a midnight-indigo screen face (`#202034`) glowing with terminal mint-cyan eyes (`#68f6e2`), a leaf sprout on top, and a fluttering terracotta-amber scarf (`#ff7335`). Only Twig wears the scarf; the other 16 companions each carry distinct silhouettes, visors, chest emblems, and signature moves.
+- **Twig** is the default companion and brand ambassador. Drawn on a crisp `32 × 36` logical pixel canvas, Twig combines a cozy cream CRT monitor chassis (`#fff3d9`), a midnight-indigo screen face (`#202034`) glowing with terminal mint-cyan eyes (`#68f6e2`), a leaf sprout on top, and a fluttering terracotta-amber scarf (`#ff7335`). Only Twig wears the scarf; the other 16 core companions (plus 18 optional `nomibot-packs` companions across Fantasy, Everyday, and Space) each carry distinct silhouettes, visors, chest emblems, and signature moves.
 
 ---
 
@@ -56,6 +56,8 @@ Every companion shares NomiBot's core physics, letter visits, head-rubbing (`P`)
 | 15  | `vector` | Vector | Direction      | Curious      | Compass sweep   | walk, look, inspect   | `#ddf44a` | `#e4ff41` |
 | 16  | `bug`    | Bug    | Alert          | Clumsy       | Error bounce    | sneeze, hop, debug    | `#ff535f` | `#ff91b1` |
 | 17  | `flux`   | Flux   | Polarity       | Magnetic     | Magnet pull     | catch, dance, walk    | `#459dff` | `#51deff` |
+
+Optional collections in `nomibot-packs` extend the cast to **35 total companions** with 6 bots each in **Fantasy** (`crown`, `folio`, `hex`, `prism`, `rune`, `veil`), **Everyday** (`crema`, `dial`, `slot`, `snap`, `spool`, `toast`), and **Space** (`flare`, `hatch`, `lander`, `relay`, `scout`, `zenith`) — see [`docs/characters.md`](../../docs/characters.md) and [`packs/README.md`](../../packs/README.md).
 
 ---
 

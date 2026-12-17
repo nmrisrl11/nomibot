@@ -17,7 +17,7 @@
 
 ---
 
-**NomiBot Playground** is the private interactive studio and showcase web app hosted at [try-nomibot.vercel.app](https://try-nomibot.vercel.app/). Meet **Twig** and all **16 companion bots** in a live pixel meadow, preview transparent light and dark footers, customize credits and palettes, and copy ready-to-paste React or plain HTML code.
+**NomiBot Playground** is the private interactive studio and showcase web app hosted at [try-nomibot.vercel.app](https://try-nomibot.vercel.app/). Meet **Twig**, all **16 other core bots**, and **18 optional `nomibot-packs` companions** (**35 total**) in a live pixel meadow, preview transparent light and dark footers, customize credits and palettes, and copy ready-to-paste React or plain HTML code.
 
 ### Dual-package boundary
 
@@ -86,29 +86,30 @@ This repository keeps an intentional, strict isolation boundary between the priv
 
 `playground/src/` follows a feature-first layout with modular Tailwind v4 stylesheets and strict `@/` TypeScript aliases:
 
-| Path                                                   | Responsibility                                                                                                                                                                         |
-| ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [index.html](index.html) & [404.html](404.html)        | Multi-entry MPA documents: zero-FOUC theme init, font preloads, zero-RTT `#startup-screen`, crawler `.startup-intro`, `@graph` JSON-LD, and interactive meadow HTTP 404 page           |
-| [src/main.tsx](src/main.tsx)                           | Minimal React 19 entrypoint (`index.css`, `<StrictMode><App /><VercelAnalytics /></StrictMode>`)                                                                                       |
-| [src/not-found.ts](src/not-found.ts)                   | Interactive 404 meadow runtime (live wandering `<nomi-bot>`, `404` monument tour, companion swap, signature move, pause/play & theme toggle)                                           |
-| [src/App.tsx](src/App.tsx)                             | Top-level page composition (`AppErrorBoundary`, progressive `SectionFallback`, `HeroSection`, `CompanionRoster`, `FooterStudio`, `CodeExporter`, `PlayGuide`)                          |
-| [src/index.css](src/index.css)                         | Ordered Tailwind v4 CSS `@import` entrypoint (referenced by `components.json`, `tailwind-lint`, and Oxfmt)                                                                             |
-| [src/config/site.ts](src/config/site.ts)               | Runtime site metadata, tagline, external links, and privacy copy (`SITE_CONFIG`; static SEO, `@graph` JSON-LD, and PWA manifest live in `index.html` and `public/`)                    |
-| [src/components/analytics/](src/components/analytics/) | Production- and host-guarded Vercel Web Analytics wrapper (`vercel-analytics.tsx`)                                                                                                     |
-| [src/components/brand/](src/components/brand/)         | Bespoke Twig SVG logo mark (`nomibot-mark.tsx`) and terminal window dots ornament (`pixel-accents.tsx`)                                                                                |
-| [src/components/layout/](src/components/layout/)       | Shared page chrome (`skip-link.tsx`, `site-header.tsx`, `theme-toggle.tsx`, `site-footer.tsx`)                                                                                         |
-| [src/components/states/](src/components/states/)       | Runtime `app-error-boundary.tsx`, `error-state.tsx` (with stale-chunk recovery), and zero-CLS `section-fallback.tsx`                                                                   |
-| [src/components/ui/](src/components/ui/)               | 11 business-logic-free shadcn/ui (Radix UI) primitives (`badge`, `button`, `card`, `field`, `input`, `label`, `select`, `separator`, `switch`, `tabs`, `tooltip`)                      |
-| [src/features/hero/](src/features/hero/)               | Hero copy, fixed-height `mood-badge.tsx`, primary/secondary CTAs, locked-grid `Try live` controls, and `meadow-stage.tsx`                                                              |
-| [src/features/roster/](src/features/roster/)           | 35-companion interactive selector grid (`companion-roster.tsx`, `companion-tile.tsx`) with pixel portrait canvases                                                                     |
-| [src/features/studio/](src/features/studio/)           | Light & dark `footer-preview-card.tsx`, `visit-triggers.tsx`, and collapsible `customize-panel.tsx` (`studio-options-row.tsx`, `surface-colors-section.tsx`, `color-swatch-input.tsx`) |
-| [src/features/exporter/](src/features/exporter/)       | `install-command-bar.tsx`, integration highlights, and syntax-highlighted `code-block.tsx` inside `code-exporter.tsx`                                                                  |
-| [src/features/guide/](src/features/guide/)             | `play-guide.tsx` and `gesture-card.tsx` explaining interactive gestures, daily routines, privacy, and bundle weight                                                                    |
-| [src/hooks/](src/hooks/)                               | `use-theme.ts`, `use-character-route.ts`, `use-playground-state.ts`, `use-copy-to-clipboard.ts`, `use-reduced-motion.ts`                                                               |
-| [src/lib/](src/lib/)                                   | `analytics.ts`, `bot.ts`, `meadow.ts` (offscreen-cached canvas), `export.ts`, `storage.ts`, `utils.ts`                                                                                 |
-| [src/styles/](src/styles/)                             | Modular CSS (`fonts.css`, `tokens.css`, `base.css`, `scrollbars.css`, `stage.css`) plus standalone `startup.css` and `not-found.css`                                                   |
-| [src/types/](src/types/)                               | Shared playground TypeScript interfaces (`playground.ts`)                                                                                                                              |
-| [public/](public/) & [tests/](tests/)                  | SEO/PWA assets (`og-image.jpg`, icons, `manifest.webmanifest`, `robots.txt`, `sitemap.xml`, `llms.txt`) and `analytics.test.mjs` / `site.test.mjs`                                     |
+| Path                                                                                      | Responsibility                                                                                                                                                                                             |
+| ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [index.html](index.html), [404.html](404.html) & [character-lab.html](character-lab.html) | Multi-entry MPA documents: zero-FOUC theme init, font preloads, zero-RTT `#startup-screen`, crawler `.startup-intro`, `@graph` JSON-LD, interactive meadow HTTP 404 page, and local dev-only Character Lab |
+| [src/main.tsx](src/main.tsx)                                                              | Minimal React 19 entrypoint (`index.css`, `<StrictMode><App /><VercelAnalytics /></StrictMode>`)                                                                                                           |
+| [src/not-found.ts](src/not-found.ts)                                                      | Interactive 404 meadow runtime (live wandering `<nomi-bot>`, `404` monument tour, companion swap, signature move, pause/play & theme toggle)                                                               |
+| [src/App.tsx](src/App.tsx)                                                                | Top-level page composition (`AppErrorBoundary`, progressive `SectionFallback`, `HeroSection`, `CompanionRoster`, `FooterStudio`, `CodeExporter`, `PlayGuide`)                                              |
+| [src/index.css](src/index.css)                                                            | Ordered Tailwind v4 CSS `@import` entrypoint (referenced by `components.json`, `tailwind-lint`, and Oxfmt)                                                                                                 |
+| [src/config/site.ts](src/config/site.ts)                                                  | Runtime site metadata, tagline, external links, and privacy copy (`SITE_CONFIG`; static SEO, `@graph` JSON-LD, and PWA manifest live in `index.html` and `public/`)                                        |
+| [src/components/analytics/](src/components/analytics/)                                    | Production- and host-guarded Vercel Web Analytics wrapper (`vercel-analytics.tsx`)                                                                                                                         |
+| [src/components/brand/](src/components/brand/)                                            | Bespoke Twig SVG logo mark (`nomibot-mark.tsx`) and terminal window dots ornament (`pixel-accents.tsx`)                                                                                                    |
+| [src/components/layout/](src/components/layout/)                                          | Shared page chrome (`skip-link.tsx`, `site-header.tsx`, `theme-toggle.tsx`, `site-footer.tsx`)                                                                                                             |
+| [src/components/states/](src/components/states/)                                          | Runtime `app-error-boundary.tsx`, `error-state.tsx` (with stale-chunk recovery), and zero-CLS `section-fallback.tsx`                                                                                       |
+| [src/components/ui/](src/components/ui/)                                                  | 11 business-logic-free shadcn/ui (Radix UI) primitives (`badge`, `button`, `card`, `field`, `input`, `label`, `select`, `separator`, `switch`, `tabs`, `tooltip`)                                          |
+| [src/features/hero/](src/features/hero/)                                                  | Hero copy, fixed-height `mood-badge.tsx`, primary/secondary CTAs, locked-grid `Try live` controls, and `meadow-stage.tsx`                                                                                  |
+| [src/features/roster/](src/features/roster/)                                              | 35-companion interactive selector grid (`companion-roster.tsx`, `companion-tile.tsx`) with pixel portrait canvases                                                                                         |
+| [src/features/studio/](src/features/studio/)                                              | Light & dark `footer-preview-card.tsx`, `visit-triggers.tsx`, and collapsible `customize-panel.tsx` (`studio-options-row.tsx`, `surface-colors-section.tsx`, `color-swatch-input.tsx`)                     |
+| [src/features/exporter/](src/features/exporter/)                                          | `install-command-bar.tsx`, integration highlights, and syntax-highlighted `code-block.tsx` inside `code-exporter.tsx`                                                                                      |
+| [src/features/guide/](src/features/guide/)                                                | `play-guide.tsx` and `gesture-card.tsx` explaining interactive gestures, daily routines, privacy, and bundle weight                                                                                        |
+| [src/features/character-lab/](src/features/character-lab/)                                | Local dev-only Character Lab (`main.tsx`, `sprite.tsx`, `descriptions.ts`) for side-by-side companion inspection in light and dark themes (excluded from production builds)                                |
+| [src/hooks/](src/hooks/)                                                                  | `use-theme.ts`, `use-character-route.ts`, `use-playground-state.ts`, `use-copy-to-clipboard.ts`, `use-reduced-motion.ts`                                                                                   |
+| [src/lib/](src/lib/)                                                                      | `analytics.ts`, `bot.ts`, `collections.ts`, `meadow.ts` (offscreen-cached canvas), `export.ts`, `storage.ts`, `utils.ts`                                                                                   |
+| [src/styles/](src/styles/)                                                                | Modular CSS (`fonts.css`, `tokens.css`, `base.css`, `scrollbars.css`, `stage.css`) plus standalone `startup.css` and `not-found.css`                                                                       |
+| [src/types/](src/types/)                                                                  | Shared playground TypeScript interfaces (`playground.ts`)                                                                                                                                                  |
+| [public/](public/) & [tests/](tests/)                                                     | SEO/PWA assets (`og-image.jpg`, icons, `manifest.webmanifest`, `robots.txt`, `sitemap.xml`, `llms.txt`) and `analytics.test.mjs` / `site.test.mjs`                                                         |
 
 To extend the 35-character roster, follow [Adding a character](../docs/characters.md#adding-a-character). To add shadcn primitives from `playground/`, run `npx shadcn@latest add <component>` and audit the output for `@/` aliases and Lucide `*Icon` imports.
 
@@ -162,7 +163,7 @@ Use `npm run format` and `npm run lint:tailwind --prefix playground -- --fix` to
 
 [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) runs a grouped, cached multi-job pipeline on Node.js 24:
 
-1. **`checks` matrix:** Independently verifies `Lint & Hooks`, `Format Check`, `Typecheck Playground` (incremental TS cache), and `Package Budget` (`<= 25 kB`).
+1. **`checks` matrix:** Independently verifies `Lint & Hooks`, `Format Check`, `Typecheck Playground` (incremental TS cache), `Package Budget` (`<= 25 kB` for `nomibot`), and `Optional Packs` (builds `packs/` and verifies the 10-file `nomibot-packs` tarball).
 2. **`test-library`:** Runs the root library browser test suite against the built `nomibot.js` bundle with cached Playwright Chromium.
 3. **`build-playground`:** Builds the MPA bundle once (using `vercel build --prod` on `main` pushes when Vercel secrets are present, or `npm run build --prefix playground` on PRs) and uploads `playground-dist` + `vercel-output`.
 4. **`test-playground`:** Downloads the exact built `playground-dist` artifact without rebuilding and runs `analytics.test.mjs` and the full Playwright `site.test.mjs` suite (character switching, `aria-controls`, zero CLS, exports, themes, SEO/PWA assets, and `320–1440px` viewports).
@@ -188,12 +189,13 @@ Use `npm run format` and `npm run lint:tailwind --prefix playground -- --fix` to
 
 ### Published library docs
 
-| Document                                       | Purpose                                                                          |
-| ---------------------------------------------- | -------------------------------------------------------------------------------- |
-| [../README.md](../README.md)                   | Public npm & GitHub overview, quick-start snippets, 35-character roster          |
-| [../docs/npm.md](../docs/npm.md)               | Full integration guide for React (`nomibot`), browser bundles, and plain HTML    |
-| [../docs/characters.md](../docs/characters.md) | Complete 35-character roster, behavior fields, sprite pipeline, onboarding guide |
-| [../CHANGELOG.md](../CHANGELOG.md)             | Release history and migration notes                                              |
+| Document                                       | Purpose                                                                                           |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| [../README.md](../README.md)                   | Public npm & GitHub overview, quick-start snippets, 17-character core table & optional packs link |
+| [../packs/README.md](../packs/README.md)       | Optional `nomibot-packs` guide (18 companions across Fantasy, Everyday & Space)                   |
+| [../docs/npm.md](../docs/npm.md)               | Full integration guide for React (`nomibot`), browser bundles, and plain HTML                     |
+| [../docs/characters.md](../docs/characters.md) | Complete 35-character roster, behavior fields, sprite pipeline, onboarding guide                  |
+| [../CHANGELOG.md](../CHANGELOG.md)             | Release history and migration notes                                                               |
 
 Project-level agent skills are tracked in `../.agents/skills/` and `../skills-lock.json` and installed or updated via `npx skills@latest` (see [docs/development.md](docs/development.md)).
 

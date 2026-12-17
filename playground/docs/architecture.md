@@ -31,7 +31,7 @@ nomibot/ (Repository Root — Published npm Package)
 
 - Root `package.json` declares `"files": ["nomibot.js", "index.js", "index.d.ts"]` with zero `dependencies`.
 - `npm.cmd run check:pack` executes `tests/package.mjs`, verifies the exact 5-file npm tarball (`README.md`, `index.d.ts`, `index.js`, `nomibot.js`, `package.json`), and fails if the compressed archive exceeds **25,000 bytes** (verified at **24,002 bytes** including the crisp inline SVG pause/play icon in `src/footer.js` and Twig `Bot.preview` / default-character guard in `src/bot.js`).
-- The playground imports root library source directly (`../../../src/element.js` plus `../../../index` types) enabled by `server.fs.allow: [".."]` in `playground/vite.config.ts`. During `vite build`, Vite bundles that module tree into `playground/dist/` without touching root outputs.
+- The playground imports root library and optional pack sources directly (`../../../src/element.js`, `../../../index` types, `../../../packs/index`, and `../../../packs/{fantasy,everyday,space}`) enabled by `server.fs.allow: [".."]` in `playground/vite.config.ts`. During `vite build`, Vite bundles those modules into `playground/dist/` without touching root or `packs/` outputs.
 
 ---
 
@@ -75,7 +75,8 @@ playground/src/
 ├── lib/
 │   ├── analytics.ts                # SDK-less PostHog capture helper (proxied via /ph/capture, GPC/DNT/loopback/offline guards, stateless UUID, zero PII)
 │   ├── utils.ts                    # cn(...inputs) backed by clsx + tailwind-merge
-│   ├── bot.ts                      # Typed bridge to ../../../src/element.js (Bot.roster, animations, visits, mood normalization)
+│   ├── bot.ts                      # Typed bridge to ../../../src/element.js & ../../../packs/index (Bot.roster, pack registration, animations, visits, mood normalization)
+│   ├── collections.ts              # Optional pack collection registry (Fantasy, Everyday, Space) & NomiBotPacks TypeScript module augmentation
 │   ├── meadow.ts                   # Offscreen-cached day/night pixel meadow renderer (stars, clouds, wildflowers)
 │   ├── export.ts                   # Pure React/HTML snippet builder, syntax highlighter tokenizer, URL validation, presets & defaults
 │   └── storage.ts                  # Safe localStorage & URL ?character= helpers
@@ -99,14 +100,15 @@ playground/src/
     ├── roster/                     # 35-companion selector grid (#companions) with uniform primary active state
     ├── studio/                     # Anchored Light & Dark nomi-footer previews (#footer-studio, min-h-35), 6 visit triggers, 4 presets & lazy-mounted Customize panel (<form id="styles"> shell always present)
     ├── exporter/                   # Terminal npm install bar + integration highlights card, React/HTML & Light/Dark controls, highlighted code card (#install-guide)
-    └── guide/                      # Generic "How NomiBot works" interactive gesture, daily routine, privacy & weight cards (#how-it-works)
+    ├── guide/                      # Generic "How NomiBot works" interactive gesture, daily routine, privacy & weight cards (#how-it-works)
+    └── character-lab/              # Local dev-only Character Lab (main.tsx, sprite.tsx, descriptions.ts) mounted by character-lab.html (excluded from prod builds)
 ```
 
 ---
 
 ## 4. Custom Element Bridge & Synchronization
 
-1. **Single Lazy Registration (`lib/bot.ts`):** Importing `../../../src/element.js` registers `<nomi-bot>` and `<nomi-footer>` once in the browser's `CustomElementRegistry` and exposes `Bot.roster` with typed companion metadata (`id`, `name`, `personality`, `signature`, `trait`).
+1. **Single Lazy Registration (`lib/bot.ts` & `lib/collections.ts`):** Importing `../../../src/element.js` registers `<nomi-bot>` and `<nomi-footer>` once in the browser's `CustomElementRegistry`, after which `lib/bot.ts` calls `registerBots(...)` from `../../../packs/index` for all 18 optional companions from `lib/collections.ts` and exposes the combined 35-bot `Bot.roster` with typed metadata (`id`, `name`, `personality`, `signature`, `trait`).
 2. **Synchronized Playback & Moods:**
    - The hero stage `<nomi-bot>` and the two `<nomi-footer>` sandboxes (Light & Dark) reflect the active `character`, `mode` (`auto`, `signature`, or any of the 20 animation modes), and `paused` state.
    - Listening to `nomibot-mood` on `document` updates the live mood badge (`Wary`, `Curious`, `Friendly`, `Affectionate`) whenever a visitor pets, taps, or tosses any instance of the active character.
