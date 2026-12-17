@@ -7,7 +7,7 @@ The NomiBot Playground is both the **front door for developers discovering `nomi
 ## 1. Core User Flows
 
 1. **Meet & Play Immediately (Hero Stage):**
-   - Visitor lands on `https://nomibot-app.vercel.app/` (or deep-links directly to `?character=orbit`).
+   - Visitor lands on `https://try-nomibot.vercel.app/` (or deep-links directly to `?character=orbit`).
    - Twig (or the selected companion) is alive inside a framed day/night pixel meadow synchronized with the page theme.
    - Visitor triggers the character's **Signature move** or explores all **20 animation modes** (`Auto` first, remaining 19 modes sorted alphabetically A–Z) from the locked-grid **Try live** bar, pets (`P` key or head rub) or drags the bot, observes the fixed-height neutral mood readout (`Friendly · Feels curious`), and can pause/resume or reset trust in one click with zero layout shift.
 2. **Switch Across All 17 Companions (Roster):**

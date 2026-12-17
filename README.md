@@ -8,7 +8,7 @@
 
 ![Twig waving, drinking coffee, sending a heart, debugging and dancing](https://raw.githubusercontent.com/nmrisrl11/nomibot/main/docs/twig.gif)
 
-**[Try all 17 characters in the live playground](https://nomibot-app.vercel.app/)** · [GitHub releases](https://github.com/nmrisrl11/nomibot/releases) · [On npm](https://www.npmjs.com/package/nomibot) · [Integration guide](https://github.com/nmrisrl11/nomibot/blob/main/docs/npm.md) · [Report an issue](https://github.com/nmrisrl11/nomibot/issues)
+**[Try all 17 characters in the live playground](https://try-nomibot.vercel.app/)** · [GitHub releases](https://github.com/nmrisrl11/nomibot/releases) · [On npm](https://www.npmjs.com/package/nomibot) · [Integration guide](https://github.com/nmrisrl11/nomibot/blob/main/docs/npm.md) · [Report an issue](https://github.com/nmrisrl11/nomibot/issues)
 
 ## Add Twig to your footer
 
@@ -34,7 +34,7 @@ React 18+ with TypeScript declarations included. Add `seasonal` to give Twig hol
 
 ## Meet the cast
 
-[Play with Orbit](https://nomibot-app.vercel.app/?character=orbit), try a signature move or drag a companion onto your credit. Choose **Customize** to edit the credit, link and styles. Under **Use this footer**, select React or HTML and a light or dark theme, then choose **Copy code**. Focus a robot and press **P** to pet it.
+[Play with Orbit](https://try-nomibot.vercel.app/?character=orbit), try a signature move or drag a companion onto your credit. Choose **Customize** to edit the credit, link and styles. Under **Use this footer**, select React or HTML and a light or dark theme, then choose **Copy code**. Focus a robot and press **P** to pet it.
 
 Try `<NomiBot character="echo" />` or `<nomi-footer character="orbit"></nomi-footer>`. Each character has its own expressions, signature move and trust memory. [Compare personalities and favorite actions](https://github.com/nmrisrl11/nomibot/blob/main/docs/characters.md).
 

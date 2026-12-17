@@ -10,7 +10,7 @@ Twig is the default. Select a robot by its lowercase ID in React or HTML.
 <nomi-footer character="orbit"></nomi-footer>
 ```
 
-In the [playground](https://nomibot-app.vercel.app/), choose a character from the 17-bot roster, then press the signature button in the Try live bar. Use Auto to see how their routines differ, or deep-link directly with `?character=<id>`.
+In the [playground](https://try-nomibot.vercel.app/), choose a character from the 17-bot roster, then press the signature button in the Try live bar. Use Auto to see how their routines differ, or deep-link directly with `?character=<id>`.
 
 ![Sixteen signature moves](signatures.gif)
 

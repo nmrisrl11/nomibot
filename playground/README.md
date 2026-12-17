@@ -4,7 +4,7 @@
 
 **Tiny pixel companions that live on your footer.**
 
-[![Live Demo](https://img.shields.io/badge/Live_Demo-nomibot--app.vercel.app-ff7335?logo=vercel&logoColor=white)](https://nomibot-app.vercel.app/)
+[![Live Demo](https://img.shields.io/badge/Live_Demo-try--nomibot.vercel.app-ff7335?logo=vercel&logoColor=white)](https://try-nomibot.vercel.app/)
 [![CI](https://github.com/nmrisrl11/nomibot/actions/workflows/ci.yml/badge.svg)](https://github.com/nmrisrl11/nomibot/actions/workflows/ci.yml)
 [![nomibot on npm](https://img.shields.io/npm/v/nomibot?label=nomibot&color=cb3837&logo=npm&logoColor=white)](https://www.npmjs.com/package/nomibot)
 ![React 19](https://img.shields.io/badge/React-19-20232a?logo=react&logoColor=61dafb)
@@ -13,11 +13,11 @@
 ![Tailwind CSS v4](https://img.shields.io/badge/Tailwind_CSS-v4-06b6d4?logo=tailwindcss&logoColor=white)
 ![shadcn/ui](https://img.shields.io/badge/shadcn%2Fui-Radix_Nova-18181b?logo=shadcnui&logoColor=white)
 
-[Live Demo](https://nomibot-app.vercel.app/) · [Features](#features) · [Tech Stack](#tech-stack) · [Analytics & Privacy](#analytics--privacy) · [Local Development](#local-development) · [Verification & CI](#verification--ci) · [Docs](#documentation)
+[Live Demo](https://try-nomibot.vercel.app/) · [Features](#features) · [Tech Stack](#tech-stack) · [Analytics & Privacy](#analytics--privacy) · [Local Development](#local-development) · [Verification & CI](#verification--ci) · [Docs](#documentation)
 
 ---
 
-**NomiBot Playground** is the private interactive studio and showcase web app hosted at [nomibot-app.vercel.app](https://nomibot-app.vercel.app/). Meet **Twig** and all **16 companion bots** in a live pixel meadow, preview transparent light and dark footers, customize credits and palettes, and copy ready-to-paste React or plain HTML code.
+**NomiBot Playground** is the private interactive studio and showcase web app hosted at [try-nomibot.vercel.app](https://try-nomibot.vercel.app/). Meet **Twig** and all **16 companion bots** in a live pixel meadow, preview transparent light and dark footers, customize credits and palettes, and copy ready-to-paste React or plain HTML code.
 
 ### Dual-package boundary
 
@@ -31,7 +31,7 @@ This repository keeps an intentional, strict isolation boundary between the priv
 | Feature                           | What you can do                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Interactive pixel-meadow stage    | Play with any companion on an offscreen-cached pixel-meadow canvas (pauses offscreen, hidden, or under `prefers-reduced-motion`). Try signature moves, 20 animation modes, petting (or focus + **P**), drag-and-toss physics, and the live mood badge (`Wary`, `Curious`, `Friendly`, `Affectionate`).                                                                                                                             |
-| 17-companion roster & deep links  | Browse all 17 companions with crisp pixel portrait canvases and share direct links with `?character=<id>` (for example, [`?character=orbit`](https://nomibot-app.vercel.app/?character=orbit)) plus `#companions`, `#footer-studio`, `#install-guide`, and `#how-it-works` anchors.                                                                                                                                                |
+| 17-companion roster & deep links  | Browse all 17 companions with crisp pixel portrait canvases and share direct links with `?character=<id>` (for example, [`?character=orbit`](https://try-nomibot.vercel.app/?character=orbit)) plus `#companions`, `#footer-studio`, `#install-guide`, and `#how-it-works` anchors.                                                                                                                                                |
 | Light & dark Footer Studio        | Inspect side-by-side light and dark `<nomi-footer>` previews anchored above **6 visit triggers** (`Full tour`, `Heart`, `Walk across`, `Sit`, `Peek`, `Lean & nap`), **4 palette presets** (`Twig Meadow`, `Warm Paper`, `Mint Terminal`, `Terracotta`), and a collapsible **Customize** panel (credit text, validated HTTP/HTTPS link, 3 fonts, 5 sizes `12–24px`, custom surface colors, seasonal props, and credit visibility). |
 | React & HTML code exporter        | Copy `npm install nomibot` in one click, inspect integration highlights, and switch between syntax-highlighted **React** (`<NomiBot />`) and plain **HTML** (`<nomi-footer>`) snippets across Light/Dark surfaces with race-safe, fixed-width copy buttons.                                                                                                                                                                        |
 | MPA resilience & loading craft    | Multi-entry Vite MPA (`index.html` + interactive wandering `<nomi-bot>` meadow `404.html` via `src/not-found.ts`, returning true HTTP 404), zero-FOUC theme initialization, zero-RTT `#startup-screen` with crawler-friendly `.startup-intro`, progressive below-the-fold mounting with zero-CLS `SectionFallback`, and runtime `AppErrorBoundary` + `ErrorState` with stale-chunk recovery.                                       |
@@ -59,11 +59,11 @@ This repository keeps an intentional, strict isolation boundary between the priv
 
 ### Hosting & observability
 
-| Layer         | Technology                                                                                                                                   |
-| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| Hosting       | Vercel MPA static deployment (`../vercel.json`: immutable `/assets/*` caching, strict security headers, `cleanUrls: true`, no SPA catch-all) |
-| CI/CD         | GitHub Actions (`../.github/workflows/ci.yml`) grouped cached pipeline with prebuilt Vercel CLI production deploys                           |
-| Observability | `@vercel/analytics` (production-only pageviews) + SDK-less PostHog HTTP capture (`0 kB` SDK, `/ph/capture` proxy)                            |
+| Layer         | Technology                                                                                                                                                                                                                                               |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Hosting       | Vercel MPA static deployment (`../vercel.json`: immutable `/assets/*` caching, `/ph/capture` `no-store`, strict security headers, `cleanUrls: true`, no SPA catch-all; legacy `nomibot-app.vercel.app` 308-redirects via Vercel Project Domain Redirect) |
+| CI/CD         | GitHub Actions (`../.github/workflows/ci.yml`) grouped cached pipeline with prebuilt Vercel CLI production deploys                                                                                                                                       |
+| Observability | `@vercel/analytics` (production-only pageviews) + SDK-less PostHog HTTP capture (`0 kB` SDK, `/ph/capture` proxy)                                                                                                                                        |
 
 ## Analytics & privacy
 
@@ -165,9 +165,9 @@ Use `npm run format` and `npm run lint:tailwind --prefix playground -- --fix` to
 2. **`test-library`:** Runs the root library browser test suite against the built `nomibot.js` bundle with cached Playwright Chromium.
 3. **`build-playground`:** Builds the MPA bundle once (using `vercel build --prod` on `main` pushes when Vercel secrets are present, or `npm run build --prefix playground` on PRs) and uploads `playground-dist` + `vercel-output`.
 4. **`test-playground`:** Downloads the exact built `playground-dist` artifact without rebuilding and runs `analytics.test.mjs` and the full Playwright `site.test.mjs` suite (character switching, `aria-controls`, zero CLS, exports, themes, SEO/PWA assets, and `320–1440px` viewports).
-5. **`deploy`:** Deploys the prebuilt Vercel artifact (`vercel deploy --prebuilt --prod`) to `https://nomibot-app.vercel.app/` only after every check and test suite succeeds on `main`.
+5. **`deploy`:** Deploys the prebuilt Vercel artifact (`vercel deploy --prebuilt --prod`) to `https://try-nomibot.vercel.app/` only after every check and test suite succeeds on `main`.
 
-[`../vercel.json`](../vercel.json) disables automatic Git deployments (`"git": { "deploymentEnabled": false }`) so unverified commits never deploy, enforces security and `Cache-Control` headers, rewrites `/ph/capture` to PostHog US Cloud, and omits any SPA catch-all rewrite so unknown paths return true HTTP 404 via [`404.html`](404.html). Publishing the `nomibot` npm package is handled separately in the [npm and mirror workflow](../docs/npm.md#publishing-and-maintaining-the-mirror).
+[`../vercel.json`](../vercel.json) stays domain-agnostic, disables automatic Git deployments (`"git": { "deploymentEnabled": false }`) so unverified commits never deploy, enforces security and `Cache-Control` headers (including explicit `/404` + `/404.html` `public, max-age=0, must-revalidate` and `/ph/capture` `no-store`), rewrites `/ph/capture` to PostHog US Cloud, and omits any SPA catch-all rewrite so unknown paths return true HTTP 404 via [`404.html`](404.html). The legacy `nomibot-app.vercel.app` domain remains attached to the same Vercel project with a single-hop permanent HTTP 308 Vercel Project Domain Redirect preserving paths and query parameters (`/?character=orbit`). Publishing the `nomibot` npm package is handled separately in the [npm and mirror workflow](../docs/npm.md#publishing-and-maintaining-the-mirror).
 
 ## Documentation
 

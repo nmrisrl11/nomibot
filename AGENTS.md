@@ -1,6 +1,6 @@
 # NomiBot — Agent Instructions (`AGENTS.md`)
 
-> **NomiBot** is a zero-dependency interactive pixel-art footer companion library (`nomibot` on npm — 17 characters, led by **Twig**) paired with a private React 19 + Vite 8 + TypeScript 7 + Tailwind CSS v4 + shadcn/ui (Radix UI) playground deployed to Vercel (`https://nomibot-app.vercel.app/`).
+> **NomiBot** is a zero-dependency interactive pixel-art footer companion library (`nomibot` on npm — 17 characters, led by **Twig**) paired with a private React 19 + Vite 8 + TypeScript 7 + Tailwind CSS v4 + shadcn/ui (Radix UI) playground deployed to Vercel (`https://try-nomibot.vercel.app/`).
 >
 > **Tagline:** _Tiny pixel companions that live on your footer._
 
@@ -164,8 +164,8 @@ playground/src/
 ### Vercel & MPA Invariants
 
 - Preserve `base: "/"` and `appType: "mpa"` (with `index.html` and `404.html` entries) in `playground/vite.config.ts`, plus the `/ph/capture` dev/preview proxy.
-- Maintain repo-root `vercel.json` (`framework: "vite"`, `installCommand: "npm ci --prefix playground"`, `buildCommand: "npm run build --prefix playground"`, `outputDirectory: "playground/dist"`, `cleanUrls: true`, `git.deploymentEnabled: false`, security + `Cache-Control` headers, and `/ph/capture` PostHog rewrite with NO SPA catch-all rewrite so unknown paths return true HTTP 404 via `playground/404.html`).
-- Keep `playground/public/` SEO, PWA, and icon assets (`bot.svg`, `favicon.ico`, `icons/*`, `apple-touch-icon.png`, `og-image.jpg`, `manifest.webmanifest`, `robots.txt`, `sitemap.xml`, `llms.txt`) synchronized with `playground/index.html` (`https://nomibot-app.vercel.app/`, `@graph` JSON-LD, FOUC/FOUT preloads, `#startup-screen` loading shell, and crawler-friendly `.startup-intro`) and runtime links in `playground/src/config/site.ts`.
+- Maintain domain-agnostic repo-root `vercel.json` (`framework: "vite"`, `installCommand: "npm ci --prefix playground"`, `buildCommand: "npm run build --prefix playground"`, `outputDirectory: "playground/dist"`, `cleanUrls: true`, `git.deploymentEnabled: false`, security + `Cache-Control` headers including explicit `/404` + `/404.html` `public, max-age=0, must-revalidate` and `/ph/capture` `no-store`, and `/ph/capture` PostHog rewrite with NO SPA catch-all rewrite so unknown paths return true HTTP 404 via `playground/404.html`). Keep the legacy `nomibot-app.vercel.app` → `https://try-nomibot.vercel.app/` permanent HTTP 308 redirect strictly at the Vercel Project Domain Redirect layer (never duplicate a host-matched redirect in `vercel.json`).
+- Keep `playground/public/` SEO, PWA, and icon assets (`bot.svg`, `favicon.ico`, `icons/*`, `apple-touch-icon.png`, `og-image.jpg`, `manifest.webmanifest`, `robots.txt`, `sitemap.xml`, `llms.txt`) synchronized with `playground/index.html` (`https://try-nomibot.vercel.app/`, `@graph` JSON-LD, FOUC/FOUT preloads, `#startup-screen` loading shell, and crawler-friendly `.startup-intro`) and runtime links in `playground/src/config/site.ts`.
 - Preserve `?character=<id>` deep-linking and `#companions`, `#footer-studio`, `#install-guide`, and `#how-it-works` section anchor navigation.
 - Local Git hooks are managed by parallel/multithreaded `lefthook.yml` (`pre-commit` runs `oxlint`, `tailwind-lint`, `oxfmt`, and `lefthook-validate`; `pre-push` runs `typecheck` in parallel with piped `check-pack` → `test`), mirroring the grouped multi-job cached `.github/workflows/ci.yml` that gates Vercel CLI prebuilt production deploys.
 
