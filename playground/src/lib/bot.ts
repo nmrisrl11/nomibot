@@ -1,5 +1,5 @@
 import "../../../src/element.js";
-import { registerBots } from "../../../packs";
+import { registerBots } from "../../../packs/index";
 import { groups } from "@/lib/collections";
 import type { DetailedHTMLProps, HTMLAttributes } from "react";
 import type {
