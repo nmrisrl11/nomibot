@@ -5,6 +5,11 @@ import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
 const { chromium } = createRequire(import.meta.url)("playwright");
 const source = readFileSync(new URL("../../nomibot.js", import.meta.url), "utf8");
+const { version } = createRequire(import.meta.url)("../../package.json");
+const { version: packVersion } = createRequire(import.meta.url)("../../packs/package.json");
+const cdn = "https://cdn.jsdelivr.net/npm";
+const coreUrl = `${cdn}/nomibot@${version}/nomibot.js`;
+const packUrl = `${cdn}/nomibot-packs@${packVersion}/dist`;
 
 import { preview } from "vite";
 import { before, after } from "node:test";
@@ -79,9 +84,9 @@ test("playground loads deep links, previews every character, and avoids layout s
 	const chosen = page.locator("#chosen");
 	assert.equal(await chosen.textContent(), "Orbit");
 
-	// Header and footer omit static "17 bots" count badges; footer renders live .site-footer-bot (pause hidden via ::part) + Buy me a coffee in Resources.
-	assert.ok(!(await page.locator("header").textContent()).includes("17 bots"));
-	assert.ok(!(await page.locator("footer").textContent()).includes("17 bots"));
+	// Header and footer omit static "35 bots" count badges; footer renders live .site-footer-bot (pause hidden via ::part) + Buy me a coffee in Resources.
+	assert.ok(!(await page.locator("header").textContent()).includes("35 bots"));
+	assert.ok(!(await page.locator("footer").textContent()).includes("35 bots"));
 	const footerBot = page.locator("footer nomi-footer.site-footer-bot");
 	assert.equal(await footerBot.count(), 1);
 	assert.equal(await footerBot.getAttribute("character"), "orbit");
@@ -125,7 +130,13 @@ test("playground loads deep links, previews every character, and avoids layout s
 
 	const baseline = await measureHeroGeometry(page);
 	const buttons = page.locator("#characters button");
-	assert.equal(await buttons.count(), 17);
+	assert.equal(await buttons.count(), 35);
+	for (const [group, count] of Object.entries({ Core: 17, Fantasy: 6, Everyday: 6, Space: 6 })) {
+		assert.equal(
+			await page.getByRole("group", { name: group, exact: true }).locator("button").count(),
+			count,
+		);
+	}
 	for (const button of await buttons.all()) {
 		await button.click();
 		assert.equal(await chosen.textContent(), await button.textContent());
@@ -230,6 +241,9 @@ test("footer export preserves custom text, links, styles and visibility without 
 	);
 	page.setDefaultTimeout(5000);
 	await page.goto(base);
+	assert.equal(await page.textContent("#chosen"), "Twig");
+	assert.equal(await page.textContent("#install-command"), "npm install nomibot");
+	assert.doesNotMatch(await page.textContent("#snippet"), /registerBots|nomibot-packs/);
 
 	// #install and #copy-code buttons keep fixed geometry when toggling Copy -> Copied!
 	const installBtn = page.locator("#install");
@@ -280,9 +294,23 @@ test("footer export preserves custom text, links, styles and visibility without 
 	await selectRadixOption(page, "#language", "HTML");
 	const html = await copy();
 	const preview = await browser.newPage();
-	await preview.route("https://cdn.jsdelivr.net/**", (route) =>
-		route.fulfill({ body: source, contentType: "application/javascript" }),
-	);
+	const modules = new Map([[coreUrl, source]]);
+	for (const entry of ["index", "fantasy", "everyday", "space"]) {
+		modules.set(
+			`${packUrl}/${entry}.js`,
+			readFileSync(new URL(`../../packs/dist/${entry}.js`, import.meta.url), "utf8"),
+		);
+	}
+	await preview.route("https://cdn.jsdelivr.net/**", (route) => {
+		const body = modules.get(route.request().url());
+		return body
+			? route.fulfill({
+					body,
+					contentType: "application/javascript",
+					headers: { "Access-Control-Allow-Origin": "*" },
+				})
+			: route.abort();
+	});
 	await preview.setContent(html);
 	assert.equal(await preview.locator("nomi-footer a").textContent(), label);
 	assert.equal(await preview.locator("a").getAttribute("href"), "https://example.org/?a=1&b=2");
@@ -299,6 +327,34 @@ test("footer export preserves custom text, links, styles and visibility without 
 		() => !document.querySelector("#snippet").textContent.includes("showCredit"),
 	);
 	assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+	for (const [id, pack] of [
+		["rune", "fantasy"],
+		["snap", "everyday"],
+		["relay", "space"],
+	]) {
+		await page.goto(base + "?character=" + id);
+		assert.equal(await page.locator(".stage nomi-bot").getAttribute("character"), id);
+		assert.equal(await page.locator(`#footer-studio nomi-footer[character="${id}"]`).count(), 2);
+		const component = await copy();
+		assert.equal(
+			await page.textContent("#install-command"),
+			`npm install nomibot@${version} nomibot-packs@${packVersion}`,
+		);
+		assert.ok(component.includes(`import { ${id} } from "nomibot-packs/${pack}"`));
+		assert.ok(component.includes(`registerBots(${id})`));
+		buildSync({ stdin: { contents: component, loader: "tsx" }, write: false });
+		await selectRadixOption(page, "#language", "HTML");
+		const markup = await copy();
+		assert.equal(await page.locator("#install").count(), 0);
+		assert.ok(markup.includes(`import { ${id} } from "${packUrl}/${pack}.js"`));
+		assert.ok(markup.includes(`registerBots(${id})`));
+		await preview.goto("about:blank");
+		await preview.setContent(markup);
+		assert.equal(await preview.locator("nomi-bot").evaluate((bot) => bot.character.id), id);
+	}
+	await page.getByRole("button", { name: "Twig", exact: true }).click();
+	assert.doesNotMatch(await copy(), /registerBots|packs\//);
+	await selectRadixOption(page, "#language", "React");
 	await page.evaluate(() => {
 		navigator.clipboard.writeText = () => Promise.reject();
 	});
@@ -413,11 +469,11 @@ test("404 page renders interactive meadow companion, respects theme, and avoids 
 	});
 	assert.ok(meadowSize && meadowSize.w > 0 && meadowSize.h > 0);
 
-	// Swapping companions cycles through the 17-bot roster and updates headline + signature button.
+	// Swapping companions cycles through the 35-bot roster and updates headline + signature button.
 	await page.click("#nf-swap");
 	assert.equal(await bot.getAttribute("character"), "pixel");
 	assert.equal(await page.locator("#nf-bot-name").textContent(), "Pixel");
-	assert.equal(await page.locator("#nf-counter").textContent(), "02 / 17");
+	assert.equal(await page.locator("#nf-counter").textContent(), "02 / 35");
 	assert.equal(await page.locator("#nf-signature-label").textContent(), "Heart burst");
 
 	// Signature move activates signature mode and Explore 404 resumes auto mode.

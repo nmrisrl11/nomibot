@@ -1,4 +1,6 @@
 import "../../../src/element.js";
+import { registerBots } from "../../../packs";
+import { groups } from "@/lib/collections";
 import type { DetailedHTMLProps, HTMLAttributes } from "react";
 import type {
 	AnimationMode,
@@ -41,6 +43,7 @@ interface NomiBotConstructor extends CustomElementConstructor {
 }
 
 export const Bot = customElements.get("nomi-bot") as NomiBotConstructor;
+registerBots(...groups.flatMap(([, bots]) => bots));
 
 export const roster: readonly Character[] = Bot.roster.map((entry) => ({
 	id: entry.id,
@@ -117,13 +120,4 @@ export function normalizeMood(rawMood: string | null | undefined): MoodState {
 
 export function findBot(footer: Element): Robot {
 	return footer.shadowRoot!.querySelector<Robot>("nomi-bot")!;
-}
-
-export function loadBot() {
-	return {
-		Bot,
-		roster,
-		animations,
-		visits,
-	};
 }

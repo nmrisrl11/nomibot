@@ -3,6 +3,7 @@ import { Badge } from "@/components/ui/badge";
 import { CompanionTile } from "@/features/roster/companion-tile";
 import { trackCharacterSelect } from "@/lib/analytics";
 import { roster } from "@/lib/bot";
+import { groups, packFor } from "@/lib/collections";
 import { cn } from "@/lib/utils";
 import type { Character, NomiBotCharacter } from "@/types/playground";
 
@@ -54,20 +55,37 @@ export function CompanionRoster({
 				</p>
 			</div>
 
-			<div
-				id="characters"
-				role="group"
-				aria-label="Characters"
-				className="grid grid-cols-3 gap-2 sm:grid-cols-6 lg:grid-cols-9"
-			>
-				{characters.map((character) => (
-					<CompanionTile
-						key={character.id}
-						character={character}
-						selected={character.id === selectedId}
-						onSelect={handleSelect}
-					/>
-				))}
+			<div id="characters" role="group" aria-label="Characters" className="space-y-6">
+				{["Core", ...groups.map(([name]) => name)].map((collection) => {
+					const members = characters.filter(({ id }) => (packFor(id) ?? "Core") === collection);
+					if (!members.length) return null;
+					return (
+						<div key={collection} role="group" aria-label={collection}>
+							<h3 className="mb-2 flex items-baseline gap-2 text-lg font-bold">
+								{collection}
+								<span className="font-mono text-xs font-normal text-muted-foreground">
+									{members.length}
+									{collection === "Core" ? " included" : " optional"}
+								</span>
+							</h3>
+							<div
+								className={cn(
+									"grid grid-cols-3 gap-2 sm:grid-cols-6",
+									collection === "Core" && "lg:grid-cols-9",
+								)}
+							>
+								{members.map((character) => (
+									<CompanionTile
+										key={character.id}
+										character={character}
+										selected={character.id === selectedId}
+										onSelect={handleSelect}
+									/>
+								))}
+							</div>
+						</div>
+					);
+				})}
 			</div>
 		</section>
 	);

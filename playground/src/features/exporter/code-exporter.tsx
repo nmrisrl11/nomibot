@@ -2,6 +2,8 @@ import { useId, useState } from "react";
 import { CodeBlock } from "@/features/exporter/code-block";
 import { InstallCommandBar } from "@/features/exporter/install-command-bar";
 import { trackSnippetCopy } from "@/lib/analytics";
+import { packFor } from "@/lib/collections";
+import { PACK_INSTALL_COMMAND } from "@/lib/export";
 import type { CodeLanguage, FooterSurface, NomiBotCharacter } from "@/types/playground";
 
 export interface CodeExporterProps {
@@ -50,11 +52,14 @@ export function CodeExporter({
 		});
 	}
 
+	const pack = packFor(characterId);
 	const helperText = showManualCopyHint
 		? "Copy the selected code manually."
 		: language === "html"
-			? "Zero-build plain HTML Web Component. Paste the snippet into your page and include the script once."
-			: "React 18+ TypeScript ready. Install the package, then save this component as Footer.tsx.";
+			? `Paste the snippet into your page. It loads NomiBot${pack ? " and the " + pack + " pack" : ""} from jsDelivr.`
+			: pack
+				? `Install both packages and save the snippet as Footer.tsx. It imports your selected bot from the ${pack} pack.`
+				: "React 18+ TypeScript ready. Install the package, then save this component as Footer.tsx.";
 
 	return (
 		<section
@@ -79,7 +84,11 @@ export function CodeExporter({
 					</p>
 				</div>
 
-				<InstallCommandBar characterId={characterId} />
+				<InstallCommandBar
+					key={pack ?? "core"}
+					characterId={characterId}
+					command={language === "html" ? null : pack ? PACK_INSTALL_COMMAND : undefined}
+				/>
 			</div>
 
 			<div className="min-w-0">

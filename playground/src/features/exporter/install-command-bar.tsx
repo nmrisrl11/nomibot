@@ -33,13 +33,13 @@ const INTEGRATION_HIGHLIGHTS = [
 	{
 		icon: ShieldCheckIcon,
 		title: "Local-only memory",
-		detail: "Under 25 kB, zero runtime deps, trust stays in localStorage.",
+		detail: "Core under 25 kB, zero runtime deps, trust stays in localStorage.",
 	},
 ] as const;
 
 export interface InstallCommandBarProps {
 	characterId: NomiBotCharacter;
-	command?: string;
+	command?: string | null;
 	className?: string;
 }
 
@@ -53,41 +53,43 @@ export function InstallCommandBar({
 
 	return (
 		<div className={cn("space-y-4", className)}>
-			<div className="rounded-xl border border-border bg-card p-1.5">
-				<div className="flex items-center justify-between gap-2 rounded-lg bg-muted/55 px-3 py-2">
-					<div className="flex min-w-0 items-center gap-2">
-						<TerminalIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-						<span
-							aria-hidden="true"
-							className="font-mono text-sm font-medium text-muted-foreground"
+			{command && (
+				<div className="rounded-xl border border-border bg-card p-1.5">
+					<div className="flex items-center justify-between gap-2 rounded-lg bg-muted/55 px-3 py-2">
+						<div className="flex min-w-0 items-center gap-2">
+							<TerminalIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+							<span
+								aria-hidden="true"
+								className="font-mono text-sm font-medium text-muted-foreground"
+							>
+								$
+							</span>
+							<code
+								id="install-command"
+								tabIndex={-1}
+								className="min-w-0 font-mono text-sm wrap-anywhere text-foreground"
+							>
+								{command}
+							</code>
+						</div>
+						<Button
+							id="install"
+							type="button"
+							variant="outline"
+							size="sm"
+							aria-live="polite"
+							className="w-21 shrink-0 justify-center bg-card"
+							onClick={() => {
+								void copy(command, "install-command");
+								trackInstallCopy(characterId);
+							}}
 						>
-							$
-						</span>
-						<code
-							id="install-command"
-							tabIndex={-1}
-							className="min-w-0 truncate font-mono text-sm text-foreground"
-						>
-							{command}
-						</code>
+							<ActionIcon data-icon="inline-start" aria-hidden="true" />
+							{copied ? "Copied!" : "Copy"}
+						</Button>
 					</div>
-					<Button
-						id="install"
-						type="button"
-						variant="outline"
-						size="sm"
-						aria-live="polite"
-						className="w-21 shrink-0 justify-center bg-card"
-						onClick={() => {
-							void copy(command, "install-command");
-							trackInstallCopy(characterId);
-						}}
-					>
-						<ActionIcon data-icon="inline-start" aria-hidden="true" />
-						{copied ? "Copied!" : "Copy"}
-					</Button>
 				</div>
-			</div>
+			)}
 
 			<div className="rounded-xl border border-border bg-card/75 p-4">
 				<p className="mb-3 font-mono text-[11px] font-medium tracking-wide text-muted-foreground uppercase">

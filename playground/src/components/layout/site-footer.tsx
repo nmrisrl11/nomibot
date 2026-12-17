@@ -13,7 +13,7 @@ export interface SiteFooterProps {
 }
 
 const PLAYGROUND_LINKS = [
-	{ href: "#companions", label: "Companions", title: "Browse all 17 pixel-art companions" },
+	{ href: "#companions", label: "Companions", title: "Browse all 35 pixel-art companions" },
 	{
 		href: "#footer-studio",
 		label: "Footer studio",
@@ -46,7 +46,7 @@ const RESOURCE_LINKS: readonly {
 	{
 		href: SITE_CONFIG.links.charactersDoc,
 		label: "Character roster",
-		title: "Explore all 17 companion profiles and behaviors",
+		title: "Explore all 35 companion profiles and behaviors",
 		destination: "characters_doc",
 	},
 	{

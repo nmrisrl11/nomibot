@@ -81,7 +81,7 @@ const CAPABILITIES = [
 		title: "Featherweight & respectful",
 		description: (
 			<>
-				Under 25 kB compressed, zero runtime deps, auto-pauses offscreen and respects{" "}
+				The core stays under 25 kB compressed, pauses offscreen and respects{" "}
 				<code className="rounded bg-surface-subtle px-1 py-0.5 font-mono text-xs text-foreground">
 					prefers-reduced-motion
 				</code>
