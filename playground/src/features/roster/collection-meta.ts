@@ -20,16 +20,16 @@ export type CollectionFilter = "all" | CompanionCollection;
 export const COLLECTION_ICONS: Readonly<Record<CollectionFilter, LucideIcon>> = {
 	all: LayoutGridIcon,
 	Core: CpuIcon,
-	Fantasy: WandSparklesIcon,
+	Arcade: Gamepad2Icon,
+	Cafe: CoffeeIcon,
+	Cyber: TerminalIcon,
 	Everyday: LampIcon,
-	Space: RocketIcon,
+	Fantasy: WandSparklesIcon,
 	Nature: LeafIcon,
 	Ocean: WavesIcon,
-	Cafe: CoffeeIcon,
-	Arcade: Gamepad2Icon,
+	Space: RocketIcon,
 	Studio: PaletteIcon,
 	Transit: TrainFrontIcon,
-	Cyber: TerminalIcon,
 };
 
 export function collectionLabel(filter: CollectionFilter): string {

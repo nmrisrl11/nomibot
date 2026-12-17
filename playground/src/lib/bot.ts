@@ -87,10 +87,6 @@ export function useRosterVersion(): number {
 	return useSyncExternalStore(subscribeRoster, getRosterVersion, getRosterVersion);
 }
 
-export function isCollectionLoaded(collection: CompanionCollection): boolean {
-	return loadedCollections.has(collection);
-}
-
 export function isCharacterLoaded(id: string): boolean {
 	return loadedCollections.has(collectionFor(id));
 }
@@ -99,26 +95,26 @@ async function importThemeCollection(
 	collection: ThemeCollection,
 ): Promise<readonly NomiBotDefinition[]> {
 	switch (collection) {
-		case "Fantasy":
-			return (await import("../../../src/collections/packs/fantasy.js")).bots;
+		case "Arcade":
+			return (await import("../../../src/collections/packs/arcade.js")).bots;
+		case "Cafe":
+			return (await import("../../../src/collections/packs/cafe.js")).bots;
+		case "Cyber":
+			return (await import("../../../src/collections/packs/cyber.js")).bots;
 		case "Everyday":
 			return (await import("../../../src/collections/packs/everyday.js")).bots;
-		case "Space":
-			return (await import("../../../src/collections/packs/space.js")).bots;
+		case "Fantasy":
+			return (await import("../../../src/collections/packs/fantasy.js")).bots;
 		case "Nature":
 			return (await import("../../../src/collections/packs/nature.js")).bots;
 		case "Ocean":
 			return (await import("../../../src/collections/packs/ocean.js")).bots;
-		case "Cafe":
-			return (await import("../../../src/collections/packs/cafe.js")).bots;
-		case "Arcade":
-			return (await import("../../../src/collections/packs/arcade.js")).bots;
+		case "Space":
+			return (await import("../../../src/collections/packs/space.js")).bots;
 		case "Studio":
 			return (await import("../../../src/collections/packs/studio.js")).bots;
 		case "Transit":
 			return (await import("../../../src/collections/packs/transit.js")).bots;
-		case "Cyber":
-			return (await import("../../../src/collections/packs/cyber.js")).bots;
 	}
 }
 

@@ -198,7 +198,22 @@ test("playground loads deep links, previews every character, and supports roster
 	});
 	assert.deepEqual(brokenAriaControls, []);
 
-	// Desktop Collection Rail keeps uniform tile dimensions, locked tray height (0 CLS), and lazy-loads packs.
+	// Desktop Collection Rail keeps All, Core, then themed collections A-Z, with uniform tile dimensions and locked tray height (0 CLS).
+	const expectedCollectionLabels = [
+		"All",
+		"Core",
+		"Arcade",
+		"Cafe",
+		"Cyber",
+		"Everyday",
+		"Fantasy",
+		"Nature",
+		"Ocean",
+		"Space",
+		"Studio",
+		"Transit",
+	];
+	const expectedCollectionFilters = ["all", ...expectedCollectionLabels.slice(1)];
 	const waitForTileCount = (expected) =>
 		page.waitForFunction(
 			(count) => document.querySelectorAll("#characters button").length === count,
@@ -207,6 +222,27 @@ test("playground loads deep links, previews every character, and supports roster
 	await waitForTileCount(217);
 	const collectionRail = page.getByRole("navigation", { name: "Collections" });
 	assert.equal(await collectionRail.isVisible(), true);
+	const railEntries = await collectionRail
+		.locator("button[data-collection-filter]")
+		.evaluateAll((buttons) =>
+			buttons.map((button) => ({
+				filter: button.getAttribute("data-collection-filter"),
+				label: button.querySelector("span")?.textContent?.trim() ?? "",
+			})),
+		);
+	assert.deepEqual(
+		railEntries.map((entry) => entry.filter),
+		expectedCollectionFilters,
+	);
+	assert.deepEqual(
+		railEntries.map((entry) => entry.label),
+		expectedCollectionLabels,
+	);
+	const themedRailLabels = railEntries.slice(2).map((entry) => entry.label);
+	assert.deepEqual(
+		themedRailLabels,
+		[...themedRailLabels].sort((a, b) => a.localeCompare(b)),
+	);
 	const trayBoxBaseline = await page.locator(".roster-tray").boundingBox();
 	const tileMetrics = await page.evaluate(() => {
 		const tiles = [...document.querySelectorAll("#characters button")];
@@ -224,16 +260,16 @@ test("playground loads deep links, previews every character, and supports roster
 
 	for (const [filterValue, expectedCount] of Object.entries({
 		Core: 17,
-		Fantasy: 20,
+		Arcade: 20,
+		Cafe: 20,
+		Cyber: 20,
 		Everyday: 20,
-		Space: 20,
+		Fantasy: 20,
 		Nature: 20,
 		Ocean: 20,
-		Cafe: 20,
-		Arcade: 20,
+		Space: 20,
 		Studio: 20,
 		Transit: 20,
-		Cyber: 20,
 		all: 217,
 	})) {
 		const railButton = collectionRail.locator(`button[data-collection-filter="${filterValue}"]`);
@@ -386,11 +422,20 @@ test("playground loads deep links, previews every character, and supports roster
 	await page.click("[data-visit=tour]");
 	assert.equal(await page.locator("#animation").getAttribute("data-value"), "auto");
 
-	// Mobile (< md) replaces the vertical rail with a compact Radix Select without horizontal overflow.
+	// Mobile (< md) replaces the vertical rail with a compact Radix Select in the same All, Core, A-Z order without horizontal overflow.
 	await page.setViewportSize({ width: 390, height: 780 });
 	assert.equal(await collectionRail.isVisible(), false);
 	assert.equal(await page.locator("#roster-collection-select").isVisible(), true);
-	await selectRadixOption(page, "#roster-collection-select", "Ocean");
+	await page.locator("#roster-collection-select").click();
+	const mobileCollectionListbox = page.getByRole("listbox");
+	await mobileCollectionListbox.waitFor({ state: "visible" });
+	const mobileCollectionLabels = await mobileCollectionListbox
+		.getByRole("option")
+		.evaluateAll((options) =>
+			options.map((option) => (option.textContent ?? "").replace(/\s*\d+\s*$/, "").trim()),
+		);
+	assert.deepEqual(mobileCollectionLabels, expectedCollectionLabels);
+	await mobileCollectionListbox.getByRole("option", { name: "Ocean", exact: true }).click();
 	assert.equal(await page.locator("#characters button").count(), 20);
 	assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
 	await selectRadixOption(page, "#roster-collection-select", "All");

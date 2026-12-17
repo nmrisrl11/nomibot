@@ -64,7 +64,7 @@ function matchesWave(bot: Character, wave: WaveFilter): boolean {
 export function CharacterLabPage() {
 	const { isDark, toggleTheme } = useTheme();
 	const [wave, setWave] = useState<WaveFilter>("latest");
-	const [collection, setCollection] = useState<CollectionFilter>(LATEST_COLLECTIONS[0] ?? "Studio");
+	const [collection, setCollection] = useState<CollectionFilter>(LATEST_COLLECTIONS[0] ?? "Cyber");
 	const [query, setQuery] = useState("");
 	const deferredQuery = useDeferredValue(query);
 	const [view, setView] = useState<LabView>("inspector");

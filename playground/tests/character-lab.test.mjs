@@ -37,7 +37,7 @@ test("character lab workbench inspects all 217 companions with bounded live cloc
 	await page.waitForFunction(
 		() => document.querySelectorAll('canvas[data-loaded="true"]').length > 0,
 	);
-	assert.equal(await page.locator("#inspector-bot-heading").textContent(), "Brush");
+	assert.equal(await page.locator("#inspector-bot-heading").textContent(), "Floppy");
 
 	// Frame scrubber: f=0 Rest vs f=12 Reduced produce distinct pixels, and Grid overlay toggles cleanly.
 	const loupeCanvas = page.locator('canvas[aria-label*="on light surface"]').first();
@@ -52,9 +52,9 @@ test("character lab workbench inspects all 217 companions with bounded live cloc
 
 	// Keyboard ArrowRight / ArrowLeft stepping.
 	await page.keyboard.press("ArrowRight");
-	assert.equal(await page.locator("#inspector-bot-heading").textContent(), "Ink");
+	assert.equal(await page.locator("#inspector-bot-heading").textContent(), "Modem");
 	await page.keyboard.press("ArrowLeft");
-	assert.equal(await page.locator("#inspector-bot-heading").textContent(), "Brush");
+	assert.equal(await page.locator("#inspector-bot-heading").textContent(), "Floppy");
 
 	// Live Light & Dark signature loop + reduced-motion parity on the 2 inspector footers.
 	await page.getByRole("button", { name: /^Signature$/i }).click();
