@@ -4,9 +4,13 @@
 		".agents/**",
 		"skills-lock.json",
 		"nomibot.js",
+		"bots.js",
+		"bots.d.ts",
+		"packs/**",
 		"playground/dist/**",
 		"coverage/**",
-		"test-results/**"
+		"test-results/**",
+		"video/**"
 	],
 	"env": { "browser": true, "node": true },
 	"rules": {

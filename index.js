@@ -2,6 +2,17 @@
 import { createElement } from "react";
 import "./nomibot.js";
 
+const REGISTRY_KEY = Symbol.for("nomibot.registry");
+
+export function registerBots(bots) {
+	const list = Array.isArray(bots) ? bots : [bots];
+	const reg = globalThis[REGISTRY_KEY];
+	if (typeof reg === "function") return reg(list);
+	globalThis[REGISTRY_KEY] = Array.isArray(reg) ? reg.concat(list) : list.slice();
+}
+
+export const registerBot = registerBots;
+
 export function NomiBot({
 	character = "twig",
 	className,
@@ -13,6 +24,11 @@ export function NomiBot({
 	showCredit = true,
 	...props
 } = {}) {
+	let id = character;
+	if (character && typeof character === "object") {
+		registerBots(character);
+		id = character.profile.name.toLowerCase();
+	}
 	const visible =
 		showCredit &&
 		credit !== null &&
@@ -42,7 +58,7 @@ export function NomiBot({
 		{
 			...props,
 			class: className,
-			character,
+			character: id,
 			seasonal: seasonal ? "" : undefined,
 			paused: paused ? "" : undefined,
 			"hide-credit": visible ? undefined : "",

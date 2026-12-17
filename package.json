@@ -1,6 +1,6 @@
 {
 	"name": "nomibot",
-	"version": "0.5.0",
+	"version": "0.6.0",
 	"description": "Interactive pixel-art footer companions for React and plain HTML, with customizable credits and gestures.",
 	"keywords": [
 		"canvas",
@@ -23,9 +23,16 @@
 	"files": [
 		"nomibot.js",
 		"index.js",
-		"index.d.ts"
+		"index.d.ts",
+		"bots.js",
+		"bots.d.ts",
+		"packs"
 	],
 	"type": "module",
+	"sideEffects": [
+		"./nomibot.js",
+		"./packs/*.js"
+	],
 	"main": "./index.js",
 	"types": "./index.d.ts",
 	"exports": {
@@ -33,12 +40,65 @@
 			"types": "./index.d.ts",
 			"default": "./index.js"
 		},
-		"./element": "./nomibot.js",
-		"./nomibot.js": "./nomibot.js"
+		"./element": {
+			"types": "./packs/pack.d.ts",
+			"default": "./nomibot.js"
+		},
+		"./nomibot.js": "./nomibot.js",
+		"./fantasy": {
+			"types": "./packs/pack.d.ts",
+			"default": "./packs/fantasy.js"
+		},
+		"./everyday": {
+			"types": "./packs/pack.d.ts",
+			"default": "./packs/everyday.js"
+		},
+		"./space": {
+			"types": "./packs/pack.d.ts",
+			"default": "./packs/space.js"
+		},
+		"./nature": {
+			"types": "./packs/pack.d.ts",
+			"default": "./packs/nature.js"
+		},
+		"./ocean": {
+			"types": "./packs/pack.d.ts",
+			"default": "./packs/ocean.js"
+		},
+		"./cafe": {
+			"types": "./packs/pack.d.ts",
+			"default": "./packs/cafe.js"
+		},
+		"./arcade": {
+			"types": "./packs/pack.d.ts",
+			"default": "./packs/arcade.js"
+		},
+		"./studio": {
+			"types": "./packs/pack.d.ts",
+			"default": "./packs/studio.js"
+		},
+		"./transit": {
+			"types": "./packs/pack.d.ts",
+			"default": "./packs/transit.js"
+		},
+		"./cyber": {
+			"types": "./packs/pack.d.ts",
+			"default": "./packs/cyber.js"
+		},
+		"./all": {
+			"types": "./packs/pack.d.ts",
+			"default": "./packs/all.js"
+		},
+		"./bots": {
+			"types": "./bots.d.ts",
+			"default": "./bots.js"
+		},
+		"./packs/*.js": "./packs/*.js",
+		"./packs/*": "./packs/*.js"
 	},
 	"scripts": {
 		"prepare": "node -e \"const e=process.env;if(!e.CI&&e.LEFTHOOK!=='0'&&!/pack|publish/.test(e.npm_command)&&require('node:fs').existsSync('.git'))require('node:child_process').execFileSync(process.execPath,[require.resolve('lefthook'),'install'],{stdio:['ignore',2,2]})\"",
-		"build": "esbuild src/element.js --bundle --minify --target=es2022 --outfile=nomibot.js",
+		"build": "node scripts/build.mjs",
 		"prepack": "npm run build",
 		"pretest": "npm run build",
 		"test": "node --test tests/footer.test.mjs",

@@ -9,6 +9,9 @@ pre-commit:
       exclude:
         - ".agents/**"
         - "nomibot.js"
+        - "bots.js"
+        - "bots.d.ts"
+        - "packs/**"
         - "playground/dist/**"
         - "temp/**"
       run: npx --no-install oxlint --deny-warnings -- {staged_files}
@@ -25,6 +28,9 @@ pre-commit:
       exclude:
         - ".agents/**"
         - "nomibot.js"
+        - "bots.js"
+        - "bots.d.ts"
+        - "packs/**"
         - "package-lock.json"
         - "playground/package-lock.json"
         - "playground/dist/**"

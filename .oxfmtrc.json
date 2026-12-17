@@ -8,11 +8,15 @@
 		".agents/**",
 		"skills-lock.json",
 		"nomibot.js",
+		"bots.js",
+		"bots.d.ts",
+		"packs/**",
 		"package-lock.json",
 		"playground/package-lock.json",
 		"playground/dist/**",
 		"coverage/**",
-		"test-results/**"
+		"test-results/**",
+		"video/**"
 	],
 	"sortTailwindcss": {
 		"stylesheet": "./playground/src/index.css",

@@ -81,8 +81,16 @@ export function defineFooter() {
 					};
 					slot.onslotchange = this.sync;
 					this.subscribe = () => {
+						const onRegister = (event) => {
+							const requested = this.getAttribute("character")?.toLowerCase();
+							if (requested && event.detail?.has(requested)) playback();
+						};
 						motion.addEventListener("change", playback);
-						this.cleanup = () => motion.removeEventListener("change", playback);
+						document.addEventListener("nomibot-register", onRegister);
+						this.cleanup = () => {
+							motion.removeEventListener("change", playback);
+							document.removeEventListener("nomibot-register", onRegister);
+						};
 					};
 					row.append(maker, bot, pause);
 					// Configure the bot before connecting it to the shadow tree.

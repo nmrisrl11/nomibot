@@ -1,5 +1,8 @@
 node_modules/
 /nomibot.js
+/bots.js
+/bots.d.ts
+/packs/
 *.tgz
 *.log
 .env*
@@ -27,3 +30,4 @@ playground/dist/
 
 temp/
 dist/
+video/

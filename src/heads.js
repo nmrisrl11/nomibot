@@ -1,255 +1,23 @@
 import { layeredSignature } from "./signatures.js";
 
-const layeredShell =
-	"..kkkkkkkkkkkkkk../.khhhhhhhhhhhhhhk./khaaaaaaaaaaaaaadk/kaaaaaaaaaaaaaaadk/kakkkkkkkkkkkkkkdk/kaksssssssssssskdk/kakkkkkkkkkkkkkkdk/kakkkkkkkkkkkkkkdk/kakkkkkkkkkkkkkkdk/kakkkkkkkkkkkkkkdk/kakkkkkkkkkkkkkkdk/kakkkkkkkkkkkkkkdk/kdaaaaaaaaaaaaaadk/.kddddddddddddddk./..kkkkkkkkkkkkkk..";
+const layeredShell = [
+	7,
+	10,
+	"..k14/.kh14k/kha14dk/ka15dk/kak14dk/kaks12kdk/kak14dk/kak14dk/kak14dk/kak14dk/kak14dk/kak14dk/kda14dk/.kd14k/..k14",
+];
 
-const layeredHeads = {
-	Crown: {
-		neutral: "ccc..ccc/.c....c./.c....c./......../..cccc..",
-		moving: 0,
-		gear: [
-			[
-				6,
-				3,
-				".........kk/k.......kppk.......k/kyk.....kyyk.....kyk/khykk..kyyyyk..kkyyk/khyyykkyaaaaykkyyydk/.khyyyyyyyyyyyyyydk/.kyyyypyyppyypyyydk/.kdddddddddddddddk/.kkkkkkkkkkkkkkkkkk",
-			],
-			[5, 14, ".kkk/kyyk/kppk/kyyk/.kk/.k/.k/kpk/.k", true],
-			[9, 22, "kyyykyyykyyyyk/.kddkppkdddk/..kkkkkkkkk"],
-		],
-	},
-	Folio: {
-		neutral: "ccc..ccc/c......c/cc....cc/......../...cc...",
-		moving: 1,
-		gear: [
-			[3, 5, ".kkkk/khwwkkk/kwbbwwkkk/khwwbbwwkkk/kwbbwwbbwwkkk/kwwwwwwwwwwbk/kkkkkkkkkkkkk", true],
-			[
-				3,
-				11,
-				"kkkky/khadk/kyyyk/kaddk/kaddk/kaddk/kaddk/kaddk/kaddk/kyyyk/kaadk/kdddk/kkkkk",
-				true,
-			],
-			[21, 20, "kpppk/kprrk/kprrk/kprrk/kpkrk/kk.kk"],
-		],
-	},
-	Hex: {
-		neutral: ".c....c./ccc..ccc/.c....c./......../...cc...",
-		gear: [
-			[
-				5,
-				3,
-				"............kkkkkk/..........kkhaaaadk/.........khaaddkkk/........khaaadk/.......khaaaaadk/......khaaaaaaadk/.....khaaaaayaaadk/....kdddddyyydddddk/...kyyyyyyyyyyyyyyyk/.kkhaaaaaaaaaaaaaaddkk/khaaaaaaaaaaaaaaaaaaddk/kkkkkkkkkkkkkkkkkkkkkkk",
-			],
-			[
-				25,
-				12,
-				"..k../.kck./kchck/.kck./kkykk/.kyk./.ksk./.kyk./.ksk./.kyk./.ksk./.kyk./.ksk./.kyk./.ksk./.kyk./.ksk./.kkk.",
-			],
-			[22, 26, ".kkkk/kwwbbk/.kkkk"],
-		],
-	},
-	Prism: {
-		neutral: "..c..c../.c....c./c......c/......../...cc...",
-		moving: 0,
-		gear: [
-			[12, 1, "...kk/..khck/.khccdk/khcccddk/.kacddk/..kadk/...kk"],
-			[2, 8, ".k/kck/khak/khaak/khaadk/.kaaddk/.khaadk/..kaadk/..kaddk/..kddk/...kk", true],
-			[5, 17, "kkkk/khak/kadk/kddk/.kdk/..kk", true],
-			[12, 10, "kkkyykkk/.kyccyk/..kyyk/...kk"],
-		],
-	},
-	Rune: {
-		neutral: "c......c/ccc..ccc/.c....c./......../...cc...",
-		gear: [
-			[14, 3, "..kkkkkk/.kppppprk/kprrkkkrk/krrk...kk/kyyk/kkkk"],
-			[7, 8, "......kkkkkk....../...kkkhhaaaakkk.../.kkhhaaaaaaaaaddkk/khhaaaaayyaaaaaaddk"],
-			[6, 12, "kkkkkkkkkkkkkkkkkkkk/khhaaaaadyydaaaaaadk/kkkkkkkkkkkkkkkkkkkk"],
-			[5, 15, ".kkk/kyak/kddk/.kak/.kak/.kkk"],
-			[23, 15, "kkk./kayk/kddk/kak./kak./kkk."],
-			[10, 22, "kaakakakakkd/.kddddddddk./..kkkkkkkk.."],
-		],
-	},
-	Veil: {
-		neutral: "cc....cc/c......c/......../...cc.../..c..c..",
-		gear: [
-			[
-				6,
-				5,
-				".......kkkkkk/.....kkhaaaadkk/...kkhaaaaaaaadkk/..khaaaaaaadaaaadk/.khaaaaadddddaaadk/khhaaddkkkkkkddaadk/kaaddkk......kkdddk/kadkk..........kkdk",
-			],
-			[
-				4,
-				11,
-				".kkkk/khaad/kadkk/kadk/kadk/kadk/kadk/kadk/kadk/kaadk/kaaadk/kadaadk/kdkkadk/kk..kdk/....kk",
-				true,
-			],
-			[10, 22, "kaadkkddkkad/.kddkaadkdk/..kkkddkkk/.....kk"],
-		],
-	},
-	Crema: {
-		neutral: "cc....cc/cc....cc/......../.c....c./..cccc..",
-		gear: [
-			[
-				9,
-				4,
-				".kkkkkkkkkk/khwwwwwwwwkkk/kwdddddddwk.wk/.kwwwwwwbkkk/..kbbbbbk/.kkkkkkkkkk/khhhhhhhhhhk",
-			],
-			[5, 12, "kkkk/kwbk/kssk/kyyk/kkkk"],
-			[24, 13, "kkkkk/kbbbk/kkksk/...kbk/...kbk/...ksk/...ksk/...ksk/...kbk/...kkk"],
-			[3, 20, "kkkkkkkk/kssssssk/kkkkkkkk"],
-			[10, 22, "kbbbbbbbbbbk/.kskskskskk/..kkkkkkkk"],
-		],
-	},
-	Dial: {
-		neutral: "cc.....c/cc....cc/cc.....c/......../..cccc..",
-		gear: [
-			[4, 1, "kk/kbk/.kbk/..kbk/...kbk/....kbk/.....kbk/......kbk/.......kbk/........kk"],
-			[15, 6, ".kkkkkkkkk/khbbbbbbbwk/kbk.....kbk/kbk.....kbk/kkk.....kkk"],
-			[4, 13, "kkkkk/kbabk/ksssk/kaadk/ksssk/kaadk/ksssk/kbbbk/kkkkk", true],
-			[10, 12, "kyyyyypyyyyk/kkkkkkkkkkkk"],
-			[10, 22, "kyyksssskyyk"],
-		],
-	},
-	Slot: {
-		neutral: ".c...cc./ccc..cc./.c....../......../...cc...",
-		moving: 0,
-		gear: [
-			[
-				10,
-				5,
-				".kkkkkkkkkk./khhhhhhhhhhk/kwddddddddwk/kwdyyyyyydwk/kwddddddddwk/kbbbbbbbbbbk/kkkkkkkkkkkk",
-			],
-			[5, 12, "kkk/kak/kak/kak/kak/kak/kak/kak/kak/kdk/kkk"],
-			[24, 12, "kkk/kdk/kdk/kdk/kdk/kdk/kdk/kdk/kdk/kdk/kkk"],
-			[
-				6,
-				21,
-				"kaakaaaaaaaaaaaaaadk/kakkkaassssaaaakaadk/kdakdddddddddkdddddk/.kkkkkkkkkkkkkkkkkk.",
-			],
-		],
-	},
-	Snap: {
-		neutral: ".cc..cc./c..c.cc./.cc..cc./......../...cc...",
-		gear: [
-			[8, 7, "..........kkkkkk/..kkkkkk..kwhhwk/.khaaaadk.kbbbbk/kkkkkkkkkkkkkkkk"],
-			[5, 12, ".kkk/kbbk/ksbk/ksbk/ksbk/ksbk/ksbk/kssk/.kkk"],
-			[
-				21,
-				14,
-				"..kkkkk../.khhbbbk./khbsssbak/kbskccsdk/kbskcksdk/kbskkksdk/kabsssbdk/.kaddddk./..kkkkk..",
-			],
-			[9, 12, "pp.kkkkkkk"],
-		],
-	},
-	Spool: {
-		neutral: ".c....c./c.c..c.c/.c....c./......../..cccc..",
-		gear: [
-			[6, 3, "..kkkkk/.khwwwbk/khakkwabk/kwkcykawk/kwbykkadk/.kawwbdk/..kdddk/..kkkkk", true],
-			[8, 10, "kbyyyyyyyyyyyybk/kssskssssssksssk"],
-			[5, 12, "kkk/kbk/kdk/kdk/kbk/kkk", true],
-			[9, 21, ".kkkkkkkkkkkk/kwwksssssskwbk/kbbkkyyyykkbbk/.kkkkkkkkkkkk"],
-		],
-	},
-	Toast: {
-		neutral: ".c....c./c.c..c.c/......../c......c/.cccccc.",
-		moving: 0,
-		gear: [
-			[7, 4, ".kkkkkk/kyaaaayk/kawwwwak/.kawwak/.kawwak/.kawwak/kkkkkkkk", true],
-			[6, 10, "kkkkkkkkkkkkkkkkkkkk/khbbbbbbbbbbbbbbbbwk/kkkkkkkkkkkkkkkkkkkk"],
-			[24, 14, "kkk/kbk/kbk/kbkkkk/kbaadk/kbkkkk/kbk/kkk"],
-			[7, 21, "kwppkwyyyyyyyyywbk"],
-		],
-	},
-	Flare: {
-		neutral: "c......c/.c....c./..c..c../......../..cccc..",
-		gear: [
-			[11, 3, "....kk/...khak/..khaadk/.khaaaadk/khaaaaaadk/kwbbbbbbwk/kkkkkkkkkk"],
-			[
-				1,
-				10,
-				"...kk/..khak/.khaadk/.kwwwwk/.kwbbwk/.kwbbwk/.kwbbwk/.kwbbwk/.kwbbwk/.kaddak/khaddak/kaaddak/kaddddk/kkkkkkk/.ksssk/kyyyyyk/.kkykk/...k",
-				true,
-			],
-			[10, 12, "kkppppppppkk"],
-		],
-	},
-	Hatch: {
-		neutral: "cc....cc/c......c/cc....cc/...cc.../...cc...",
-		moving: 3,
-		gear: [
-			[
-				5,
-				5,
-				".......kkkkkkkk/.....kkhhhhhhhwkk/....khwwwwwwwwwwbk/...khwwbbbbbbbbwwbk/..khwbbyyyyyyyybbwbk/.khwbyykkkkkkkkyybwbk/.kwbykk........kkybwk/kwbyk............kybwk",
-			],
-			[4, 12, ".kkkk/kwhbk/kwbk/kpbk/kpbk/kpbk/kwbk/kwbk/.kwbk/..kbk/..kkk", true],
-			[7, 22, ".kwwbbbbbbbbbbwwk/..khwwwwwwwwwwbk/...kbbbbbbbbbbk/....kkkkkkkkkk"],
-			[
-				22,
-				20,
-				"....kkkk/...kyyyyk/...kyk.kyk/...kyk.kyk/...kyk.kyk/....k..kyk/.......kyk/kkkk..kyk/kyyykkyk/.kkyyyk/...kkk",
-			],
-		],
-	},
-	Lander: {
-		neutral: "ccc..ccc/cc....cc/......../...cc.../..c..c..",
-		moving: 3,
-		gear: [
-			[9, 2, "kk/kykkkkkk/kykpppppkk/kykwwwwwwk/kykpppppkk/kykkkkkk/kyk/kyk/kkk"],
-			[
-				6,
-				8,
-				"......kkkkkkkk/....kkhhaaaaadkk/..kkhhaaaaaaaaddkk/.khhaaaaaaaaaaaaddk/khhyyyyaaaayyyyyydk/kkkkkkkkkkkkkkkkkkkk",
-			],
-			[4, 17, ".kkkk/khadk/kaddk/kyyyk/kaddk/kdddk/kkkkk", true],
-			[1, 23, "....kkk/...kyyk/...kbk/..kbk/..kyk/.kbk/.kyk/kkkkkk/kbbbbk/kkkkkk", true],
-		],
-	},
-	Relay: {
-		neutral: ".c....c./c.c..c.c/.c....c./......../...cc...",
-		moving: 1,
-		gear: [
-			[8, 3, "k......kk/kwk...kyk/kwwk.ksk./.kbwksk../..kbbbk../...kkkkk./.....ksk./.....ksk."],
-			[
-				0,
-				13,
-				"kkkkkk/kahkak/kddkdk/kddkdk/kkkkkk/kadkak/kddkdk/kddkdk/kkkkkk/kadkak/kddkdk/kddkdk/kkkkkk",
-				true,
-			],
-			[5, 18, "kkk/kyk/kkk", true],
-		],
-	},
-	Scout: {
-		neutral: "cc....cc/cc....cc/cc....cc/......../..cccc..",
-		moving: 0,
-		gear: [
-			[
-				15,
-				2,
-				".kkkkkkkkkk./kwhhhhhhhhwk/kwkcckkcckbk/kbkckkkckkbk/.kkkkkkkkkk./....ksk...../....kbk...../....ksk...../....kbk.....",
-			],
-			[6, 11, ".kkkkkkkkkkkkkkkkkk./khwwwwwwwwwwwwwwwwbk/kkkkkkkkkkkkkkkkkkkk"],
-			[4, 16, "kkk/kak/kak/kdk/kkk", true],
-			[
-				5,
-				28,
-				".kkkkk........kkkkk./ksbsbsk......ksbsbsk/kbskbbk......kbskbbk/ksbsbsk......ksbsbsk/.kkkkk........kkkkk.",
-			],
-		],
-	},
-	Zenith: {
-		neutral: "c.....c./cc...ccc/c.....c./......../...cc...",
-		moving: 0,
-		gear: [
-			[
-				4,
-				3,
-				"...............kkkkkk/...........kkkkkhhcck/.......kkkkhaadkcccck/...kkkkhaadkaaakcccdk/kkkhaadkaaakdddkddsdk/kbbkaaakdddkkkkkkkkkk/ksskdddkkkk/.kkkkkk...kbk/..........kbk",
-			],
-			[5, 14, ".kkk/kabk/kddk/kbbk/kddk/.kkk", true],
-			[8, 22, "kdddyyskskyydddk"],
-		],
-	},
-};
+const roundShell = [
+	7,
+	10,
+	".5k4/...kkh4/..kha5/.kha6/.kak6/kaks6/kak7/kak7/kak7/kak7/.kak6/.kak6/..kda5/...kd5/.4k5",
+	true,
+];
+
+const layeredHeads = Object.create(null);
+
+export function registerLayeredHead(name, head) {
+	layeredHeads[name] = head;
+}
 
 export function hasAnimatedHead(name) {
 	return Boolean(layeredHeads[name]);
@@ -280,6 +48,13 @@ export function headFor(character, frame, time = 12) {
 			a,
 			d,
 			c: e,
+			o: "#ff7335",
+			v: "#b49aff",
+			m: "#68f6e2",
+			g: "#59b976",
+			t: "#995b46",
+			l: "#ffd69d",
+			u: "#70baff",
 		};
 		const faces = [
 			layered.neutral,
@@ -289,22 +64,34 @@ export function headFor(character, frame, time = 12) {
 		];
 		function put(x, y, pattern, mirror = false) {
 			let col = x;
-			for (const key of pattern) {
+			for (let i = 0; i < pattern.length; i++) {
+				const key = pattern[i];
 				if (key === "/") {
 					y++;
 					col = x;
 					continue;
 				}
+				let count = 1;
+				if (pattern[i + 1] >= "0" && pattern[i + 1] <= "9") {
+					count = 0;
+					while (pattern[i + 1] >= "0" && pattern[i + 1] <= "9") {
+						count = count * 10 + Number(pattern[++i]);
+					}
+				}
 				if (key !== ".") {
 					ctx.fillStyle = palette[key];
-					ctx.fillRect(col, y, 1, 1);
-					if (mirror) ctx.fillRect(31 - col, y, 1, 1);
+					ctx.fillRect(col, y, count, 1);
+					if (mirror) ctx.fillRect(32 - col - count, y, count, 1);
 				}
-				col++;
+				col += count;
 			}
 		}
 		const active = frame === 3 && time > 0 && time < 39;
-		put(7, 10, layeredShell);
+		const shellSpec =
+			layered.shell === "round" || layered.shell === 1 || layered.shell === roundShell
+				? roundShell
+				: layeredShell;
+		put(...shellSpec);
 		layered.gear.forEach((layer, index) => {
 			if (!active || index !== layered.moving) put(...layer);
 		});

@@ -11,12 +11,13 @@ import {
 	carryPose,
 } from "./drag.js";
 import { drawCharacter } from "./draw.js";
-import { characters } from "./characters.js";
+import { characters, registerBots } from "./characters.js";
 
 export function defineBot() {
 	customElements.define(
 		"nomi-bot",
 		class extends HTMLElement {
+			static register = registerBots;
 			static get roster() {
 				return [...characters.values()].map(
 					({ name, id, trait, accent, personality, signature }) => ({
@@ -685,6 +686,17 @@ button:focus-visible canvas{box-shadow:inset 0 3px #4075d9,inset 0 -3px #4075d9}
 				area.addEventListener("pointermove", trackCursor, options);
 				area.addEventListener("pointerleave", forgetCursor, options);
 				document.addEventListener("nomibot-reset", resetMemory, options);
+				document.addEventListener(
+					"nomibot-register",
+					(event) => {
+						const requested = this.getAttribute("character")?.toLowerCase();
+						if (requested && event.detail?.has(requested) && character.id !== requested) {
+							this.cleanup();
+							this.connectedCallback();
+						}
+					},
+					options,
+				);
 				if (credit) {
 					const respond = (event) => {
 						if (press || drag) return;
