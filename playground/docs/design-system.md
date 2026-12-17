@@ -40,9 +40,9 @@ All active fonts are self-hosted via three `@fontsource-variable/*` packages in 
 | :--------------- | :---------------------------------------------- | :----------------------------------------- | :--------------------------------------------------------------------------------- |
 | `--font-display` | `"Bricolage Grotesque Variable"`, sans-serif    | `@fontsource-variable/bricolage-grotesque` | Hero `h1`, section `h2` titles, character showcase names (preloaded Latin)         |
 | `--font-sans`    | `"Plus Jakarta Sans Variable"`, sans-serif      | `@fontsource-variable/plus-jakarta-sans`   | Body text, controls, buttons, form labels, helper microcopy (preloaded Latin)      |
-| `--font-mono`    | `"JetBrains Mono Variable"`, ui-monospace, mono | `@fontsource-variable/jetbrains-mono`      | Code exporter, `$ npm install nomibot`, `<kbd>` chips, `01 / 17` (preloaded Latin) |
+| `--font-mono`    | `"JetBrains Mono Variable"`, ui-monospace, mono | `@fontsource-variable/jetbrains-mono`      | Code exporter, `$ npm install nomibot`, `<kbd>` chips, `01 / 35` (preloaded Latin) |
 
-- Use `font-mono tabular-nums` on every live numeric readout (`01 / 17`, character indices) to guarantee zero horizontal jitter.
+- Use `font-mono tabular-nums` on every live numeric readout (`01 / 35`, character indices) to guarantee zero horizontal jitter.
 - Maintain a strict heading hierarchy (`h1` → `h2` → `h3`) with comfortable tracking (avoid overly tight negative tracking on short display titles like `"Meet Twig."`).
 
 ---

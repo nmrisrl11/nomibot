@@ -10,13 +10,15 @@
 | `nomibot/element`    | Register both custom elements in a browser bundle without React |
 | `nomibot/nomibot.js` | Standalone script for static sites                              |
 
+For Fantasy, Everyday and Space, install `npm install nomibot@0.4.0 nomibot-packs@0.1.0`. The [pack guide](../packs/README.md) covers selective imports and plain HTML via jsDelivr.
+
 ## React props
 
 React 18+ is an optional peer. The client entry supports Next.js and exports `NomiBotProps` and `NomiBotCharacter` for TypeScript. Server rendering emits the host and visible credit. The browser adds the canvas and controls.
 
 | Prop                              | Default              | Purpose                                                             |
 | --------------------------------- | -------------------- | ------------------------------------------------------------------- |
-| `character`                       | `"twig"`             | Select one of the [17 characters](characters.md)                    |
+| `character`                       | `"twig"`             | Select a [core or registered pack character](characters.md)         |
 | `credit`                          | Created by **Nomer** | String, number or React node. Empty text, null and booleans hide it |
 | `className` / `style`             | —                    | Classes and React CSS properties on the host                        |
 | `creditClassName` / `creditStyle` | —                    | Classes and React CSS properties on the credit                      |
@@ -184,7 +186,7 @@ Repeated throws lower trust. Negative scores recover one point every five minute
 Use **npm** for normal installs. The scoped GitHub Packages copy is optional and requires GitHub registry authentication. Both distributions contain the same runtime and types.
 
 1. Run `npm ci`, `npm run lint`, `npm run format:check` and `npm test` with Chromium installed. Run `npm run check:pack` to verify the five published files and compressed size. Before publishing, update the changelog and package version, then publish the unscoped package to npm. Keep the repository URL in package.json.
-2. Verify the version on npm. Publish a stable [GitHub Release](https://github.com/nmrisrl11/nomibot/releases) with a matching tag such as `v0.3.0`.
+2. Verify the core version on npm. For a pack release, install playground development dependencies with `npm ci --prefix playground`, run `npm pack ./packs --dry-run`, then publish from the packs directory. Verify both versions and their jsDelivr entry points before deploying the exporter. Publish a stable [GitHub Release](https://github.com/nmrisrl11/nomibot/releases) with the core tag such as `v0.4.0`.
 3. Check [the mirror workflow](https://github.com/nmrisrl11/nomibot/actions/workflows/github-packages.yml). It fetches that npm archive, checks its name, version and repository, then publishes `@nmrisrl11/nomibot` using the workflow token. It never publishes to npm.
 4. To retry or backfill an existing release, run the workflow from main with the release tag. Existing versions are skipped. Older releases use the GitHub registry’s `previous` tag so they cannot replace `latest`.
 

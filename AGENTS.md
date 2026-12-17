@@ -1,6 +1,6 @@
 # NomiBot — Agent Instructions (`AGENTS.md`)
 
-> **NomiBot** is a zero-dependency interactive pixel-art footer companion library (`nomibot` on npm — 17 characters, led by **Twig**) paired with a private React 19 + Vite 8 + TypeScript 7 + Tailwind CSS v4 + shadcn/ui (Radix UI) playground deployed to Vercel (`https://try-nomibot.vercel.app/`).
+> **NomiBot** is a zero-dependency interactive pixel-art footer companion library (`nomibot` on npm — 17 core and 18 optional characters, led by **Twig**) paired with a private React 19 + Vite 8 + TypeScript 7 + Tailwind CSS v4 + shadcn/ui (Radix UI) playground deployed to Vercel (`https://try-nomibot.vercel.app/`).
 >
 > **Tagline:** _Tiny pixel companions that live on your footer._
 
@@ -16,17 +16,17 @@ Read the relevant guide before modifying the published library, character roster
 | :------------------- | :-------------------------------------------------------------------------------------------------- |
 | `README.md`          | Public npm & GitHub overview, quick-start snippets, 17-character table, interaction summary         |
 | `docs/npm.md`        | Full integration guide for React (`nomibot`), browser bundles (`nomibot/element`), and plain HTML   |
-| `docs/characters.md` | Complete 17-character roster, behavior fields, sprite/head/signature pipeline, and onboarding guide |
+| `docs/characters.md` | Complete 35-character roster, behavior fields, sprite/head/signature pipeline, and onboarding guide |
 | `CHANGELOG.md`       | Release history and migration notes                                                                 |
 
 ### Playground Documentation (`playground/docs/`)
 
 | Document                                 | Purpose                                                                                                |
 | :--------------------------------------- | :----------------------------------------------------------------------------------------------------- |
-| `playground/docs/brand.md`               | NomiBot & Twig brand story, Warm Retro-Terminal Meadow identity, 17-bot matrix, voice & microcopy      |
+| `playground/docs/brand.md`               | NomiBot & Twig brand story, Warm Retro-Terminal Meadow identity, 17-bot core matrix, voice & microcopy |
 | `playground/docs/design-system.md`       | Light & dark semantic tokens, typography stack, concentric radii, modular CSS map, scrollbar & a11y    |
 | `playground/docs/architecture.md`        | Dual-repo boundary, React 19 / Vite 8 / Tailwind v4 stack, feature-first tree, Vercel MPA routing      |
-| `playground/docs/mvp.md`                 | Playground landing page, hero stage, 17-bot roster, footer studio, exporter, and guide acceptance      |
+| `playground/docs/mvp.md`                 | Playground landing page, hero stage, 35-bot roster, footer studio, exporter, and guide acceptance      |
 | `playground/docs/implementation-plan.md` | Phased playground overhaul plan, migration milestones, and verification checklist                      |
 | `playground/docs/roadmap.md`             | Post-MVP playground enhancements and strict scope boundaries                                           |
 | `playground/docs/references.md`          | Design engineering, shadcn/ui, Modern Web Guidance, motion craft, and pixel-companion UX references    |
@@ -44,7 +44,9 @@ Read the relevant guide before modifying the published library, character roster
 
 ## 2. Repository Layout & Strict Library Isolation
 
-NomiBot is a **dual-package repository** with an unbreakable boundary between the published npm library and the private playground app:
+NomiBot is a **repository with separate packages** with an unbreakable boundary between the published npm library and the private playground app:
+
+The optional `packs/` package builds separately against the core peer. Keep its artwork and registration helpers out of the core archive.
 
 1. **Zero Runtime Dependencies on npm:**
    - Root `package.json` publishes **only five files**: `README.md`, `index.d.ts`, `index.js`, `nomibot.js`, and `package.json`.
@@ -78,7 +80,7 @@ playground/src/
 │   └── ui/               # shadcn/ui (Radix) primitives ONLY — zero business logic
 ├── features/             # Domain modules grouped by responsibility
 │   ├── hero/             # Meadow stage, mood badge, primary/secondary CTAs, Try live bar
-│   ├── roster/           # 17-companion interactive selector grid with uniform active state
+│   ├── roster/           # 35-companion interactive selector grid with uniform active state
 │   ├── studio/           # Light & dark footer previews anchored above visit triggers & Customize panel
 │   ├── exporter/         # Copyable npm install bar, integration highlights & React/HTML code card
 │   └── guide/            # Generic "How NomiBot works" interactive gesture & privacy/weight cards
@@ -99,7 +101,7 @@ playground/src/
    - Each module, hook, and component owns **one clear job**. Separate browser/state orchestration (`hooks/`, `lib/storage.ts`) from pure formatting/code generation (`lib/export.ts`, `lib/meadow.ts`) and presentational UI (`features/`).
    - Once a component approaches **~200–250 lines** or mixes state, validation, and dense JSX, extract focused sub-components or custom hooks.
 2. **DRY Without Over-Abstraction:**
-   - Maintain a single source of truth for runtime site metadata/links (`playground/src/config/site.ts`), the 17-character roster (`Bot.roster` from `src/element.js` typed via `playground/src/lib/bot.ts`), customization defaults & URL validation (`playground/src/lib/export.ts`), and domain types (`playground/src/types/playground.ts`).
+   - Maintain a single source of truth for runtime site metadata/links (`playground/src/config/site.ts`), the 35-character roster (`Bot.roster` from `src/element.js` typed via `playground/src/lib/bot.ts`), customization defaults & URL validation (`playground/src/lib/export.ts`), and domain types (`playground/src/types/playground.ts`).
    - Reuse shared hooks (`useCopyToClipboard`, `useTheme`, `useCharacterRoute`, `usePlaygroundState`) instead of duplicating clipboard, storage, or validation logic.
 3. **Strict TypeScript & Clean Control Flow:**
    - Zero `any`, zero `@ts-ignore` / `@ts-expect-error` (`oxlint` enforces `typescript/no-explicit-any`; `tsconfig.json` enforces `strict`, `noUnusedLocals`, `noUnusedParameters`).
@@ -118,8 +120,8 @@ playground/src/
    - Clean up all timers, event listeners, `IntersectionObserver`s, and `requestAnimationFrame` loops on unmount to prevent leaks or stale-state races.
 3. **Canvas & Render Performance:**
    - Cache static pixel-meadow layers (`playground/src/lib/meadow.ts`) on an offscreen canvas keyed by `(width, height, dark)` so animation frames only redraw lightweight moving elements (stars, clouds, wildflowers). Pause meadow animation when offscreen, hidden, or under `prefers-reduced-motion`.
-   - Apply `useMemo`, `useCallback`, and `React.memo` intentionally where they eliminate measurable re-render churn (e.g., 17 roster tiles). Avoid cargo-cult memoization on trivial primitives.
-   - Use `font-mono tabular-nums` on live counters (`01 / 17`), fixed button widths (`w-21` on `#install`, `w-27` on `#copy-code`), locked Try-live grid tracks (`sm:grid-cols-[minmax(0,1fr)_9.5rem]`), and `min-h-35` footer preview containers for zero layout shift (CLS = 0).
+   - Apply `useMemo`, `useCallback`, and `React.memo` intentionally where they eliminate measurable re-render churn (e.g., 35 roster tiles). Avoid cargo-cult memoization on trivial primitives.
+   - Use `font-mono tabular-nums` on live counters (`01 / 35`), fixed button widths (`w-21` on `#install`, `w-27` on `#copy-code`), locked Try-live grid tracks (`sm:grid-cols-[minmax(0,1fr)_9.5rem]`), and `min-h-35` footer preview containers for zero layout shift (CLS = 0).
 
 ---
 

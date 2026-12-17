@@ -1,5 +1,7 @@
 # NomiBot Playground — Implementation Plan (`playground/docs/implementation-plan.md`)
 
+> Historical checklist for the original 17-character playground. See [handoff](handoff.md) for the current release.
+
 This plan tracks the architectural modernization and visual-craft overhaul of the NomiBot playground while keeping the root `nomibot` npm package completely untouched and within its 25 kB compressed budget.
 
 ---

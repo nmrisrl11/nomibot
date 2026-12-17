@@ -4,7 +4,7 @@ NomiBot intentionally splits its **published zero-dependency runtime** (reposito
 
 ---
 
-## 1. Dual-Package Boundary (Critical Invariant)
+## 1. Package Boundaries (Critical Invariant)
 
 ```text
 nomibot/ (Repository Root — Published npm Package)
@@ -12,11 +12,13 @@ nomibot/ (Repository Root — Published npm Package)
 ├── index.d.ts              # Public TypeScript declarations (NomiBotProps, NomiBotCharacter)
 ├── src/                    # Vanilla ES modules (element, bot, footer, characters, profiles, heads, signatures, drag, credits, memory, routines, reactions, sprites, draw, timing)
 ├── nomibot.js              # Generated esbuild IIFE/ESM bundle (gitignored, <= 25 kB tarball cap)
+├── packs/                  # Optional nomibot-packs (Fantasy, Everyday and Space)
 ├── tests/                  # Library Playwright + npm pack budget tests
 ├── vercel.json             # Repo-root Vercel build, headers, caching, /ph/capture rewrite & git.deploymentEnabled: false
 └── playground/             # Private React 19 + Vite 8 + TS 7 + Tailwind v4 App (Vercel)
     ├── .env.example        # Optional PostHog env var documentation (VITE_POSTHOG_KEY, VITE_POSTHOG_HOST)
     ├── index.html          # Main MPA entry (theme init, font preloads, #startup-screen, .startup-intro)
+    ├── character-lab.html  # Local comparison page, excluded from production
     ├── 404.html            # Interactive MPA HTTP 404 meadow page (src/not-found.ts, live wandering <nomi-bot>, noindex)
     ├── package.json        # Private manifest & lockfile — NEVER leaks into root npm package
     ├── public/             # Static SEO/PWA/icon assets (bot.svg, favicon.ico, icons/*, apple-touch-icon.png, og-image.jpg, manifest.webmanifest, robots.txt, sitemap.xml, llms.txt)
@@ -28,7 +30,7 @@ nomibot/ (Repository Root — Published npm Package)
 ### Protecting the 25 kB Library Budget
 
 - Root `package.json` declares `"files": ["nomibot.js", "index.js", "index.d.ts"]` with zero `dependencies`.
-- `npm.cmd run check:pack` executes `tests/package.mjs`, verifies the exact 5-file npm tarball (`README.md`, `index.d.ts`, `index.js`, `nomibot.js`, `package.json`), and fails if the compressed archive exceeds **25,000 bytes** (verified at **23,844 bytes** including the crisp inline SVG pause/play icon in `src/footer.js` and Twig `Bot.preview` / default-character guard in `src/bot.js`).
+- `npm.cmd run check:pack` executes `tests/package.mjs`, verifies the exact 5-file npm tarball (`README.md`, `index.d.ts`, `index.js`, `nomibot.js`, `package.json`), and fails if the compressed archive exceeds **25,000 bytes** (verified at **24,002 bytes** including the crisp inline SVG pause/play icon in `src/footer.js` and Twig `Bot.preview` / default-character guard in `src/bot.js`).
 - The playground imports root library source directly (`../../../src/element.js` plus `../../../index` types) enabled by `server.fs.allow: [".."]` in `playground/vite.config.ts`. During `vite build`, Vite bundles that module tree into `playground/dist/` without touching root outputs.
 
 ---
@@ -54,7 +56,7 @@ nomibot/ (Repository Root — Published npm Package)
 
 ```text
 playground/src/
-├── main.tsx                        # React root mount (index.css, loadBot(), <StrictMode><App /><VercelAnalytics /></StrictMode>)
+├── main.tsx                        # React root mount (index.css, <StrictMode><App /><VercelAnalytics /></StrictMode>)
 ├── not-found.ts                    # Interactive 404 meadow runtime (live wandering <nomi-bot>, createMeadowAnimator, companion swap, signature & theme toggle)
 ├── App.tsx                         # Top-level page shell, <AppErrorBoundary>, <SectionFallback>, <TooltipProvider>, progressive mounting & section composition
 ├── index.css                       # Ordered @import entrypoint ONLY
@@ -94,7 +96,7 @@ playground/src/
 │   └── ui/                         # Pure shadcn/ui Radix primitives (Badge, Button, Card, Field, Input, Label, Select, Separator, Switch, Tabs, Tooltip)
 └── features/
     ├── hero/                       # Clean MeadowStage + nomi-bot, fixed-height neutral MoodBadge, Primary/Secondary CTAs, locked-grid Try live bar
-    ├── roster/                     # 17-companion selector grid (#companions) with uniform primary active state
+    ├── roster/                     # 35-companion selector grid (#companions) with uniform primary active state
     ├── studio/                     # Anchored Light & Dark nomi-footer previews (#footer-studio, min-h-35), 6 visit triggers, 4 presets & lazy-mounted Customize panel (<form id="styles"> shell always present)
     ├── exporter/                   # Terminal npm install bar + integration highlights card, React/HTML & Light/Dark controls, highlighted code card (#install-guide)
     └── guide/                      # Generic "How NomiBot works" interactive gesture, daily routine, privacy & weight cards (#how-it-works)
@@ -119,7 +121,7 @@ playground/src/
 - **SEO, PWA & Brand Assets (`playground/public/`):** Derived pixel-crisp from `bot.svg`: `favicon.ico` (16/32/48), `icons/favicon-16x16.png`, `icons/favicon-32x32.png`, `apple-touch-icon.png` (180×180), `icons/icon-192.png`, `icons/icon-512.png`, `icons/icon-maskable-192.png`, `icons/icon-maskable-512.png`, evergreen Light Editorial Card `og-image.jpg` (1200×630 progressive 4:4:4 JPEG, no static character count), `manifest.webmanifest` (relative `./` URLs), `robots.txt`, `sitemap.xml`, and `llms.txt`, synchronized with `playground/index.html` (`@graph` JSON-LD, FOUC/FOUT preloads, `#startup-screen`, crawler-friendly `.startup-intro`) and runtime links in `playground/src/config/site.ts`. Every `<a>` carries a descriptive `title` attribute and every form control carries an explicit `name`/`id`.
 - **URL State & Canonical Title:**
   - `document.title` remains fixed at `"NomiBot — Tiny pixel companions that live on your footer"` across character switches.
-  - `?character=<id>` selects any of the 17 companions on initial load and updates via `history.replaceState` without reloading.
+  - `?character=<id>` selects any of the 35 companions on initial load and updates via `history.replaceState` without reloading.
   - Section anchors (`#companions`, `#footer-studio`, `#install-guide`, `#how-it-works`) provide smooth in-page navigation with `scroll-margin-top: 4.5rem`.
 - **Browser Storage & Privacy Boundary:**
   - `nomibot.theme`: `"light" | "dark"` user override (absent = follow system preference; origin-scoped per domain).

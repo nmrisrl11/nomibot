@@ -28,12 +28,12 @@ The playground wraps Twig's pixel world in an intentional **Warm Retro-Terminal 
   - **Terracotta-Amber (`#ff7335` / `#c34315` / `#ff7d45`):** Twig's fluttering scarf — used with restraint for primary actions (`#c34315` WCAG AA light `--primary`, `#ff7d45` dark `--primary`), active rings, and tactile accents.
   - **Warm Parchment & Cream (`#fbf9f4` / `#fff3d9`):** Twig's retro hardware shell — keeps light mode soft and tactile like printed stationery, and warms dark-mode typography.
   - **Terminal Mint-Cyan (`#68f6e2` / `#0f766e`):** Twig's glowing CRT screen face — reserved for live terminal prompts, code highlights, mood indicators, and subtle micro-accents.
-- **Tactile Framing:** The live pixel meadow sits inside a clean monitor/stage bezel with crisp pixel-scaled rendering (`image-rendering: pixelated`), day and night skyscapes synced to the active theme, and a uniform terracotta-amber active state across the 17-bot roster.
+- **Tactile Framing:** The live pixel meadow sits inside a clean monitor/stage bezel with crisp pixel-scaled rendering (`image-rendering: pixelated`), day and night skyscapes synced to the active theme, and a uniform terracotta-amber active state across the 35-bot roster.
 - **Typography Contrast:** Expressive, friendly display headings (**Bricolage Grotesque**), clean UI body copy (**Plus Jakarta Sans**), and developer-grade code & counters (**JetBrains Mono**) reinforce the meeting point of retro hardware craft and modern web engineering.
 
 ---
 
-## 4. The 17-Character Personality Matrix
+## 4. The Core Personality Matrix (17 bots)
 
 Every companion shares NomiBot's core physics, letter visits, head-rubbing (`P`), drag-and-toss reactions, daily clock routines, and per-site trust memory (`Wary` → `Curious` → `Friendly` → `Affectionate`), while expressing a distinct silhouette, accent palette, and signature move:
 
@@ -63,5 +63,5 @@ Every companion shares NomiBot's core physics, letter visits, head-rubbing (`P`)
 
 1. **Warm, Concise, and Literal:** Speak like a thoughtful craftsperson introducing a desk toy — never hyped SaaS copy. Prefer _"Meet Twig."_ and _"Try it in a footer"_ over _"Supercharge your footer engagement with AI-powered micro-delight."_
 2. **Show, Then Invite:** Lead with direct verbs (`Scarf flutter`, `Full tour`, `Customize`, `Copy code`) and short observations (`Friendly · Feels curious`).
-3. **Honest Technical Clarity:** State exact numbers and facts plainly (`17 characters`, `< 25 kB`, `Zero dependencies`, `Saved locally per browser`).
+3. **Honest Technical Clarity:** State exact numbers and facts plainly (`35 characters`, `< 25 kB`, `Zero dependencies`, `Saved locally per browser`).
 4. **Respectful Playfulness:** Keep tooltips, error states, and keyboard hints (`Press P to pet`) crisp and accessible — humor lives in the bots' animations, not verbose UI paragraphs.

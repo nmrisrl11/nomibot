@@ -10,7 +10,7 @@ Twig is the default. Select a robot by its lowercase ID in React or HTML.
 <nomi-footer character="orbit"></nomi-footer>
 ```
 
-In the [playground](https://try-nomibot.vercel.app/), choose a character from the 17-bot roster, then press the signature button in the Try live bar. Use Auto to see how their routines differ, or deep-link directly with `?character=<id>`.
+In the [playground](https://try-nomibot.vercel.app/), choose from 17 core bots and 18 optional companions, then press the signature button in the Try live bar. Use Auto to see how their routines differ, or deep-link directly with `?character=<id>`.
 
 ![Sixteen signature moves](signatures.gif)
 
@@ -35,6 +35,45 @@ In the [playground](https://try-nomibot.vercel.app/), choose a character from th
 | `flux`   | Magnetic     | Magnet pull     | catch, dance, walk    |
 
 All characters share Twig’s movement, naps, letter visits, taps, petting and drag physics. Personalities weight idle choices, the length of quiet pauses, credit greetings and tap responses. Signature moves also appear in Auto. Twig keeps his scarf. The other robots wear chest emblems.
+
+## Optional packs
+
+Run `npm.cmd run dev --prefix playground` and open `/character-lab.html`. Auto uses the real footer engine for visits, taps, pets, dragging and trust. Signature loops each 40-frame move. Neutral and Happy show static poses. The three local collections share the core clock and gesture handlers.
+
+| Local module             | Named exports                              |
+| ------------------------ | ------------------------------------------ |
+| `nomibot-packs/fantasy`  | rune, hex, veil, crown, prism, folio       |
+| `nomibot-packs/everyday` | snap, slot, crema, toast, dial, spool      |
+| `nomibot-packs/space`    | scout, relay, hatch, flare, zenith, lander |
+
+Install with `npm install nomibot@0.4.0 nomibot-packs@0.1.0`. For plain HTML, copy the versioned module snippet from the playground or see the [pack examples](../packs/README.md).
+
+Import the element first and register the selected designs before mounting a footer. Registration is idempotent and skips server rendering. A named import lets a bundler drop other designs.
+
+```js
+import "nomibot/element";
+import { registerBots } from "nomibot-packs";
+import { rune } from "nomibot-packs/fantasy";
+import { relay } from "nomibot-packs/space";
+
+registerBots(rune, relay);
+```
+
+Use `character="rune"` or `character="relay"` on the existing React component or HTML element. For TypeScript, extend the registered IDs in the same client module.
+
+```ts
+import type {} from "nomibot";
+declare module "nomibot" {
+	interface NomiBotPacks {
+		rune: true;
+		relay: true;
+	}
+}
+```
+
+For a complete group, use `import * as fantasy from "nomibot-packs/fantasy"` and `registerBots(...Object.values(fantasy))`. The lab imports the source directly. Pack names must be unique across groups and the core roster because they determine the trust keys.
+
+After building the archives, run `node packs/measure.mjs` to compare minified browser JavaScript with the core alone, one named bot, each full group and all groups together. It gzips the core and selected code together. Use `npm.cmd run check:pack` for the separate five-file core archive limit.
 
 ## Adding a character
 
