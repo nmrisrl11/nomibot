@@ -1,6 +1,4 @@
 import { version } from "../../../package.json";
-import { version as packVersion } from "../../../packs/package.json";
-import { packFor } from "@/lib/collections";
 import { SITE_CONFIG } from "@/config/site";
 import type {
 	CodeLanguage,
@@ -11,10 +9,8 @@ import type {
 } from "@/types/playground";
 
 export const INSTALL_COMMAND = "npm install nomibot";
-export const PACK_INSTALL_COMMAND = `npm install nomibot@${version} nomibot-packs@${packVersion}`;
 const cdn = "https://cdn.jsdelivr.net/npm";
 const coreScript = `${cdn}/nomibot@${version}/nomibot.js`;
-const packModules = `${cdn}/nomibot-packs@${packVersion}/dist`;
 
 export const FOOTER_FONTS = [
 	{ value: "system-ui", label: "System" },
@@ -115,7 +111,6 @@ function generate(
 ): string {
 	const { visible, invalid, seasonal, link, credit, style } = resolveFooter(settings, surface);
 	if (invalid) return "";
-	const pack = packFor(id)?.toLowerCase();
 
 	if (html) {
 		const footer = document.createElement("nomi-footer");
@@ -139,23 +134,6 @@ function generate(
 			.replace(' style="', '\n  style="')
 			.replace("><a ", ">\n  <a ")
 			.replace("</a></nomi-footer>", "</a>\n</nomi-footer>");
-		if (pack) {
-			// Keep the footer inert until the selected character has been registered.
-			return [
-				`<template id="nomibot-${id}">`,
-				markup,
-				"</template>",
-				'<script type="module">',
-				`  import "${coreScript}";`,
-				`  import { registerBots } from "${packModules}/index.js";`,
-				`  import { ${id} } from "${packModules}/${pack}.js";`,
-				"",
-				`  registerBots(${id});`,
-				`  const template = document.getElementById("nomibot-${id}");`,
-				"  template.replaceWith(template.content);",
-				"</script>",
-			].join("\n");
-		}
 		return `<script defer src="${coreScript}"></script>\n` + markup;
 	}
 
@@ -179,20 +157,7 @@ function generate(
 	);
 
 	return [
-		...(pack ? ['"use client";', ""] : []),
 		'import NomiBot from "nomibot";',
-		...(pack
-			? [
-					'import { registerBots } from "nomibot-packs";',
-					`import { ${id} } from "nomibot-packs/${pack}";`,
-					"",
-					'declare module "nomibot" {',
-					`  interface NomiBotPacks { ${id}: true }`,
-					"}",
-					"",
-					`registerBots(${id});`,
-				]
-			: []),
 		"",
 		"export default function Footer() {",
 		"  return (",
@@ -214,27 +179,14 @@ export function generateSnippet(
 }
 
 const REACT_TOKEN_PATTERN =
-	/("(?:\\.|[^"\\])*"|\b(?:import|export|default|function|from|return|false|true|declare|module|interface)\b|\b(?:NomiBotPacks|NomiBot|Footer)\b|\b(?:character|showCredit|credit|seasonal|style|href|color|backgroundColor|fontFamily|fontSize)(?==|:))/g;
+	/("(?:\\.|[^"\\])*"|\b(?:import|export|default|function|from|return|false)\b|\b(?:NomiBot|Footer)\b|\b(?:character|showCredit|credit|seasonal|style|href|color|backgroundColor|fontFamily|fontSize)(?==|:))/g;
 
 const HTML_TOKEN_PATTERN =
-	/("(?:\\.|[^"\\])*"|<\/?(?:template|script|nomi-footer|a)\b|\b(?:import(?=\s+[{"])|from(?=\s+")|const(?=\s+\w))|\b(?:defer|seasonal|hide-credit)(?=\s|>)|\b(?:src|type|id|character|credit|style|slot|href)(?==))/g;
+	/("(?:\\.|[^"\\])*"|<\/?(?:script|nomi-footer|a)\b|\b(?:defer|seasonal|hide-credit)(?=\s|>)|\b(?:src|character|credit|style|slot|href)(?==))/g;
 
-const KEYWORD_SET = new Set([
-	"import",
-	"export",
-	"default",
-	"function",
-	"from",
-	"return",
-	"false",
-	"true",
-	"declare",
-	"module",
-	"interface",
-	"const",
-]);
+const KEYWORD_SET = new Set(["import", "export", "default", "function", "from", "return", "false"]);
 
-const TAG_SET = new Set(["NomiBot", "NomiBotPacks", "Footer"]);
+const TAG_SET = new Set(["NomiBot", "Footer"]);
 
 export function tokenizeSnippet(code: string, language: CodeLanguage): SyntaxToken[] {
 	const pattern = language === "html" ? HTML_TOKEN_PATTERN : REACT_TOKEN_PATTERN;

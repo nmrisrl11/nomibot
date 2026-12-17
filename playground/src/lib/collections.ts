@@ -1,22 +1,36 @@
-import * as fantasy from "../../../packs/fantasy";
-import * as everyday from "../../../packs/everyday";
-import * as space from "../../../packs/space";
+import type { Character } from "@/types/playground";
 
-type PackIds = Record<keyof typeof fantasy | keyof typeof everyday | keyof typeof space, true>;
-declare module "../../../index" {
-	interface NomiBotPacks extends PackIds {}
-}
+export type CompanionCollection = "Core" | "Fantasy" | "Everyday" | "Space";
 
-export const groups = Object.entries({
-	Fantasy: Object.values(fantasy),
-	Everyday: Object.values(everyday),
-	Space: Object.values(space),
-});
+export const THEME_COLLECTIONS = ["Fantasy", "Everyday", "Space"] as const;
+export type ThemeCollection = (typeof THEME_COLLECTIONS)[number];
 
-const collectionById = new Map(
-	groups.flatMap(([name, bots]) => bots.map((bot) => [bot.name.toLowerCase(), name] as const)),
+export const COLLECTIONS: readonly CompanionCollection[] = ["Core", ...THEME_COLLECTIONS];
+
+const THEME_COLLECTION_IDS: Readonly<Record<ThemeCollection, readonly string[]>> = {
+	Fantasy: ["crown", "folio", "hex", "prism", "rune", "veil"],
+	Everyday: ["crema", "dial", "slot", "snap", "spool", "toast"],
+	Space: ["flare", "hatch", "lander", "relay", "scout", "zenith"],
+};
+
+const collectionById = new Map<string, CompanionCollection>(
+	THEME_COLLECTIONS.flatMap((name) => THEME_COLLECTION_IDS[name].map((id) => [id, name] as const)),
 );
 
-export function packFor(id: string) {
-	return collectionById.get(id);
+export function collectionFor(id: string): CompanionCollection {
+	return collectionById.get(id.toLowerCase()) ?? "Core";
+}
+
+export function groupByCollection(
+	characters: readonly Character[],
+	collections: readonly CompanionCollection[] = COLLECTIONS,
+): readonly (readonly [CompanionCollection, readonly Character[]])[] {
+	const grouped = new Map<CompanionCollection, Character[]>(collections.map((name) => [name, []]));
+	for (const character of characters) {
+		const bucket = grouped.get(collectionFor(character.id));
+		if (bucket) {
+			bucket.push(character);
+		}
+	}
+	return collections.map((name) => [name, grouped.get(name) ?? []] as const);
 }

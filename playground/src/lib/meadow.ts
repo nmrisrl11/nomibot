@@ -24,11 +24,10 @@ const NIGHT_COLORS: Readonly<Record<string, string>> = {
 	"#468858": "#25315c",
 };
 
-interface Star {
+interface SparkleStar {
 	x: number;
 	y: number;
 	phase: number;
-	sparkle: boolean;
 }
 
 interface Cloud {
@@ -52,15 +51,22 @@ interface StaticLayerCache {
 	night: boolean;
 	skyCanvas: HTMLCanvasElement;
 	terrainCanvas: HTMLCanvasElement;
-	stars: Star[];
+	sparkleStars: SparkleStar[];
 	clouds: Cloud[];
 	flowers: Flower[];
 }
 
 const MEADOW_HEIGHT = 128;
 const FRAME_INTERVAL_MS = 1000 / 12;
+const MAX_CACHED_LAYERS = 4;
+const CLOUD_PUFFS: readonly [number, number, number][] = [
+	[0, 0, 1],
+	[1, -0.5, 1.35],
+	[2, 0, 0.9],
+	[3, 0.2, 0.55],
+];
 
-let cachedLayer: StaticLayerCache | null = null;
+const staticLayerCache = new Map<string, StaticLayerCache>();
 
 function createRng(initialSeed = 143) {
 	let seed = initialSeed;
@@ -92,6 +98,15 @@ function drawBox(
 	ctx.fillRect(Math.round(x), Math.round(y), width, height);
 }
 
+function fillDisc(ctx: CanvasRenderingContext2D, x: number, y: number, radius: number) {
+	const rx = Math.round(x);
+	const ry = Math.round(y);
+	for (let i = -radius; i <= radius; i++) {
+		const span = Math.round(Math.sqrt(radius * radius - i * i));
+		ctx.fillRect(rx - span, ry + i, 2 * span + 1, 1);
+	}
+}
+
 function drawDisc(
 	ctx: CanvasRenderingContext2D,
 	x: number,
@@ -100,42 +115,31 @@ function drawDisc(
 	color: string,
 	night: boolean,
 ) {
-	for (let i = -radius; i <= radius; i++) {
-		const span = Math.round(Math.sqrt(radius * radius - i * i));
-		drawBox(ctx, x - span, y + i, 2 * span + 1, 1, color, night);
-	}
+	ctx.fillStyle = resolveColor(color, night);
+	fillDisc(ctx, x, y, radius);
 }
 
-function drawCloud(
-	ctx: CanvasRenderingContext2D,
-	x: number,
-	y: number,
-	radius: number,
-	night: boolean,
-) {
-	const puffs: readonly [number, number, number][] = [
-		[0, 0, 1],
-		[1, -0.5, 1.35],
-		[2, 0, 0.9],
-		[3, 0.2, 0.55],
-	];
-	for (const [dx, dy, scale] of puffs) {
-		drawDisc(ctx, x + dx * radius, y + dy * radius, Math.round(scale * radius), "#fffcf0", night);
+function drawCloud(ctx: CanvasRenderingContext2D, x: number, y: number, radius: number) {
+	for (const [dx, dy, scale] of CLOUD_PUFFS) {
+		fillDisc(ctx, x + dx * radius, y + dy * radius, Math.round(scale * radius));
 	}
-	drawBox(ctx, x - radius - 4, y + 2, 5 * radius + 8, 2, "#fffcf0", night);
-	drawBox(ctx, x - 2 * radius, y + 6, 3 * radius, 1, "#fffcf0", night);
+	const rx = Math.round(x);
+	const ry = Math.round(y);
+	ctx.fillRect(rx - radius - 4, ry + 2, 5 * radius + 8, 2);
+	ctx.fillRect(rx - 2 * radius, ry + 6, 3 * radius, 1);
 }
 
 function buildStaticLayer(width: number, height: number, night: boolean): StaticLayerCache {
 	const key = `${width}x${height}:${night ? "night" : "day"}`;
-	if (cachedLayer && cachedLayer.key === key) {
-		return cachedLayer;
+	const existing = staticLayerCache.get(key);
+	if (existing) {
+		return existing;
 	}
 
 	const skyCanvas = document.createElement("canvas");
 	skyCanvas.width = width;
 	skyCanvas.height = height;
-	const skyCtx = skyCanvas.getContext("2d")!;
+	const skyCtx = skyCanvas.getContext("2d", { alpha: false })!;
 
 	const terrainCanvas = document.createElement("canvas");
 	terrainCanvas.width = width;
@@ -151,15 +155,17 @@ function buildStaticLayer(width: number, height: number, night: boolean): Static
 	skyCtx.fillStyle = sky;
 	skyCtx.fillRect(0, 0, width, height);
 
-	// Night stars metadata (static dots painted on sky, sparkles animated)
-	const stars: Star[] = [];
+	// Night stars metadata (static dots painted on sky, only sparkling stars tracked for animation)
+	const sparkleStars: SparkleStar[] = [];
 	if (night) {
+		skyCtx.fillStyle = "#fff5c9";
 		for (let i = 0; i < 60; i++) {
 			const x = rng.next(width);
 			const y = rng.next(60);
-			const sparkle = i % 9 === 0;
-			stars.push({ x, y, phase: (i * 0.7) % (Math.PI * 2), sparkle });
-			drawBox(skyCtx, x, y, 1, 1, "#fff5c9", night);
+			if (i % 9 === 0) {
+				sparkleStars.push({ x, y, phase: (i * 0.7) % (Math.PI * 2) });
+			}
+			skyCtx.fillRect(x, y, 1, 1);
 		}
 		rng.reset(143);
 	}
@@ -271,18 +277,26 @@ function buildStaticLayer(width: number, height: number, night: boolean): Static
 		}
 	}
 
-	cachedLayer = {
+	if (staticLayerCache.size >= MAX_CACHED_LAYERS) {
+		const oldestKey = staticLayerCache.keys().next().value;
+		if (oldestKey !== undefined) {
+			staticLayerCache.delete(oldestKey);
+		}
+	}
+
+	const layer: StaticLayerCache = {
 		key,
 		width,
 		height,
 		night,
 		skyCanvas,
 		terrainCanvas,
-		stars,
+		sparkleStars,
 		clouds,
 		flowers,
 	};
-	return cachedLayer;
+	staticLayerCache.set(key, layer);
+	return layer;
 }
 
 function renderMeadowFrame(
@@ -290,28 +304,29 @@ function renderMeadowFrame(
 	layer: StaticLayerCache,
 	elapsedSeconds: number,
 ) {
-	const { width, night, skyCanvas, terrainCanvas, stars, clouds, flowers } = layer;
+	const { width, night, skyCanvas, terrainCanvas, sparkleStars, clouds, flowers } = layer;
 
 	// 1. Static sky + sun/moon
 	ctx.drawImage(skyCanvas, 0, 0);
 
 	// 2. Twinkling night stars
-	if (night) {
-		for (const star of stars) {
-			if (!star.sparkle) continue;
+	if (night && sparkleStars.length > 0) {
+		ctx.fillStyle = "#fff5c9";
+		for (const star of sparkleStars) {
 			const glow = Math.sin(elapsedSeconds * 1.9 + star.phase);
 			if (glow > -0.15) {
-				drawBox(ctx, star.x - 1, star.y, 3, 1, "#fff5c9", night);
-				drawBox(ctx, star.x, star.y - 1, 1, 3, "#fff5c9", night);
+				ctx.fillRect(star.x - 1, star.y, 3, 1);
+				ctx.fillRect(star.x, star.y - 1, 1, 3);
 			}
 		}
 	}
 
 	// 3. Gentle drifting clouds behind hills
+	ctx.fillStyle = resolveColor("#fffcf0", night);
 	const wrapSpan = width + 72;
 	for (const cloud of clouds) {
 		const drifted = ((cloud.baseX + 36 + elapsedSeconds * cloud.speed) % wrapSpan) - 36;
-		drawCloud(ctx, drifted, cloud.y, cloud.radius, night);
+		drawCloud(ctx, drifted, cloud.y, cloud.radius);
 	}
 
 	// 4. Cached static hills, pines, and meadow terrain
@@ -322,9 +337,11 @@ function renderMeadowFrame(
 		const sway =
 			elapsedSeconds === 0 ? 0 : Math.round(Math.sin(elapsedSeconds * 1.5 + flower.phase) * 0.65);
 		const fx = flower.x + sway;
-		drawBox(ctx, fx - 1, flower.y - 1, 3, 1, flower.color, night);
-		drawBox(ctx, fx, flower.y - 2, 1, 3, flower.color, night);
-		drawBox(ctx, fx, flower.y - 1, 1, 1, "#ffb538", night);
+		ctx.fillStyle = flower.color;
+		ctx.fillRect(fx - 1, flower.y - 1, 3, 1);
+		ctx.fillRect(fx, flower.y - 2, 1, 3);
+		ctx.fillStyle = "#ffb538";
+		ctx.fillRect(fx, flower.y - 1, 1, 1);
 	}
 }
 
@@ -355,7 +372,7 @@ export function createMeadowAnimator(
 	meadow: HTMLCanvasElement,
 	options: MeadowAnimatorOptions,
 ): MeadowAnimator {
-	const ctx = meadow.getContext("2d");
+	const ctx = meadow.getContext("2d", { alpha: false });
 	let night = options.night;
 	let reducedMotion = options.reducedMotion ?? false;
 	let paused = options.paused ?? false;
@@ -382,6 +399,9 @@ export function createMeadowAnimator(
 		if (meadow.width !== width || meadow.height !== MEADOW_HEIGHT) {
 			meadow.width = width;
 			meadow.height = MEADOW_HEIGHT;
+		}
+		if (currentLayer && currentLayer.width === width && currentLayer.night === night) {
+			return currentLayer;
 		}
 		currentLayer = buildStaticLayer(width, MEADOW_HEIGHT, night);
 		return currentLayer;

@@ -1,6 +1,4 @@
 import "../../../src/element.js";
-import { registerBots } from "../../../packs/index";
-import { groups } from "@/lib/collections";
 import type { DetailedHTMLProps, HTMLAttributes } from "react";
 import type {
 	AnimationMode,
@@ -43,7 +41,6 @@ interface NomiBotConstructor extends CustomElementConstructor {
 }
 
 export const Bot = customElements.get("nomi-bot") as NomiBotConstructor;
-registerBots(...groups.flatMap(([, bots]) => bots));
 
 export const roster: readonly Character[] = Bot.roster.map((entry) => ({
 	id: entry.id,
@@ -52,6 +49,13 @@ export const roster: readonly Character[] = Bot.roster.map((entry) => ({
 	signature: entry.signature,
 	trait: entry.trait ?? "Scarf & sprout",
 }));
+
+const characterById = new Map<string, Character>(
+	roster.map((character) => [character.id, character]),
+);
+const characterIndexById = new Map<string, number>(
+	roster.map((character, index) => [character.id, index]),
+);
 
 interface AnimationOption {
 	readonly value: AnimationMode;
@@ -102,7 +106,11 @@ export const visits: Readonly<Record<VisitAction, string>> = {
 
 export function getCharacterById(id: string | null | undefined): Character {
 	if (!id) return roster[0];
-	return roster.find((character) => character.id === id) ?? roster[0];
+	return characterById.get(id) ?? roster[0];
+}
+
+export function getCharacterIndex(id: string): number {
+	return characterIndexById.get(id) ?? 0;
 }
 
 export function normalizeMood(rawMood: string | null | undefined): MoodState {

@@ -38,24 +38,40 @@
 		},
 		{
 			"source": "/(bot\\.svg|favicon\\.ico|apple-touch-icon\\.png)",
-			"headers": [{ "key": "Cache-Control", "value": "public, max-age=2592000" }]
+			"headers": [
+				{
+					"key": "Cache-Control",
+					"value": "public, max-age=2592000, stale-while-revalidate=86400"
+				}
+			]
 		},
 		{
 			"source": "/(og-image\\.jpg|manifest\\.webmanifest|robots\\.txt)",
-			"headers": [{ "key": "Cache-Control", "value": "public, max-age=3600" }]
+			"headers": [
+				{
+					"key": "Cache-Control",
+					"value": "public, max-age=3600, stale-while-revalidate=86400"
+				}
+			]
 		},
 		{
 			"source": "/sitemap.xml",
 			"headers": [
 				{ "key": "Content-Type", "value": "application/xml; charset=utf-8" },
-				{ "key": "Cache-Control", "value": "public, max-age=3600" }
+				{
+					"key": "Cache-Control",
+					"value": "public, max-age=3600, stale-while-revalidate=86400"
+				}
 			]
 		},
 		{
 			"source": "/llms.txt",
 			"headers": [
 				{ "key": "Content-Type", "value": "text/plain; charset=utf-8" },
-				{ "key": "Cache-Control", "value": "public, max-age=3600" }
+				{
+					"key": "Cache-Control",
+					"value": "public, max-age=3600, stale-while-revalidate=86400"
+				}
 			]
 		},
 		{

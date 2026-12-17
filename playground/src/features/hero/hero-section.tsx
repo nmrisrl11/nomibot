@@ -28,7 +28,7 @@ export interface HeroSectionProps {
 }
 
 const proofItems = [
-	{ icon: FeatherIcon, label: "Core <25 kB" },
+	{ icon: FeatherIcon, label: "Lightweight" },
 	{ icon: PackageIcon, label: "Zero deps" },
 	{ icon: Code2Icon, label: "React & HTML" },
 ] as const;

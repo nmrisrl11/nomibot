@@ -13,7 +13,7 @@ export interface SiteFooterProps {
 }
 
 const PLAYGROUND_LINKS = [
-	{ href: "#companions", label: "Companions", title: "Browse all 35 pixel-art companions" },
+	{ href: "#companions", label: "Companions", title: "Browse pixel-art companions" },
 	{
 		href: "#footer-studio",
 		label: "Footer studio",
@@ -46,7 +46,7 @@ const RESOURCE_LINKS: readonly {
 	{
 		href: SITE_CONFIG.links.charactersDoc,
 		label: "Character roster",
-		title: "Explore all 35 companion profiles and behaviors",
+		title: "Explore companion profiles and behaviors",
 		destination: "characters_doc",
 	},
 	{
@@ -110,7 +110,7 @@ export function SiteFooter({ characterId = "twig", className }: SiteFooterProps)
 						</a>
 						<p className="max-w-sm text-sm font-medium text-foreground">{SITE_CONFIG.slogan}</p>
 						<p className="max-w-sm text-xs leading-relaxed text-muted-foreground">
-							Zero runtime dependencies · Under 25 kB · React 18+ &amp; plain HTML
+							Lightweight · Zero runtime dependencies · React &amp; plain HTML
 						</p>
 						<div className="-ml-3 overflow-visible pt-1 sm:-ml-4.5">
 							<nomi-footer

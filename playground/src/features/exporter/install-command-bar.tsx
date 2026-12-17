@@ -33,7 +33,7 @@ const INTEGRATION_HIGHLIGHTS = [
 	{
 		icon: ShieldCheckIcon,
 		title: "Local-only memory",
-		detail: "Core under 25 kB, zero runtime deps, trust stays in localStorage.",
+		detail: "Lightweight, zero runtime deps, trust stays in localStorage.",
 	},
 ] as const;
 

@@ -1,7 +1,14 @@
 import { fileURLToPath } from "node:url";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
+
+const coreSrcPattern = new RegExp(
+	`^${fileURLToPath(new URL("../src/", import.meta.url))
+		.replaceAll("\\", "/")
+		.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+		.replaceAll("/", "[/\\\\]")}`,
+);
 
 const posthogDevProxy = {
 	"/ph/capture": {
@@ -11,11 +18,29 @@ const posthogDevProxy = {
 	},
 };
 
+function characterLabDevRoute(): Plugin {
+	return {
+		name: "character-lab-dev-route",
+		apply: "serve",
+		configureServer(server) {
+			server.middlewares.use((req, _res, next) => {
+				if (req.url) {
+					const [pathname, search] = req.url.split("?", 2);
+					if (pathname === "/character-lab" || pathname === "/character-lab/") {
+						req.url = search ? `/index.html?${search}` : "/index.html";
+					}
+				}
+				next();
+			});
+		},
+	};
+}
+
 export default defineConfig({
 	base: "/",
 	// Query params (?character=<id>) and #anchors only request the root document; unknown paths return HTTP 404.
 	appType: "mpa",
-	plugins: [react(), tailwindcss()],
+	plugins: [react(), tailwindcss(), characterLabDevRoute()],
 	resolve: {
 		alias: {
 			"@": fileURLToPath(new URL("./src", import.meta.url)),
@@ -56,6 +81,10 @@ export default defineConfig({
 						{
 							name: "icons",
 							test: /[/\\]node_modules[/\\]lucide-react[/\\]/u,
+						},
+						{
+							name: "nomibot",
+							test: coreSrcPattern,
 						},
 					],
 				},

@@ -26,6 +26,10 @@ function applyThemeToDocument(theme: ThemeMode): void {
 	const isDark = theme === "dark";
 	document.documentElement.classList.toggle("dark", isDark);
 	document.documentElement.style.colorScheme = theme;
+	const themeMeta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+	if (themeMeta) {
+		themeMeta.setAttribute("content", isDark ? "#11121c" : "#fbf9f4");
+	}
 }
 
 export interface UseThemeResult {

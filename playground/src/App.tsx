@@ -1,4 +1,4 @@
-import { startTransition, useCallback, useEffect, useState } from "react";
+import { lazy, startTransition, Suspense, useCallback, useEffect, useState } from "react";
 import { SiteFooter, SiteHeader, SkipLink } from "@/components/layout";
 import { AppErrorBoundary } from "@/components/states/app-error-boundary";
 import { SectionFallback } from "@/components/states/section-fallback";
@@ -38,7 +38,19 @@ function useProgressiveMount(): number {
 	return stage;
 }
 
-export function App() {
+const CharacterLabPage = import.meta.env.DEV
+	? lazy(() => import("@/features/character-lab"))
+	: null;
+
+function isCharacterLabRoute(): boolean {
+	if (!import.meta.env.DEV || typeof window === "undefined") {
+		return false;
+	}
+	const { pathname } = window.location;
+	return pathname === "/character-lab" || pathname === "/character-lab/";
+}
+
+function PlaygroundApp() {
 	const { isDark, toggleTheme } = useTheme();
 	const mountStage = useProgressiveMount();
 	const { character, characterIndex, selectCharacter, stepCharacter } = useCharacterRoute();
@@ -182,4 +194,16 @@ export function App() {
 			</div>
 		</TooltipProvider>
 	);
+}
+
+export function App() {
+	if (import.meta.env.DEV && CharacterLabPage && isCharacterLabRoute()) {
+		return (
+			<Suspense fallback={<div className="min-h-dvh bg-background" />}>
+				<CharacterLabPage />
+			</Suspense>
+		);
+	}
+
+	return <PlaygroundApp />;
 }

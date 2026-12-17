@@ -1,23 +1,20 @@
 import { ArrowLeftIcon } from "lucide-react";
-import { StrictMode, useState } from "react";
-import { createRoot } from "react-dom/client";
+import { useEffect, useState } from "react";
 import { NomiBotMark } from "@/components/brand/nomibot-mark";
 import { SkipLink } from "@/components/layout";
 import { Button } from "@/components/ui/button";
 import { useTheme } from "@/hooks/use-theme";
-import { roster } from "@/lib/bot";
+import { getCharacterById, roster } from "@/lib/bot";
+import { groupByCollection, THEME_COLLECTIONS } from "@/lib/collections";
 import { defaults } from "@/lib/export";
 import type { FooterSurface } from "@/types/playground";
-import { groups } from "@/lib/collections";
 import { descriptions } from "./descriptions";
 import { FooterSample, SpriteCanvas, type Mode } from "./sprite";
-import "@/index.css";
 
 const surfaces: readonly FooterSurface[] = ["light", "dark"];
 const modes: readonly Mode[] = ["auto", "signature", "neutral", "happy"];
-const references = ["twig", "kernel", "echo", "byte", "orbit"].map((id) =>
-	roster.find((bot) => bot.id === id)!,
-);
+const references = ["twig", "kernel", "echo", "byte", "orbit"].map((id) => getCharacterById(id));
+const groups = groupByCollection(roster, THEME_COLLECTIONS);
 const total = groups.reduce((count, [, bots]) => count + bots.length, 0);
 
 function ComparisonRow({
@@ -51,12 +48,20 @@ function ComparisonRow({
 	);
 }
 
-function CharacterLab() {
+export function CharacterLabPage() {
 	useTheme();
 	const [mode, setMode] = useState<Mode>("auto");
 
+	useEffect(() => {
+		const previousTitle = document.title;
+		document.title = "NomiBot — Character lab";
+		return () => {
+			document.title = previousTitle;
+		};
+	}, []);
+
 	return (
-		<>
+		<div className="min-h-dvh bg-background text-foreground">
 			<SkipLink />
 			<header className="border-b border-border bg-card">
 				<div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
@@ -160,12 +165,8 @@ function CharacterLab() {
 					))}
 				</div>
 			</main>
-		</>
+		</div>
 	);
 }
 
-createRoot(document.getElementById("root")!).render(
-	<StrictMode>
-		<CharacterLab />
-	</StrictMode>,
-);
+export default CharacterLabPage;

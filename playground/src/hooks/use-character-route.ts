@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { getCharacterById, roster } from "@/lib/bot";
+import { getCharacterById, getCharacterIndex, roster } from "@/lib/bot";
 import { getCharacterIdFromSearch, replaceCharacterSearchParam } from "@/lib/storage";
 import type { Character, NomiBotCharacter } from "@/types/playground";
 
@@ -19,12 +19,18 @@ export function useCharacterRoute(): UseCharacterRouteResult {
 	);
 
 	useEffect(() => {
+		let scrollRafId = 0;
+
 		function syncFromLocation() {
 			setCharacter(getCharacterById(getCharacterIdFromSearch()));
 
 			const hash = window.location.hash;
 			if (hash && hash.length > 1) {
-				window.requestAnimationFrame(() => {
+				if (scrollRafId) {
+					window.cancelAnimationFrame(scrollRafId);
+				}
+				scrollRafId = window.requestAnimationFrame(() => {
+					scrollRafId = 0;
 					const target = document.getElementById(hash.slice(1));
 					if (target) {
 						target.scrollIntoView();
@@ -36,6 +42,9 @@ export function useCharacterRoute(): UseCharacterRouteResult {
 		window.addEventListener("hashchange", syncFromLocation);
 		window.addEventListener("popstate", syncFromLocation);
 		return () => {
+			if (scrollRafId) {
+				window.cancelAnimationFrame(scrollRafId);
+			}
 			window.removeEventListener("hashchange", syncFromLocation);
 			window.removeEventListener("popstate", syncFromLocation);
 		};
@@ -57,10 +66,7 @@ export function useCharacterRoute(): UseCharacterRouteResult {
 		[],
 	);
 
-	const characterIndex = Math.max(
-		0,
-		roster.findIndex((item) => item.id === character.id),
-	);
+	const characterIndex = getCharacterIndex(character.id);
 
 	const stepCharacter = useCallback(
 		(delta: -1 | 1) => {
