@@ -26,7 +26,7 @@ Defined in `playground/src/styles/tokens.css` under `:root` (light parchment) an
 ### Color Mixing & Theme Rules
 
 - **Use `color-mix(in oklab, ...)` ONLY:** Never use `color-mix(in oklch, ...)` with low-chroma neutrals (avoids Chromium's reddish/magenta interpolation bug on near-neutral colors).
-- **Zero FOUC & FOUT Prevention:** `playground/index.html` declares `<meta name="color-scheme" content="light dark">`, critical inline `html` / `html.dark` surface styles, a blocking pre-paint script that synchronizes `html.dark`, `documentElement.style.colorScheme`, `<meta name="theme-color">`, and `data-ios-standalone` from `localStorage["nomibot.theme"]` or `prefers-color-scheme`, and `<link rel="preload">` for all 3 active Latin variable `.woff2` fonts (`Bricolage Grotesque`, `Plus Jakarta Sans`, `JetBrains Mono`).
+- **Zero FOUC & FOUT Prevention:** `playground/index.html` declares `<meta name="color-scheme" content="light dark">`, critical inline `html` / `html.dark` surface styles, a blocking pre-paint script that synchronizes `html.dark`, `documentElement.style.colorScheme`, and `<meta name="theme-color">` from `localStorage["nomibot.theme"]` or `prefers-color-scheme`, and `<link rel="preload">` for all 3 active Latin variable `.woff2` fonts (`Bricolage Grotesque`, `Plus Jakarta Sans`, `JetBrains Mono`).
 - **Two-State Toggle with System Recovery:** Toggling theme persists `nomibot.theme`, syncs across tabs via `window` `"storage"` events, and supports returning to system defaults cleanly while keeping `html.dark` behavior deterministic.
 - **Forced Colors Resilience:** Under `@media (forced-colors: active)`, never rely solely on `box-shadow` or background fills for borders, separators, or focus rings — keep explicit `border` and `outline` declarations.
 
@@ -34,7 +34,7 @@ Defined in `playground/src/styles/tokens.css` under `:root` (light parchment) an
 
 ## 2. Typography Stack (Self-Hosted)
 
-All active fonts are self-hosted via three `@fontsource-variable/*` packages in `playground/package.json` and declared as trimmed Latin-subset `@font-face` blocks in `playground/src/styles/fonts.css` — zero third-party font CDN latency, minimal render-blocking CSS, and zero unused subsets (unused `@fontsource/silkscreen` was removed from `playground/package.json`).
+All active fonts are self-hosted via three `@fontsource-variable/*` packages in `playground/package.json` and declared as trimmed Latin-subset `@font-face` blocks in `playground/src/styles/fonts.css` — zero third-party font CDN latency, minimal render-blocking CSS, and zero unused subsets.
 
 | Token            | Font Family                                     | Package                                    | Role                                                                                         |
 | :--------------- | :---------------------------------------------- | :----------------------------------------- | :------------------------------------------------------------------------------------------- |
@@ -72,15 +72,15 @@ All active fonts are self-hosted via three `@fontsource-variable/*` packages in 
 @import "./styles/stage.css";
 ```
 
-| Stylesheet              | Responsibility                                                                                                                   |
-| :---------------------- | :------------------------------------------------------------------------------------------------------------------------------- |
-| `styles/fonts.css`      | Trimmed Latin-subset `@font-face` rules for the 3 active `@fontsource-variable/*` families                                       |
-| `styles/tokens.css`     | `@custom-variant dark`, `@theme inline` font/color/radius mappings, `:root` & `.dark` variables                                  |
-| `styles/base.css`       | `@layer base` defaults, Radix scroll-lock shift fix, mobile-native tap/input rules, focus-visible, reduced-motion, forced-colors |
-| `styles/scrollbars.css` | Standards-first thin scrollbars (Firefox) + arrow-free `@supports selector(::-webkit-scrollbar)` (Chromium/WebKit)               |
-| `styles/stage.css`      | Pixel-crisp canvas rules, restrained meadow bezel, code syntax tokens, opacity-only `@starting-style` disclosures                |
-| `styles/startup.css`    | Standalone entry stylesheet linked by `playground/index.html` for zero-RTT `#startup-screen` & crawler-friendly `.startup-intro` |
-| `styles/not-found.css`  | Standalone entry stylesheet linked by `playground/404.html` with `font-display: optional` for static HTTP 404 resilience         |
+| Stylesheet              | Responsibility                                                                                                                       |
+| :---------------------- | :----------------------------------------------------------------------------------------------------------------------------------- |
+| `styles/fonts.css`      | Trimmed Latin-subset `@font-face` rules for the 3 active `@fontsource-variable/*` families                                           |
+| `styles/tokens.css`     | `@custom-variant dark`, `@theme inline` font/color/radius mappings, `:root` & `.dark` variables                                      |
+| `styles/base.css`       | `@layer base` defaults, Radix scroll-lock shift fix, mobile-native tap/input rules, focus-visible, reduced-motion, forced-colors     |
+| `styles/scrollbars.css` | Standards-first thin scrollbars (Firefox) + arrow-free `@supports selector(::-webkit-scrollbar)` (Chromium/WebKit)                   |
+| `styles/stage.css`      | Pixel-crisp canvas rules, restrained meadow bezel, code syntax tokens, opacity-only `@starting-style` disclosures                    |
+| `styles/startup.css`    | Standalone entry stylesheet linked by `playground/index.html` for zero-RTT `#startup-screen` & crawler-friendly `.startup-intro`     |
+| `styles/not-found.css`  | Standalone entry stylesheet linked by `playground/404.html` with `font-display: optional` for interactive HTTP 404 meadow resilience |
 
 ---
 

@@ -9,12 +9,12 @@
 | `nomibot`                       | React 18+ and Next.js. Default & named `NomiBot`, `registerBot`, and `registerBots`                             |
 | `nomibot/element`               | Register `<nomi-bot>` and `<nomi-footer>` with Core 17 in a browser bundle                                      |
 | `nomibot/nomibot.js`            | Standalone Core 17 script for static sites (`~20.1 KiB` gzip)                                                   |
-| `nomibot/<collection>`          | Opt-in pack (`fantasy`, `everyday`, `space`, `nature`, `ocean`, `cafe`, `arcade`, `studio`, `transit`, `cyber`) |
+| `nomibot/<collection>`          | Opt-in pack (`arcade`, `cafe`, `cyber`, `everyday`, `fantasy`, `nature`, `ocean`, `space`, `studio`, `transit`) |
 | `nomibot/all`                   | Register all 200 themed companions at once (`~52.6 KiB` gzip)                                                   |
 | `nomibot/bots`                  | Pure side-effect-free ESM exporting individual themed bots (`+0.4–0.8 KiB` gzip each)                           |
 | `nomibot/packs/<collection>.js` | Plain HTML / CDN pack scripts (identical files to `nomibot/<collection>`)                                       |
 
-The playground pins both npm and jsDelivr exports to the same release. **Core** (`twig` through `flux`) loads by default inside `nomibot` so basic installs stay lean. All ten themed collections (**Fantasy**, **Everyday**, **Space**, **Nature**, **Ocean**, **Cafe**, **Arcade**, **Studio**, **Transit**, and **Cyber**) ship inside the same zero-dependency `nomibot` package as opt-in subpaths — no extra packages needed.
+The playground pins both npm and jsDelivr exports to the same release. **Core** (`twig` through `flux`) loads by default inside `nomibot` so basic installs stay lean. All ten themed collections (**Arcade**, **Cafe**, **Cyber**, **Everyday**, **Fantasy**, **Nature**, **Ocean**, **Space**, **Studio**, and **Transit**) ship inside the same zero-dependency `nomibot` package as opt-in subpaths — no extra packages needed.
 
 ### Loading themed collections
 
@@ -227,8 +227,8 @@ Repeated throws lower trust. Negative scores recover one point every five minute
 
 Use **npm** for normal installs. The scoped GitHub Packages copy is optional and requires GitHub registry authentication. Both distributions contain the same runtime and types.
 
-1. Run `npm ci`, `npm run lint`, `npm run format:check` and `npm test` with Chromium installed. Run `npm run check:pack` to verify the 19 published files (`README.md`, `package.json`, `index.js`, `index.d.ts`, `nomibot.js`, `bots.js`, `bots.d.ts`, `packs/pack.d.ts`, and `packs/{fantasy,everyday,space,nature,ocean,cafe,arcade,studio,transit,cyber,all}.js`) and the Core, per-pack, and tarball size guards. Before publishing, update the changelog and package version, then publish the unscoped package to npm. Keep the repository URL in package.json.
-2. Verify the published version on npm, then publish a stable [GitHub Release](https://github.com/nmrisrl11/nomibot/releases) with a `v*` tag such as `v0.4.0`.
+1. Run `npm ci`, `npm run lint`, `npm run format:check` and `npm test` with Chromium installed. Run `npm run check:pack` to verify the 19 published files (`README.md`, `package.json`, `index.js`, `index.d.ts`, `nomibot.js`, `bots.js`, `bots.d.ts`, `packs/pack.d.ts`, and `packs/{arcade,cafe,cyber,everyday,fantasy,nature,ocean,space,studio,transit,all}.js`) and the Core, per-pack, and tarball size guards. Before publishing, update the changelog and package version, then publish the unscoped package to npm. Keep the repository URL in package.json.
+2. Verify the published version on npm, then publish a stable [GitHub Release](https://github.com/nmrisrl11/nomibot/releases) with a `v*` tag such as `v0.6.0`.
 3. Check [the mirror workflow](https://github.com/nmrisrl11/nomibot/actions/workflows/github-packages.yml). It fetches that npm archive, checks its name, version and repository, then publishes `@nmrisrl11/nomibot` using the workflow token. It never publishes to npm.
 4. To retry or backfill an existing release, run the workflow from main with the release tag. Existing versions are skipped. Older releases use the GitHub registry’s `previous` tag so they cannot replace `latest`.
 

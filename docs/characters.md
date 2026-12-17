@@ -10,7 +10,7 @@ Twig is the default. Select a robot by its lowercase ID in React or HTML.
 <nomi-footer character="orbit"></nomi-footer>
 ```
 
-In the [playground](https://try-nomibot.vercel.app/), browse the full cast across **Core**, **Fantasy**, **Everyday**, **Space**, **Nature**, **Ocean**, **Cafe**, **Arcade**, **Studio**, **Transit**, and **Cyber**, then press the signature button in the Try live bar. Use Auto to see how their routines differ, or deep-link directly with `?character=<id>`.
+In the [playground](https://try-nomibot.vercel.app/), browse the full cast across **Core**, **Arcade**, **Cafe**, **Cyber**, **Everyday**, **Fantasy**, **Nature**, **Ocean**, **Space**, **Studio**, and **Transit**, then press the signature button in the Try live bar. Use Auto to see how their routines differ, or deep-link directly with `?character=<id>`.
 
 ![Core companion signature moves](signatures.gif)
 
@@ -42,9 +42,9 @@ All characters share Twig’s movement, naps, letter visits, taps, petting and d
 
 _Preview sample from Fantasy, Everyday, and Space — [browse all ten themed collections live in the playground](https://try-nomibot.vercel.app/#companions)._
 
-All ten themed collections (**Fantasy**, **Everyday**, **Space**, **Nature**, **Ocean**, **Cafe**, **Arcade**, **Studio**, **Transit**, and **Cyber**) ship inside the single zero-dependency `nomibot` package as lightweight opt-in subpaths while Core 17 stays lean by default:
+All ten themed collections (**Arcade**, **Cafe**, **Cyber**, **Everyday**, **Fantasy**, **Nature**, **Ocean**, **Space**, **Studio**, and **Transit**) ship inside the single zero-dependency `nomibot` package as lightweight opt-in subpaths while Core 17 stays lean by default:
 
-- **Collection subpath:** `import "nomibot/fantasy"` (or `everyday`, `space`, `nature`, `ocean`, `cafe`, `arcade`, `studio`, `transit`, `cyber`, `all`), then pass the lowercase ID to `<NomiBot character="rune" />` or `<nomi-footer character="beacon"></nomi-footer>`.
+- **Collection subpath:** `import "nomibot/fantasy"` (or `arcade`, `cafe`, `cyber`, `everyday`, `nature`, `ocean`, `space`, `studio`, `transit`, `all`), then pass the lowercase ID to `<NomiBot character="rune" />` or `<nomi-footer character="beacon"></nomi-footer>`.
 - **Single tree-shaken companion:** `import { boba } from "nomibot/bots"` and pass `<NomiBot character={boba} />` (only that companion is bundled; note `void` is also exported as `voidBot`).
 - **Plain HTML:** add `<script defer src="./packs/<collection>.js"></script>` alongside `./nomibot.js` in any order.
 
@@ -52,50 +52,78 @@ Every ID across Core and all ten themed collections is included in the `NomiBotC
 
 | ID       | Collection | Personality   | Signature        | Favorite actions       |
 | -------- | ---------- | ------------- | ---------------- | ---------------------- |
-| `crown`  | Fantasy    | Dignified     | Jewel salute     | proud, wave, nod       |
-| `folio`  | Fantasy    | Patient       | Page turn        | type, inspect, nod     |
-| `hex`    | Fantasy    | Theatrical    | Arc split        | dance, type, wave      |
-| `prism`  | Fantasy    | Enigmatic     | Light split      | look, inspect, stretch |
-| `rune`   | Fantasy    | Protective    | Rune seal        | proud, nod, inspect    |
-| `veil`   | Fantasy    | Bashful       | Ghost signal     | look, shy, nap         |
+| `cab`    | Arcade     | Competitive   | Insert coin      | type, hop, debug       |
+| `claw`   | Arcade     | Focused       | Claw drop        | catch, inspect, look   |
+| `kart`   | Arcade     | Speedy        | Checkered boost  | walk, hop, proud       |
+| `pawn`   | Arcade     | Strategic     | Crown promote    | nod, inspect, proud    |
+| `pin`    | Arcade     | Bouncy        | Bumper flash     | hop, dance, catch      |
+| `token`  | Arcade     | Lucky         | Coin spin        | hop, dance, proud      |
+| `juke`   | Arcade     | Groovy        | Track select     | dance, love, wink      |
+| `mecha`  | Arcade     | Heroic        | Beam visor       | proud, nod, inspect    |
+| `cube`   | Arcade     | Clever        | Face twist       | debug, inspect, type   |
+| `card`   | Arcade     | Charming      | Deck shuffle     | wink, dance, look      |
+| `yoyo`   | Arcade     | Showy         | Walk dog         | dance, hop, catch      |
+| `boom`   | Arcade     | Spunky        | Fuse fizz        | hop, shake, proud      |
+| `joy`    | Arcade     | Competitive   | Combo input      | type, debug, hop       |
+| `brick`  | Arcade     | Bouncy        | Block bump       | hop, proud, catch      |
+| `paddle` | Arcade     | Focused       | Ball rally       | catch, look, hop       |
+| `medal`  | Arcade     | Proud         | High score       | proud, dance, wave     |
+| `domino` | Arcade     | Clever        | Tile cascade     | nod, inspect, dance    |
+| `gacha`  | Arcade     | Curious       | Capsule pop      | hop, dance, inspect    |
+| `dart`   | Arcade     | Sharp         | Bullseye hit     | inspect, look, proud   |
+| `plush`  | Arcade     | Cuddly        | Plush hug        | love, nap, wave        |
+| `boba`   | Cafe       | Bubbly        | Pearl sip        | coffee, dance, hop     |
+| `mochi`  | Cafe       | Squishy       | Mochi squish     | nap, love, shy         |
+| `ramen`  | Cafe       | Hearty        | Noodle lift      | coffee, love, proud    |
+| `matcha` | Cafe       | Zen           | Foam whisk       | coffee, nap, nod       |
+| `bao`    | Cafe       | Warm          | Steamer puff     | nap, love, yawn        |
+| `donut`  | Cafe       | Cheerful      | Sprinkle toss    | dance, hop, wave       |
+| `honey`  | Cafe       | Mellow        | Honey drip       | love, nap, stretch     |
+| `berry`  | Cafe       | Zesty         | Berry pop        | hop, wink, dance       |
+| `waffle` | Cafe       | Toasty        | Syrup pour       | stretch, nod, proud    |
+| `scoop`  | Cafe       | Breezy        | Swirl chill      | dance, wink, hop       |
+| `nori`   | Cafe       | Tidy          | Rice pat         | nod, hop, sit          |
+| `pie`    | Cafe       | Cozy          | Oven warm        | nap, love, coffee      |
+| `latte`  | Cafe       | Artisanal     | Bloom pour       | coffee, inspect, nod   |
+| `scone`  | Cafe       | Refined       | Jam dollop       | coffee, love, wink     |
+| `flan`   | Cafe       | Bouncy        | Custard wobble   | dance, hop, wink       |
+| `cocoa`  | Cafe       | Toasty        | Mallow float     | coffee, nap, love      |
+| `bagel`  | Cafe       | Toasty        | Toasty flip      | hop, walk, nod         |
+| `muffin` | Cafe       | Plump         | Crumb rise       | hop, stretch, love     |
+| `taco`   | Cafe       | Zesty         | Salsa bounce     | dance, hop, wave       |
+| `sushi`  | Cafe       | Zingy         | Wasabi zing      | hop, sneeze, proud     |
+| `floppy` | Cyber      | Archival      | Shutter click    | type, nod, inspect     |
+| `modem`  | Cyber      | Chatty        | Handshake sync   | type, debug, dance     |
+| `pager`  | Cyber      | Prompt        | Alert buzz       | hop, wave, nod         |
+| `crt`    | Cyber      | Nostalgic     | Degauss wave     | type, coffee, nap      |
+| `chip`   | Cyber      | Logical       | Clock pulse      | debug, inspect, type   |
+| `laser`  | Cyber      | Focused       | Beam sweep       | look, inspect, proud   |
+| `drone`  | Cyber      | Agile         | Hover scan       | walk, look, catch      |
+| `visor`  | Cyber      | Immersive     | Grid boot        | look, dance, inspect   |
+| `coil`   | Cyber      | Electric      | Arc crackle      | proud, dance, hop      |
+| `servo`  | Cyber      | Precise       | Grip calibrate   | inspect, catch, nod    |
+| `reel`   | Cyber      | Methodical    | Tape seek        | debug, type, nod       |
+| `vault`  | Cyber      | Guarded       | Code unlock      | nod, inspect, proud    |
+| `node`   | Cyber      | Connected     | Packet burst     | type, debug, inspect   |
+| `volt`   | Cyber      | Charged       | Peak surge       | hop, inspect, shake    |
+| `holo`   | Cyber      | Dreamy        | Holo project     | look, dance, inspect   |
+| `sentry` | Cyber      | Vigilant      | Sector sweep     | look, inspect, nod     |
+| `scan`   | Cyber      | Snappy        | Line beep        | inspect, nod, catch    |
+| `plug`   | Cyber      | Reliable      | Power link       | nod, proud, stretch    |
+| `cell`   | Cyber      | Energetic     | Full charge      | hop, dance, proud      |
+| `term`   | Cyber      | Focused       | Prompt blink     | type, debug, coffee    |
 | `crema`  | Everyday   | Hospitable    | Foam heart       | coffee, wave, love     |
 | `dial`   | Everyday   | Nostalgic     | Tune in          | dance, look, nod       |
 | `slot`   | Everyday   | Competitive   | Ready set go     | hop, type, dance       |
 | `snap`   | Everyday   | Observant     | Instant print    | inspect, look, wink    |
 | `spool`  | Everyday   | Sentimental   | Rewind           | dance, nap, yawn       |
 | `toast`  | Everyday   | Sunny         | Double pop       | hop, stretch, wave     |
-| `flare`  | Space      | Daring        | Twin ignition    | hop, walk, stretch     |
-| `hatch`  | Space      | Cautious      | Tether catch     | look, catch, shy       |
-| `lander` | Space      | Levelheaded   | Touchdown        | walk, proud, nod       |
-| `relay`  | Space      | Sociable      | Solar ping       | wave, dance, look      |
-| `scout`  | Space      | Meticulous    | Letter scan      | walk, inspect, look    |
-| `zenith` | Space      | Contemplative | Star focus       | look, nap, inspect     |
-| `ember`  | Fantasy    | Feisty        | Dragon breath    | hop, sneeze, proud     |
-| `brew`   | Fantasy    | Experimental  | Potion overflow  | inspect, debug, hop    |
-| `wick`   | Fantasy    | Gentle        | Flame dance      | nap, love, yawn        |
-| `mimic`  | Fantasy    | Sneaky        | Treasure chomp   | look, wink, catch      |
-| `briar`  | Fantasy    | Nurturing     | Wild bloom       | love, inspect, stretch |
-| `quill`  | Fantasy    | Wise          | Spell scribble   | type, nod, inspect     |
 | `bell`   | Everyday   | Punctual      | Wake-up call     | hop, nod, wave         |
 | `whirl`  | Everyday   | Carefree      | Turbo breeze     | dance, stretch, walk   |
 | `lumi`   | Everyday   | Attentive     | Spotlight sweep  | look, inspect, nod     |
 | `kettle` | Everyday   | Comforting    | Steam whistle    | coffee, wave, love     |
 | `gram`   | Everyday   | Soulful       | Vinyl spin       | dance, nap, wink       |
 | `wash`   | Everyday   | Energetic     | Spin cycle       | hop, dance, type       |
-| `cosmo`  | Space      | Inquisitive   | Tractor beam     | inspect, catch, look   |
-| `halo`   | Space      | Serene        | Ring tilt        | nap, look, stretch     |
-| `comet`  | Space      | Impulsive     | Meteor streak    | walk, hop, sneeze      |
-| `dock`   | Space      | Dependable    | Docking sequence | proud, catch, nod      |
-| `nova`   | Space      | Radiant       | Supernova burst  | proud, dance, stretch  |
-| `void`   | Space      | Mysterious    | Gravity well     | look, nap, debug       |
-| `spore`  | Fantasy    | Dreamy        | Spore puff       | nap, hop, sneeze       |
-| `lute`   | Fantasy    | Melodic       | Chord drift      | dance, wave, wink      |
-| `slime`  | Fantasy    | Squishy       | Jelly bounce     | hop, dance, catch      |
-| `dice`   | Fantasy    | Lucky         | Nat twenty       | hop, proud, wink       |
-| `anvil`  | Fantasy    | Sturdy        | Spark strike     | proud, nod, type       |
-| `golem`  | Fantasy    | Steadfast     | Rune stomp       | nod, inspect, sit      |
-| `sands`  | Fantasy    | Timeless      | Time flip        | inspect, look, nod     |
-| `moth`   | Fantasy    | Luminous      | Wing shimmer     | dance, love, stretch   |
 | `keys`   | Everyday   | Literary      | Carriage return  | type, nod, inspect     |
 | `post`   | Everyday   | Reliable      | Flag up          | walk, wave, nod        |
 | `bento`  | Everyday   | Cozy          | Lid peek         | coffee, love, nap      |
@@ -104,14 +132,26 @@ Every ID across Core and all ten themed collections is included in the `NomiBotC
 | `tally`  | Everyday   | Precise       | Total sum        | type, inspect, nod     |
 | `seam`   | Everyday   | Crafty        | Zigzag stitch    | type, inspect, proud   |
 | `globe`  | Everyday   | Wistful       | Snow shake       | nap, look, stretch     |
-| `luna`   | Space      | Dreamy        | Tide chime       | nap, love, yawn        |
-| `radar`  | Space      | Alert         | Dish sweep       | inspect, look, nod     |
-| `gyro`   | Space      | Balanced      | Ring lock        | nod, inspect, proud    |
-| `probe`  | Space      | Farsighted    | Golden pulse     | look, inspect, type    |
-| `glide`  | Space      | Daring        | Heat reentry     | hop, walk, proud       |
-| `quasar` | Space      | Intense       | Polar jet        | dance, hop, debug      |
-| `crater` | Space      | Stoic         | Core scan        | nod, nap, catch        |
-| `nebula` | Space      | Whimsical     | Star nursery     | dance, love, nap       |
+| `crown`  | Fantasy    | Dignified     | Jewel salute     | proud, wave, nod       |
+| `folio`  | Fantasy    | Patient       | Page turn        | type, inspect, nod     |
+| `hex`    | Fantasy    | Theatrical    | Arc split        | dance, type, wave      |
+| `prism`  | Fantasy    | Enigmatic     | Light split      | look, inspect, stretch |
+| `rune`   | Fantasy    | Protective    | Rune seal        | proud, nod, inspect    |
+| `veil`   | Fantasy    | Bashful       | Ghost signal     | look, shy, nap         |
+| `ember`  | Fantasy    | Feisty        | Dragon breath    | hop, sneeze, proud     |
+| `brew`   | Fantasy    | Experimental  | Potion overflow  | inspect, debug, hop    |
+| `wick`   | Fantasy    | Gentle        | Flame dance      | nap, love, yawn        |
+| `mimic`  | Fantasy    | Sneaky        | Treasure chomp   | look, wink, catch      |
+| `briar`  | Fantasy    | Nurturing     | Wild bloom       | love, inspect, stretch |
+| `quill`  | Fantasy    | Wise          | Spell scribble   | type, nod, inspect     |
+| `spore`  | Fantasy    | Dreamy        | Spore puff       | nap, hop, sneeze       |
+| `lute`   | Fantasy    | Melodic       | Chord drift      | dance, wave, wink      |
+| `slime`  | Fantasy    | Squishy       | Jelly bounce     | hop, dance, catch      |
+| `dice`   | Fantasy    | Lucky         | Nat twenty       | hop, proud, wink       |
+| `anvil`  | Fantasy    | Sturdy        | Spark strike     | proud, nod, type       |
+| `golem`  | Fantasy    | Steadfast     | Rune stomp       | nod, inspect, sit      |
+| `sands`  | Fantasy    | Timeless      | Time flip        | inspect, look, nod     |
+| `moth`   | Fantasy    | Luminous      | Wing shimmer     | dance, love, stretch   |
 | `acorn`  | Nature     | Plucky        | Nut bounce       | hop, catch, proud      |
 | `cloud`  | Nature     | Dreamy        | Sun shower       | nap, look, stretch     |
 | `petal`  | Nature     | Cheerful      | Petal sway       | dance, wave, love      |
@@ -152,46 +192,26 @@ Every ID across Core and all ten themed collections is included in the `NomiBotC
 | `puffer` | Ocean      | Jumpy         | Puff up          | hop, shy, sneeze       |
 | `kelp`   | Ocean      | Swaying       | Current sway     | dance, stretch, look   |
 | `conch`  | Ocean      | Melodic       | Ocean echo       | wave, love, look       |
-| `boba`   | Cafe       | Bubbly        | Pearl sip        | coffee, dance, hop     |
-| `mochi`  | Cafe       | Squishy       | Mochi squish     | nap, love, shy         |
-| `ramen`  | Cafe       | Hearty        | Noodle lift      | coffee, love, proud    |
-| `matcha` | Cafe       | Zen           | Foam whisk       | coffee, nap, nod       |
-| `bao`    | Cafe       | Warm          | Steamer puff     | nap, love, yawn        |
-| `donut`  | Cafe       | Cheerful      | Sprinkle toss    | dance, hop, wave       |
-| `honey`  | Cafe       | Mellow        | Honey drip       | love, nap, stretch     |
-| `berry`  | Cafe       | Zesty         | Berry pop        | hop, wink, dance       |
-| `waffle` | Cafe       | Toasty        | Syrup pour       | stretch, nod, proud    |
-| `scoop`  | Cafe       | Breezy        | Swirl chill      | dance, wink, hop       |
-| `nori`   | Cafe       | Tidy          | Rice pat         | nod, hop, sit          |
-| `pie`    | Cafe       | Cozy          | Oven warm        | nap, love, coffee      |
-| `latte`  | Cafe       | Artisanal     | Bloom pour       | coffee, inspect, nod   |
-| `scone`  | Cafe       | Refined       | Jam dollop       | coffee, love, wink     |
-| `flan`   | Cafe       | Bouncy        | Custard wobble   | dance, hop, wink       |
-| `cocoa`  | Cafe       | Toasty        | Mallow float     | coffee, nap, love      |
-| `bagel`  | Cafe       | Toasty        | Toasty flip      | hop, walk, nod         |
-| `muffin` | Cafe       | Plump         | Crumb rise       | hop, stretch, love     |
-| `taco`   | Cafe       | Zesty         | Salsa bounce     | dance, hop, wave       |
-| `sushi`  | Cafe       | Zingy         | Wasabi zing      | hop, sneeze, proud     |
-| `cab`    | Arcade     | Competitive   | Insert coin      | type, hop, debug       |
-| `claw`   | Arcade     | Focused       | Claw drop        | catch, inspect, look   |
-| `kart`   | Arcade     | Speedy        | Checkered boost  | walk, hop, proud       |
-| `pawn`   | Arcade     | Strategic     | Crown promote    | nod, inspect, proud    |
-| `pin`    | Arcade     | Bouncy        | Bumper flash     | hop, dance, catch      |
-| `token`  | Arcade     | Lucky         | Coin spin        | hop, dance, proud      |
-| `juke`   | Arcade     | Groovy        | Track select     | dance, love, wink      |
-| `mecha`  | Arcade     | Heroic        | Beam visor       | proud, nod, inspect    |
-| `cube`   | Arcade     | Clever        | Face twist       | debug, inspect, type   |
-| `card`   | Arcade     | Charming      | Deck shuffle     | wink, dance, look      |
-| `yoyo`   | Arcade     | Showy         | Walk dog         | dance, hop, catch      |
-| `boom`   | Arcade     | Spunky        | Fuse fizz        | hop, shake, proud      |
-| `joy`    | Arcade     | Competitive   | Combo input      | type, debug, hop       |
-| `brick`  | Arcade     | Bouncy        | Block bump       | hop, proud, catch      |
-| `paddle` | Arcade     | Focused       | Ball rally       | catch, look, hop       |
-| `medal`  | Arcade     | Proud         | High score       | proud, dance, wave     |
-| `domino` | Arcade     | Clever        | Tile cascade     | nod, inspect, dance    |
-| `gacha`  | Arcade     | Curious       | Capsule pop      | hop, dance, inspect    |
-| `dart`   | Arcade     | Sharp         | Bullseye hit     | inspect, look, proud   |
-| `plush`  | Arcade     | Cuddly        | Plush hug        | love, nap, wave        |
+| `flare`  | Space      | Daring        | Twin ignition    | hop, walk, stretch     |
+| `hatch`  | Space      | Cautious      | Tether catch     | look, catch, shy       |
+| `lander` | Space      | Levelheaded   | Touchdown        | walk, proud, nod       |
+| `relay`  | Space      | Sociable      | Solar ping       | wave, dance, look      |
+| `scout`  | Space      | Meticulous    | Letter scan      | walk, inspect, look    |
+| `zenith` | Space      | Contemplative | Star focus       | look, nap, inspect     |
+| `cosmo`  | Space      | Inquisitive   | Tractor beam     | inspect, catch, look   |
+| `halo`   | Space      | Serene        | Ring tilt        | nap, look, stretch     |
+| `comet`  | Space      | Impulsive     | Meteor streak    | walk, hop, sneeze      |
+| `dock`   | Space      | Dependable    | Docking sequence | proud, catch, nod      |
+| `nova`   | Space      | Radiant       | Supernova burst  | proud, dance, stretch  |
+| `void`   | Space      | Mysterious    | Gravity well     | look, nap, debug       |
+| `luna`   | Space      | Dreamy        | Tide chime       | nap, love, yawn        |
+| `radar`  | Space      | Alert         | Dish sweep       | inspect, look, nod     |
+| `gyro`   | Space      | Balanced      | Ring lock        | nod, inspect, proud    |
+| `probe`  | Space      | Farsighted    | Golden pulse     | look, inspect, type    |
+| `glide`  | Space      | Daring        | Heat reentry     | hop, walk, proud       |
+| `quasar` | Space      | Intense       | Polar jet        | dance, hop, debug      |
+| `crater` | Space      | Stoic         | Core scan        | nod, nap, catch        |
+| `nebula` | Space      | Whimsical     | Star nursery     | dance, love, nap       |
 | `brush`  | Studio     | Expressive    | Color stroke     | dance, wave, proud     |
 | `ink`    | Studio     | Poetic        | Ink swirl        | type, inspect, nod     |
 | `clay`   | Studio     | Grounded      | Wheel spin       | sit, inspect, nod      |
@@ -232,28 +252,8 @@ Every ID across Core and all ten themed collections is included in the `NomiBotC
 | `trunk`  | Transit    | Worldly       | Sticker pop      | walk, inspect, proud   |
 | `pass`   | Transit    | Official      | Border stamp     | inspect, nod, type     |
 | `jeep`   | Transit    | Rugged        | Trail bounce     | walk, hop, proud       |
-| `floppy` | Cyber      | Archival      | Shutter click    | type, nod, inspect     |
-| `modem`  | Cyber      | Chatty        | Handshake sync   | type, debug, dance     |
-| `pager`  | Cyber      | Prompt        | Alert buzz       | hop, wave, nod         |
-| `crt`    | Cyber      | Nostalgic     | Degauss wave     | type, coffee, nap      |
-| `chip`   | Cyber      | Logical       | Clock pulse      | debug, inspect, type   |
-| `laser`  | Cyber      | Focused       | Beam sweep       | look, inspect, proud   |
-| `drone`  | Cyber      | Agile         | Hover scan       | walk, look, catch      |
-| `visor`  | Cyber      | Immersive     | Grid boot        | look, dance, inspect   |
-| `coil`   | Cyber      | Electric      | Arc crackle      | proud, dance, hop      |
-| `servo`  | Cyber      | Precise       | Grip calibrate   | inspect, catch, nod    |
-| `reel`   | Cyber      | Methodical    | Tape seek        | debug, type, nod       |
-| `vault`  | Cyber      | Guarded       | Code unlock      | nod, inspect, proud    |
-| `node`   | Cyber      | Connected     | Packet burst     | type, debug, inspect   |
-| `volt`   | Cyber      | Charged       | Peak surge       | hop, inspect, shake    |
-| `holo`   | Cyber      | Dreamy        | Holo project     | look, dance, inspect   |
-| `sentry` | Cyber      | Vigilant      | Sector sweep     | look, inspect, nod     |
-| `scan`   | Cyber      | Snappy        | Line beep        | inspect, nod, catch    |
-| `plug`   | Cyber      | Reliable      | Power link       | nod, proud, stretch    |
-| `cell`   | Cyber      | Energetic     | Full charge      | hop, dance, proud      |
-| `term`   | Cyber      | Focused       | Prompt blink     | type, debug, coffee    |
 
-For local side-by-side comparison across light and dark themes, run `npm.cmd run dev --prefix playground` and open `/character-lab` (a dev-only route inside the main app, excluded from production builds). Auto uses the real footer engine for visits, taps, pets, dragging, and trust; Signature loops each 40-frame move; Neutral and Happy show static poses.
+For local side-by-side comparison across light and dark themes, run `npm run dev --prefix playground` and open `/character-lab` (a dev-only route inside the main app, excluded from production builds). Auto uses the real footer engine for visits, taps, pets, dragging, and trust; Signature loops each 40-frame move; Neutral and Happy show static poses.
 
 ## Adding a character
 
@@ -261,7 +261,7 @@ Follow the [local setup](../playground/README.md#local-development) with Node 24
 
 ### 1. Design the profile
 
-- **Themed collection companion (recommended):** Add an entry to the appropriate module under `src/collections/` (and export it via [src/collections/index.js](../src/collections/index.js)) using the unified `{ profile, head, animate, description }` schema.
+- **Themed collection companion (recommended):** Add an entry to the appropriate module under `src/collections/` (and export it via [src/collections/index.js](../src/collections/index.js)) using the unified `{ profile, head, animate }` schema.
 - **Core companion:** Append a profile in [profiles.js](../src/profiles.js) alongside head art in [heads.js](../src/heads.js) and signature animation in [signatures.js](../src/signatures.js).
 
 Pick a unique single-word ASCII name. Its lowercase spelling is the public ID and trust key. Renaming it will break existing selections and saved moods.
@@ -311,7 +311,7 @@ Add a matching case in [signatures.js](../src/signatures.js). Use the existing `
 ### 4. Connect the public API and previews
 
 - Append the ID to `NomiBotThemedCharacter` (or `NomiBotCoreCharacter`) in [index.d.ts](../index.d.ts) in registry order. `scripts/build.mjs` automatically updates `bots.js`, `bots.d.ts`, and `packs/*.js`.
-- The playground loads Core eagerly via [src/element.js](../src/element.js) and lazy-loads themed packs via [bot.ts](../playground/src/lib/bot.ts), reads static metadata from [catalog.ts](../playground/src/lib/catalog.ts), assigns UI theme categories (`Core`, `Fantasy`, `Everyday`, `Space`, `Nature`, `Ocean`, `Cafe`, `Arcade`, `Studio`, `Transit`, `Cyber`) in [collections.ts](../playground/src/lib/collections.ts), and reads Character Lab descriptions from `src/collections/`.
+- The playground loads Core eagerly via [src/element.js](../src/element.js) and lazy-loads themed packs via [bot.ts](../playground/src/lib/bot.ts), reads static metadata from [catalog.ts](../playground/src/lib/catalog.ts), assigns UI theme categories (`Core`, `Arcade`, `Cafe`, `Cyber`, `Everyday`, `Fantasy`, `Nature`, `Ocean`, `Space`, `Studio`, `Transit`) in [collections.ts](../playground/src/lib/collections.ts), and reads Character Lab descriptions from [descriptions.ts](../playground/src/features/character-lab/descriptions.ts).
 - Update the roster table above, README previews, integration guide, and changelog (keep user-facing copy evergreen without hardcoded character counts). Keep art in docs or playground.
 
 ### 5. Verify

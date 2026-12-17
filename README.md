@@ -4,7 +4,7 @@
 [![Monthly downloads](https://img.shields.io/npm/dm/nomibot)](https://www.npmjs.com/package/nomibot)
 [![CI](https://github.com/nmrisrl11/nomibot/actions/workflows/ci.yml/badge.svg)](https://github.com/nmrisrl11/nomibot/actions/workflows/ci.yml)
 
-**NomiBot** adds a lightweight, zero-dependency pixel companion to your footer. Meet **Twig**, the default, alongside a full cast spanning **Core**, **Fantasy**, **Everyday**, **Space**, **Nature**, **Ocean**, **Cafe**, **Arcade**, **Studio**, **Transit**, and **Cyber** collections. They walk across the letters, curl up for a nap and remember how you treat them.
+**NomiBot** adds a lightweight, zero-dependency pixel companion to your footer. Meet **Twig**, the default, alongside a full cast spanning **Core**, **Arcade**, **Cafe**, **Cyber**, **Everyday**, **Fantasy**, **Nature**, **Ocean**, **Space**, **Studio**, and **Transit** collections. They walk across the letters, curl up for a nap and remember how you treat them.
 
 ![Twig waving, drinking coffee, sending a heart, debugging and dancing](https://raw.githubusercontent.com/nmrisrl11/nomibot/main/docs/twig.gif)
 
@@ -86,18 +86,18 @@ export default function Footer() {
 }
 ```
 
-Use `import "nomibot/all"` to register every themed collection at once (`"nomibot/fantasy"`, `"nomibot/everyday"`, `"nomibot/space"`, `"nomibot/nature"`, `"nomibot/ocean"`, `"nomibot/cafe"`, `"nomibot/arcade"`, `"nomibot/studio"`, `"nomibot/transit"`, `"nomibot/cyber"`).
+Use `import "nomibot/all"` to register every themed collection at once (`"nomibot/arcade"`, `"nomibot/cafe"`, `"nomibot/cyber"`, `"nomibot/everyday"`, `"nomibot/fantasy"`, `"nomibot/nature"`, `"nomibot/ocean"`, `"nomibot/space"`, `"nomibot/studio"`, `"nomibot/transit"`).
 
-- **Fantasy (`nomibot/fantasy`):** `crown`, `folio`, `hex`, `prism`, `rune`, `veil`, `ember`, `brew`, `wick`, `mimic`, `briar`, `quill`, `spore`, `lute`, `slime`, `dice`, `anvil`, `golem`, `sands`, `moth`
+- **Arcade (`nomibot/arcade`):** `cab`, `claw`, `kart`, `pawn`, `pin`, `token`, `juke`, `mecha`, `cube`, `card`, `yoyo`, `boom`, `joy`, `brick`, `paddle`, `medal`, `domino`, `gacha`, `dart`, `plush`
+- **Cafe (`nomibot/cafe`):** `boba`, `mochi`, `ramen`, `matcha`, `bao`, `donut`, `honey`, `berry`, `waffle`, `scoop`, `nori`, `pie`, `latte`, `scone`, `flan`, `cocoa`, `bagel`, `muffin`, `taco`, `sushi`
+- **Cyber (`nomibot/cyber`):** `floppy`, `modem`, `pager`, `crt`, `chip`, `laser`, `drone`, `visor`, `coil`, `servo`, `reel`, `vault`, `node`, `volt`, `holo`, `sentry`, `scan`, `plug`, `cell`, `term`
 - **Everyday (`nomibot/everyday`):** `crema`, `dial`, `slot`, `snap`, `spool`, `toast`, `bell`, `whirl`, `lumi`, `kettle`, `gram`, `wash`, `keys`, `post`, `bento`, `cord`, `twist`, `tally`, `seam`, `globe`
-- **Space (`nomibot/space`):** `flare`, `hatch`, `lander`, `relay`, `scout`, `zenith`, `cosmo`, `halo`, `comet`, `dock`, `nova`, `void`, `luna`, `radar`, `gyro`, `probe`, `glide`, `quasar`, `crater`, `nebula`
+- **Fantasy (`nomibot/fantasy`):** `crown`, `folio`, `hex`, `prism`, `rune`, `veil`, `ember`, `brew`, `wick`, `mimic`, `briar`, `quill`, `spore`, `lute`, `slime`, `dice`, `anvil`, `golem`, `sands`, `moth`
 - **Nature (`nomibot/nature`):** `acorn`, `cloud`, `petal`, `pebble`, `breeze`, `frost`, `dew`, `pine`, `fern`, `hive`, `sunny`, `brook`, `maple`, `clover`, `cactus`, `bamboo`, `willow`, `moss`, `tulip`, `amber`
 - **Ocean (`nomibot/ocean`):** `beacon`, `buoy`, `helm`, `naut`, `sub`, `jelly`, `pearl`, `anchor`, `coral`, `squid`, `crab`, `bottle`, `whale`, `shell`, `otter`, `shark`, `manta`, `puffer`, `kelp`, `conch`
-- **Cafe (`nomibot/cafe`):** `boba`, `mochi`, `ramen`, `matcha`, `bao`, `donut`, `honey`, `berry`, `waffle`, `scoop`, `nori`, `pie`, `latte`, `scone`, `flan`, `cocoa`, `bagel`, `muffin`, `taco`, `sushi`
-- **Arcade (`nomibot/arcade`):** `cab`, `claw`, `kart`, `pawn`, `pin`, `token`, `juke`, `mecha`, `cube`, `card`, `yoyo`, `boom`, `joy`, `brick`, `paddle`, `medal`, `domino`, `gacha`, `dart`, `plush`
+- **Space (`nomibot/space`):** `flare`, `hatch`, `lander`, `relay`, `scout`, `zenith`, `cosmo`, `halo`, `comet`, `dock`, `nova`, `void`, `luna`, `radar`, `gyro`, `probe`, `glide`, `quasar`, `crater`, `nebula`
 - **Studio (`nomibot/studio`):** `brush`, `ink`, `clay`, `crane`, `ruler`, `film`, `lens`, `yarn`, `chalk`, `stamp`, `washi`, `easel`, `swatch`, `nib`, `kiln`, `loom`, `press`, `spray`, `sketch`, `carve`
 - **Transit (`nomibot/transit`):** `loco`, `tram`, `vespa`, `blimp`, `ferry`, `taxi`, `metro`, `prop`, `wagon`, `bike`, `heli`, `cable`, `tuktuk`, `canoe`, `sled`, `drift`, `signal`, `trunk`, `pass`, `jeep`
-- **Cyber (`nomibot/cyber`):** `floppy`, `modem`, `pager`, `crt`, `chip`, `laser`, `drone`, `visor`, `coil`, `servo`, `reel`, `vault`, `node`, `volt`, `holo`, `sentry`, `scan`, `plug`, `cell`, `term`
 
 ![Sample themed preview: Fantasy, Everyday, and Space companions performing their signature moves](https://raw.githubusercontent.com/nmrisrl11/nomibot/main/docs/collections.gif)
 

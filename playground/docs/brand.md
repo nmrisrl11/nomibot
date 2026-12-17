@@ -15,7 +15,7 @@ A single component (`<NomiBot />` in React or `<nomi-footer></nomi-footer>` in p
 ## 2. The Name & Mascot
 
 - **NomiBot** blends creator **Nomer Israel** (`Nomi`) with **Bot** — approachable, compact, memorable as an npm package (`nomibot`), HTML custom element (`<nomi-footer>` / `<nomi-bot>`), and character universe.
-- **Twig** is the default companion and brand ambassador. Drawn on a crisp `32 × 36` logical pixel canvas, Twig combines a cozy cream CRT monitor chassis (`#fff3d9`), a midnight-indigo screen face (`#202034`) glowing with terminal mint-cyan eyes (`#68f6e2`), a leaf sprout on top, and a fluttering terracotta-amber scarf (`#ff7335`). Only Twig wears the scarf; the rest of the cast (Core loaded by default, plus Fantasy, Everyday, Space, Nature, Ocean, Cafe, Arcade, Studio, Transit, and Cyber opt-in subpaths inside `nomibot`) each carry distinct silhouettes, visors, chest emblems, and signature moves.
+- **Twig** is the default companion and brand ambassador. Drawn on a crisp `32 × 36` logical pixel canvas, Twig combines a cozy cream CRT monitor chassis (`#fff3d9`), a midnight-indigo screen face (`#202034`) glowing with terminal mint-cyan eyes (`#68f6e2`), a leaf sprout on top, and a fluttering terracotta-amber scarf (`#ff7335`). Only Twig wears the scarf; the rest of the cast (Core loaded by default, plus Arcade, Cafe, Cyber, Everyday, Fantasy, Nature, Ocean, Space, Studio, and Transit opt-in subpaths inside `nomibot`) each carry distinct silhouettes, visors, chest emblems, and signature moves.
 
 ---
 
@@ -57,7 +57,7 @@ Every companion shares NomiBot's core physics, letter visits, head-rubbing (`P`)
 | 16  | `bug`    | Bug    | Alert          | Clumsy       | Error bounce    | sneeze, hop, debug    | `#ff535f` | `#ff91b1` |
 | 17  | `flux`   | Flux   | Polarity       | Magnetic     | Magnet pull     | catch, dance, walk    | `#459dff` | `#51deff` |
 
-Opt-in themed collections inside the single `nomibot` package expand the cast across **Fantasy** (`nomibot/fantasy`), **Everyday** (`nomibot/everyday`), **Space** (`nomibot/space`), **Nature** (`nomibot/nature`), **Ocean** (`nomibot/ocean`), **Cafe** (`nomibot/cafe`), **Arcade** (`nomibot/arcade`), **Studio** (`nomibot/studio`), **Transit** (`nomibot/transit`), and **Cyber** (`nomibot/cyber`) — see [`docs/characters.md`](../../docs/characters.md).
+Opt-in themed collections inside the single `nomibot` package expand the cast across **Arcade** (`nomibot/arcade`), **Cafe** (`nomibot/cafe`), **Cyber** (`nomibot/cyber`), **Everyday** (`nomibot/everyday`), **Fantasy** (`nomibot/fantasy`), **Nature** (`nomibot/nature`), **Ocean** (`nomibot/ocean`), **Space** (`nomibot/space`), **Studio** (`nomibot/studio`), and **Transit** (`nomibot/transit`) — see [`docs/characters.md`](../../docs/characters.md).
 
 ---
 
