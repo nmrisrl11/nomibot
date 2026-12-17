@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { getCharacterById, getCharacterIndex, roster } from "@/lib/bot";
+import { ensureCharacterLoaded, getCharacterById, getCharacterIndex, roster } from "@/lib/bot";
 import { getCharacterIdFromSearch, replaceCharacterSearchParam } from "@/lib/storage";
 import type { Character, NomiBotCharacter } from "@/types/playground";
 
@@ -50,9 +50,14 @@ export function useCharacterRoute(): UseCharacterRouteResult {
 		};
 	}, []);
 
+	useEffect(() => {
+		void ensureCharacterLoaded(character.id);
+	}, [character.id]);
+
 	const selectCharacter = useCallback(
 		(next: Character | NomiBotCharacter, options?: { scrollToStage?: boolean }) => {
 			const resolved = typeof next === "string" ? getCharacterById(next) : next;
+			void ensureCharacterLoaded(resolved.id);
 			setCharacter(resolved);
 			replaceCharacterSearchParam(resolved.id);
 

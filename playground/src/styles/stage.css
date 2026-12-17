@@ -15,6 +15,12 @@ nomi-footer {
 	image-rendering: pixelated;
 }
 
+/* Defer paint/layout work for offscreen companion tiles while preserving exact 5rem (h-20) geometry */
+.roster-tile {
+	content-visibility: auto;
+	contain-intrinsic-block-size: 5rem;
+}
+
 /* Live dogfood <nomi-footer> embedded in site colophon */
 .site-footer-bot {
 	display: inline-block;

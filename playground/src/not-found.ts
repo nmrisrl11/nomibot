@@ -1,4 +1,4 @@
-import { getCharacterById, normalizeMood, roster } from "@/lib/bot";
+import { ensureCharacterLoaded, getCharacterById, normalizeMood, roster } from "@/lib/bot";
 import { createMeadowAnimator } from "@/lib/meadow";
 import {
 	THEME_STORAGE_KEY,
@@ -152,6 +152,7 @@ function initNotFoundPage(): void {
 			introTourTimer = 0;
 		}
 
+		void ensureCharacterLoaded(character.id);
 		bot?.setAttribute("character", character.id);
 		bot?.setAttribute("mode", "auto");
 

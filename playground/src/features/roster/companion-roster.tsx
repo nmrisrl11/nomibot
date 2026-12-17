@@ -8,19 +8,18 @@ import {
 } from "react";
 import { SearchXIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Tabs, TabsContent } from "@/components/ui/tabs";
+import { type CollectionFilter } from "@/features/roster/collection-meta";
+import { CollectionRail } from "@/features/roster/collection-rail";
 import { CompanionInspector } from "@/features/roster/companion-inspector";
 import { CompanionTile } from "@/features/roster/companion-tile";
 import { CompanionToolbar } from "@/features/roster/companion-toolbar";
 import { trackCharacterSelect } from "@/lib/analytics";
-import { roster } from "@/lib/bot";
+import { ensureCharacterLoaded, loadCollection, roster } from "@/lib/bot";
 import { COLLECTIONS, collectionFor, type CompanionCollection } from "@/lib/collections";
 import { cn } from "@/lib/utils";
 import type { Character, NomiBotCharacter } from "@/types/playground";
 
-type CollectionFilter = "all" | CompanionCollection;
-
-const FILTER_TABS: readonly CollectionFilter[] = ["all", ...COLLECTIONS];
+const FILTER_COLLECTIONS: readonly CollectionFilter[] = ["all", ...COLLECTIONS];
 
 export interface CompanionRosterProps {
 	characters?: readonly Character[];
@@ -50,6 +49,19 @@ export function CompanionRoster({
 	const [searchQuery, setSearchQuery] = useState("");
 	const deferredQuery = useDeferredValue(searchQuery.trim().toLowerCase());
 	const gridRef = useRef<HTMLDivElement>(null);
+	const trayRef = useRef<HTMLDivElement>(null);
+
+	const collectionCounts = useMemo(() => {
+		const counts = new Map<CollectionFilter, number>([["all", characters.length]]);
+		for (const name of COLLECTIONS) {
+			counts.set(name, 0);
+		}
+		for (const character of characters) {
+			const collection = collectionFor(character.id);
+			counts.set(collection, (counts.get(collection) ?? 0) + 1);
+		}
+		return counts;
+	}, [characters]);
 
 	const activeCharacter = useMemo(
 		() => characters.find((character) => character.id === selectedId) ?? characters[0],
@@ -77,8 +89,17 @@ export function CompanionRoster({
 		);
 	}, [activeCollection, characters, deferredQuery, filteredCharacters.length]);
 
+	const handleSelectCollection = useCallback((next: CollectionFilter) => {
+		setActiveCollection(next);
+		if (next !== "all") {
+			void loadCollection(next);
+		}
+		trayRef.current?.scrollTo({ top: 0 });
+	}, []);
+
 	const handleSelect = useCallback(
 		(character: Character) => {
+			void ensureCharacterLoaded(character.id);
 			trackCharacterSelect(character.id);
 			onSelect(character);
 		},
@@ -161,78 +182,7 @@ export function CompanionRoster({
 		}
 	}, []);
 
-	const rosterTray = (
-		<div className="roster-tray h-74 overflow-y-auto overscroll-contain rounded-xl border border-border/80 bg-surface-subtle/50 p-2.5 sm:h-76">
-			<div
-				ref={gridRef}
-				id="characters"
-				role="group"
-				aria-label="Characters"
-				onKeyDown={handleGridKeyDown}
-				className={cn(
-					"grid grid-cols-3 gap-2 sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-7",
-					filteredCharacters.length === 0 && "hidden",
-				)}
-			>
-				{filteredCharacters.map((character) => (
-					<CompanionTile
-						key={character.id}
-						character={character}
-						collection={collectionFor(character.id)}
-						selected={character.id === selectedId}
-						onSelect={handleSelect}
-					/>
-				))}
-			</div>
-
-			{filteredCharacters.length === 0 ? (
-				<div
-					role="status"
-					className="flex h-full flex-col items-center justify-center gap-3 px-4 text-center"
-				>
-					<span
-						aria-hidden="true"
-						className="inline-flex size-10 items-center justify-center rounded-xl border border-border bg-card text-muted-foreground"
-					>
-						<SearchXIcon className="size-4" aria-hidden="true" />
-					</span>
-					<div className="space-y-1">
-						<p className="text-sm font-medium text-foreground">
-							No companions match &ldquo;{searchQuery.trim()}&rdquo;
-							{activeCollection !== "all" ? ` in ${activeCollection}` : ""}.
-						</p>
-						<p className="text-xs text-muted-foreground">
-							Try searching by name, mood trait, or signature move.
-						</p>
-					</div>
-					<div className="flex flex-wrap items-center justify-center gap-2">
-						{hasMatchesInAll ? (
-							<Button
-								type="button"
-								variant="secondary"
-								size="sm"
-								onClick={() => setActiveCollection("all")}
-							>
-								Search all collections
-							</Button>
-						) : null}
-						<Button
-							type="button"
-							variant="outline"
-							size="sm"
-							className="bg-card"
-							onClick={() => {
-								setSearchQuery("");
-								setActiveCollection("all");
-							}}
-						>
-							Clear search
-						</Button>
-					</div>
-				</div>
-			) : null}
-		</div>
-	);
+	const collectionTotal = collectionCounts.get(activeCollection) ?? characters.length;
 
 	return (
 		<section
@@ -252,43 +202,117 @@ export function CompanionRoster({
 				</p>
 			</div>
 
-			<Tabs
-				value={activeCollection}
-				onValueChange={(value) => setActiveCollection(value as CollectionFilter)}
-				className="min-w-0 gap-2 rounded-2xl border border-border bg-card p-2"
-			>
-				<CompanionToolbar
-					collections={FILTER_TABS}
-					searchQuery={searchQuery}
-					onSearchChange={setSearchQuery}
-					onShuffle={handleShuffle}
-					onStep={handleStep}
-					canStep={
-						filteredCharacters.length > 1 ||
-						(filteredCharacters.length === 1 && filteredCharacters[0]?.id !== selectedId)
-					}
-				/>
+			<div className="overflow-hidden rounded-2xl border border-border bg-card">
+				<div className="flex min-w-0 flex-col md:flex-row">
+					<CollectionRail
+						collections={FILTER_COLLECTIONS}
+						activeCollection={activeCollection}
+						counts={collectionCounts}
+						onSelectCollection={handleSelectCollection}
+					/>
 
-				{FILTER_TABS.map((collection) => (
-					<TabsContent
-						key={collection}
-						value={collection}
-						forceMount
-						hidden={activeCollection !== collection}
-						tabIndex={-1}
-						className="min-w-0 data-[state=inactive]:hidden"
-					>
-						{activeCollection === collection ? rosterTray : null}
-					</TabsContent>
-				))}
+					<div className="flex min-w-0 flex-1 flex-col">
+						<CompanionToolbar
+							collections={FILTER_COLLECTIONS}
+							activeCollection={activeCollection}
+							counts={collectionCounts}
+							matchCount={filteredCharacters.length}
+							collectionTotal={collectionTotal}
+							searchQuery={searchQuery}
+							onSelectCollection={handleSelectCollection}
+							onSearchChange={setSearchQuery}
+							onShuffle={handleShuffle}
+							onStep={handleStep}
+							canStep={
+								filteredCharacters.length > 1 ||
+								(filteredCharacters.length === 1 && filteredCharacters[0]?.id !== selectedId)
+							}
+						/>
+
+						<div
+							ref={trayRef}
+							className="roster-tray h-82 overflow-y-auto overscroll-contain bg-surface-subtle/35 p-2.5 sm:h-86 sm:p-3"
+						>
+							<div
+								ref={gridRef}
+								id="characters"
+								role="group"
+								aria-label="Characters"
+								onKeyDown={handleGridKeyDown}
+								className={cn(
+									"grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-5",
+									filteredCharacters.length === 0 && "hidden",
+								)}
+							>
+								{filteredCharacters.map((character) => (
+									<CompanionTile
+										key={character.id}
+										character={character}
+										collection={collectionFor(character.id)}
+										selected={character.id === selectedId}
+										onSelect={handleSelect}
+									/>
+								))}
+							</div>
+
+							{filteredCharacters.length === 0 ? (
+								<div
+									role="status"
+									className="flex h-full flex-col items-center justify-center gap-3 px-4 text-center"
+								>
+									<span
+										aria-hidden="true"
+										className="inline-flex size-10 items-center justify-center rounded-xl border border-border bg-card text-muted-foreground"
+									>
+										<SearchXIcon className="size-4" aria-hidden="true" />
+									</span>
+									<div className="space-y-1">
+										<p className="text-sm font-medium text-foreground">
+											No companions match &ldquo;{searchQuery.trim()}&rdquo;
+											{activeCollection !== "all" ? ` in ${activeCollection}` : ""}.
+										</p>
+										<p className="text-xs text-muted-foreground">
+											Try searching by name, mood trait, or signature move.
+										</p>
+									</div>
+									<div className="flex flex-wrap items-center justify-center gap-2">
+										{hasMatchesInAll ? (
+											<Button
+												type="button"
+												variant="secondary"
+												size="sm"
+												onClick={() => handleSelectCollection("all")}
+											>
+												Search all collections
+											</Button>
+										) : null}
+										<Button
+											type="button"
+											variant="outline"
+											size="sm"
+											className="bg-card"
+											onClick={() => {
+												setSearchQuery("");
+												handleSelectCollection("all");
+											}}
+										>
+											Clear search
+										</Button>
+									</div>
+								</div>
+							) : null}
+						</div>
+					</div>
+				</div>
 
 				{activeCharacter ? (
 					<CompanionInspector
 						character={activeCharacter}
 						collection={collectionFor(activeCharacter.id)}
+						onSelectCollection={handleSelectCollection}
 					/>
 				) : null}
-			</Tabs>
+			</div>
 		</section>
 	);
 }

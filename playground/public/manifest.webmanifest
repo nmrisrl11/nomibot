@@ -2,7 +2,7 @@
 	"id": "./",
 	"name": "NomiBot",
 	"short_name": "NomiBot",
-	"description": "Explore interactive pixel-art footer companions across Core, Fantasy, Everyday, and Space collections for React and HTML.",
+	"description": "Explore interactive pixel-art footer companions across Core and themed collections for React and HTML.",
 	"lang": "en",
 	"dir": "ltr",
 	"start_url": "./",

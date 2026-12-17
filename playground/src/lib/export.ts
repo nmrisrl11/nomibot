@@ -1,5 +1,6 @@
 import { version } from "../../../package.json";
 import { SITE_CONFIG } from "@/config/site";
+import { collectionFor } from "@/lib/collections";
 import type {
 	CodeLanguage,
 	CustomizationState,
@@ -8,9 +9,10 @@ import type {
 	SyntaxToken,
 } from "@/types/playground";
 
-export const INSTALL_COMMAND = "npm install nomibot";
+export const INSTALL_COMMAND = `npm install nomibot@${version}`;
 const cdn = "https://cdn.jsdelivr.net/npm";
 const coreScript = `${cdn}/nomibot@${version}/nomibot.js`;
+const packScript = (pack: string) => `${cdn}/nomibot@${version}/packs/${pack}.js`;
 
 export const FOOTER_FONTS = [
 	{ value: "system-ui", label: "System" },
@@ -112,6 +114,9 @@ function generate(
 	const { visible, invalid, seasonal, link, credit, style } = resolveFooter(settings, surface);
 	if (invalid) return "";
 
+	const collection = collectionFor(id);
+	const pack = collection === "Core" ? null : collection.toLowerCase();
+
 	if (html) {
 		const footer = document.createElement("nomi-footer");
 		footer.setAttribute("character", id);
@@ -134,7 +139,11 @@ function generate(
 			.replace(' style="', '\n  style="')
 			.replace("><a ", ">\n  <a ")
 			.replace("</a></nomi-footer>", "</a>\n</nomi-footer>");
-		return `<script defer src="${coreScript}"></script>\n` + markup;
+		const scripts = [`<script defer src="${coreScript}"></script>`];
+		if (pack) {
+			scripts.push(`<script defer src="${packScript(pack)}"></script>`);
+		}
+		return `${scripts.join("\n")}\n${markup}`;
 	}
 
 	const props = [`character=${quote(id)}`];
@@ -156,8 +165,13 @@ function generate(
 		"}}",
 	);
 
+	const imports = ['import NomiBot from "nomibot";'];
+	if (pack) {
+		imports.push(`import "nomibot/${pack}";`);
+	}
+
 	return [
-		'import NomiBot from "nomibot";',
+		...imports,
 		"",
 		"export default function Footer() {",
 		"  return (",

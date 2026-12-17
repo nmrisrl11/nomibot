@@ -11,6 +11,7 @@ const source = readFileSync(new URL("../../nomibot.js", import.meta.url), "utf8"
 const { version } = createRequire(import.meta.url)("../../package.json");
 const cdn = "https://cdn.jsdelivr.net/npm";
 const coreUrl = `${cdn}/nomibot@${version}/nomibot.js`;
+const packPrefix = `${cdn}/nomibot@${version}/packs/`;
 const distDir = fileURLToPath(new URL("../dist", import.meta.url));
 
 import { preview } from "vite";
@@ -180,8 +181,16 @@ test("playground loads deep links, previews every character, and supports roster
 	});
 	assert.deepEqual(brokenAriaControls, []);
 
-	// Collection filter tabs keep uniform tile dimensions and locked tray height (0 CLS).
-	const collectionTabs = page.getByRole("tablist", { name: "Filter by collection" });
+	// Initial load stays lean (Core 17 + intersecting collection only, not all 217 bots eagerly).
+	const initialRegistered = await page.evaluate(() => customElements.get("nomi-bot").roster.length);
+	assert.ok(
+		initialRegistered >= 17 && initialRegistered < 217,
+		`expected lazy load, got ${initialRegistered}`,
+	);
+
+	// Desktop Collection Rail keeps uniform tile dimensions, locked tray height (0 CLS), and lazy-loads packs.
+	const collectionRail = page.getByRole("navigation", { name: "Collections" });
+	assert.equal(await collectionRail.isVisible(), true);
 	const trayBoxBaseline = await page.locator(".roster-tray").boundingBox();
 	const tileMetrics = await page.evaluate(() => {
 		const tiles = [...document.querySelectorAll("#characters button")];
@@ -190,24 +199,47 @@ test("playground loads deep links, previews every character, and supports roster
 			return { w: Math.round(rect.width), h: Math.round(rect.height) };
 		});
 	});
-	assert.equal(tileMetrics.length, 35);
+	assert.equal(tileMetrics.length, 217);
+	assert.equal(await page.locator("#characters button span").count(), 0);
 	for (const metric of tileMetrics) {
 		assert.equal(metric.w, tileMetrics[0].w);
 		assert.equal(metric.h, tileMetrics[0].h);
 	}
 
-	for (const [tabName, expectedCount] of Object.entries({
+	for (const [filterValue, expectedCount] of Object.entries({
 		Core: 17,
-		Fantasy: 6,
-		Everyday: 6,
-		Space: 6,
-		All: 35,
+		Fantasy: 20,
+		Everyday: 20,
+		Space: 20,
+		Nature: 20,
+		Ocean: 20,
+		Cafe: 20,
+		Arcade: 20,
+		Studio: 20,
+		Transit: 20,
+		Cyber: 20,
+		all: 217,
 	})) {
-		await collectionTabs.getByRole("tab", { name: tabName, exact: true }).click();
+		const railButton = collectionRail.locator(`button[data-collection-filter="${filterValue}"]`);
+		await railButton.click();
+		assert.equal(await railButton.getAttribute("aria-pressed"), "true");
 		assert.equal(await page.locator("#characters button").count(), expectedCount);
 		const trayBox = await page.locator(".roster-tray").boundingBox();
 		assert.equal(Math.round(trayBox.height), Math.round(trayBoxBaseline.height));
 	}
+
+	// Selecting themed collections via the rail lazily registers their companions on demand.
+	await page.waitForFunction(() =>
+		customElements.get("nomi-bot").roster.some((entry) => entry.id === "floppy"),
+	);
+
+	// Docked inspector collection badge jumps directly to that companion's collection in the rail.
+	await page
+		.locator('[data-slot="companion-inspector"] button[aria-label="View Core collection"]')
+		.click();
+	assert.equal(await page.locator("#characters button").count(), 17);
+	await collectionRail.locator('button[data-collection-filter="all"]').click();
+	assert.equal(await page.locator("#characters button").count(), 217);
 
 	// Search filters by name, personality, signature, and collection with empty state & clear recovery.
 	const waitForTileCount = (expected) =>
@@ -216,9 +248,9 @@ test("playground loads deep links, previews every character, and supports roster
 			expected,
 		);
 	const searchInput = page.locator("#companion-search");
-	await searchInput.fill("rune");
+	await searchInput.fill("prism");
 	await waitForTileCount(1);
-	assert.equal(await page.locator("#characters button").first().textContent(), "Rune");
+	assert.equal(await page.locator("#characters button").first().textContent(), "Prism");
 	assert.equal(
 		Math.round((await page.locator(".roster-tray").boundingBox()).height),
 		Math.round(trayBoxBaseline.height),
@@ -229,9 +261,17 @@ test("playground loads deep links, previews every character, and supports roster
 	assert.equal(await page.locator("#characters button").first().textContent(), "Pixel");
 
 	await searchInput.fill("space");
-	await waitForTileCount(6);
+	await waitForTileCount(20);
+	await searchInput.fill("cafe");
+	await waitForTileCount(20);
+	await searchInput.fill("arcade");
+	await waitForTileCount(20);
+	await searchInput.fill("transit");
+	await waitForTileCount(20);
+	await searchInput.fill("cyber");
+	await waitForTileCount(20);
 	await page.locator('#companions button[aria-label="Clear search"]').click();
-	await waitForTileCount(35);
+	await waitForTileCount(217);
 
 	await searchInput.fill("zzzz-no-match");
 	await waitForTileCount(0);
@@ -243,7 +283,7 @@ test("playground loads deep links, previews every character, and supports roster
 		.locator(".roster-tray")
 		.getByRole("button", { name: "Clear search", exact: true })
 		.click();
-	await waitForTileCount(35);
+	await waitForTileCount(217);
 
 	// Shuffle and Prev/Next stepper controls update the selected companion and docked inspector.
 	const beforeShuffle = await chosen.textContent();
@@ -261,9 +301,11 @@ test("playground loads deep links, previews every character, and supports roster
 	assert.equal(await chosen.textContent(), afterShuffle);
 
 	// Clicking every companion in the roster updates #chosen and avoids hero layout shift.
+	await page.setViewportSize({ width: 1280, height: 1100 });
+	await page.evaluate(() => window.scrollTo(0, 0));
 	const baseline = await measureHeroGeometry(page);
 	const buttons = page.locator("#characters button");
-	assert.equal(await buttons.count(), 35);
+	assert.equal(await buttons.count(), 217);
 	for (const button of await buttons.all()) {
 		await button.click();
 		assert.equal(await chosen.textContent(), await button.textContent());
@@ -274,6 +316,7 @@ test("playground loads deep links, previews every character, and supports roster
 		assert.equal(await page.locator("#animation").getAttribute("data-value"), "signature");
 		assert.equal(await page.locator("nomi-bot[mode=signature]").count(), 3);
 	}
+	await page.setViewportSize({ width: 1280, height: 800 });
 
 	// Opening Radix Select must not introduce horizontal page shift, and keeps "Auto" first + remaining options A-Z.
 	const animBeforeOpen = await page.locator("#animation").boundingBox();
@@ -332,6 +375,16 @@ test("playground loads deep links, previews every character, and supports roster
 	await page.click("[data-visit=tour]");
 	assert.equal(await page.locator("#animation").getAttribute("data-value"), "auto");
 
+	// Mobile (< md) replaces the vertical rail with a compact Radix Select without horizontal overflow.
+	await page.setViewportSize({ width: 390, height: 780 });
+	assert.equal(await collectionRail.isVisible(), false);
+	assert.equal(await page.locator("#roster-collection-select").isVisible(), true);
+	await selectRadixOption(page, "#roster-collection-select", "Ocean");
+	assert.equal(await page.locator("#characters button").count(), 20);
+	assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+	await selectRadixOption(page, "#roster-collection-select", "All");
+	assert.equal(await page.locator("#characters button").count(), 217);
+
 	for (const width of [320, 390, 768, 1024, 1440]) {
 		await page.setViewportSize({ width, height: 780 });
 		assert.ok(
@@ -369,7 +422,7 @@ test("footer export preserves custom text, links, styles and unified single-pack
 	page.setDefaultTimeout(5000);
 	await page.goto(base);
 	assert.equal(await page.textContent("#chosen"), "Twig");
-	assert.equal(await page.textContent("#install-command"), "npm install nomibot");
+	assert.equal(await page.textContent("#install-command"), `npm install nomibot@${version}`);
 	const defaultSnippet = await page.textContent("#snippet");
 	assert.equal(defaultSnippet.match(/^import /gm)?.length, 1);
 	assert.ok(defaultSnippet.includes('import NomiBot from "nomibot";'));
@@ -418,19 +471,34 @@ test("footer export preserves custom text, links, styles and unified single-pack
 		return code;
 	};
 	const jsx = await copy();
+	assert.equal(jsx.match(/^import /gm)?.length, 1);
+	assert.doesNotMatch(jsx, /import "nomibot\//);
 	assert.match(jsx, /character="orbit"/);
 	assert.ok(jsx.includes("#202034") && jsx.includes("seasonal") && jsx.includes("20px"));
 	buildSync({ stdin: { contents: jsx, loader: "jsx" }, write: false });
 	await selectRadixOption(page, "#language", "HTML");
 	const html = await copy();
+	assert.ok(html.startsWith(`<script defer src="${coreUrl}"></script>\n<nomi-footer`));
+	assert.doesNotMatch(html, /\/packs\//);
 	const previewPage = await browser.newPage();
 	await previewPage.route("https://cdn.jsdelivr.net/**", (route) => {
-		if (route.request().url() === coreUrl) {
+		const url = route.request().url();
+		if (url === coreUrl) {
 			return route.fulfill({
 				body: source,
 				contentType: "application/javascript",
 				headers: { "Access-Control-Allow-Origin": "*" },
 			});
+		}
+		if (url.startsWith(packPrefix) && url.endsWith(".js")) {
+			const packFile = url.slice(packPrefix.length);
+			if (/^[a-z]+\.js$/.test(packFile)) {
+				return route.fulfill({
+					body: readFileSync(new URL(`../../packs/${packFile}`, import.meta.url), "utf8"),
+					contentType: "application/javascript",
+					headers: { "Access-Control-Allow-Origin": "*" },
+				});
+			}
 		}
 		return route.abort();
 	});
@@ -454,21 +522,65 @@ test("footer export preserves custom text, links, styles and unified single-pack
 	);
 	assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
 
-	// Themed-collection companions export clean single-package React and HTML snippets directly from nomibot.
-	for (const id of ["crown", "rune", "snap", "relay"]) {
+	// Themed-collection companions export matching single-package subpath imports and HTML pack scripts.
+	for (const [id, pack] of [
+		["crown", "fantasy"],
+		["rune", "fantasy"],
+		["ember", "fantasy"],
+		["brew", "fantasy"],
+		["spore", "fantasy"],
+		["moth", "fantasy"],
+		["snap", "everyday"],
+		["kettle", "everyday"],
+		["wash", "everyday"],
+		["keys", "everyday"],
+		["globe", "everyday"],
+		["relay", "space"],
+		["cosmo", "space"],
+		["halo", "space"],
+		["void", "space"],
+		["luna", "space"],
+		["nebula", "space"],
+		["acorn", "nature"],
+		["brook", "nature"],
+		["maple", "nature"],
+		["amber", "nature"],
+		["beacon", "ocean"],
+		["bottle", "ocean"],
+		["whale", "ocean"],
+		["conch", "ocean"],
+		["boba", "cafe"],
+		["sushi", "cafe"],
+		["cab", "arcade"],
+		["plush", "arcade"],
+		["brush", "studio"],
+		["carve", "studio"],
+		["loco", "transit"],
+		["jeep", "transit"],
+		["floppy", "cyber"],
+		["term", "cyber"],
+	]) {
 		await page.goto(base + "?character=" + id);
+		await page.waitForFunction(
+			(target) => document.querySelector(".stage nomi-bot")?.character?.id === target,
+			id,
+		);
 		assert.equal(await page.locator(".stage nomi-bot").getAttribute("character"), id);
 		assert.equal(await page.locator(`#footer-studio nomi-footer[character="${id}"]`).count(), 2);
-		assert.equal(await page.textContent("#install-command"), "npm install nomibot");
+		assert.equal(await page.textContent("#install-command"), `npm install nomibot@${version}`);
 		const component = await copy();
-		assert.equal(component.match(/^import /gm)?.length, 1);
-		assert.ok(component.includes('import NomiBot from "nomibot";'));
+		assert.equal(component.match(/^import /gm)?.length, 2);
+		assert.ok(component.includes(`import NomiBot from "nomibot";\nimport "nomibot/${pack}";`));
 		assert.ok(component.includes(`character="${id}"`));
 		buildSync({ stdin: { contents: component, loader: "tsx" }, write: false });
 		await selectRadixOption(page, "#language", "HTML");
 		const markup = await copy();
 		assert.equal(await page.locator("#install").count(), 0);
-		assert.ok(markup.startsWith(`<script defer src="${coreUrl}"></script>\n<nomi-footer`));
+		assert.ok(
+			markup.startsWith(
+				`<script defer src="${coreUrl}"></script>\n<script defer src="${packPrefix}${pack}.js"></script>\n<nomi-footer`,
+			),
+		);
 		assert.ok(markup.includes(`character="${id}"`));
 		assert.doesNotMatch(markup, /<template/);
 		await previewPage.goto("about:blank");
@@ -481,7 +593,13 @@ test("footer export preserves custom text, links, styles and unified single-pack
 	const twigSnippet = await copy();
 	assert.equal(twigSnippet.match(/^import /gm)?.length, 1);
 	assert.ok(twigSnippet.includes('import NomiBot from "nomibot";'));
+	assert.doesNotMatch(twigSnippet, /import "nomibot\//);
 	assert.ok(twigSnippet.includes('character="twig"'));
+	await selectRadixOption(page, "#language", "HTML");
+	const twigHtml = await copy();
+	assert.ok(twigHtml.startsWith(`<script defer src="${coreUrl}"></script>\n<nomi-footer`));
+	assert.doesNotMatch(twigHtml, /\/packs\//);
+	await selectRadixOption(page, "#language", "React");
 	await page.evaluate(() => {
 		navigator.clipboard.writeText = () => Promise.reject();
 	});
@@ -600,7 +718,7 @@ test("404 page renders interactive meadow companion, respects theme, and avoids 
 	await page.click("#nf-swap");
 	assert.equal(await bot.getAttribute("character"), "pixel");
 	assert.equal(await page.locator("#nf-bot-name").textContent(), "Pixel");
-	assert.equal(await page.locator("#nf-counter").textContent(), "02 / 35");
+	assert.equal(await page.locator("#nf-counter").textContent(), "02 / 217");
 	assert.equal(await page.locator("#nf-signature-label").textContent(), "Heart burst");
 
 	// Signature move activates signature mode and Explore 404 resumes auto mode.

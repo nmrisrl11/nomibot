@@ -1,16 +1,268 @@
-import type { Character } from "@/types/playground";
+import type { NomiBotCharacter } from "@/types/playground";
 
-export type CompanionCollection = "Core" | "Fantasy" | "Everyday" | "Space";
+export type CompanionCollection =
+	| "Core"
+	| "Fantasy"
+	| "Everyday"
+	| "Space"
+	| "Nature"
+	| "Ocean"
+	| "Cafe"
+	| "Arcade"
+	| "Studio"
+	| "Transit"
+	| "Cyber";
 
-export const THEME_COLLECTIONS = ["Fantasy", "Everyday", "Space"] as const;
+export const THEME_COLLECTIONS = [
+	"Fantasy",
+	"Everyday",
+	"Space",
+	"Nature",
+	"Ocean",
+	"Cafe",
+	"Arcade",
+	"Studio",
+	"Transit",
+	"Cyber",
+] as const;
 export type ThemeCollection = (typeof THEME_COLLECTIONS)[number];
 
 export const COLLECTIONS: readonly CompanionCollection[] = ["Core", ...THEME_COLLECTIONS];
 
-const THEME_COLLECTION_IDS: Readonly<Record<ThemeCollection, readonly string[]>> = {
-	Fantasy: ["crown", "folio", "hex", "prism", "rune", "veil"],
-	Everyday: ["crema", "dial", "slot", "snap", "spool", "toast"],
-	Space: ["flare", "hatch", "lander", "relay", "scout", "zenith"],
+export const ADDITIONS: Record<ThemeCollection, readonly NomiBotCharacter[]> = {
+	Fantasy: [],
+	Everyday: [],
+	Space: [],
+	Nature: [],
+	Ocean: [],
+	Cafe: [],
+	Arcade: [],
+	Studio: [
+		"brush",
+		"ink",
+		"clay",
+		"crane",
+		"ruler",
+		"film",
+		"lens",
+		"yarn",
+		"chalk",
+		"stamp",
+		"washi",
+		"easel",
+		"swatch",
+		"nib",
+		"kiln",
+		"loom",
+		"press",
+		"spray",
+		"sketch",
+		"carve",
+	],
+	Transit: [
+		"loco",
+		"tram",
+		"vespa",
+		"blimp",
+		"ferry",
+		"taxi",
+		"metro",
+		"prop",
+		"wagon",
+		"bike",
+		"heli",
+		"cable",
+		"tuktuk",
+		"canoe",
+		"sled",
+		"drift",
+		"signal",
+		"trunk",
+		"pass",
+		"jeep",
+	],
+	Cyber: [
+		"floppy",
+		"modem",
+		"pager",
+		"crt",
+		"chip",
+		"laser",
+		"drone",
+		"visor",
+		"coil",
+		"servo",
+		"reel",
+		"vault",
+		"node",
+		"volt",
+		"holo",
+		"sentry",
+		"scan",
+		"plug",
+		"cell",
+		"term",
+	],
+};
+
+const THEME_COLLECTION_IDS: Record<ThemeCollection, readonly NomiBotCharacter[]> = {
+	Fantasy: [
+		"crown",
+		"folio",
+		"hex",
+		"prism",
+		"rune",
+		"veil",
+		"ember",
+		"brew",
+		"wick",
+		"mimic",
+		"briar",
+		"quill",
+		"spore",
+		"lute",
+		"slime",
+		"dice",
+		"anvil",
+		"golem",
+		"sands",
+		"moth",
+	],
+	Everyday: [
+		"crema",
+		"dial",
+		"slot",
+		"snap",
+		"spool",
+		"toast",
+		"bell",
+		"whirl",
+		"lumi",
+		"kettle",
+		"gram",
+		"wash",
+		"keys",
+		"post",
+		"bento",
+		"cord",
+		"twist",
+		"tally",
+		"seam",
+		"globe",
+	],
+	Space: [
+		"flare",
+		"hatch",
+		"lander",
+		"relay",
+		"scout",
+		"zenith",
+		"cosmo",
+		"halo",
+		"comet",
+		"dock",
+		"nova",
+		"void",
+		"luna",
+		"radar",
+		"gyro",
+		"probe",
+		"glide",
+		"quasar",
+		"crater",
+		"nebula",
+	],
+	Nature: [
+		"acorn",
+		"cloud",
+		"petal",
+		"pebble",
+		"breeze",
+		"frost",
+		"dew",
+		"pine",
+		"fern",
+		"hive",
+		"sunny",
+		"brook",
+		"maple",
+		"clover",
+		"cactus",
+		"bamboo",
+		"willow",
+		"moss",
+		"tulip",
+		"amber",
+	],
+	Ocean: [
+		"beacon",
+		"buoy",
+		"helm",
+		"naut",
+		"sub",
+		"jelly",
+		"pearl",
+		"anchor",
+		"coral",
+		"squid",
+		"crab",
+		"bottle",
+		"whale",
+		"shell",
+		"otter",
+		"shark",
+		"manta",
+		"puffer",
+		"kelp",
+		"conch",
+	],
+	Cafe: [
+		"boba",
+		"mochi",
+		"ramen",
+		"matcha",
+		"bao",
+		"donut",
+		"honey",
+		"berry",
+		"waffle",
+		"scoop",
+		"nori",
+		"pie",
+		"latte",
+		"scone",
+		"flan",
+		"cocoa",
+		"bagel",
+		"muffin",
+		"taco",
+		"sushi",
+	],
+	Arcade: [
+		"cab",
+		"claw",
+		"kart",
+		"pawn",
+		"pin",
+		"token",
+		"juke",
+		"mecha",
+		"cube",
+		"card",
+		"yoyo",
+		"boom",
+		"joy",
+		"brick",
+		"paddle",
+		"medal",
+		"domino",
+		"gacha",
+		"dart",
+		"plush",
+	],
+	Studio: [...ADDITIONS.Studio],
+	Transit: [...ADDITIONS.Transit],
+	Cyber: [...ADDITIONS.Cyber],
 };
 
 const collectionById = new Map<string, CompanionCollection>(
@@ -19,18 +271,4 @@ const collectionById = new Map<string, CompanionCollection>(
 
 export function collectionFor(id: string): CompanionCollection {
 	return collectionById.get(id.toLowerCase()) ?? "Core";
-}
-
-export function groupByCollection(
-	characters: readonly Character[],
-	collections: readonly CompanionCollection[] = COLLECTIONS,
-): readonly (readonly [CompanionCollection, readonly Character[]])[] {
-	const grouped = new Map<CompanionCollection, Character[]>(collections.map((name) => [name, []]));
-	for (const character of characters) {
-		const bucket = grouped.get(collectionFor(character.id));
-		if (bucket) {
-			bucket.push(character);
-		}
-	}
-	return collections.map((name) => [name, grouped.get(name) ?? []] as const);
 }

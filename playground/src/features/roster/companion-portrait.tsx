@@ -1,5 +1,12 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
-import { Bot } from "@/lib/bot";
+import {
+	Bot,
+	ensureCharacterLoaded,
+	isCharacterLoaded,
+	loadCollection,
+	useRosterVersion,
+} from "@/lib/bot";
+import { collectionFor } from "@/lib/collections";
 import { cn } from "@/lib/utils";
 import type { Character, NomiBotCharacter } from "@/types/playground";
 
@@ -15,6 +22,7 @@ let flushRafId = 0;
 let portraitObserver: IntersectionObserver | null = null;
 
 function drawPortrait(canvas: HTMLCanvasElement, job: PortraitDrawJob) {
+	if (!isCharacterLoaded(job.id)) return;
 	const ctx = canvas.getContext("2d");
 	if (!ctx) return;
 	ctx.clearRect(0, 0, 32, 36);
@@ -53,7 +61,11 @@ function getPortraitObserver(): IntersectionObserver | null {
 					portraitObserver?.unobserve(canvas);
 					observedJobs.delete(canvas);
 					if (job) {
-						enqueuePortrait(canvas, job);
+						if (isCharacterLoaded(job.id)) {
+							enqueuePortrait(canvas, job);
+						} else {
+							void loadCollection(collectionFor(job.id));
+						}
 					}
 				}
 			},
@@ -77,13 +89,20 @@ export function CompanionPortrait({
 	className,
 }: CompanionPortraitProps) {
 	const canvasRef = useRef<HTMLCanvasElement>(null);
+	const rosterVersion = useRosterVersion();
+	const loaded = isCharacterLoaded(character.id);
 
 	useLayoutEffect(() => {
-		if (!eager) return;
+		if (!eager || !loaded) return;
 		const canvas = canvasRef.current;
 		if (!canvas) return;
 		drawPortrait(canvas, { id: character.id, frame });
-	}, [character.id, eager, frame]);
+	}, [character.id, eager, frame, loaded, rosterVersion]);
+
+	useEffect(() => {
+		if (!eager || loaded) return;
+		void ensureCharacterLoaded(character.id);
+	}, [character.id, eager, loaded]);
 
 	useEffect(() => {
 		if (eager) return;
@@ -95,8 +114,10 @@ export function CompanionPortrait({
 		if (observer) {
 			observedJobs.set(canvas, job);
 			observer.observe(canvas);
-		} else {
+		} else if (loaded) {
 			enqueuePortrait(canvas, job);
+		} else {
+			void loadCollection(collectionFor(character.id));
 		}
 
 		return () => {
@@ -104,7 +125,7 @@ export function CompanionPortrait({
 			observedJobs.delete(canvas);
 			pendingJobs.delete(canvas);
 		};
-	}, [character.id, eager, frame]);
+	}, [character.id, eager, frame, loaded, rosterVersion]);
 
 	return (
 		<canvas
@@ -112,7 +133,11 @@ export function CompanionPortrait({
 			width={32}
 			height={36}
 			aria-hidden="true"
-			className={cn("pixel-crisp h-10 w-9 shrink-0", className)}
+			className={cn(
+				"pixel-crisp h-10 w-9 shrink-0",
+				!loaded && "rounded-md bg-muted/45",
+				className,
+			)}
 		/>
 	);
 }
