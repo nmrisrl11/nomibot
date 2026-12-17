@@ -4,16 +4,23 @@ import { AppErrorBoundary } from "@/components/states/app-error-boundary";
 import { SectionFallback } from "@/components/states/section-fallback";
 import { Separator } from "@/components/ui/separator";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { CodeExporter } from "@/features/exporter";
-import { PlayGuide } from "@/features/guide";
 import { HeroSection } from "@/features/hero";
 import { CompanionRoster } from "@/features/roster";
-import { FooterStudio } from "@/features/studio";
 import { useCharacterRoute } from "@/hooks/use-character-route";
 import { usePlaygroundState } from "@/hooks/use-playground-state";
 import { useTheme } from "@/hooks/use-theme";
 import { defaults } from "@/lib/export";
 import type { Character } from "@/types/playground";
+
+const FooterStudio = lazy(() =>
+	import("@/features/studio").then((mod) => ({ default: mod.FooterStudio })),
+);
+const CodeExporter = lazy(() =>
+	import("@/features/exporter").then((mod) => ({ default: mod.CodeExporter })),
+);
+const PlayGuide = lazy(() =>
+	import("@/features/guide").then((mod) => ({ default: mod.PlayGuide })),
+);
 
 function hasBelowFoldHash(): boolean {
 	return (
@@ -27,6 +34,14 @@ function useProgressiveMount(): number {
 
 	useEffect(() => {
 		if (stage >= 3) return;
+		if (stage === 0) {
+			const rafId = window.requestAnimationFrame(() => {
+				startTransition(() => {
+					setStage(1);
+				});
+			});
+			return () => window.cancelAnimationFrame(rafId);
+		}
 		const id = window.setTimeout(() => {
 			startTransition(() => {
 				setStage((current) => current + 1);
@@ -97,6 +112,28 @@ function PlaygroundApp() {
 		settings.dark.color.toLowerCase() !== defaults.dark.color.toLowerCase() ||
 		settings.dark.backgroundColor.toLowerCase() !== defaults.dark.backgroundColor.toLowerCase();
 
+	const studioFallback = (
+		<SectionFallback
+			id="footer-studio"
+			label="Loading footer studio"
+			minHeightClassName="min-h-88"
+		/>
+	);
+	const exporterFallback = (
+		<SectionFallback
+			id="install-guide"
+			label="Loading install guide"
+			minHeightClassName="min-h-104"
+		/>
+	);
+	const guideFallback = (
+		<SectionFallback
+			id="how-it-works"
+			label="Loading interaction guide"
+			minHeightClassName="min-h-96"
+		/>
+	);
+
 	return (
 		<TooltipProvider delayDuration={250}>
 			<div className="flex min-h-dvh flex-col bg-background text-foreground">
@@ -127,64 +164,58 @@ function PlaygroundApp() {
 							<Separator />
 
 							{mountStage >= 1 ? (
-								<FooterStudio
-									character={character}
-									settings={settings}
-									resolvedLight={resolvedLight}
-									resolvedDark={resolvedDark}
-									isInvalidUrl={isInvalidUrl}
-									mode={mode}
-									paused={paused}
-									expanded={expanded}
-									onPatchSettings={patchSettings}
-									onApplyPreset={applyPreset}
-									onResetSettings={resetSettings}
-									onPlayMode={playMode}
-									onToggleExpanded={toggleExpanded}
-								/>
+								<Suspense fallback={studioFallback}>
+									<FooterStudio
+										character={character}
+										settings={settings}
+										resolvedLight={resolvedLight}
+										resolvedDark={resolvedDark}
+										isInvalidUrl={isInvalidUrl}
+										mode={mode}
+										paused={paused}
+										expanded={expanded}
+										onPatchSettings={patchSettings}
+										onApplyPreset={applyPreset}
+										onResetSettings={resetSettings}
+										onPlayMode={playMode}
+										onToggleExpanded={toggleExpanded}
+									/>
+								</Suspense>
 							) : (
-								<SectionFallback
-									id="footer-studio"
-									label="Loading footer studio"
-									minHeightClassName="min-h-88"
-								/>
+								studioFallback
 							)}
 
 							<Separator />
 
 							{mountStage >= 2 ? (
-								<CodeExporter
-									characterId={character.id}
-									snippet={snippet}
-									language={codeLanguage}
-									surface={codeSurface}
-									isInvalidUrl={isInvalidUrl}
-									creditVisible={resolvedLight.visible}
-									hasLink={Boolean(resolvedLight.link)}
-									seasonal={settings.seasonal}
-									hasCustomColors={hasCustomColors}
-									fontSize={settings.size}
-									onLanguageChange={setCodeLanguage}
-									onSurfaceChange={setCodeSurface}
-								/>
+								<Suspense fallback={exporterFallback}>
+									<CodeExporter
+										characterId={character.id}
+										snippet={snippet}
+										language={codeLanguage}
+										surface={codeSurface}
+										isInvalidUrl={isInvalidUrl}
+										creditVisible={resolvedLight.visible}
+										hasLink={Boolean(resolvedLight.link)}
+										seasonal={settings.seasonal}
+										hasCustomColors={hasCustomColors}
+										fontSize={settings.size}
+										onLanguageChange={setCodeLanguage}
+										onSurfaceChange={setCodeSurface}
+									/>
+								</Suspense>
 							) : (
-								<SectionFallback
-									id="install-guide"
-									label="Loading install guide"
-									minHeightClassName="min-h-104"
-								/>
+								exporterFallback
 							)}
 
 							<Separator />
 
 							{mountStage >= 3 ? (
-								<PlayGuide />
+								<Suspense fallback={guideFallback}>
+									<PlayGuide />
+								</Suspense>
 							) : (
-								<SectionFallback
-									id="how-it-works"
-									label="Loading interaction guide"
-									minHeightClassName="min-h-96"
-								/>
+								guideFallback
 							)}
 						</div>
 					</AppErrorBoundary>

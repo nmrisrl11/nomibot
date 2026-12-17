@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { memo, useEffect, useLayoutEffect, useRef } from "react";
 import {
 	Bot,
 	ensureCharacterLoaded,
@@ -13,20 +13,23 @@ import type { Character, NomiBotCharacter } from "@/types/playground";
 interface PortraitDrawJob {
 	id: NomiBotCharacter;
 	frame: number;
+	onDrawn: () => void;
 }
 
 const PORTRAITS_PER_FRAME = 6;
 const pendingJobs = new Map<HTMLCanvasElement, PortraitDrawJob>();
-const observedJobs = new Map<HTMLCanvasElement, PortraitDrawJob>();
+const observerCallbacks = new WeakMap<Element, () => void>();
 let flushRafId = 0;
-let portraitObserver: IntersectionObserver | null = null;
+let sharedObserver: IntersectionObserver | null = null;
 
-function drawPortrait(canvas: HTMLCanvasElement, job: PortraitDrawJob) {
-	if (!isCharacterLoaded(job.id)) return;
+function drawPortrait(canvas: HTMLCanvasElement, job: PortraitDrawJob): boolean {
+	if (!isCharacterLoaded(job.id)) return false;
 	const ctx = canvas.getContext("2d");
-	if (!ctx) return;
+	if (!ctx) return false;
 	ctx.clearRect(0, 0, 32, 36);
 	Bot.preview(canvas, job.id, job.frame);
+	job.onDrawn();
+	return true;
 }
 
 function flushPortraitQueue() {
@@ -49,30 +52,23 @@ function enqueuePortrait(canvas: HTMLCanvasElement, job: PortraitDrawJob) {
 	}
 }
 
-function getPortraitObserver(): IntersectionObserver | null {
+function getSharedPortraitObserver(): IntersectionObserver | null {
 	if (typeof IntersectionObserver === "undefined") return null;
-	if (!portraitObserver) {
-		portraitObserver = new IntersectionObserver(
+	if (!sharedObserver) {
+		sharedObserver = new IntersectionObserver(
 			(entries) => {
 				for (const entry of entries) {
 					if (!entry.isIntersecting) continue;
-					const canvas = entry.target as HTMLCanvasElement;
-					const job = observedJobs.get(canvas);
-					portraitObserver?.unobserve(canvas);
-					observedJobs.delete(canvas);
-					if (job) {
-						if (isCharacterLoaded(job.id)) {
-							enqueuePortrait(canvas, job);
-						} else {
-							void loadCollection(collectionFor(job.id));
-						}
-					}
+					const callback = observerCallbacks.get(entry.target);
+					sharedObserver?.unobserve(entry.target);
+					observerCallbacks.delete(entry.target);
+					callback?.();
 				}
 			},
-			{ rootMargin: "160px 0px" },
+			{ rootMargin: "48px 0px" },
 		);
 	}
-	return portraitObserver;
+	return sharedObserver;
 }
 
 export interface CompanionPortraitProps {
@@ -82,22 +78,31 @@ export interface CompanionPortraitProps {
 	className?: string;
 }
 
-export function CompanionPortrait({
+export const CompanionPortrait = memo(function CompanionPortrait({
 	character,
 	frame = 0,
 	eager = false,
 	className,
 }: CompanionPortraitProps) {
 	const canvasRef = useRef<HTMLCanvasElement>(null);
-	const rosterVersion = useRosterVersion();
+	const drawnKeyRef = useRef<string | null>(null);
+	useRosterVersion();
 	const loaded = isCharacterLoaded(character.id);
+	const drawKey = `${character.id}:${frame}`;
 
 	useLayoutEffect(() => {
 		if (!eager || !loaded) return;
+		if (drawnKeyRef.current === drawKey) return;
 		const canvas = canvasRef.current;
 		if (!canvas) return;
-		drawPortrait(canvas, { id: character.id, frame });
-	}, [character.id, eager, frame, loaded, rosterVersion]);
+		drawPortrait(canvas, {
+			id: character.id,
+			frame,
+			onDrawn: () => {
+				drawnKeyRef.current = drawKey;
+			},
+		});
+	}, [character.id, drawKey, eager, frame, loaded]);
 
 	useEffect(() => {
 		if (!eager || loaded) return;
@@ -106,26 +111,40 @@ export function CompanionPortrait({
 
 	useEffect(() => {
 		if (eager) return;
+		if (loaded && drawnKeyRef.current === drawKey) return;
 		const canvas = canvasRef.current;
 		if (!canvas) return;
-		const job: PortraitDrawJob = { id: character.id, frame };
-		const observer = getPortraitObserver();
+
+		const job: PortraitDrawJob = {
+			id: character.id,
+			frame,
+			onDrawn: () => {
+				drawnKeyRef.current = drawKey;
+			},
+		};
+		const observer = getSharedPortraitObserver();
 
 		if (observer) {
-			observedJobs.set(canvas, job);
+			observerCallbacks.set(canvas, () => {
+				if (isCharacterLoaded(job.id)) {
+					enqueuePortrait(canvas, job);
+				} else {
+					void loadCollection(collectionFor(job.id));
+				}
+			});
 			observer.observe(canvas);
 		} else if (loaded) {
 			enqueuePortrait(canvas, job);
 		} else {
-			void loadCollection(collectionFor(character.id));
+			void loadCollection(collectionFor(job.id));
 		}
 
 		return () => {
 			observer?.unobserve(canvas);
-			observedJobs.delete(canvas);
+			observerCallbacks.delete(canvas);
 			pendingJobs.delete(canvas);
 		};
-	}, [character.id, eager, frame, loaded, rosterVersion]);
+	}, [character.id, drawKey, eager, frame, loaded]);
 
 	return (
 		<canvas
@@ -140,4 +159,4 @@ export function CompanionPortrait({
 			)}
 		/>
 	);
-}
+});

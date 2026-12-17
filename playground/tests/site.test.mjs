@@ -566,6 +566,11 @@ test("footer export preserves custom text, links, styles and unified single-pack
 			id,
 		);
 		assert.equal(await page.locator(".stage nomi-bot").getAttribute("character"), id);
+		await page.waitForFunction(
+			(target) =>
+				document.querySelectorAll(`#footer-studio nomi-footer[character="${target}"]`).length === 2,
+			id,
+		);
 		assert.equal(await page.locator(`#footer-studio nomi-footer[character="${id}"]`).count(), 2);
 		assert.equal(await page.textContent("#install-command"), `npm install nomibot@${version}`);
 		const component = await copy();
