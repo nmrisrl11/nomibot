@@ -12,7 +12,6 @@
 	--radius-lg: var(--radius);
 	--radius-xl: calc(var(--radius) * 1.333);
 	--radius-2xl: calc(var(--radius) * 1.75);
-	--radius-3xl: calc(var(--radius) * 2.167);
 
 	/* Semantic UI Colors */
 	--color-background: var(--background);

@@ -17,15 +17,14 @@ import { studioB } from "./studio-b.js";
 import { transitA } from "./transit-a.js";
 import { transitB } from "./transit-b.js";
 
-export const fantasyBots = [...fantasyWave1, ...fantasyWave2];
-export const everydayBots = [...everydayWave1, ...everydayWave2];
-export const spaceBots = [...spaceWave1, ...spaceWave2];
-export { natureBots, oceanBots };
-export const cafeBots = [...cafeA, ...cafeB];
-export const arcadeBots = [...arcadeA, ...arcadeB];
-export const studioBots = [...studioA, ...studioB];
-export const transitBots = [...transitA, ...transitB];
-export const cyberBots = [...cyberA, ...cyberB];
+const fantasyBots = [...fantasyWave1, ...fantasyWave2];
+const everydayBots = [...everydayWave1, ...everydayWave2];
+const spaceBots = [...spaceWave1, ...spaceWave2];
+const cafeBots = [...cafeA, ...cafeB];
+const arcadeBots = [...arcadeA, ...arcadeB];
+const studioBots = [...studioA, ...studioB];
+const transitBots = [...transitA, ...transitB];
+const cyberBots = [...cyberA, ...cyberB];
 
 export const allThemedBots = [
 	...fantasyBots,

@@ -52,8 +52,6 @@ export const spaceWave2 = [
 			put(1 + beat, 12 - Math.floor(drift / 2), drift < 8 ? ".h/m." : "y");
 			if (pulse > 1) put(24 + beat, 3, ".y/yhy/.y");
 		},
-		description:
-			"The dangling star swings like a wind chime and sends moonlit ripples through the air.",
 	},
 	{
 		profile: {
@@ -120,7 +118,6 @@ export const spaceWave2 = [
 			put(6, 15 + (beat ? 3 : 0), "h", true);
 			if (pulse > 2) put(phase === 2 ? 0 : 28, 5 + beat, ".y/yhy/.y");
 		},
-		description: "The overhead dish sweeps across the sky and pings back with emerald radar arcs.",
 	},
 	{
 		profile: {
@@ -187,8 +184,6 @@ export const spaceWave2 = [
 			}
 			if (pulse > 2) put(15, 2, "hh");
 		},
-		description:
-			"The brass gimbal ring spins around the chassis before snapping into a glowing cardinal lock.",
 	},
 	{
 		profile: {
@@ -234,8 +229,6 @@ export const spaceWave2 = [
 			put(1 + (f % 4), 17, beat ? "h" : "m");
 			if (pulse > 2) put(26, 11 - beat, ".h/yhy/.h");
 		},
-		description:
-			"The golden record gleams and broadcasts rhythmic golden pulses from the high-gain dish.",
 	},
 	{
 		profile: {
@@ -294,8 +287,6 @@ export const spaceWave2 = [
 			}
 			if (pulse > 2) put(10, 24, "yhyhyhyhyhyh");
 		},
-		description:
-			"The thermal tiles glow white-hot as reentry plasma streams up over both delta wings.",
 	},
 	{
 		profile: {
@@ -342,8 +333,6 @@ export const spaceWave2 = [
 			put(Math.min(30, 25 + Math.floor(t / 2)), 20 - Math.floor(t / 4), beat ? "m" : "h");
 			if (pulse > 2) put(9, 4, "v", true);
 		},
-		description:
-			"Relativistic cyan plasma jets erupt from the polar vents with climbing magenta shock rings.",
 	},
 	{
 		profile: {
@@ -396,8 +385,6 @@ export const spaceWave2 = [
 			}
 			if (pulse > 2) put(13, 0, "h....h");
 		},
-		description:
-			"The survey beacon blinks as a laser scan reveals glowing crystal veins inside the rock.",
 	},
 	{
 		profile: {
@@ -451,7 +438,5 @@ export const spaceWave2 = [
 			put(18 - beat * 2, 2, beat ? "h" : "m");
 			if (pulse > 2) put(14, 24, "m.h.m");
 		},
-		description:
-			"Newborn golden stars ignite inside the pastel cloud puffs and drift upward in stardust.",
 	},
 ];

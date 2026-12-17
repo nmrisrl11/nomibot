@@ -14,6 +14,7 @@ pre-commit:
         - "packs/**"
         - "playground/dist/**"
         - "temp/**"
+        - "video/**"
       run: npx --no-install oxlint --deny-warnings -- {staged_files}
 
     - name: tailwind-lint
@@ -36,6 +37,7 @@ pre-commit:
         - "playground/dist/**"
         - "skills-lock.json"
         - "temp/**"
+        - "video/**"
       run: npx --no-install oxfmt --check -- {staged_files}
 
     - name: lefthook-validate

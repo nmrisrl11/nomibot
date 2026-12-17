@@ -86,9 +86,9 @@ const COLLECTION_FILES = [
 	"src/collections/cyber-b.js",
 ];
 
-function compressPatterns(source, skipBadge = false) {
+function compressPatterns(source) {
 	return source.replace(PIXEL_STRING, (match, inner, offset) => {
-		if (skipBadge && /badge\s*:\s*$/.test(source.slice(Math.max(0, offset - 20), offset))) {
+		if (/badge\s*:\s*$/.test(source.slice(Math.max(0, offset - 20), offset))) {
 			return match;
 		}
 		const lineEnd = source.indexOf("\n", offset + match.length);
@@ -107,10 +107,9 @@ function compressPatterns(source, skipBadge = false) {
 
 function optimizeCollectionSource(source) {
 	const trimmed = source
-		.replace(/^\s*description\s*:\s*"(?:[^"\\]|\\.)*",?\r?\n/gm, "")
 		.replace(/^\s*shell\s*:\s*"square",?\r?\n/gm, "")
 		.replace(/^\s*shell\s*:\s*"round",/gm, "\t\t\tshell: 1,");
-	return compressPatterns(trimmed, true);
+	return compressPatterns(trimmed);
 }
 
 function splitCollectionToNamedExports(source) {

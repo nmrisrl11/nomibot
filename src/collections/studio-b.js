@@ -51,8 +51,6 @@ export const studioB = [
 				part(0, 0);
 			}
 		},
-		description:
-			"A patterned pastel tape ribbon pulls smoothly across the serrated cutter and snips free.",
 	},
 	{
 		profile: {
@@ -102,8 +100,6 @@ export const studioB = [
 				part(0, 0);
 			}
 		},
-		description:
-			"A brush sweeps across the miniature framed canvas and fills it with a bright sunset.",
 	},
 	{
 		profile: {
@@ -162,8 +158,6 @@ export const studioB = [
 				part(0, 0);
 			}
 		},
-		description:
-			"Seven rainbow swatch chips fan wide across the crown as a highlight picks the winning shade.",
 	},
 	{
 		profile: {
@@ -229,7 +223,6 @@ export const studioB = [
 				part(0, 0);
 			}
 		},
-		description: "The golden nib gleams and traces a looping calligraphic flourish overhead.",
 	},
 	{
 		profile: {
@@ -276,8 +269,6 @@ export const studioB = [
 				}
 			}
 		},
-		description:
-			"The brick hearth blazes white-gold as glaze sparks and heat plumes rise from the chimney.",
 	},
 	{
 		profile: {
@@ -326,8 +317,6 @@ export const studioB = [
 				part(0, 0);
 			}
 		},
-		description:
-			"The wooden shuttle zips back and forth across the warp threads to build bright tapestry stripes.",
 	},
 	{
 		profile: {
@@ -382,8 +371,6 @@ export const studioB = [
 				}
 			}
 		},
-		description:
-			"The inked brayer presses down as a fresh red-and-white letterpress proof slides out the side.",
 	},
 	{
 		profile: {
@@ -439,8 +426,6 @@ export const studioB = [
 				part(0, 0);
 			}
 		},
-		description:
-			"The can rattles once, presses its nozzle and mists a neon cloud of spray paint into the air.",
 	},
 	{
 		profile: {
@@ -499,8 +484,6 @@ export const studioB = [
 				put(2, 3 + beat, "b/h/b");
 			}
 		},
-		description:
-			"Crisp sketch pages flip up over the wire spiral coils as the yellow pencil lifts to draw.",
 	},
 	{
 		profile: {
@@ -555,7 +538,5 @@ export const studioB = [
 				part(0, 0);
 			}
 		},
-		description:
-			"The steel gouge flashes across its bevel and peels twin curling ribbons of warm wood.",
 	},
 ];

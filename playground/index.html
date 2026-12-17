@@ -24,11 +24,6 @@
 		<script>
 			(() => {
 				const root = document.documentElement;
-				root.toggleAttribute(
-					"data-ios-standalone",
-					navigator.standalone === true ||
-						("standalone" in navigator && matchMedia("(display-mode: standalone)").matches),
-				);
 				let stored = null;
 				try {
 					stored = localStorage.getItem("nomibot.theme");
@@ -67,7 +62,7 @@
 		<meta property="og:title" content="NomiBot — Tiny pixel companions that live on your footer" />
 		<meta
 			property="og:description"
-			content="Explore interactive pixel-art footer companions across Core, Fantasy, Everyday, Space, Nature, Ocean, Cafe, Arcade, Studio, Transit, and Cyber collections — built into one lightweight, zero-dependency package for React and HTML."
+			content="Explore interactive pixel-art footer companions across Core, Arcade, Cafe, Cyber, Everyday, Fantasy, Nature, Ocean, Space, Studio, and Transit collections — built into one lightweight, zero-dependency package for React and HTML."
 		/>
 		<meta property="og:image" content="https://try-nomibot.vercel.app/og-image.jpg" />
 		<meta property="og:image:type" content="image/jpeg" />
@@ -81,7 +76,7 @@
 		<meta name="twitter:title" content="NomiBot — Tiny pixel companions that live on your footer" />
 		<meta
 			name="twitter:description"
-			content="Explore interactive pixel-art footer companions across Core, Fantasy, Everyday, Space, Nature, Ocean, Cafe, Arcade, Studio, Transit, and Cyber collections — built into one lightweight, zero-dependency package for React and HTML."
+			content="Explore interactive pixel-art footer companions across Core, Arcade, Cafe, Cyber, Everyday, Fantasy, Nature, Ocean, Space, Studio, and Transit collections — built into one lightweight, zero-dependency package for React and HTML."
 		/>
 		<meta name="twitter:image" content="https://try-nomibot.vercel.app/og-image.jpg" />
 		<meta
@@ -159,7 +154,7 @@
 							"url": "https://nmrisrl.dev"
 						},
 						"featureList": [
-							"Interactive pixel-art companions across Core, Fantasy, Everyday, Space, Nature, Ocean, Cafe, Arcade, Studio, Transit, and Cyber collections",
+							"Interactive pixel-art companions across Core, Arcade, Cafe, Cyber, Everyday, Fantasy, Nature, Ocean, Space, Studio, and Transit collections",
 							"Lightweight, zero-dependency package with procedural Canvas 2D pixel rendering",
 							"Works with React (<NomiBot />) and plain HTML (<nomi-footer>)",
 							"Interactive head-rubbing, gentle drag-and-toss physics, and letter visits",
@@ -171,7 +166,7 @@
 						"@type": "SoftwareSourceCode",
 						"@id": "https://try-nomibot.vercel.app/#library",
 						"name": "nomibot",
-						"description": "Lightweight, zero-dependency interactive pixel-art footer companions for React and HTML, featuring Twig and themed Core, Fantasy, Everyday, Space, Nature, Ocean, Cafe, Arcade, Studio, Transit, and Cyber collections.",
+						"description": "Lightweight, zero-dependency interactive pixel-art footer companions for React and HTML, featuring Twig and themed Core, Arcade, Cafe, Cyber, Everyday, Fantasy, Nature, Ocean, Space, Studio, and Transit collections.",
 						"url": "https://www.npmjs.com/package/nomibot",
 						"codeRepository": "https://github.com/nmrisrl11/nomibot",
 						"programmingLanguage": ["JavaScript", "TypeScript"],

@@ -49,7 +49,6 @@ export const fantasyWave2 = [
 				put(4, 12 + beat, "m.y/y..", true);
 			}
 		},
-		description: "The spotted cap pops upward and puffs a cloud of glowing spores from its gills.",
 	},
 	{
 		profile: {
@@ -98,8 +97,6 @@ export const fantasyWave2 = [
 			}
 			if (pulse > 2) put(23, 2 - beat, "h");
 		},
-		description:
-			"The mini lute strums a bright chord and sends drifting music notes over the feathered cap.",
 	},
 	{
 		profile: {
@@ -147,7 +144,6 @@ export const fantasyWave2 = [
 			}
 			if (f >= 10 && f <= 16) put(19, 6, "h");
 		},
-		description: "The jelly dome bounces and squishes while a trapped gold coin sloshes inside.",
 	},
 	{
 		profile: {
@@ -197,7 +193,6 @@ export const fantasyWave2 = [
 				put(7 + beat, 3, "h", true);
 			}
 		},
-		description: "The faceted crown tumbles through brass pips, then lands on a glowing golden 20.",
 	},
 	{
 		profile: {
@@ -252,8 +247,6 @@ export const fantasyWave2 = [
 				put(10, 22, beat ? "yoyryo" : "oyyoyr", true);
 			}
 		},
-		description:
-			"The mini hammer strikes the anvil brow twice and scatters showers of glowing forge sparks.",
 	},
 	{
 		profile: {
@@ -319,8 +312,6 @@ export const fantasyWave2 = [
 				put(Math.max(0, 5 - wave), 24 - Math.min(3, age), beat ? "b." : ".s", true);
 			}
 		},
-		description:
-			"The brow rune blazes teal as a heavy stomp sends glowing cracks and shockwaves through the stone.",
 	},
 	{
 		profile: {
@@ -396,8 +387,6 @@ export const fantasyWave2 = [
 				part(0, 0);
 			}
 		},
-		description:
-			"The brass hourglass flips in an arcane cyan halo as golden sand pours anew between its bulbs.",
 	},
 	{
 		profile: {
@@ -455,7 +444,5 @@ export const fantasyWave2 = [
 			}
 			put(6, 3 + beat, "h", true);
 		},
-		description:
-			"The stained-glass wings beat in a soft hover and scatter luminous gold and violet dust.",
 	},
 ];

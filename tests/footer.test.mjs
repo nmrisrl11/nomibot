@@ -359,7 +359,7 @@ test("the full cast shares controls, keeps separate memories and has distinct si
 	]) {
 		assert.ok(
 			roster.some((c) => c.id === id),
-			`${id} is available natively in core nomibot`,
+			`${id} is registered by packs/all.js`,
 		);
 	}
 	const host = page.locator("nomi-footer"),

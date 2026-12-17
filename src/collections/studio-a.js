@@ -44,8 +44,6 @@ export const studioA = [
 				put(Math.max(1, 4 - Math.floor(t / 4)), 6 + Math.floor(t * 0.5), t < 7 ? "p/y" : "m", true);
 			}
 		},
-		description:
-			"The paint-dipped bristle tuft sweeps overhead and leaves a bright multicolor brushstroke.",
 	},
 	{
 		profile: {
@@ -110,8 +108,6 @@ export const studioA = [
 				part(0, 0);
 			}
 		},
-		description:
-			"The golden nib dips into the faceted inkpot and draws a shimmering calligraphy swirl.",
 	},
 	{
 		profile: {
@@ -170,8 +166,6 @@ export const studioA = [
 			}
 			put(5 + ((f * 2) % 10), 11, "hw", true);
 		},
-		description:
-			"The wheel head spins as wet terracotta rises into a tall vase and flings slip droplets.",
 	},
 	{
 		profile: {
@@ -219,8 +213,6 @@ export const studioA = [
 			}
 			put(13 + beat, 4, "h");
 		},
-		description:
-			"The folded origami crane beats its crisp paper wings in a gentle glide with drifting paper stars.",
 	},
 	{
 		profile: {
@@ -267,8 +259,6 @@ export const studioA = [
 				put(Math.min(28, end + 1), 6, "c/h/c");
 			}
 		},
-		description:
-			"The set triangle glides along the brass T-square and drafts a glowing blueprint dimension line.",
 	},
 	{
 		profile: {
@@ -322,8 +312,6 @@ export const studioA = [
 				put(Math.max(2, 6 - age), 4 + beat, "y/h", true);
 			}
 		},
-		description:
-			"The striped slate arm swings open and snaps shut twice in a burst of golden action sparks.",
 	},
 	{
 		profile: {
@@ -372,8 +360,6 @@ export const studioA = [
 				if (beat) put(5, 4, "h");
 			}
 		},
-		description:
-			"The brass barrel racks into focus and lights up a magnified specimen bubble above the slide.",
 	},
 	{
 		profile: {
@@ -414,8 +400,6 @@ export const studioA = [
 				}
 			}
 		},
-		description:
-			"Twin wooden needles click rhythmically together as a cozy loop of rose wool curls outward.",
 	},
 	{
 		profile: {
@@ -465,8 +449,6 @@ export const studioA = [
 				put(14, 6, ".w./whw/.w.");
 			}
 		},
-		description:
-			"A stick of white chalk hops onto the green slate and sketches a dusty doodle across the brow.",
 	},
 	{
 		profile: {
@@ -514,7 +496,5 @@ export const studioA = [
 				part(0, 0);
 			}
 		},
-		description:
-			"The turned wooden handle presses down to emboss a shimmering gold crest into the crimson wax.",
 	},
 ];

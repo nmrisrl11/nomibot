@@ -2,9 +2,22 @@
 	"editor.defaultFormatter": "oxc.oxc-vscode",
 	"editor.formatOnSave": true,
 	"files.eol": "\n",
-	"files.exclude": { "nomibot.js": true, "playground/dist": true },
+	"files.exclude": {
+		"nomibot.js": true,
+		"bots.js": true,
+		"bots.d.ts": true,
+		"packs": true,
+		"playground/dist": true
+	},
 	"tailwindCSS.experimental.configFile": "playground/src/index.css",
 	"tailwindCSS.classFunctions": ["cn", "cva"],
-	"search.exclude": { "**/node_modules": true, "playground/dist": true, "nomibot.js": true },
+	"search.exclude": {
+		"**/node_modules": true,
+		"playground/dist": true,
+		"nomibot.js": true,
+		"bots.js": true,
+		"bots.d.ts": true,
+		"packs": true
+	},
 	"typescript.preferences.importModuleSpecifier": "non-relative"
 }

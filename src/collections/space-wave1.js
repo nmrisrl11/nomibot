@@ -34,7 +34,6 @@ export const spaceWave1 = [
 			put(beat ? 3 : 26, 27, "yyy/.p./.y.");
 			if (pulse > 1) put(3, 28, ".h./.y./.p.", true);
 		},
-		description: "The side boosters fire in quick succession for a short lift.",
 	},
 	{
 		profile: {
@@ -74,7 +73,6 @@ export const spaceWave1 = [
 			for (let i = 0; i < pulse * 3; i++) put(29, 23 - pulse - i, "y");
 			put(27, f < 18 ? 2 + Math.floor(f / 4) : 17 - pulse * 3, ".bb./bkkb/.bb.");
 		},
-		description: "A safety tether uncoils to catch a drifting bolt.",
 	},
 	{
 		profile: {
@@ -110,7 +108,6 @@ export const spaceWave1 = [
 			if (f > 9 && f < 32) put(11, 4, "ppppppp/wwwwwww/ppppppp");
 			if (f > 14 && f < 26) put(0, 29, "b.b/.b.", true);
 		},
-		description: "The landing feet unfold and a striped flag clicks upright.",
 	},
 	{
 		profile: {
@@ -149,7 +146,6 @@ export const spaceWave1 = [
 			} else part(0, 0);
 			if (f >= 15 && f < 35) put(6 - Math.floor(((f - 15) % 10) / 2), 4, ".c/c./.c", true);
 		},
-		description: "Twin solar panels fold in, then fan out to send a double pulse.",
 	},
 	{
 		profile: {
@@ -189,7 +185,6 @@ export const spaceWave1 = [
 			for (let i = 0; i < 6; i++) put(13 - pulse * 2 - i, 5 + i, "c");
 			put(6 - pulse, 12 + beat, "cc/c");
 		},
-		description: "The mast sweeps a thin mint beam toward the credit.",
 	},
 	{
 		profile: {
@@ -225,7 +220,6 @@ export const spaceWave1 = [
 			if (f > 8) put(3, 3, ".c.../..s../...c./....s/....c");
 			if (f > 16) put(1, 7, ".c./chc/.c.");
 		},
-		description: "The eyepiece extends and brings a tiny constellation into focus.",
 	},
 	{
 		profile: {
@@ -269,7 +263,6 @@ export const spaceWave1 = [
 			put(1, 29 - lift, ".kkk/khbbk/kbssk/.kkk");
 			put(6, 14, beat ? "mm" : "gg", true);
 		},
-		description: "A green beam picks up a moon rock and drops it again.",
 	},
 	{
 		profile: {
@@ -325,7 +318,6 @@ export const spaceWave1 = [
 				".ww/whb/.bb",
 			);
 		},
-		description: "The peach ring levels out while a little moon skims its edge.",
 	},
 	{
 		profile: {
@@ -365,7 +357,6 @@ export const spaceWave1 = [
 				put(t, 25 - i * 7, t < 26 ? "ummh" : "cu");
 			}
 		},
-		description: "The icy tail streams back as a shower of sparks races past.",
 	},
 	{
 		profile: {
@@ -404,7 +395,6 @@ export const spaceWave1 = [
 			put(3, 11, gap ? "yyy" : "ggg", true);
 			if (!gap) put(10, 6, ".g/g.", true);
 		},
-		description: "A supply capsule latches onto the port and the status lights turn green.",
 	},
 	{
 		profile: {
@@ -454,7 +444,6 @@ export const spaceWave1 = [
 			}
 			if (f > 13 && f < 21) put(13, 8, "..h../.hhh./hhhhh/.hhh./..h..");
 		},
-		description: "The core charges, opens its panels and scatters eight golden rays.",
 	},
 	{
 		profile: {
@@ -497,6 +486,5 @@ export const spaceWave1 = [
 			}
 			put(2 + beat, 10, "vcch", true);
 		},
-		description: "Three points of light spiral inward and escape in a violet ripple.",
 	},
 ];

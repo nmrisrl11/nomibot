@@ -53,8 +53,6 @@ export const transitB = [
 			}
 			if (pulse >= 2) put(13, 2, "w.h.w");
 		},
-		description:
-			"The twin overhead rotor blades blur into a rapid spin as the rescue chopper hovers aloft.",
 	},
 	{
 		profile: {
@@ -105,8 +103,6 @@ export const transitB = [
 			}
 			if (pulse >= 2) put(1, 5, ".u/uhu/.u", true);
 		},
-		description:
-			"Overhead pulley wheels spin along the steel cable as snowflakes drift past the alpine cabin.",
 	},
 	{
 		profile: {
@@ -149,8 +145,6 @@ export const transitB = [
 				put(13, 2, "p.y.m.y");
 			}
 		},
-		description:
-			"The striped fabric canopy weaves briskly while the brass headlamp flashes and street ribbons zip past.",
 	},
 	{
 		profile: {
@@ -199,8 +193,6 @@ export const transitB = [
 				put(1 + beat, 22, "u.m.h", true);
 			}
 		},
-		description:
-			"Crossed birch paddles dip rhythmically above the varnished cedar prow as lake ripples splash outward.",
 	},
 	{
 		profile: {
@@ -244,8 +236,6 @@ export const transitB = [
 			}
 			if (pulse >= 2) put(12 + beat, 1, "u.h.u.h");
 		},
-		description:
-			"The knitted scarf flutters back in a brisk downhill rush as snow spray and frost flakes zip past.",
 	},
 	{
 		profile: {
@@ -299,8 +289,6 @@ export const transitB = [
 				put(12 + beat, 6, "h..h..h");
 			}
 		},
-		description:
-			"The throat burner flares bright gold and lifts the striped balloon canopy past drifting clouds.",
 	},
 	{
 		profile: {
@@ -348,8 +336,6 @@ export const transitB = [
 				put(1 + ((f >> 1) % 3), 14 + (f % 4), "m");
 			}
 		},
-		description:
-			"The striped semaphore arm pivots upward to clear the track as the signal lamp switches to bright green.",
 	},
 	{
 		profile: {
@@ -388,8 +374,6 @@ export const transitB = [
 			}
 			if (pulse >= 2) put(1 + beat, 4, ".o/yhy/.o", true);
 		},
-		description:
-			"The stitched leather handle bounces eagerly as colorful travel stickers pop out around the brass corners.",
 	},
 	{
 		profile: {
@@ -438,8 +422,6 @@ export const transitB = [
 			}
 			if (pulse >= 2) put(2 + beat, 6, ".y/yhy/.y");
 		},
-		description:
-			"The peeking boarding pass slides up as a customs stamp drops down and leaves a bright entry mark.",
 	},
 	{
 		profile: {
@@ -482,7 +464,5 @@ export const transitB = [
 				put(0 + (t % 3), 24 - Math.floor(t / 3), beat ? "l/t" : "w/l", true);
 			}
 		},
-		description:
-			"The safari roof bounces over rugged trail bumps with twin floodlights beaming and dust kicking up.",
 	},
 ];

@@ -10,6 +10,7 @@
 		"playground/dist/**",
 		"coverage/**",
 		"test-results/**",
+		"temp/**",
 		"video/**"
 	],
 	"env": { "browser": true, "node": true },

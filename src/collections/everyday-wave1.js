@@ -32,7 +32,6 @@ export const everydayWave1 = [
 			put(12 + beat, 1, beat ? "w./.w/w." : ".w/w./.w");
 			if (f > 9 && f < 35) put(15, 1, "p.p/ppp/.p.");
 		},
-		description: "A puff of steam curls above the cup and leaves a foam heart.",
 	},
 	{
 		profile: {
@@ -64,7 +63,6 @@ export const everydayWave1 = [
 			put(11 + pulse * 2, 11, "p/p/p");
 			if (f > 10) put(24, 9 - Math.floor(f / 5), "..ccc/..c.c/..c../ccc../ccc..");
 		},
-		description: "A tuning needle sweeps the scale until a tiny note appears.",
 	},
 	{
 		profile: {
@@ -112,7 +110,6 @@ export const everydayWave1 = [
 				);
 			}
 		},
-		description: "The cartridge springs up, clicks back in and starts a pixel countdown.",
 	},
 	{
 		profile: {
@@ -152,7 +149,6 @@ export const everydayWave1 = [
 				);
 			if (f === 8 || f === 9) put(20, 4, "..h../.hhh./hhhhh/.hhh./..h..");
 		},
-		description: "The lens blinks shut and a tiny print slides out to the left.",
 	},
 	{
 		profile: {
@@ -188,7 +184,6 @@ export const everydayWave1 = [
 			for (let i = 0; i < 9; i++)
 				put(11 + i, 8 + Math.round(Math.sin((i * Math.PI) / 8) * pulse), "y");
 		},
-		description: "The reels rewind a loose loop of tape into the deck.",
 	},
 	{
 		profile: {
@@ -220,7 +215,6 @@ export const everydayWave1 = [
 			part(0, -lift);
 			if (lift > 1) put(9, 6 - lift, "k..k/.kk.", true);
 		},
-		description: "Two slices pop up with matching pixel smiles.",
 	},
 	{
 		profile: {
@@ -262,7 +256,6 @@ export const everydayWave1 = [
 			part(swing, 0);
 			if (ringing) put(swing > 0 ? 1 : 27, 3 + (f % 3), "y.y/.y./..y");
 		},
-		description: "The hammer rattles between the bells in two short bursts.",
 	},
 	{
 		profile: {
@@ -304,7 +297,6 @@ export const everydayWave1 = [
 			}
 			for (let i = 0; i < 2; i++) put(5 - (((f >> 1) + 3 * i) % 6), 11 + i * 9 - pulse, ".g/gg");
 		},
-		description: "The blades spin up and blow a pair of leaves away.",
 	},
 	{
 		profile: {
@@ -347,7 +339,6 @@ export const everydayWave1 = [
 			put(x - 1, 28, "yyyyy");
 			if (pulse > 2) put(2, 25 - beat, ".h/yhy/.h");
 		},
-		description: "A warm beam sweeps across the ground and picks out a tiny star.",
 	},
 	{
 		profile: {
@@ -387,7 +378,6 @@ export const everydayWave1 = [
 			if (pulse > 2) put(2, 2 + beat, "p.p/ppp/.p");
 			put(12, 9 - beat, "kwwwwwwk");
 		},
-		description: "Two curls of steam puff from the spout and meet in a heart.",
 	},
 	{
 		profile: {
@@ -428,7 +418,6 @@ export const everydayWave1 = [
 				put(i ? 26 : 1, 20 - n, i ? ".yy/.y/yy" : ".cc/.c/cc");
 			}
 		},
-		description: "The needle drops and a highlight circles the record as notes drift up.",
 	},
 	{
 		profile: {
@@ -466,6 +455,5 @@ export const everydayWave1 = [
 			put(11, 21, beat ? "ucuuucccu" : "ccuucuucc");
 			put(20, 8, beat ? "gg" : "yy");
 		},
-		description: "A pink sock tumbles around the drum and sticks to the glass.",
 	},
 ];

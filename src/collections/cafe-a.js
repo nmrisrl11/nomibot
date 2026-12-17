@@ -46,7 +46,6 @@ export const cafeA = [
 				put(8, 22, beat ? "ksokksokksokksok" : "kkskkkskkkskkksk");
 			}
 		},
-		description: "Dark tapioca pearls zip up the wide angled straw with a splash of creamy foam.",
 	},
 	{
 		profile: {
@@ -95,8 +94,6 @@ export const cafeA = [
 				part(0, 0);
 			}
 		},
-		description:
-			"The stacked rice cake squishes wide with a happy bounce as the tiny mandarin hops on top.",
 	},
 	{
 		profile: {
@@ -143,7 +140,6 @@ export const cafeA = [
 				put(13 - beat, 3 - ((rise + 2) % 4), "s./wb");
 			}
 		},
-		description: "Chopsticks lift a steaming curtain of golden noodles above the naruto fishcake.",
 	},
 	{
 		profile: {
@@ -189,8 +185,6 @@ export const cafeA = [
 				part(0, 0);
 			}
 		},
-		description:
-			"The bamboo whisk zips back and forth to whip up a lush crown of frothy green foam.",
 	},
 	{
 		profile: {
@@ -232,8 +226,6 @@ export const cafeA = [
 				put(3 - beat, 8 - (rise >> 1), ".b/bh/.b", true);
 			}
 		},
-		description:
-			"The pleated bun puffs up plump as cozy clouds of steam billow from the bamboo steamer.",
 	},
 	{
 		profile: {
@@ -288,7 +280,6 @@ export const cafeA = [
 				part(0, 0);
 			}
 		},
-		description: "Rainbow sprinkles leap off the glossy pink glaze in a festive confetti arc.",
 	},
 	{
 		profile: {
@@ -335,8 +326,6 @@ export const cafeA = [
 				put(25, 12 + Math.min(9, d2), ".k./khk/kyk/.k.");
 			}
 		},
-		description:
-			"The wooden dipper lifts a glistening strand as golden honey droplets trickle down the rim.",
 	},
 	{
 		profile: {
@@ -382,7 +371,6 @@ export const cafeA = [
 				put(7, 15, beat ? "h" : "y", true);
 			}
 		},
-		description: "The leafy green crown springs up with a burst of juicy ruby and gold sparkles.",
 	},
 	{
 		profile: {
@@ -430,8 +418,6 @@ export const cafeA = [
 				}
 			}
 		},
-		description:
-			"Warm maple syrup pours over the melting butter pat and drips down the toasted waffle pockets.",
 	},
 	{
 		profile: {
@@ -477,7 +463,5 @@ export const cafeA = [
 				}
 			}
 		},
-		description:
-			"Frosty mint sparkles whirl around the pastel swirl peak as a tiny cream drip chills on the rim.",
 	},
 ];

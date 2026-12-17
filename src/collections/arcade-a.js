@@ -65,8 +65,6 @@ export const arcadeA = [
 			put(19, 23, beat ? "h.h" : "y.m");
 			if (pulse > 2) put(14, 1, ".h./yhy");
 		},
-		description:
-			"A gold quarter drops into the slot and sets the lit marquee flashing for player one.",
 	},
 	{
 		profile: {
@@ -125,8 +123,6 @@ export const arcadeA = [
 			put(14, 0, beat ? "y..y" : "h..h");
 			if (pulse > 2) put(2, 11 + beat, ".h/yhy/.h");
 		},
-		description:
-			"The chrome claw glides along the striped gantry, drops down and hoists up a glowing prize.",
 	},
 	{
 		profile: {
@@ -177,8 +173,6 @@ export const arcadeA = [
 			put(28 - sx, 9, "hy");
 			if (pulse > 2) put(13, 6, "h.h.h");
 		},
-		description:
-			"Side thrusters ignite with blue-orange nitro as a checkered racing flag waves overhead.",
 	},
 	{
 		profile: {
@@ -227,8 +221,6 @@ export const arcadeA = [
 			}
 			if (pulse > 2) put(14, 2, "hh");
 		},
-		description:
-			"Golden sparks surround the ivory finial and promote the pawn into a jeweled crown.",
 	},
 	{
 		profile: {
@@ -286,8 +278,6 @@ export const arcadeA = [
 			if (bx < 9 || bx > 22 || by < 10) put(bx, by, ".kk/khwk/kbbk/.kk");
 			if (pulse > 2) put(14, 2, "y.h.y");
 		},
-		description:
-			"A silver steel ball ricochets off the neon bumper cap and sets the ring flashing.",
 	},
 	{
 		profile: {
@@ -333,8 +323,6 @@ export const arcadeA = [
 			if (ox < 8 || ox > 23 || oy < 12) put(ox, oy, beat ? "hy" : "yh");
 			if (pulse > 1) put(1, 7 + beat, ".h/yhy/.h", true);
 		},
-		description:
-			"A bright metallic sheen sweeps across the milled gold rim as the star crest gleams.",
 	},
 	{
 		profile: {
@@ -387,8 +375,6 @@ export const arcadeA = [
 			put(11, 23, beat ? "y.m.p.y.m" : "m.p.y.m.p");
 			if (pulse > 2) put(13, 1, "h..m..h");
 		},
-		description:
-			"The rainbow neon arch cycles its glow while bass pulses and musical notes bounce free.",
 	},
 	{
 		profile: {
@@ -434,8 +420,6 @@ export const arcadeA = [
 			if (pulse > 1) put(2, 2, ".h/yhy/.h", true);
 			if (f > 12 && f < 26) put(13, 3, "h....h");
 		},
-		description:
-			"The forehead sensor charges up and fires emerald beam flares past the golden V-fin.",
 	},
 	{
 		profile: {
@@ -484,8 +468,6 @@ export const arcadeA = [
 			}
 			if (pulse > 2) put(10, 22, beat ? "h...h...h" : "y...y...y");
 		},
-		description:
-			"The colored top row twists through scrambled permutations until every face aligns.",
 	},
 	{
 		profile: {
@@ -527,7 +509,5 @@ export const arcadeA = [
 			}
 			if (pulse > 2) put(14, 4, "p..k");
 		},
-		description:
-			"Twin playing cards fan out from behind the deck and cascade back in a crisp shuffle.",
 	},
 ];

@@ -32,7 +32,6 @@ export const fantasyWave1 = [
 			part(0, -rise);
 			put(8 + 6 * Math.floor(f / 13), 5 - rise, ".y./yhy/.y.");
 		},
-		description: "The three jewels flash in order as the crown rises one notch.",
 	},
 	{
 		profile: {
@@ -73,7 +72,6 @@ export const fantasyWave1 = [
 			put(20 - pulse * 3, 21, "..y./.yyy/yyyy/.yyy/..y.");
 			put(14 - pulse, 6, beat ? "hw/hw/hw/hw" : "wh/wh/wh/wh");
 		},
-		description: "The covers open and a glowing bookmark points toward the credit.",
 	},
 	{
 		profile: {
@@ -116,7 +114,6 @@ export const fantasyWave1 = [
 						beat ? ".c./c.c/.c." : ".y./yhy/.y.",
 					);
 		},
-		description: "A spark climbs the staff, then splits into three blinking diamonds.",
 	},
 	{
 		profile: {
@@ -152,7 +149,6 @@ export const fantasyWave1 = [
 			}
 			put(14 + (f % 3), 3, "h");
 		},
-		description: "A floating crystal turns and splits the visor light into three rays.",
 	},
 	{
 		profile: {
@@ -190,7 +186,6 @@ export const fantasyWave1 = [
 					beat ? "..hh../.h..h./h.hh.h/.h..h./..hh.." : "..yy../.y..y./y.yy.y/.y..y./..yy..",
 				);
 		},
-		description: "The faceplate clicks shut and a golden rune lights up along the seam.",
 	},
 	{
 		profile: {
@@ -228,7 +223,6 @@ export const fantasyWave1 = [
 			put(10, 16 + (f % 5), beat ? "s.s..bs..s.s" : "..bss..bss..");
 			if (f > 7 && f < 33) put(12 + beat, 12, "cc...cc/cc...cc");
 		},
-		description: "A second pair of eyes peeks through the static under the hood.",
 	},
 	{
 		profile: {
@@ -269,7 +263,6 @@ export const fantasyWave1 = [
 				put(15 - reach, 16 + beat, ".y/yo");
 			} else put(4 + beat, 16 - (f - 29), ".b/b./.s");
 		},
-		description: "Wings flare as a little jet of fire dwindles to smoke.",
 	},
 	{
 		profile: {
@@ -313,7 +306,6 @@ export const fantasyWave1 = [
 			}
 			put(9 + beat, 20 - ((f >> 1) % 8), ".c/cc");
 		},
-		description: "The cork pops free and a fountain of violet bubbles spills over the rim.",
 	},
 	{
 		profile: {
@@ -357,7 +349,6 @@ export const fantasyWave1 = [
 				put(8 + lean, 7 - (f % 6), "y", true);
 			}
 		},
-		description: "The flame bows from side to side, shrinks to a spark and rekindles.",
 	},
 	{
 		profile: {
@@ -403,7 +394,6 @@ export const fantasyWave1 = [
 			if (gap > 0) put(14, 18 - gap, ".yy/yhy/.yy");
 			if (gap < 2 && f > 12 && f < 27) put(9, 15, "wwkwwkw/.w..w.w/kkkkkkk/wwkwwkw", true);
 		},
-		description: "The lid springs open, snaps shut on a coin and opens for a second bite.",
 	},
 	{
 		profile: {
@@ -446,7 +436,6 @@ export const fantasyWave1 = [
 			}
 			put(10, 13 - pulse, "gg/g.", true);
 		},
-		description: "Buds open along both antlers and scatter petals around the leaves.",
 	},
 	{
 		profile: {
@@ -502,6 +491,5 @@ export const fantasyWave1 = [
 			} else part(0, 0);
 			if (f > 22 && f < 35) put(14, 3, ".y./yhy/.y.");
 		},
-		description: "A floating feather traces a glowing spiral above the brim.",
 	},
 ];

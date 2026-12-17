@@ -47,7 +47,6 @@ export const everydayWave2 = [
 				put(1, 7, "hb");
 			}
 		},
-		description: "Keys taps out a line of pixels, dings at the margin and zips the carriage back.",
 	},
 	{
 		profile: {
@@ -97,7 +96,6 @@ export const everydayWave2 = [
 				put(27, 1 + beat, ".o./yhy/.o.");
 			}
 		},
-		description: "The side flag snaps upright as a sealed letter pops up from the mail slot.",
 	},
 	{
 		profile: {
@@ -149,7 +147,6 @@ export const everydayWave2 = [
 				put(23 - beat, 5 - ((rise + 2) % 4), "b./wh");
 			}
 		},
-		description: "The knotted lid lifts to reveal a steaming row of onigiri and tamago inside.",
 	},
 	{
 		profile: {
@@ -196,8 +193,6 @@ export const everydayWave2 = [
 				part(0, 0);
 			}
 		},
-		description:
-			"The handset rattles up off the cradle in two quick bursts as ring waves ripple outward.",
 	},
 	{
 		profile: {
@@ -261,8 +256,6 @@ export const everydayWave2 = [
 				}
 			}
 		},
-		description:
-			"The chrome knob twists, the gumballs tumble and a bright candy pops out of the chute.",
 	},
 	{
 		profile: {
@@ -323,7 +316,6 @@ export const everydayWave2 = [
 				put(26, 5 + beat, ".o./oyo/.o.");
 			}
 		},
-		description: "The keypad taps out a sum and feeds a tiny printed receipt from the top slot.",
 	},
 	{
 		profile: {
@@ -379,8 +371,6 @@ export const everydayWave2 = [
 				part(0, 0);
 			}
 		},
-		description:
-			"The handwheel spins as the needle pumps a bright zigzag stitch across a strip of cloth.",
 	},
 	{
 		profile: {
@@ -445,7 +435,5 @@ export const everydayWave2 = [
 				put(7, 15 + (f % 4), beat ? "h" : "m", true);
 			}
 		},
-		description:
-			"The dome gives a brisk shake and fills with swirling snowflakes drifting over the tiny pine.",
 	},
 ];

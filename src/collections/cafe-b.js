@@ -52,8 +52,6 @@ export const cafeB = [
 			}
 			if (f >= 10 && f <= 17) put(14, 4, ".pp./phpp/.pp.");
 		},
-		description:
-			"Gentle pats shape both slanted rice cheeks as steam wisps and sesame seeds bounce overhead.",
 	},
 	{
 		profile: {
@@ -106,8 +104,6 @@ export const cafeB = [
 				put(13, Math.max(0, 1 - beat), "p.p/ppp/.p.");
 			}
 		},
-		description:
-			"The woven lattice crust puffs gently as curling ribbons of warm bakery steam form a tiny heart.",
 	},
 	{
 		profile: {
@@ -158,8 +154,6 @@ export const cafeB = [
 				put(6 + (t % 2), Math.max(0, 8 - Math.floor(t * 0.6)), ".w/hw");
 			}
 		},
-		description:
-			"A gooseneck spout pours a swirling stream into the dripper as creamy coffee foam blooms.",
 	},
 	{
 		profile: {
@@ -208,8 +202,6 @@ export const cafeB = [
 				put(14, 2, "h");
 			}
 		},
-		description:
-			"A glossy spoonful of berry jam plops onto the clotted cream and scatters sweet sparkles.",
 	},
 	{
 		profile: {
@@ -254,8 +246,6 @@ export const cafeB = [
 				put(3, 18 + beat, "y", true);
 			}
 		},
-		description:
-			"The glossy caramel cap jiggles side to side as sweet highlights shimmer across the custard.",
 	},
 	{
 		profile: {
@@ -301,8 +291,6 @@ export const cafeB = [
 				}
 			}
 		},
-		description:
-			"Toasted marshmallows bob along the cocoa rim as warm curls of steam drift from the mug.",
 	},
 	{
 		profile: {
@@ -364,8 +352,6 @@ export const cafeB = [
 				part(0, 0);
 			}
 		},
-		description:
-			"The sesame bagel crown pops into a crisp midair flip and lands back on its cream-cheese schmear.",
 	},
 	{
 		profile: {
@@ -418,8 +404,6 @@ export const cafeB = [
 				}
 			}
 		},
-		description:
-			"The blueberry-studded dome puffs taller above its fluted liner as golden sugar crumbs sparkle.",
 	},
 	{
 		profile: {
@@ -466,8 +450,6 @@ export const cafeB = [
 				put(2, 10 + beat, "g", true);
 			}
 		},
-		description:
-			"Crisp lettuce, cheddar, and ruby salsa bounce out of the toasted tortilla arch in a zesty hop.",
 	},
 	{
 		profile: {
@@ -514,7 +496,5 @@ export const cafeB = [
 				put(15, 9 - beat, "hh");
 			}
 		},
-		description:
-			"The salmon fillet pops upward to reveal a bright dab of wasabi that fires zesty mint sparks.",
 	},
 ];

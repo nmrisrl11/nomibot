@@ -45,7 +45,6 @@ export const cyberA = [
 			if ((f >= 9 && f <= 14) || (f >= 29 && f <= 34)) put(6, 1 + beat, ".o./yhy/.o.");
 			if (f >= 10 && f <= 28) put(19, Math.max(0, 3 - ((f - 10) % 4)), beat ? "c.c" : ".u.");
 		},
-		description: "The chrome shutter slides open to read the spinning diskette and clicks shut.",
 	},
 	{
 		profile: {
@@ -93,7 +92,6 @@ export const cyberA = [
 				put(8, 2, beat ? "hh" : "gg", true);
 			}
 		},
-		description: "Row after row of status LEDs flicker as twin antennas lock a carrier signal.",
 	},
 	{
 		profile: {
@@ -145,7 +143,6 @@ export const cyberA = [
 				put(4 + beat, 3, "o./.y");
 			}
 		},
-		description: "The alert LED strobes and the translucent casing buzzes with an incoming page.",
 	},
 	{
 		profile: {
@@ -189,8 +186,6 @@ export const cyberA = [
 			put(8 + ((f * 2) % 14), 2 + beat, beat ? ".p./chc/.p." : ".v./yhy/.v.");
 			put(19, 22, beat ? "hh" : "yy");
 		},
-		description:
-			"Chromatic magnetic rings ripple outward as the CRT fires a nostalgic degauss pulse.",
 	},
 	{
 		profile: {
@@ -234,7 +229,6 @@ export const cyberA = [
 				if (t === 0 || t === 4) put(4 + i, 1, "y");
 			}
 		},
-		description: "A crisp square-wave clock signal marches overhead as each gold DIP pin pulses.",
 	},
 	{
 		profile: {
@@ -290,8 +284,6 @@ export const cyberA = [
 			}
 			put(6, 16, beat ? "hh" : "pp", true);
 		},
-		description:
-			"The optical turret locks on and sweeps a razor-bright ruby beam across both sides.",
 	},
 	{
 		profile: {
@@ -332,8 +324,6 @@ export const cyberA = [
 			put(7, 16, beat ? "p" : "r");
 			put(24, 16, beat ? "g" : "m");
 		},
-		description:
-			"Twin rotors spin into a smooth hover while the cyan gimbal sweeps a telemetry scan.",
 	},
 	{
 		profile: {
@@ -373,7 +363,6 @@ export const cyberA = [
 			put(5, 8 - ((f >> 1) % Math.max(2, h)), "chhhhhhhhc", true);
 			put(3, 15, beat ? "pp/hh/pp" : "cc/hh/cc", true);
 		},
-		description: "A neon wireframe grid boots overhead as both side tracking rings cycle in sync.",
 	},
 	{
 		profile: {
@@ -417,7 +406,6 @@ export const cyberA = [
 			put(11 + (f % 3), f % 2, beat ? "u.chc.u" : "c.hvh.c");
 			put(5, 15, beat ? "hh" : "cc", true);
 		},
-		description: "Jagged cyan arcs crackle from the chrome toroid down to both brass spark knobs.",
 	},
 	{
 		profile: {
@@ -464,6 +452,5 @@ export const cyberA = [
 			} else part(dx, 0);
 			put(6, 16, beat ? "cc" : "yy", true);
 		},
-		description: "The articulated arm sweeps left and right, clamping a glowing calibration cube.",
 	},
 ];

@@ -60,8 +60,6 @@ export const cyberB = [
 				put(1 + beat, 5, rev ? "m" : "y", true);
 			}
 		},
-		description:
-			"Twin magnetic tape spools whip into a counter-rotating seek as the mainframe read head flashes.",
 	},
 	{
 		profile: {
@@ -125,8 +123,6 @@ export const cyberB = [
 				if (pulse > 1) put(14, 1, "m..m");
 			}
 		},
-		description:
-			"The biometric keypad taps out a sequence, flashes green, and retracts the titanium deadbolts.",
 	},
 	{
 		profile: {
@@ -214,8 +210,6 @@ export const cyberB = [
 			}
 			if (pulse > 2) put(15, 0, beat ? "h." : ".h");
 		},
-		description:
-			"Cyan and amber data packets race through the arching fiber patch cords as link LEDs ripple.",
 	},
 	{
 		profile: {
@@ -275,8 +269,6 @@ export const cyberB = [
 				put(1, 13 + beat, "y", true);
 			}
 		},
-		description:
-			"The crimson meter needle sweeps hard into the redline while voltage arcs crackle off the terminals.",
 	},
 	{
 		profile: {
@@ -326,8 +318,6 @@ export const cyberB = [
 				put(6, 7 - beat, "h", true);
 			}
 		},
-		description:
-			"The brass projector ring casts cyan light upward to spin a floating wireframe prism.",
 	},
 	{
 		profile: {
@@ -375,8 +365,6 @@ export const cyberB = [
 				put(28 - beat, 7, f >= 14 ? "p/r" : "r/p");
 			}
 		},
-		description:
-			"Its crimson optical eye glides smoothly across the armored dome slot to sweep the sector.",
 	},
 	{
 		profile: {
@@ -429,8 +417,6 @@ export const cyberB = [
 				put(9, 8, "rrrrpphhpprrrr");
 			}
 		},
-		description:
-			"A crisp red laser line sweeps across a floating barcode until the green indicator chimes ok.",
 	},
 	{
 		profile: {
@@ -484,8 +470,6 @@ export const cyberB = [
 				if (pulse > 0) put(13, 2 + beat, "y....y");
 			}
 		},
-		description:
-			"Electric sparks arc cleanly between the twin brass power prongs as the status LED locks green.",
 	},
 	{
 		profile: {
@@ -542,8 +526,6 @@ export const cyberB = [
 				put(3, 8 + (f % 3), "g", true);
 			}
 		},
-		description:
-			"Neon charge bars fill up behind the ribbed glass chamber until the fusion cell hits overdrive.",
 	},
 	{
 		profile: {
@@ -598,7 +580,5 @@ export const cyberB = [
 				if (beat) put(12, 8, "yy/yy/yy");
 			}
 		},
-		description:
-			"An amber block cursor blinks across the hooded terminal prompt as retro keycaps tap out a command.",
 	},
 ];

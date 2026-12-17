@@ -16,6 +16,7 @@
 		"playground/dist/**",
 		"coverage/**",
 		"test-results/**",
+		"temp/**",
 		"video/**"
 	],
 	"sortTailwindcss": {

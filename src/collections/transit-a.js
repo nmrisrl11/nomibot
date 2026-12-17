@@ -42,7 +42,6 @@ export const transitA = [
 			if (beat || pulse > 2) put(14, 10, "hh/yh");
 			if (f % 8 < 5) put(1 + beat, 18, "w./hw", true);
 		},
-		description: "Rhythmic white steam clouds puff from the brass funnel as the headlamp flares.",
 	},
 	{
 		profile: {
@@ -82,8 +81,6 @@ export const transitA = [
 			}
 			if (pulse > 2) put(13, 9, "hhwwhh");
 		},
-		description:
-			"The overhead pantograph taps the wire with bright sparks as the streetcar bell rings.",
 	},
 	{
 		profile: {
@@ -127,8 +124,6 @@ export const transitA = [
 			);
 			if (pulse > 2) put(14, 2, "y..y");
 		},
-		description:
-			"The retro headlamp beams ahead as breeze lines and little exhaust puffs zip behind.",
 	},
 	{
 		profile: {
@@ -167,8 +162,6 @@ export const transitA = [
 			put(9, 22, beat ? "hh" : "pp", true);
 			if (pulse > 2) put(14, 2, "w..w");
 		},
-		description:
-			"Soft clouds drift past the striped canopy as the gondola beacons blink in flight.",
 	},
 	{
 		profile: {
@@ -207,8 +200,6 @@ export const transitA = [
 			put(9 + beat, 22, "h..c..h..c");
 			if (pulse > 2) put(13, 0, "w....w");
 		},
-		description:
-			"The striped funnel puffs steam as curved horn blasts ripple over the harbor waterline.",
 	},
 	{
 		profile: {
@@ -253,7 +244,6 @@ export const transitA = [
 			if (pulse > 1) put(7, 2, "y.h", true);
 			if (down) put(11 + beat * 2, 9, "g.g.g");
 		},
-		description: "The taxi roof sign lights up bright gold as the fare meter flag clicks down.",
 	},
 	{
 		profile: {
@@ -294,8 +284,6 @@ export const transitA = [
 			}
 			if (pulse > 2) put(13, 2, "g.h.g");
 		},
-		description:
-			"Dual LED headlamps flare bright cyan while high-speed blue slipstreams streak past.",
 	},
 	{
 		profile: {
@@ -343,8 +331,6 @@ export const transitA = [
 			put(Math.max(0, 3 - Math.floor(w / 3)), 15 + beat, "hu", true);
 			if (pulse > 2) put(10, 22, beat ? "hwwwwwwwwhh" : "wwwwwwwwwww");
 		},
-		description:
-			"The wooden nose propeller blurs to full speed as wind streams past the aviator goggles.",
 	},
 	{
 		profile: {
@@ -388,8 +374,6 @@ export const transitA = [
 			put(9, 22, beat ? "hh" : "yy", true);
 			if (pulse > 2) put(26, 15 - beat, ".h/mhm/.h");
 		},
-		description:
-			"The roof surfboard bounces along under golden sunbeams as the headlights twinkle.",
 	},
 	{
 		profile: {
@@ -427,7 +411,5 @@ export const transitA = [
 			if (t < 10) put(2 + Math.floor(t / 4), Math.max(2, 19 - t), t < 5 ? "p" : "y");
 			if (pulse > 2) put(21, 2, "h.y");
 		},
-		description:
-			"The brass handlebar bell chimes merrily while petals flutter up from the woven basket.",
 	},
 ];

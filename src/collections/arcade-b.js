@@ -58,8 +58,6 @@ export const arcadeB = [
 			put(5, 15 + spin, beat ? "h/y" : "m/h", true);
 			if (pulse > 2) put(13, 6, "h....h");
 		},
-		description:
-			"The coiled string whips out so a mini yoyo walks the dog with golden friction sparks.",
 	},
 	{
 		profile: {
@@ -133,8 +131,6 @@ export const arcadeB = [
 				put(19, 1, beat ? "h" : "y");
 			}
 		},
-		description:
-			"The sizzling fuse burns down in a shower of embers before popping into a starburst puff.",
 	},
 	{
 		profile: {
@@ -184,8 +180,6 @@ export const arcadeB = [
 				put(4, 3 + beat, beat ? ".y/yy/.y" : "m./mm/m.");
 			}
 		},
-		description:
-			"The crimson ball-top snaps through a quarter-circle combo as the arcade buttons flash.",
 	},
 	{
 		profile: {
@@ -236,8 +230,6 @@ export const arcadeB = [
 			if (f >= 10 && f <= 14) put(10, 2, "h..........h");
 			if (f >= 24 && f <= 28) put(10, 2, "y..........y");
 		},
-		description:
-			"The bolted question block double-bumps upward as a spinning gold coin pops from the lid.",
 	},
 	{
 		profile: {
@@ -299,8 +291,6 @@ export const arcadeB = [
 			put(ballX, ballY, ".kk./khhk/kmmk/.kk.");
 			put(8 + (Math.floor(f / 3) % 4) * 4, 22, "khhk");
 		},
-		description:
-			"The chrome paddle glides side to side rallying a glowing energy ball through arcade bricks.",
 	},
 	{
 		profile: {
@@ -356,8 +346,6 @@ export const arcadeB = [
 			put(28 - (pop % 3), Math.max(0, 10 - pop), beat ? ".m./hwh/.m." : ".y./pwp/.y.");
 			if (pulse >= 2) put(2, 16 + beat, "h/y", true);
 		},
-		description:
-			"The champion rank star rises in a golden gleam while victory confetti bursts past the ribbons.",
 	},
 	{
 		profile: {
@@ -429,8 +417,6 @@ export const arcadeB = [
 			}
 			put(14, 11, beat ? "hhhh" : "hyyh");
 		},
-		description:
-			"Mini ivory tiles tip in a chain reaction as the six crown pips light up in sequence.",
 	},
 	{
 		profile: {
@@ -493,8 +479,6 @@ export const arcadeB = [
 				}
 			}
 		},
-		description:
-			"The translucent dome pops open to reveal a gleaming golden mystery star and pastel confetti.",
 	},
 	{
 		profile: {
@@ -559,8 +543,6 @@ export const arcadeB = [
 				part(0, 0);
 			}
 		},
-		description:
-			"Feathered arcade darts streak into the top bullseye rim with a crisp twang and golden sparks.",
 	},
 	{
 		profile: {
@@ -605,7 +587,5 @@ export const arcadeB = [
 			}
 			put(16, 9, beat ? ".kkk./khhmk/kmhmk/.kkk." : ".kkk./kmhmk/kmkmk/.kkk.");
 		},
-		description:
-			"Soft stitched bear paws pull in for a cozy squeeze while pastel hearts float above the ears.",
 	},
 ];

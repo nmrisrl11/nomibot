@@ -39,7 +39,6 @@ export const natureBots = [
 			put(26 - Math.min(2, pulse), 16 - Math.round(8 * Math.sin(t)), ".kk/kggk/.kk");
 			if (pulse >= 2) put(1 + beat, 4 - beat, ".o/yhy/.o");
 		},
-		description: "The woven oak cap pops up twice as a mini acorn and leaf bounce beside the brim.",
 	},
 	{
 		profile: {
@@ -86,8 +85,6 @@ export const natureBots = [
 				}
 			}
 		},
-		description:
-			"A golden sun peeks behind the puff with a tiny rainbow arc as gentle raindrops fall.",
 	},
 	{
 		profile: {
@@ -137,8 +134,6 @@ export const natureBots = [
 			const [sx, sy] = ring[Math.floor(f / 3) % ring.length];
 			put(sx, sy, "hh/ho");
 		},
-		description:
-			"Golden petals sway in a warm wave while bright pollen motes drift from the bloom.",
 	},
 	{
 		profile: {
@@ -182,8 +177,6 @@ export const natureBots = [
 				put(3 + beat, 6, ".g/cgc/.g", true);
 			}
 		},
-		description:
-			"The top pebble hovers and wobbles before an extra river stone clicks into balance.",
 	},
 	{
 		profile: {
@@ -230,8 +223,6 @@ export const natureBots = [
 				put(26 - beat, 9, "ggd/g..");
 			}
 		},
-		description:
-			"A gentle gust ruffles the puffball and sends three parachute seeds drifting across the sky.",
 	},
 	{
 		profile: {
@@ -272,8 +263,6 @@ export const natureBots = [
 			}
 			put(1 + beat, 13, ".u/uhu/.u", true);
 		},
-		description:
-			"The crystal spire rings with bright ice glints as twinkling snow crystals chime down both sides.",
 	},
 	{
 		profile: {
@@ -317,8 +306,6 @@ export const natureBots = [
 			}
 			if (pulse >= 2) put(15, 0, "u/d");
 		},
-		description:
-			"Twin droplets roll down the glossy crest and splash into shimmering aqua ripples beside the leaves.",
 	},
 	{
 		profile: {
@@ -368,8 +355,6 @@ export const natureBots = [
 				put(23 + beat, 16, "t/r");
 			}
 		},
-		description:
-			"The evergreen boughs rustle briskly in the breeze and shake loose a flurry of pine needles.",
 	},
 	{
 		profile: {
@@ -417,8 +402,6 @@ export const natureBots = [
 				put(1 + beat, 3, ".g/cgc/.g", true);
 			}
 		},
-		description:
-			"Curled fern fronds lift above the terracotta rim and unfurl a bright pair of fresh sprouts.",
 	},
 	{
 		profile: {
@@ -464,8 +447,6 @@ export const natureBots = [
 				put(24, 16 + Math.min(2, pulse - 1), "kyk/kok");
 			}
 		},
-		description:
-			"A tiny striped bee zooms in a lively figure-eight loop above the golden honeycomb dome.",
 	},
 	{
 		profile: {
@@ -505,8 +486,6 @@ export const natureBots = [
 				put(0, 12 + beat, "o/y/o", true);
 			}
 		},
-		description:
-			"Golden sundial rays flare outward as a bright morning beam sweeps across the crown.",
 	},
 	{
 		profile: {
@@ -553,8 +532,6 @@ export const natureBots = [
 				put(2, 21 - beat, "d.u", true);
 			}
 		},
-		description:
-			"The pink lotus bud opens into a wide glowing bloom as calm ripples shimmer beside the pad.",
 	},
 	{
 		profile: {
@@ -597,8 +574,6 @@ export const natureBots = [
 			}
 			if (pulse >= 2) put(1 + beat, 3, "y.o", true);
 		},
-		description:
-			"The scarlet maple crown sways in an autumn gust as burnt-orange leaves spiral down both sides.",
 	},
 	{
 		profile: {
@@ -646,8 +621,6 @@ export const natureBots = [
 			}
 			if (pulse >= 2) put(14, 1, "hh/yy");
 		},
-		description:
-			"Golden lucky stars whirl around the four emerald clover leaves as the crown hops with cheer.",
 	},
 	{
 		profile: {
@@ -698,8 +671,6 @@ export const natureBots = [
 			}
 			if (pulse >= 2) put(0 + beat, 13, "h/y", true);
 		},
-		description:
-			"The desert crown flower bursts wide open while tiny pink buds pop atop both saguaro arms.",
 	},
 	{
 		profile: {
@@ -746,8 +717,6 @@ export const natureBots = [
 			}
 			if (pulse >= 2) put(11 + beat * 2, 1, "m.h.m");
 		},
-		description:
-			"Slender jade bamboo sprays sway gently above the segmented stalks as leaves drift downward.",
 	},
 	{
 		profile: {
@@ -792,8 +761,6 @@ export const natureBots = [
 			}
 			if (pulse >= 2) put(13, 1 + beat, ".c.h.c");
 		},
-		description:
-			"Weeping willow vine curtains sway in a soft breeze while firefly glints drift past the fronds.",
 	},
 	{
 		profile: {
@@ -832,8 +799,6 @@ export const natureBots = [
 			}
 			if (pulse >= 2) put(12, 5, "h.u.h.u");
 		},
-		description:
-			"Fine mist beads shimmer inside the glass terrarium dome as the tiny moss sprout perks up.",
 	},
 	{
 		profile: {
@@ -879,8 +844,6 @@ export const natureBots = [
 				}
 			}
 		},
-		description:
-			"Cupped coral-pink tulip petals flare wide open to reveal a glowing golden spring heart.",
 	},
 	{
 		profile: {
@@ -924,7 +887,5 @@ export const natureBots = [
 				put(26 - beat, 14, ".h/yhy/.h");
 			}
 		},
-		description:
-			"A warm diagonal sheen glides across the honey-amber dome and lights up the preserved leaf inside.",
 	},
 ];

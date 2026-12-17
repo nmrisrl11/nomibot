@@ -45,7 +45,6 @@ export const oceanBots = [
 			}
 			if (len >= 8) put(dir >= 0 ? 28 : 1, 1 + beat, ".o./yhy/.o.");
 		},
-		description: "The lantern flares bright and sweeps a golden beam across the harbor.",
 	},
 	{
 		profile: {
@@ -90,7 +89,6 @@ export const oceanBots = [
 				);
 			for (let i = 0; i < 3; i++) put(3 + ((f + i * 9) % 24), 24 + ((i + beat) % 2), "ucm");
 		},
-		description: "Rolling swells rock the float as the hanging bell clangs inside the cage.",
 	},
 	{
 		profile: {
@@ -148,7 +146,6 @@ export const oceanBots = [
 			if (f > 14 && f < 25) put(14, 1 + beat, ".o./yhy/.o.");
 			else put(f < 19 ? 23 : 5, 3 + beat, f < 19 ? "o../.y./..h/.o." : "..o/.y./h../.o.");
 		},
-		description: "The eight wooden spokes spin hard to starboard before locking back on course.",
 	},
 	{
 		profile: {
@@ -193,7 +190,6 @@ export const oceanBots = [
 					put(bx, by, t < 6 ? ".u/ch/.u" : t < 14 ? ".kk./khck/kuck/.kk." : "u.u/.c./u.u");
 			}
 		},
-		description: "The top exhaust valve pops open and releases a stream of deep-sea bubbles.",
 	},
 	{
 		profile: {
@@ -241,7 +237,6 @@ export const oceanBots = [
 			}
 			put(3, 17, beat ? "cc" : "yy", true);
 		},
-		description: "The periscope telescopes upward, scans both ways and sends a sonar ping.",
 	},
 	{
 		profile: {
@@ -284,7 +279,6 @@ export const oceanBots = [
 			put(1 + beat, 11 - (f % 8), "p/u", true);
 			put(6, 2 + ((f >> 2) % 2), beat ? ".v/vm" : ".p/ph", true);
 		},
-		description: "A neon glow ripples down the bell as trailing tentacles sway in the current.",
 	},
 	{
 		profile: {
@@ -333,7 +327,6 @@ export const oceanBots = [
 			put(2 + ((f >> 1) % 4), 2 + beat * 2, beat ? ".u./uhu/.u." : ".y./yhy/.y.", true);
 			put(5 + beat, 13 - (f % 3), "y", true);
 		},
-		description: "The pearl rises above the scalloped crest and scatters a burst of nacre light.",
 	},
 	{
 		profile: {
@@ -379,7 +372,6 @@ export const oceanBots = [
 			}
 			if (f >= 24) put(15, f % 2, "b/s/b", true);
 		},
-		description: "The iron crossbar drops with a splash of foam before winching back upright.",
 	},
 	{
 		profile: {
@@ -433,7 +425,6 @@ export const oceanBots = [
 			}
 			put(5, 17, beat ? "hh" : "cc", true);
 		},
-		description: "Luminous polyps twinkle across the coral antlers while sea bubbles float up.",
 	},
 	{
 		profile: {
@@ -486,7 +477,6 @@ export const oceanBots = [
 				put(rx, ry, f < 22 ? ".vvv./vkskv/vscdv/.vvv." : "v..c/.v.v");
 			}
 		},
-		description: "Cyan mantle spots flash as twin glowing ink puffs billow into the deep.",
 	},
 	{
 		profile: {
@@ -537,7 +527,6 @@ export const oceanBots = [
 				if (f > 14 && f < 22) put(3, 9 - (f - 14), ".u/h.", true);
 			}
 		},
-		description: "Both raised pincers snap shut twice with bright sparks above the tips.",
 	},
 	{
 		profile: {
@@ -593,7 +582,6 @@ export const oceanBots = [
 			}
 			if (f >= 12 && f <= 28) put(22 + beat, 1 + (f % 3), ".o./yhy/.o.");
 		},
-		description: "The cork pops free as a tiny sealed scroll unfurls above the glass neck.",
 	},
 	{
 		profile: {
@@ -640,7 +628,6 @@ export const oceanBots = [
 			}
 			if (rise === 5) put(4, 12 + beat, ".u/hc/.u", true);
 		},
-		description: "A sparkling twin-arc water spout erupts from the blowhole and rains sea mist.",
 	},
 	{
 		profile: {
@@ -693,7 +680,6 @@ export const oceanBots = [
 				put(15, 8, beat ? "hh" : "cc");
 			}
 		},
-		description: "A luminous ripple traces the nautilus chambers inward until the whorl shines.",
 	},
 	{
 		profile: {
@@ -738,7 +724,6 @@ export const oceanBots = [
 				put(22, 2 + beat, "y.o/.h.");
 			}
 		},
-		description: "A smooth pebble taps the forehead clam twice until it pops open with a gleam.",
 	},
 	{
 		profile: {
@@ -784,7 +769,6 @@ export const oceanBots = [
 			for (let i = 0; i < 3; i++) put(7 + ((f + i * 6) % 16), 9 + ((i + beat) % 2), "uhc");
 			put(dx >= 0 ? 25 : 4, 3 + beat, ".u./chc/.u.");
 		},
-		description: "The dorsal fin slices back and forth across a cresting wake of sea foam.",
 	},
 	{
 		profile: {
@@ -841,7 +825,6 @@ export const oceanBots = [
 			put(1 + beat, 4 + ((f >> 1) % 5), beat ? ".u/hc" : "u./ch", true);
 			put(4, 21 - ((f >> 2) % 3), "m", true);
 		},
-		description: "Wide teal wingtips sweep smoothly up and down through a sparkling reef current.",
 	},
 	{
 		profile: {
@@ -893,7 +876,6 @@ export const oceanBots = [
 			put(3, 19, "..kk/.khk/khak/.kdk/..kk", true);
 			put(2 + beat, 4 + (f % 2), ".o./php/.o.", true);
 		},
-		description: "The cheeks inflate round and thrust every golden spine outward with a start.",
 	},
 	{
 		profile: {
@@ -956,7 +938,6 @@ export const oceanBots = [
 			const fx = 6 + Math.floor((f * 17) / 38);
 			put(fx, 1 + beat, "o.oo/ooho/o.oo");
 		},
-		description: "Emerald kelp ribbons ripple in the current while a tiny orange fish darts past.",
 	},
 	{
 		profile: {
@@ -993,6 +974,5 @@ export const oceanBots = [
 			put(23 - beat, Math.max(1, 7 - (n2 >> 1)), ".uu/.u./uu.");
 			put(14, 2 + ((f >> 2) % 4) * 2, beat ? "hy" : "yh");
 		},
-		description: "Resonant ocean sound waves and tiny sea notes echo outward from the conch spire.",
 	},
 ];

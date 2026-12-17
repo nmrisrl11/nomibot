@@ -86,7 +86,6 @@ function optimizePixelCollections(): Plugin {
 				return null;
 			}
 			const trimmed = code
-				.replace(/^\s*description\s*:\s*"(?:[^"\\]|\\.)*",?\r?\n/gm, "")
 				.replace(/^\s*shell\s*:\s*"square",?\r?\n/gm, "")
 				.replace(/^\s*shell\s*:\s*"round",/gm, "\t\t\tshell: 1,");
 			return {

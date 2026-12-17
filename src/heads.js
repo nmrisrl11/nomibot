@@ -87,10 +87,7 @@ export function headFor(character, frame, time = 12) {
 			}
 		}
 		const active = frame === 3 && time > 0 && time < 39;
-		const shellSpec =
-			layered.shell === "round" || layered.shell === 1 || layered.shell === roundShell
-				? roundShell
-				: layeredShell;
+		const shellSpec = layered.shell === "round" || layered.shell === 1 ? roundShell : layeredShell;
 		put(...shellSpec);
 		layered.gear.forEach((layer, index) => {
 			if (!active || index !== layered.moving) put(...layer);
