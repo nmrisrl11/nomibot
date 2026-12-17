@@ -229,14 +229,33 @@ test("the full cast shares controls, keeps separate memories and has distinct si
 		window.active = () => callbacks.size;
 	});
 	await page.addScriptTag({ content: source });
-	const roster = await page.evaluate(() => customElements.get("nomi-bot").roster);
-	assert.equal(roster.length, 17);
+	const original = await page.evaluate(() => customElements.get("nomi-bot").roster);
+	assert.equal(original.length, 17);
 	const types = readFileSync(new URL("../index.d.ts", import.meta.url), "utf8");
 	assert.deepEqual(
-		roster.map((c) => c.id),
-		Array.from(types.matchAll(/\| "([a-z]+)"/g), (m) => m[1]).slice(0, roster.length),
+		original.map((c) => c.id),
+		Array.from(types.matchAll(/\| "([a-z]+)"/g), (m) => m[1]).slice(0, original.length),
 	);
-	assert.equal(new Set(roster.map((c) => c.signature)).size, 17);
+	const packs = buildSync({
+		stdin: {
+			resolveDir: process.cwd(),
+			contents: `
+				import { registerBots } from "./packs/index.ts";
+				import * as fantasy from "./packs/fantasy.ts";
+				import * as everyday from "./packs/everyday.ts";
+				import * as space from "./packs/space.ts";
+				registerBots(fantasy.rune);
+				registerBots(...Object.values(fantasy), ...Object.values(everyday), ...Object.values(space));
+			`,
+		},
+		bundle: true,
+		write: false,
+	});
+	await page.addScriptTag({ content: packs.outputFiles[0].text });
+	const roster = await page.evaluate(() => customElements.get("nomi-bot").roster);
+	assert.deepEqual(roster.slice(0, 17), original);
+	assert.equal(roster.length, 35);
+	assert.equal(new Set(roster.map((c) => c.signature)).size, 35);
 	const host = page.locator("nomi-footer"),
 		bot = page.locator("nomi-bot");
 	const signatures = new Set();
@@ -252,11 +271,15 @@ test("the full cast shares controls, keeps separate memories and has distinct si
 			const canvas = el.shadowRoot.querySelector("canvas");
 			const frames = new Set();
 			el.setAttribute("mode", "signature");
+			const first = canvas.toDataURL();
+			let reduced;
 			for (let i = 0; i < 40; i++) {
 				window.step(1);
-				frames.add(canvas.toDataURL());
+				const image = canvas.toDataURL();
+				if (i === 11) reduced = image;
+				frames.add(image);
 			}
-			const signature = canvas.toDataURL();
+			const looped = canvas.toDataURL() === first;
 			for (const action of ["nap", "wave", "hop", "debug", "dance", "coffee", "walk", "idle"]) {
 				el.setAttribute("mode", action);
 				window.step(12);
@@ -266,13 +289,17 @@ test("the full cast shares controls, keeps separate memories and has distinct si
 			window.step(41);
 			const resting = el.shadowRoot.querySelector("button").style.transform;
 			window.step(100);
-			return { count: frames.size, signature, resting };
+			return { count: frames.size, signature: reduced, resting, looped, first };
 		});
 		assert.ok(result.count >= 3, name);
 		assert.ok(result.resting, name);
+		if (original.every((bot) => bot.id !== id)) {
+			assert.notEqual(result.signature, result.first, name + " has a reduced-motion pose");
+			assert.ok(result.looped, name + " returns to the starting pose");
+		}
 		signatures.add(result.signature);
 	}
-	assert.equal(signatures.size, 17);
+	assert.equal(signatures.size, 35);
 	await host.evaluate((el) => el.setAttribute("character", "twig"));
 	assert.equal(await bot.evaluate((el) => el.mood), "Friendly");
 	await bot.evaluate((el) => el.resetTrust());
