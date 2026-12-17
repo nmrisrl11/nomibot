@@ -4,11 +4,11 @@
 [![Monthly downloads](https://img.shields.io/npm/dm/nomibot)](https://www.npmjs.com/package/nomibot)
 [![CI](https://github.com/nmrisrl11/nomibot/actions/workflows/ci.yml/badge.svg)](https://github.com/nmrisrl11/nomibot/actions/workflows/ci.yml)
 
-**NomiBot** adds a pixel companion to your footer. Choose from **17 characters**. Meet **Twig**, the default. He walks across the letters, curls up for a nap and remembers how you treat him.
+**NomiBot** adds a pixel companion to your footer. Choose from **17 core characters** or add 18 more with [nomibot-packs](https://www.npmjs.com/package/nomibot-packs). Meet **Twig**, the default. He walks across the letters, curls up for a nap and remembers how you treat him.
 
 ![Twig waving, drinking coffee, sending a heart, debugging and dancing](https://raw.githubusercontent.com/nmrisrl11/nomibot/main/docs/twig.gif)
 
-**[Try all 17 characters in the live playground](https://try-nomibot.vercel.app/)** · [GitHub releases](https://github.com/nmrisrl11/nomibot/releases) · [On npm](https://www.npmjs.com/package/nomibot) · [Integration guide](https://github.com/nmrisrl11/nomibot/blob/main/docs/npm.md) · [Report an issue](https://github.com/nmrisrl11/nomibot/issues)
+**[Try all 35 characters in the live playground](https://try-nomibot.vercel.app/)** · [GitHub releases](https://github.com/nmrisrl11/nomibot/releases) · [On npm](https://www.npmjs.com/package/nomibot) · [Integration guide](https://github.com/nmrisrl11/nomibot/blob/main/docs/npm.md) · [Report an issue](https://github.com/nmrisrl11/nomibot/issues)
 
 ## Add Twig to your footer
 

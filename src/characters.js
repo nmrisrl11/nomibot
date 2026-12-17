@@ -21,8 +21,9 @@ register("twig", {
 	favorites: [],
 });
 
-for (const visitor of visitors) {
+export function registerVisitor(visitor) {
 	const { name, accent, shade, eyes, actions, badge } = visitor;
+	if (characters.has(name.toLowerCase())) return;
 	register(name.toLowerCase(), {
 		...visitor,
 		heads: [],
@@ -31,3 +32,5 @@ for (const visitor of visitors) {
 		palette: { ...colors, o: accent, r: shade, c: eyes },
 	});
 }
+
+visitors.forEach(registerVisitor);

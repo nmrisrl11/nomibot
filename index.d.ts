@@ -1,5 +1,7 @@
 import type { CSSProperties, HTMLAttributes, ReactElement, ReactNode } from "react";
+export interface NomiBotPacks {}
 export type NomiBotCharacter =
+	| keyof NomiBotPacks
 	| "twig"
 	| "pixel"
 	| "byte"

@@ -1,10 +1,18 @@
-export function headFor(character, frame) {
-	if (character.heads[frame]) return character.heads[frame];
-	const canvas = document.createElement("canvas");
-	canvas.width = 32;
-	canvas.height = 36;
+export function headFor(character, frame, time = 12) {
+	let canvas = character.heads[frame];
+	if (canvas && !(character.paint && frame === 3)) return canvas;
+	if (!canvas) {
+		canvas = document.createElement("canvas");
+		canvas.width = 32;
+		canvas.height = 36;
+	}
 	const { name, accent: a, shade: d, eyes: e } = character;
 	const ctx = canvas.getContext("2d");
+	if (character.paint) {
+		ctx.clearRect(0, 0, 32, 36);
+		character.paint(ctx, frame, time);
+		return (character.heads[frame] = canvas);
+	}
 	const ink = "#202034";
 	const palette = {
 		k: ink,

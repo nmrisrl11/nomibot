@@ -11,12 +11,13 @@ import {
 	carryPose,
 } from "./drag.js";
 import { drawCharacter } from "./draw.js";
-import { characters } from "./characters.js";
+import { characters, registerVisitor } from "./characters.js";
 
 export function defineBot() {
 	customElements.define(
 		"nomi-bot",
 		class extends HTMLElement {
+			static register = registerVisitor;
 			static get roster() {
 				return [...characters.values()].map(
 					({ name, id, trait, accent, personality, signature }) => ({

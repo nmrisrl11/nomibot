@@ -62,10 +62,18 @@ export function drawCharacter(ctx, frame, mode, reaction, age, pointer, state, p
 		action !== "love"
 			? 1 + Number(frame % 32 < 16)
 			: 0;
-	const lift = pose?.crouch && !reaction ? -1 : (arc[jump] ?? 0);
+	const lift =
+		pose?.crouch && !reaction
+			? -1
+			: signature && character.lift
+				? character.lift(f)
+				: (arc[jump] ?? 0);
 	const bob = sleepy
 		? -2 + Number(f % 48 > 35)
-		: Number(Math.abs(step) === 2 || (!walking && !reaction && frame % 48 >= 36));
+		: Number(
+				Math.abs(step) === 2 ||
+					(!walking && !reaction && !(signature && character.paint) && frame % 48 >= 36),
+			);
 	const blink = (sitting ? f : frame) % 60 >= 58 || (action === "nod" && f >= 6 && f < 11);
 	ctx.clearRect(0, 0, 64, 36);
 	ctx.save();
@@ -171,7 +179,7 @@ export function drawCharacter(ctx, frame, mode, reaction, age, pointer, state, p
 		]);
 		stamp(-2, -6, character.badge);
 		const face = state.preview ?? (signature ? 3 : portrait ? (blink ? 1 : 0) : 4);
-		ctx.drawImage(headFor(character, face), -16, -33);
+		ctx.drawImage(headFor(character, face, f), -16, -33);
 	} else {
 		stamp(
 			-5 + Number(dancing && beat) + (action === "nod" ? [0, -1, 0, 1, 0][Math.floor(f / 4)] : 0),
