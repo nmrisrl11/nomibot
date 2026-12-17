@@ -214,10 +214,10 @@ export function generateSnippet(
 }
 
 const REACT_TOKEN_PATTERN =
-	/("(?:\\.|[^"\\])*"|\b(?:import|export|default|function|from|return|false|true)\b|\b(?:NomiBot|Footer)\b|\b(?:character|showCredit|credit|seasonal|style|href|color|backgroundColor|fontFamily|fontSize)(?==|:))/g;
+	/("(?:\\.|[^"\\])*"|\b(?:import|export|default|function|from|return|false|true|declare|module|interface)\b|\b(?:NomiBotPacks|NomiBot|Footer)\b|\b(?:character|showCredit|credit|seasonal|style|href|color|backgroundColor|fontFamily|fontSize)(?==|:))/g;
 
 const HTML_TOKEN_PATTERN =
-	/("(?:\\.|[^"\\])*"|<\/?(?:script|nomi-footer|a)\b|\b(?:defer|src|character|seasonal|hide-credit|credit|style|slot|href)(?==|\s|>))/g;
+	/("(?:\\.|[^"\\])*"|<\/?(?:template|script|nomi-footer|a)\b|\b(?:import(?=\s+[{"])|from(?=\s+")|const(?=\s+\w))|\b(?:defer|seasonal|hide-credit)(?=\s|>)|\b(?:src|type|id|character|credit|style|slot|href)(?==))/g;
 
 const KEYWORD_SET = new Set([
 	"import",
@@ -228,9 +228,13 @@ const KEYWORD_SET = new Set([
 	"return",
 	"false",
 	"true",
+	"declare",
+	"module",
+	"interface",
+	"const",
 ]);
 
-const TAG_SET = new Set(["NomiBot", "Footer"]);
+const TAG_SET = new Set(["NomiBot", "NomiBotPacks", "Footer"]);
 
 export function tokenizeSnippet(code: string, language: CodeLanguage): SyntaxToken[] {
 	const pattern = language === "html" ? HTML_TOKEN_PATTERN : REACT_TOKEN_PATTERN;

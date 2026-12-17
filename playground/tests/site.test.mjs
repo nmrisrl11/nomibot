@@ -342,12 +342,41 @@ test("footer export preserves custom text, links, styles and visibility without 
 		);
 		assert.ok(component.includes(`import { ${id} } from "nomibot-packs/${pack}"`));
 		assert.ok(component.includes(`registerBots(${id})`));
+		const reactTokens = await page.evaluate(() => ({
+			keywords: [...document.querySelectorAll("#snippet .syntax-keyword")].map(
+				(el) => el.textContent,
+			),
+			tags: [...document.querySelectorAll("#snippet .syntax-tag")].map((el) => el.textContent),
+		}));
+		for (const kw of ["declare", "module", "interface"]) {
+			assert.ok(reactTokens.keywords.includes(kw), `missing React keyword highlight: ${kw}`);
+		}
+		assert.ok(
+			reactTokens.tags.includes("NomiBotPacks"),
+			"missing React tag highlight: NomiBotPacks",
+		);
 		buildSync({ stdin: { contents: component, loader: "tsx" }, write: false });
 		await selectRadixOption(page, "#language", "HTML");
 		const markup = await copy();
 		assert.equal(await page.locator("#install").count(), 0);
 		assert.ok(markup.includes(`import { ${id} } from "${packUrl}/${pack}.js"`));
 		assert.ok(markup.includes(`registerBots(${id})`));
+		const htmlTokens = await page.evaluate(() => ({
+			keywords: [...document.querySelectorAll("#snippet .syntax-keyword")].map(
+				(el) => el.textContent,
+			),
+			tags: [...document.querySelectorAll("#snippet .syntax-tag")].map((el) => el.textContent),
+			props: [...document.querySelectorAll("#snippet .syntax-prop")].map((el) => el.textContent),
+		}));
+		for (const tag of ["<template", "</template"]) {
+			assert.ok(htmlTokens.tags.includes(tag), `missing HTML tag highlight: ${tag}`);
+		}
+		for (const prop of ["id", "type"]) {
+			assert.ok(htmlTokens.props.includes(prop), `missing HTML prop highlight: ${prop}`);
+		}
+		for (const kw of ["import", "from", "const"]) {
+			assert.ok(htmlTokens.keywords.includes(kw), `missing HTML keyword highlight: ${kw}`);
+		}
 		await preview.goto("about:blank");
 		await preview.setContent(markup);
 		assert.equal(await preview.locator("nomi-bot").evaluate((bot) => bot.character.id), id);
