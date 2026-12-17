@@ -36,13 +36,13 @@ Defined in `playground/src/styles/tokens.css` under `:root` (light parchment) an
 
 All active fonts are self-hosted via three `@fontsource-variable/*` packages in `playground/package.json` and declared as trimmed Latin-subset `@font-face` blocks in `playground/src/styles/fonts.css` — zero third-party font CDN latency, minimal render-blocking CSS, and zero unused subsets (unused `@fontsource/silkscreen` was removed from `playground/package.json`).
 
-| Token            | Font Family                                     | Package                                    | Role                                                                               |
-| :--------------- | :---------------------------------------------- | :----------------------------------------- | :--------------------------------------------------------------------------------- |
-| `--font-display` | `"Bricolage Grotesque Variable"`, sans-serif    | `@fontsource-variable/bricolage-grotesque` | Hero `h1`, section `h2` titles, character showcase names (preloaded Latin)         |
-| `--font-sans`    | `"Plus Jakarta Sans Variable"`, sans-serif      | `@fontsource-variable/plus-jakarta-sans`   | Body text, controls, buttons, form labels, helper microcopy (preloaded Latin)      |
-| `--font-mono`    | `"JetBrains Mono Variable"`, ui-monospace, mono | `@fontsource-variable/jetbrains-mono`      | Code exporter, `$ npm install nomibot`, `<kbd>` chips, `01 / 35` (preloaded Latin) |
+| Token            | Font Family                                     | Package                                    | Role                                                                                         |
+| :--------------- | :---------------------------------------------- | :----------------------------------------- | :------------------------------------------------------------------------------------------- |
+| `--font-display` | `"Bricolage Grotesque Variable"`, sans-serif    | `@fontsource-variable/bricolage-grotesque` | Hero `h1`, section `h2` titles, character showcase names (preloaded Latin)                   |
+| `--font-sans`    | `"Plus Jakarta Sans Variable"`, sans-serif      | `@fontsource-variable/plus-jakarta-sans`   | Body text, controls, buttons, form labels, helper microcopy (preloaded Latin)                |
+| `--font-mono`    | `"JetBrains Mono Variable"`, ui-monospace, mono | `@fontsource-variable/jetbrains-mono`      | Code exporter, `$ npm install nomibot`, `<kbd>` chips, live index counters (preloaded Latin) |
 
-- Use `font-mono tabular-nums` on every live numeric readout (`01 / 35`, character indices) to guarantee zero horizontal jitter.
+- Use `font-mono tabular-nums` on every live numeric readout (character indices, roster counters) to guarantee zero horizontal jitter.
 - Maintain a strict heading hierarchy (`h1` → `h2` → `h3`) with comfortable tracking (avoid overly tight negative tracking on short display titles like `"Meet Twig."`).
 
 ---

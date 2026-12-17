@@ -18,7 +18,7 @@ npm.cmd ci --prefix playground
 npm.cmd run dev --prefix playground
 ```
 
-Open the printed local URL (`http://localhost:5173/`). Open `http://localhost:5173/character-lab.html` for the dev-only Character Lab (side-by-side companion comparison in light and dark themes; excluded from production builds). Because `playground/vite.config.ts` imports root library and `packs/` source modules directly via `server.fs.allow: [".."]`, edits to `playground/src/` hot-reload immediately, while edits to custom element definitions under `src/` require a browser refresh to re-register `<nomi-bot>` / `<nomi-footer>`. Copy `playground/.env.example` to `playground/.env.local` if you need optional PostHog environment variables locally (analytics remain disabled in dev and on loopback hosts).
+Open the printed local URL (`http://localhost:5173/`). Open `http://localhost:5173/character-lab` for the dev-only Character Lab (a lazy-loaded route inside the main app, rewritten by Vite `configureServer` in dev only and completely excluded from production builds) for side-by-side companion comparison in light and dark themes. Because `playground/vite.config.ts` imports root library source modules directly via `server.fs.allow: [".."]`, edits to `playground/src/` hot-reload immediately, while edits to custom element definitions under `src/` require a browser refresh to re-register `<nomi-bot>` / `<nomi-footer>`. Copy `playground/.env.example` to `playground/.env.local` if you need optional PostHog environment variables locally (analytics remain disabled in dev and on loopback hosts).
 
 ---
 
@@ -81,19 +81,11 @@ Install Playwright's Chromium shell once (`npx.cmd playwright install chromium`)
 npm.cmd run lint                                   # oxlint --deny-warnings .
 npm.cmd run format:check                           # oxfmt --check . (with Tailwind class sorting)
 npm.cmd run typecheck                              # tsc --noEmit (playground TypeScript 7)
-npm.cmd run check:pack                             # Verifies 5 published files & <= 25 kB compressed budget
+npm.cmd run check:pack                             # Verifies 5 published files & compressed tarball guard (tests/package.mjs)
 npm.cmd run lint:tailwind --prefix playground      # Canonical Tailwind v4 class & token validation
 npm.cmd test                                       # Builds nomibot.js & runs tests/footer.test.mjs
 npm.cmd run build --prefix playground              # tsc --noEmit && vite build (base: "/", MPA index + 404)
-npm.cmd test --prefix playground                   # Runs pretest (packs build) + Playwright E2E & analytics unit suites
-```
-
-Optional `packs/` build, tarball, and gzip footprint checks (run from repo root; note that `npm pack` ignores `--prefix`, so run inside `packs/` or pass `./packs`):
-
-```powershell
-npm.cmd run build --prefix packs                   # Compiles packs/dist/*.{js,d.ts} via playground TypeScript
-npm.cmd pack ./packs --dry-run                     # Verifies 10-file nomibot-packs tarball (~7.7 kB compressed)
-node packs/measure.mjs                             # Compares core vs 1-bot, per-collection, and all-packs gzip bytes
+npm.cmd test --prefix playground                   # Runs Playwright E2E & analytics unit suites
 ```
 
 Also available at the root: `npm.cmd run lint:tailwind` and `npm.cmd run lint:all` (runs `lint` + `lint:tailwind`).
@@ -126,10 +118,9 @@ Defined in `.github/workflows/ci.yml` as a grouped, multi-job cached pipeline (`
    - `Format Check` (`npm run format:check`, root deps only)
    - `Typecheck Playground` (TS 7 `--incremental` with `playground/node_modules/.cache/typescript` cache, playground deps only)
    - `Package Budget` (`npm run check:pack`, root deps only)
-   - `Optional Packs` (`npm run build` in `packs/` + 10-file `nomibot-packs` dry-run pack check, playground deps)
 2. **`test-library` job:** Installs root deps + Playwright version-keyed `~/.cache/ms-playwright` headless shell cache and runs `npm test`.
 3. **`build-playground` job:** Installs playground deps + `playground/node_modules/.vite` cache. On `push` to `main` with `VERCEL_TOKEN`, `VERCEL_ORG_ID`, and `VERCEL_PROJECT_ID` repository secrets configured (passed via env vars, never `--token` CLI args), runs `vercel pull --yes --environment=production`, strips `="[SENSITIVE]"` lines from `.vercel/.env.production.local`, runs `vercel build --prod`, verifies both `index.html` and `404.html`, packs only `.vercel/output` into `vercel-output.tar` (`retention-days: 1`), and uploads `.vercel/output/static` as `playground-dist`. On PRs or when secrets are unset, falls back to standalone `npm run build --prefix playground` (`prebuilt=false`) and uploads `playground/dist`.
-4. **`test-playground` job (`needs: [build-playground]`):** Downloads prebuilt `playground-dist` without rebuilding, builds root `nomibot.js` for the CDN route mock, reuses the Playwright version-keyed Chromium cache, and runs `npm test --prefix playground` (whose `pretest` builds `packs/dist`) against the exact artifact being deployed.
+4. **`test-playground` job (`needs: [build-playground]`):** Downloads prebuilt `playground-dist` without rebuilding, builds root `nomibot.js` for the CDN route mock, reuses the Playwright version-keyed Chromium cache, and runs `npm test --prefix playground` against the exact artifact being deployed.
 5. **`deploy` job (`needs: [checks, test-library, build-playground, test-playground]`):** Runs only on green `push` to `main` when `prebuilt == 'true'`. Unpacks `vercel-output.tar` into `.vercel`, deploys via `vercel deploy --prebuilt --prod --yes --archive=tgz --json` with a 2-attempt retry loop and 90s timeout, and publishes the HTTPS deployment URL to the `production` environment (`https://try-nomibot.vercel.app/`).
 
 ### Domain Redirect & Edge Caching Notes

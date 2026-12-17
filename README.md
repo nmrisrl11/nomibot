@@ -4,11 +4,11 @@
 [![Monthly downloads](https://img.shields.io/npm/dm/nomibot)](https://www.npmjs.com/package/nomibot)
 [![CI](https://github.com/nmrisrl11/nomibot/actions/workflows/ci.yml/badge.svg)](https://github.com/nmrisrl11/nomibot/actions/workflows/ci.yml)
 
-**NomiBot** adds a pixel companion to your footer. Choose from **17 core characters** or add 18 more with [nomibot-packs](https://www.npmjs.com/package/nomibot-packs). Meet **Twig**, the default. He walks across the letters, curls up for a nap and remembers how you treat him.
+**NomiBot** adds a lightweight, zero-dependency pixel companion to your footer. Meet **Twig**, the default, alongside a full cast spanning **Core**, **Fantasy**, **Everyday**, and **Space** collections. They walk across the letters, curl up for a nap and remember how you treat them.
 
 ![Twig waving, drinking coffee, sending a heart, debugging and dancing](https://raw.githubusercontent.com/nmrisrl11/nomibot/main/docs/twig.gif)
 
-**[Try all 35 characters in the live playground](https://try-nomibot.vercel.app/)** · [GitHub releases](https://github.com/nmrisrl11/nomibot/releases) · [On npm](https://www.npmjs.com/package/nomibot) · [Integration guide](https://github.com/nmrisrl11/nomibot/blob/main/docs/npm.md) · [Report an issue](https://github.com/nmrisrl11/nomibot/issues)
+**[Try the full cast in the live playground](https://try-nomibot.vercel.app/)** · [GitHub releases](https://github.com/nmrisrl11/nomibot/releases) · [On npm](https://www.npmjs.com/package/nomibot) · [Integration guide](https://github.com/nmrisrl11/nomibot/blob/main/docs/npm.md) · [Report an issue](https://github.com/nmrisrl11/nomibot/issues)
 
 ## Add Twig to your footer
 
@@ -62,11 +62,15 @@ Try `<NomiBot character="echo" />` or `<nomi-footer character="orbit"></nomi-foo
 
 Use the ID exactly as shown. Every character shares the same controls. Only Twig wears the scarf.
 
-### Optional packs
+### Fantasy, Everyday & Space
 
-Add 18 more companions across **Fantasy**, **Everyday**, and **Space** with `npm install nomibot@0.4.0 nomibot-packs@0.1.0` (`7.7 kB` packed; `+4.9 kB` gz for all 18). See the [packs guide](https://github.com/nmrisrl11/nomibot/blob/main/packs/README.md) for selective imports and plain HTML snippets.
+Built directly into `nomibot` with zero extra installs or setup — pass any ID straight to `character` (for example `<NomiBot character="rune" />` or `<nomi-footer character="relay"></nomi-footer>`):
 
-![Eighteen optional pack companions across Fantasy, Everyday, and Space performing their signature moves](https://raw.githubusercontent.com/nmrisrl11/nomibot/main/docs/packs.gif)
+- **Fantasy:** `crown`, `folio`, `hex`, `prism`, `rune`, `veil`
+- **Everyday:** `crema`, `dial`, `slot`, `snap`, `spool`, `toast`
+- **Space:** `flare`, `hatch`, `lander`, `relay`, `scout`, `zenith`
+
+![Fantasy, Everyday, and Space companions performing their signature moves](https://raw.githubusercontent.com/nmrisrl11/nomibot/main/docs/collections.gif)
 
 ## Make it yours
 
@@ -116,7 +120,7 @@ Trust stays in the visitor’s browser, per site. [Read about memory, custom cre
 
 Use Node 24 and run `npm ci`, `npm ci --prefix playground` and `npm run dev --prefix playground` from the repository root. The [playground guide](https://github.com/nmrisrl11/nomibot/blob/main/playground/README.md) covers local development, browser tests, OXC, Tailwind and Vercel deployment.
 
-Run `npm run check:pack` to verify the 25 kB compressed budget. Only the standalone script, React wrapper, types, README and manifest ship on npm.
+Run `npm run check:pack` to verify the npm package contents and compressed size guard. Only the standalone script, React wrapper, types, README and manifest ship on npm.
 
 [Adding future characters](https://github.com/nmrisrl11/nomibot/blob/main/docs/characters.md) · [Changelog and migration](https://github.com/nmrisrl11/nomibot/blob/main/CHANGELOG.md)
 

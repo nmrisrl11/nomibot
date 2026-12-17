@@ -1,14 +1,14 @@
 # NomiBot Playground — Implementation Plan (`playground/docs/implementation-plan.md`)
 
-> Historical checklist for the original 17-character playground. See [handoff](handoff.md) for the current release.
+> Historical checklist for the initial playground overhaul. See [handoff](handoff.md) for the current architecture and release state.
 
-This plan tracks the architectural modernization and visual-craft overhaul of the NomiBot playground while keeping the root `nomibot` npm package completely untouched and within its 25 kB compressed budget.
+This plan tracks the architectural modernization and visual-craft overhaul of the NomiBot playground while keeping the root `nomibot` npm package completely isolated and within the compressed tarball guard in `tests/package.mjs`.
 
 ---
 
 ## Phase 0 — Standards, Skills & Documentation Foundation
 
-- [x] Audit existing playground UX, 17-character domain metadata, Modern Web Guidance rules, and Playwright E2E test contracts.
+- [x] Audit existing playground UX, companion domain metadata, Modern Web Guidance rules, and Playwright E2E test contracts.
 - [x] Install fresh project-scoped agent skills into `.agents/skills/` with committed `skills-lock.json` via `npx.cmd skills@latest add`.
 - [x] Update root `.oxlintrc.json` and `.oxfmtrc.json` to ignore `.agents/**` and `skills-lock.json`.
 - [x] Author root `AGENTS.md` and the complete `playground/docs/` documentation suite (`brand`, `design-system`, `architecture`, `mvp`, `implementation-plan`, `roadmap`, `references`, `development`, `handoff`).
@@ -29,11 +29,11 @@ This plan tracks the architectural modernization and visual-craft overhaul of th
 ## Phase 2 — Feature-First UI Overhaul (`playground/src/features/` & `components/layout/`) — Complete
 
 - [x] **Layout Chrome:** `SkipLink`, decluttered editorial `SiteHeader` (GPU-promoted `.site-header` for `0px` mobile scroll jitter, `NomiBotMark`, 3 primary links `Studio`/`Guide`/`Docs`, compact `GitHub`, `ThemeToggle`, `Get NomiBot` CTA), plus a grounded 2-row `SiteFooter` colophon featuring a left-aligned live `<nomi-footer class="site-footer-bot">` (`::part(pause)` hidden, `Plus Jakarta Sans` credit), `Buy me a coffee` synced cleanly inside `Resources`, and a slimmed privacy + `Back to top` bottom bar.
-- [x] **Hero Stage (`features/hero/`):** Clean monitor/stage bezel over the day/night meadow, fixed-height neutral `MoodBadge`, Primary (`Use in your footer`) & Secondary (`Try in a footer`) CTAs, locked-grid `Try live` bar (`#signature` + `#animation` Radix `Select`), neutral proof-of-craft items (`<25 kB gzip`, `Zero deps`, `React & HTML`), and accessible stage controls (`01 / 17`, reset, pause/play).
-- [x] **17-Bot Roster (`features/roster/`):** Responsive tile grid (`#companions`) with crisp portrait canvases, uniform terracotta-amber active state (`border-primary` + warm tint), keyboard navigation, and exact `who.name` button text compliance.
+- [x] **Hero Stage (`features/hero/`):** Clean monitor/stage bezel over the day/night meadow, fixed-height neutral `MoodBadge`, Primary (`Use in your footer`) & Secondary (`Try in a footer`) CTAs, locked-grid `Try live` bar (`#signature` + `#animation` Radix `Select`), neutral proof-of-craft items (`Lightweight`, `Zero deps`, `React & HTML`), and accessible stage controls (index readout, reset, pause/play).
+- [x] **Companion Roster (`features/roster/`):** Responsive tile grid (`#companions`) with crisp portrait canvases, uniform terracotta-amber active state (`border-primary` + warm tint), keyboard navigation, and exact `who.name` button text compliance.
 - [x] **Footer Studio (`features/studio/`):** Labeled Light & Dark `<nomi-footer>` preview frames (`min-h-35`) anchored above 6 interactive visit triggers, 4 one-click palette presets, and an opacity-only (`@starting-style`) `CustomizePanel` built with shadcn `Select`/`Input`/`Switch`/`Field` (with always-mounted `#url`) and refined color swatches.
 - [x] **Code & Install Exporter (`features/exporter/`):** Copyable `$ npm install nomibot` terminal bar (`w-21` fixed button), compact `What's included` integration highlights card, `Footer.tsx` / `index.html` header with Radix `Tabs`/`Select` controls, JetBrains Mono syntax highlighting, and fixed-width (`w-27`) resilient clipboard copy feedback backed by race-safe `useCopyToClipboard`.
-- [x] **Generic Play Guide (`features/guide/`):** Scannable `How NomiBot works` (`#how-it-works`) gesture, daily routine, local privacy, and `< 25 kB` weight cards with concentric neutral icon frames.
+- [x] **Generic Play Guide (`features/guide/`):** Scannable `How NomiBot works` (`#how-it-works`) gesture, daily routine, local privacy, and lightweight footprint cards with concentric neutral icon frames.
 - [x] Remove retired legacy components and unused comparison views so zero dead code remains.
 
 ---
@@ -54,7 +54,7 @@ This plan tracks the architectural modernization and visual-craft overhaul of th
   - `npm.cmd run lint`
   - `npm.cmd run format:check`
   - `npm.cmd run typecheck`
-  - `npm.cmd run check:pack` — verified **`23,844 B`** compressed tarball across 5 files (`<= 25,000 B` cap)
+  - `npm.cmd run check:pack` — verified the 5-file npm tarball stays within the compressed size guard (`tests/package.mjs`)
   - `npm.cmd run lint:tailwind --prefix playground`
   - `npm.cmd test`
   - `npm.cmd run build --prefix playground` — verified `tsc --noEmit` + Vite 8 production build with Rolldown vendor chunk splitting
@@ -67,5 +67,5 @@ This plan tracks the architectural modernization and visual-craft overhaul of th
 
 - [x] **Vercel Infrastructure & CI Gate:** Add domain-agnostic repo-root `vercel.json` (`framework: "vite"`, `cleanUrls: true`, `git.deploymentEnabled: false`, security + `Cache-Control` headers including explicit `/404` + `/404.html` `must-revalidate` and `/ph/capture` `no-store`, `/ph/capture` PostHog rewrite, true HTTP 404 without SPA catch-all), switch `playground/vite.config.ts` to `base: "/"` + `appType: "mpa"` (`index.html` + `404.html`) + `/ph/capture` dev/preview proxy, update `.gitignore` (`.vercel/`, `!.env.example`, `!playground/.env.example`) and `playground/.env.example`, migrate `.github/workflows/ci.yml` from GitHub Pages to CI-gated Vercel CLI prebuilt production deploys (`https://try-nomibot.vercel.app/`), and keep `nomibot-app.vercel.app` attached via a permanent HTTP 308 Vercel Project Domain Redirect.
 - [x] **404, ErrorBoundary & Loading States:** Add static Warm Retro-Terminal Meadow `playground/404.html` (`styles/not-found.css`), zero-RTT `#startup-screen` + crawler-friendly `.startup-intro` (`playground/index.html`, `styles/startup.css`), runtime `AppErrorBoundary` + `ErrorState` with stale-chunk recovery, and zero-CLS `SectionFallback` for progressive below-fold mounting.
-- [x] **Privacy-First Playground Analytics:** Install `@vercel/analytics` (`^2.0.1`) in `playground/package.json` only (removing unused `@fontsource/silkscreen`), guard Vercel Web Analytics off on dev/loopback hosts (`components/analytics/vercel-analytics.tsx`), and add SDK-less PostHog (`lib/analytics.ts` + `tests/analytics.test.mjs`) with `/ph/capture` first-party proxying, stateless UUIDs, GPC/DNT/loopback/offline guards, and zero PII — while preserving the 5-file `<= 25,000 B` (`23,844 B`) zero-dependency root `nomibot` npm package.
+- [x] **Privacy-First Playground Analytics:** Install `@vercel/analytics` (`^2.0.1`) in `playground/package.json` only (removing unused `@fontsource/silkscreen`), guard Vercel Web Analytics off on dev/loopback hosts (`components/analytics/vercel-analytics.tsx`), and add SDK-less PostHog (`lib/analytics.ts` + `tests/analytics.test.mjs`) with `/ph/capture` first-party proxying, stateless UUIDs, GPC/DNT/loopback/offline guards, and zero PII — while preserving the 5-file zero-dependency root `nomibot` npm package.
 - [x] **Canonical SEO & Docs Sync:** Synchronize canonical URLs (`https://try-nomibot.vercel.app/`) across `playground/index.html`, `playground/public/{robots.txt,sitemap.xml,llms.txt,og-image.jpg}`, and all repository and playground documentation.

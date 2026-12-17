@@ -8,14 +8,14 @@
 
 Most website footers are dead space — a copyright line, a row of muted links, and nothing that remembers you stopped by. **NomiBot** turns that quiet corner into a tiny living habitat.
 
-A single component (`<NomiBot />` in React or `<nomi-footer></nomi-footer>` in plain HTML) drops a procedural pixel-art robot right beside your credit. It walks across the letters, peeks around your name, curls up for a nap when the page goes quiet, reacts when visitors pet its head or toss it gently across the bar, and remembers how each visitor treats it locally in the browser — with zero external images, zero runtime dependencies, and a packed library budget under 25 kB.
+A single component (`<NomiBot />` in React or `<nomi-footer></nomi-footer>` in plain HTML) drops a procedural pixel-art robot right beside your credit. It walks across the letters, peeks around your name, curls up for a nap when the page goes quiet, reacts when visitors pet its head or toss it gently across the bar, and remembers how each visitor treats it locally in the browser — with zero external images, zero runtime dependencies, and a lightweight footprint.
 
 ---
 
 ## 2. The Name & Mascot
 
 - **NomiBot** blends creator **Nomer Israel** (`Nomi`) with **Bot** — approachable, compact, memorable as an npm package (`nomibot`), HTML custom element (`<nomi-footer>` / `<nomi-bot>`), and character universe.
-- **Twig** is the default companion and brand ambassador. Drawn on a crisp `32 × 36` logical pixel canvas, Twig combines a cozy cream CRT monitor chassis (`#fff3d9`), a midnight-indigo screen face (`#202034`) glowing with terminal mint-cyan eyes (`#68f6e2`), a leaf sprout on top, and a fluttering terracotta-amber scarf (`#ff7335`). Only Twig wears the scarf; the other 16 core companions (plus 18 optional `nomibot-packs` companions across Fantasy, Everyday, and Space) each carry distinct silhouettes, visors, chest emblems, and signature moves.
+- **Twig** is the default companion and brand ambassador. Drawn on a crisp `32 × 36` logical pixel canvas, Twig combines a cozy cream CRT monitor chassis (`#fff3d9`), a midnight-indigo screen face (`#202034`) glowing with terminal mint-cyan eyes (`#68f6e2`), a leaf sprout on top, and a fluttering terracotta-amber scarf (`#ff7335`). Only Twig wears the scarf; the rest of the built-in cast (spanning Core, Fantasy, Everyday, and Space collections) each carry distinct silhouettes, visors, chest emblems, and signature moves.
 
 ---
 
@@ -28,12 +28,12 @@ The playground wraps Twig's pixel world in an intentional **Warm Retro-Terminal 
   - **Terracotta-Amber (`#ff7335` / `#c34315` / `#ff7d45`):** Twig's fluttering scarf — used with restraint for primary actions (`#c34315` WCAG AA light `--primary`, `#ff7d45` dark `--primary`), active rings, and tactile accents.
   - **Warm Parchment & Cream (`#fbf9f4` / `#fff3d9`):** Twig's retro hardware shell — keeps light mode soft and tactile like printed stationery, and warms dark-mode typography.
   - **Terminal Mint-Cyan (`#68f6e2` / `#0f766e`):** Twig's glowing CRT screen face — reserved for live terminal prompts, code highlights, mood indicators, and subtle micro-accents.
-- **Tactile Framing:** The live pixel meadow sits inside a clean monitor/stage bezel with crisp pixel-scaled rendering (`image-rendering: pixelated`), day and night skyscapes synced to the active theme, and a uniform terracotta-amber active state across the 35-bot roster.
+- **Tactile Framing:** The live pixel meadow sits inside a clean monitor/stage bezel with crisp pixel-scaled rendering (`image-rendering: pixelated`), day and night skyscapes synced to the active theme, and a uniform terracotta-amber active state across the companion roster.
 - **Typography Contrast:** Expressive, friendly display headings (**Bricolage Grotesque**), clean UI body copy (**Plus Jakarta Sans**), and developer-grade code & counters (**JetBrains Mono**) reinforce the meeting point of retro hardware craft and modern web engineering.
 
 ---
 
-## 4. The Core Personality Matrix (17 bots)
+## 4. The Core Personality Matrix
 
 Every companion shares NomiBot's core physics, letter visits, head-rubbing (`P`), drag-and-toss reactions, daily clock routines, and per-site trust memory (`Wary` → `Curious` → `Friendly` → `Affectionate`), while expressing a distinct silhouette, accent palette, and signature move:
 
@@ -57,7 +57,7 @@ Every companion shares NomiBot's core physics, letter visits, head-rubbing (`P`)
 | 16  | `bug`    | Bug    | Alert          | Clumsy       | Error bounce    | sneeze, hop, debug    | `#ff535f` | `#ff91b1` |
 | 17  | `flux`   | Flux   | Polarity       | Magnetic     | Magnet pull     | catch, dance, walk    | `#459dff` | `#51deff` |
 
-Optional collections in `nomibot-packs` extend the cast to **35 total companions** with 6 bots each in **Fantasy** (`crown`, `folio`, `hex`, `prism`, `rune`, `veil`), **Everyday** (`crema`, `dial`, `slot`, `snap`, `spool`, `toast`), and **Space** (`flare`, `hatch`, `lander`, `relay`, `scout`, `zenith`) — see [`docs/characters.md`](../../docs/characters.md) and [`packs/README.md`](../../packs/README.md).
+Themed collections built directly into `nomibot` expand the cast across **Fantasy** (`crown`, `folio`, `hex`, `prism`, `rune`, `veil`), **Everyday** (`crema`, `dial`, `slot`, `snap`, `spool`, `toast`), and **Space** (`flare`, `hatch`, `lander`, `relay`, `scout`, `zenith`) — see [`docs/characters.md`](../../docs/characters.md).
 
 ---
 
@@ -65,5 +65,5 @@ Optional collections in `nomibot-packs` extend the cast to **35 total companions
 
 1. **Warm, Concise, and Literal:** Speak like a thoughtful craftsperson introducing a desk toy — never hyped SaaS copy. Prefer _"Meet Twig."_ and _"Try it in a footer"_ over _"Supercharge your footer engagement with AI-powered micro-delight."_
 2. **Show, Then Invite:** Lead with direct verbs (`Scarf flutter`, `Full tour`, `Customize`, `Copy code`) and short observations (`Friendly · Feels curious`).
-3. **Honest Technical Clarity:** State exact numbers and facts plainly (`35 characters`, `< 25 kB`, `Zero dependencies`, `Saved locally per browser`).
+3. **Honest, Evergreen Clarity:** State durable technical facts plainly (`Lightweight`, `Zero dependencies`, `React & HTML`, `Saved locally per browser`) rather than fragile hardcoded character counts or byte stats that drift as the cast grows.
 4. **Respectful Playfulness:** Keep tooltips, error states, and keyboard hints (`Press P to pet`) crisp and accessible — humor lives in the bots' animations, not verbose UI paragraphs.

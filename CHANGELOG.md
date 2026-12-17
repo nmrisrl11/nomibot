@@ -1,16 +1,28 @@
 # Changelog
 
+## 0.5.0
+
+- Build all Fantasy, Everyday, and Space companions directly into `nomibot`, eliminating separate pack setup and registration so every character ID works out of the box in React and plain HTML. The 5-file npm package remains zero-dependency, zero-network, and guarded by `npm run check:pack`.
+- Redesign the playground Companion Dock / Roster Browser (`https://try-nomibot.vercel.app/`) with collection tabs, deferred search, shuffle, prev/next steppers, and a docked inspector.
+- Move Character Lab to a dev-only `/character-lab` route (lazy-loaded in development and excluded from production builds), add Google Search Console verification, refresh `og-image.jpg` and `docs/collections.gif` with evergreen visuals, and apply Vite, Canvas, and caching optimizations.
+
+### Upgrading from 0.4.0
+
+Run `npm install nomibot@0.5.0`. Existing `<NomiBot />`, `<nomi-footer>`, and `<nomi-bot>` integrations work unchanged, keeping Twig as the default and preserving saved local trust memory.
+
+If you previously used `nomibot-packs`, uninstall it, remove any `registerBots(...)` calls or `NomiBotPacks` references, and pass any character ID directly to `<NomiBot character="..." />` or `<nomi-footer character="..."></nomi-footer>`.
+
 ## 0.4.0
 
-- Add optional character registration and TypeScript module augmentation (`NomiBotPacks`) for `nomibot-packs@0.1.0` (`7,695 B` compressed / `25,661 B` unpacked across 10 files). Core `nomibot@0.4.0` ships 17 companions led by Twig; Fantasy, Everyday, and Space add 18 optional companions (`+4,946 B` gz combined across all three collections) sharing the core behavior engine.
-- Replace the Unicode `"Ⅱ"` / `"▶"` pause button glyphs in `<nomi-footer>` (`src/footer.js`) with a crisp, CSP-safe inline SVG `<path>` icon (`fill: currentColor`), enable `Bot.preview(canvas, "twig", frame)` for Twig, and skip redundant Shadow DOM remounts when setting the default `character="twig"` (`src/bot.js`). The 5-file core npm package remains zero-dependency, zero-network, and under the 25 kB compressed budget (`24,002 B` compressed / `61,050 B` unpacked).
-- Move the playground to a private React 19, TypeScript 7, Tailwind CSS v4, shadcn/ui (Radix), and Vite 8 MPA hosted on Vercel (`https://try-nomibot.vercel.app/`, `base: "/"`), grouping all 35 companions by collection (Core, Fantasy, Everyday, Space), generating selective npm imports for React and versioned jsDelivr module snippets for plain HTML, adding the local dev-only `/character-lab.html` inspector, and retiring the legacy Visitor Gallery view.
+- Add Fantasy, Everyday, and Space themed collections sharing the core behavior engine (originally introduced as a separate companion package in 0.4.0, later unified directly into `nomibot`).
+- Replace the Unicode `"Ⅱ"` / `"▶"` pause button glyphs in `<nomi-footer>` (`src/footer.js`) with a crisp, CSP-safe inline SVG `<path>` icon (`fill: currentColor`), enable `Bot.preview(canvas, "twig", frame)` for Twig, and skip redundant Shadow DOM remounts when setting the default `character="twig"` (`src/bot.js`). The 5-file npm package remains zero-dependency, zero-network, and guarded by `npm run check:pack`.
+- Move the playground to a private React 19, TypeScript 7, Tailwind CSS v4, shadcn/ui (Radix), and Vite 8 MPA hosted on Vercel (`https://try-nomibot.vercel.app/`, `base: "/"`), grouping companions by collection (Core, Fantasy, Everyday, Space), generating React and plain HTML snippets, adding the local dev-only Character Lab inspector, and retiring the legacy Visitor Gallery view.
 - Add Warm Retro-Terminal Meadow light and dark themes, self-hosted Latin variable fonts (`Bricolage Grotesque`, `Plus Jakarta Sans`, `JetBrains Mono`), arrow-free Chromium scrollbars, day/night offscreen-cached pixel-meadow scenes, anchored light/dark footer previews, zero-layout-shift interactions (`CLS = 0`), a decluttered header and 2-row colophon footer, an interactive wandering `<nomi-bot>` MPA `404.html`, `AppErrorBoundary`, zero-RTT `#startup-screen`, zero-CLS `SectionFallback`, and production-guarded cookie-free Vercel Web Analytics + SDK-less PostHog analytics (`/ph/capture` proxy, GPC/DNT-aware, zero PII).
 - Harden hosting, SEO, and CI: repo-root `vercel.json` (immutable `/assets/*` caching, explicit `/404` + `/404.html` `must-revalidate`, `/ph/capture` `no-store`, security headers, `"git": { "deploymentEnabled": false }`, with legacy `nomibot-app.vercel.app` redirected via HTTP 308 Vercel Project Domain Redirect), generated `bot.svg` icon/PWA/OG/discovery assets (`og-image.jpg`, `manifest.webmanifest`, `robots.txt`, `sitemap.xml`, `llms.txt`, `@graph` JSON-LD), parallel `lefthook.yml` hooks, grouped multi-job cached CI (`.github/workflows/ci.yml`), root `AGENTS.md`, project agent skills, and the `playground/docs/` reference suite. See the [playground guide](playground/README.md).
 
 ### Upgrading from 0.3.0
 
-Run `npm install nomibot@0.4.0`. Existing `<NomiBot />`, `<nomi-footer>`, and `<nomi-bot>` integrations keep Twig as the default and preserve saved local trust memory. To add optional Fantasy, Everyday, or Space companions, install `npm install nomibot@0.4.0 nomibot-packs@0.1.0` and call `registerBots(...)` before mounting a footer (see [packs/README.md](packs/README.md)). For local playground development, run `npm ci`, `npm ci --prefix playground`, and `npm run dev --prefix playground`.
+Run `npm install nomibot@0.4.0`. Existing `<NomiBot />`, `<nomi-footer>`, and `<nomi-bot>` integrations keep Twig as the default and preserve saved local trust memory. For local playground development, run `npm ci`, `npm ci --prefix playground`, and `npm run dev --prefix playground`.
 
 ## 0.3.0
 
