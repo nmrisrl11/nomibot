@@ -2,6 +2,9 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
+import { checkTreeShaking } from "./tree-shaking.mjs";
+import { checkAggregates } from "./aggregate.mjs";
+import { languageBots } from "../src/collections/languages.js";
 
 const [pkg] = JSON.parse(
 	execFileSync(
@@ -20,12 +23,17 @@ const expectedFiles = [
 	"index.js",
 	"nomibot.js",
 	"package.json",
+	"packs/ai.js",
 	"packs/all.js",
 	"packs/arcade.js",
 	"packs/cafe.js",
+	"packs/cloud.js",
 	"packs/cyber.js",
+	"packs/devtools.js",
 	"packs/everyday.js",
 	"packs/fantasy.js",
+	"packs/frameworks.js",
+	"packs/languages.js",
 	"packs/nature.js",
 	"packs/ocean.js",
 	"packs/pack.d.ts",
@@ -42,18 +50,10 @@ console.log(`Core nomibot.js: ${coreBuf.length} B raw, ${coreGz} B gzip`);
 assert.ok(coreBuf.length <= 58000, `Core nomibot.js raw ${coreBuf.length} exceeds 58 kB budget`);
 assert.ok(coreGz <= 22000, `Core nomibot.js gzip ${coreGz} exceeds 22 kB budget`);
 
-for (const slug of [
-	"fantasy",
-	"everyday",
-	"space",
-	"nature",
-	"ocean",
-	"cafe",
-	"arcade",
-	"studio",
-	"transit",
-	"cyber",
-]) {
+const slugs = expectedFiles
+	.filter((file) => file.startsWith("packs/") && file.endsWith(".js") && file !== "packs/all.js")
+	.map((file) => file.slice("packs/".length, -3));
+for (const slug of slugs) {
 	const buf = readFileSync(new URL(`../packs/${slug}.js`, import.meta.url));
 	const gz = gzipSync(buf, { level: 9 }).length;
 	assert.ok(gz <= 9000, `packs/${slug}.js gzip ${gz} exceeds 9 kB budget`);
@@ -67,14 +67,37 @@ assert.ok(allGz <= 58000, `packs/all.js gzip ${allGz} exceeds 58 kB budget`);
 const botsGz = gzipSync(readFileSync(new URL("../bots.js", import.meta.url)), { level: 9 }).length;
 assert.ok(botsGz <= 60000, `bots.js gzip ${botsGz} exceeds 60 kB budget`);
 
+console.log(`Gzip sizes: packs/all.js ${allGz} B, bots.js ${botsGz} B`);
 assert.ok(pkg.size <= 215000, `Package tarball ${pkg.size} exceeds 215 kB compressed budget`);
 
 await import("../nomibot.js");
-await import("../packs/cafe.js");
-await import("../packs/studio.js");
-await import("../packs/transit.js");
-await import("../packs/cyber.js");
-const bots = await import("../bots.js");
+const bots = await import("nomibot/bots");
+await checkAggregates(slugs, bots);
+const additions = [];
+for (const slug of ["ai", "cloud", "devtools", "frameworks"]) {
+	const pack = await import(`../src/collections/packs/${slug}.js`);
+	assert.equal(pack.bots.length, 20, slug);
+	additions.push(...pack.bots);
+}
+for (const field of ["trait", "personality", "signature", "actions"]) {
+	assert.equal(
+		new Set(additions.map(({ profile }) => profile[field])).size,
+		additions.length,
+		field,
+	);
+}
+assert.equal(
+	new Set(additions.map(({ head }) => JSON.stringify(head.gear))).size,
+	additions.length,
+);
+assert.equal(bots.oxide.profile.name, "Oxide");
+assert.equal(languageBots.length, 20);
+assert.equal(new Set(languageBots.map(({ profile }) => profile.personality)).size, 20);
+for (const { profile } of languageBots) {
+	assert.deepEqual(bots[profile.name.toLowerCase()].profile, profile);
+}
+
+await checkTreeShaking(bots);
 assert.equal(bots.boba.profile.name, "Boba");
 assert.equal(bots.brush.profile.name, "Brush");
 assert.equal(bots.loco.profile.name, "Loco");

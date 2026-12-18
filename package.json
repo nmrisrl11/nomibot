@@ -1,6 +1,6 @@
 {
 	"name": "nomibot",
-	"version": "0.6.0",
+	"version": "0.7.0",
 	"description": "Interactive pixel-art footer companions for React and plain HTML, with customizable credits and gestures.",
 	"keywords": [
 		"canvas",
@@ -84,6 +84,26 @@
 		"./cyber": {
 			"types": "./packs/pack.d.ts",
 			"default": "./packs/cyber.js"
+		},
+		"./languages": {
+			"types": "./packs/pack.d.ts",
+			"default": "./packs/languages.js"
+		},
+		"./frameworks": {
+			"types": "./packs/pack.d.ts",
+			"default": "./packs/frameworks.js"
+		},
+		"./ai": {
+			"types": "./packs/pack.d.ts",
+			"default": "./packs/ai.js"
+		},
+		"./cloud": {
+			"types": "./packs/pack.d.ts",
+			"default": "./packs/cloud.js"
+		},
+		"./devtools": {
+			"types": "./packs/pack.d.ts",
+			"default": "./packs/devtools.js"
 		},
 		"./all": {
 			"types": "./packs/pack.d.ts",

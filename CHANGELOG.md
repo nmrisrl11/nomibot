@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.0
+
+- Add 100 Developer Universe companions across Languages, Frameworks, AI Agents, Cloud and DevTools. Each collection has 20 characters with individual pixel art and signature animations.
+- Import one definition from `nomibot/bots`, load a collection with `nomibot/languages`, `nomibot/frameworks`, `nomibot/ai`, `nomibot/cloud` or `nomibot/devtools`, or use the corresponding HTML script. All existing imports still work.
+- Group profiles, sprite layers and animations at build time. Verify tree shaking for every named export and compare all 40 frames per themed companion across named, collection and aggregate builds. Core and the existing size limits are unchanged.
+
 ## 0.6.0
 
 - **Single-Package Subpath Architecture:** Keep everything inside one zero-dependency `nomibot` npm package (19 published files) while keeping the default **Core 17** runtime ultra-lightweight (`nomibot.js` 20.1 KiB gzip / 18.0 KiB brotli):

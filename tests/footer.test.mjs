@@ -10,6 +10,7 @@ const cafePack = readFileSync(new URL("../packs/cafe.js", import.meta.url), "utf
 const studioPack = readFileSync(new URL("../packs/studio.js", import.meta.url), "utf8");
 const transitPack = readFileSync(new URL("../packs/transit.js", import.meta.url), "utf8");
 const cyberPack = readFileSync(new URL("../packs/cyber.js", import.meta.url), "utf8");
+const languagesPack = readFileSync(new URL("../packs/languages.js", import.meta.url), "utf8");
 
 test("Twig's footer", async (t) => {
 	const browser = await chromium.launch({ channel: process.env.NOMIBOT_BROWSER || undefined });
@@ -248,10 +249,13 @@ test("subpath packs support standalone core, reverse load order, late upgrade, a
 	reverse.on("pageerror", (error) => errors.push(error.message));
 	await reverse.setContent('<nomi-footer character="boba"></nomi-footer>');
 	await reverse.addScriptTag({ content: cafePack });
+	await reverse.addScriptTag({ content: languagesPack });
 	await reverse.addScriptTag({ content: source });
-	assert.equal(await reverse.evaluate(() => customElements.get("nomi-bot").roster.length), 37);
+	assert.equal(await reverse.evaluate(() => customElements.get("nomi-bot").roster.length), 57);
 	assert.equal(await reverse.locator("nomi-bot").evaluate((el) => el.character.id), "boba");
 	assert.equal(await reverse.locator("#pause").getAttribute("aria-label"), "Pause Boba");
+	await reverse.locator("nomi-footer").evaluate((el) => el.setAttribute("character", "oxide"));
+	assert.equal(await reverse.locator("#pause").getAttribute("aria-label"), "Pause Oxide");
 	await reverse.close();
 
 	// 3. Single-bot registration from tree-shakeable bots.js via Bot.register.
@@ -304,7 +308,7 @@ test("the full cast shares controls, keeps separate memories and has distinct si
 	await page.addScriptTag({ content: source });
 	await page.addScriptTag({ content: allPack });
 	const roster = await page.evaluate(() => customElements.get("nomi-bot").roster);
-	assert.equal(roster.length, 217);
+	assert.equal(roster.length, 317);
 	const types = readFileSync(new URL("../index.d.ts", import.meta.url), "utf8").split(
 		"export type NomiBotCharacter =",
 	)[0];
@@ -312,7 +316,7 @@ test("the full cast shares controls, keeps separate memories and has distinct si
 		roster.map((c) => c.id),
 		Array.from(types.matchAll(/\| "([a-z]+)"/g), (m) => m[1]),
 	);
-	assert.equal(new Set(roster.map((c) => c.signature)).size, 217);
+	assert.equal(new Set(roster.map((c) => c.signature)).size, 317);
 	const coreIds = new Set([
 		"twig",
 		"pixel",
@@ -333,7 +337,7 @@ test("the full cast shares controls, keeps separate memories and has distinct si
 		"flux",
 	]);
 	const layeredIds = new Set(roster.map((c) => c.id).filter((id) => !coreIds.has(id)));
-	assert.equal(layeredIds.size, 200);
+	assert.equal(layeredIds.size, 300);
 	for (const id of [
 		"crown",
 		"rune",
@@ -356,6 +360,12 @@ test("the full cast shares controls, keeps separate memories and has distinct si
 		"jeep",
 		"floppy",
 		"term",
+		"jolt",
+		"puck",
+		"nucleus",
+		"muse",
+		"peak",
+		"scope",
 	]) {
 		assert.ok(
 			roster.some((c) => c.id === id),
@@ -405,7 +415,7 @@ test("the full cast shares controls, keeps separate memories and has distinct si
 		}
 		signatures.add(result.signature);
 	}
-	assert.equal(signatures.size, 217);
+	assert.equal(signatures.size, 317);
 	await host.evaluate((el) => el.setAttribute("character", "twig"));
 	assert.equal(await bot.evaluate((el) => el.mood), "Friendly");
 	await bot.evaluate((el) => el.resetTrust());

@@ -1,0 +1,15 @@
+# NomiBot documentation
+
+- [Install and use NomiBot](npm.md) with React, a browser bundle or plain HTML.
+- [Browse the character roster](characters.md) and learn how to add a companion.
+- [Read the changelog](../CHANGELOG.md) for release notes and migration guidance.
+
+## Visual references
+
+| Folder                                   | Contents                                                         |
+| ---------------------------------------- | ---------------------------------------------------------------- |
+| [Collection sheets](assets/collections/) | Developer Universe characters at rest and during signature moves |
+| [Animations](assets/animations/)         | Twig, Core signatures and themed previews                        |
+| [Examples](assets/examples/)             | Default footer and custom credit screenshots                     |
+
+Keep preview files here so they stay outside the npm archive. See the [playground guide](../playground/README.md) for site development.

@@ -4,24 +4,24 @@
 
 [Customize a footer and copy the code](https://try-nomibot.vercel.app/). Install with `npm install nomibot`. Choose one integration per footer.
 
-| Entry                           | Use it for                                                                                                      |
-| ------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `nomibot`                       | React 18+ and Next.js. Default & named `NomiBot`, `registerBot`, and `registerBots`                             |
-| `nomibot/element`               | Register `<nomi-bot>` and `<nomi-footer>` with Core 17 in a browser bundle                                      |
-| `nomibot/nomibot.js`            | Standalone Core 17 script for static sites (`~20.1 KiB` gzip)                                                   |
-| `nomibot/<collection>`          | Opt-in pack (`arcade`, `cafe`, `cyber`, `everyday`, `fantasy`, `nature`, `ocean`, `space`, `studio`, `transit`) |
-| `nomibot/all`                   | Register all 200 themed companions at once (`~52.6 KiB` gzip)                                                   |
-| `nomibot/bots`                  | Pure side-effect-free ESM exporting individual themed bots (`+0.4–0.8 KiB` gzip each)                           |
-| `nomibot/packs/<collection>.js` | Plain HTML / CDN pack scripts (identical files to `nomibot/<collection>`)                                       |
+| Entry                           | Use it for                                                                                                                                                            |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `nomibot`                       | React 18+ and Next.js. Default & named `NomiBot`, `registerBot`, and `registerBots`                                                                                   |
+| `nomibot/element`               | Register `<nomi-bot>` and `<nomi-footer>` with Core 17 in a browser bundle                                                                                            |
+| `nomibot/nomibot.js`            | Standalone Core 17 script for static sites (`~20.1 KiB` gzip)                                                                                                         |
+| `nomibot/<collection>`          | Opt-in pack (`ai`, `arcade`, `cafe`, `cloud`, `cyber`, `devtools`, `everyday`, `fantasy`, `frameworks`, `languages`, `nature`, `ocean`, `space`, `studio`, `transit`) |
+| `nomibot/all`                   | Register all themed companions at once                                                                                                                                |
+| `nomibot/bots`                  | Pure side-effect-free ESM exporting individual themed bots                                                                                                            |
+| `nomibot/packs/<collection>.js` | Plain HTML / CDN pack scripts (identical files to `nomibot/<collection>`)                                                                                             |
 
-The playground pins both npm and jsDelivr exports to the same release. **Core** (`twig` through `flux`) loads by default inside `nomibot` so basic installs stay lean. All ten themed collections (**Arcade**, **Cafe**, **Cyber**, **Everyday**, **Fantasy**, **Nature**, **Ocean**, **Space**, **Studio**, and **Transit**) ship inside the same zero-dependency `nomibot` package as opt-in subpaths — no extra packages needed.
+The playground pins both npm and jsDelivr exports to the same release. **Core** (`twig` through `flux`) loads by default inside `nomibot` so basic installs stay lean. All themed collections (**AI Agents**, **Arcade**, **Cafe**, **Cloud**, **Cyber**, **DevTools**, **Everyday**, **Fantasy**, **Frameworks**, **Languages**, **Nature**, **Ocean**, **Space**, **Studio**, and **Transit**) ship inside the same zero-dependency `nomibot` package as opt-in subpaths — no extra packages needed.
 
 ### Loading themed collections
 
 Choose whichever pattern fits your bundle budget:
 
 ```tsx
-// 1. Load one themed collection (~5.3–6.9 KiB gzip)
+// 1. Load one themed collection
 import NomiBot from "nomibot";
 import "nomibot/cafe";
 
@@ -31,7 +31,7 @@ export function CafeFooter() {
 ```
 
 ```tsx
-// 2. Tree-shake a single themed companion (+0.4–0.8 KiB gzip over Core)
+// 2. Tree-shake a single themed companion
 import NomiBot from "nomibot";
 import { boba } from "nomibot/bots";
 
@@ -44,9 +44,28 @@ export function SingleBotFooter() {
 
 Collection packs are race-free in any load order: they register via a shared global queue (`globalThis[Symbol.for("nomibot.registry")]`) and automatically upgrade any `<nomi-bot>` or `<nomi-footer>` elements that mounted before the pack finished loading. You can also register custom or individual bot definitions programmatically with `registerBot(def)` / `registerBots(defs)` (from `"nomibot"`) or `customElements.get("nomi-bot").register(defs)`.
 
+For the smallest browser bundle, use a named import from `nomibot/bots` with a tree-shaking bundler. For a picker that switches within a theme, load its collection once. Use `nomibot/all` when every theme needs to be available immediately.
+
+### Developer Universe
+
+Choose `nomibot/ai` for AI Agents, `nomibot/cloud` for Cloud, `nomibot/devtools` for DevTools, `nomibot/frameworks` for Frameworks or `nomibot/languages` for Languages. For example, `import "nomibot/frameworks"` registers Nucleus (`react` inspiration, `nucleus` ID). In plain HTML load `packs/frameworks.js` alongside `nomibot.js`.
+
+#### Languages
+
+Load the collection with `import "nomibot/languages"` or add `packs/languages.js` alongside `nomibot.js` in HTML. Select a lowercase ID such as `oxide` for Rust or `pip` for Python. For a single companion in a tree-shaking React build, use the definition directly.
+
+```tsx
+import NomiBot from "nomibot";
+import { oxide } from "nomibot/bots";
+
+export function Footer() {
+	return <NomiBot character={oxide} />;
+}
+```
+
 ## React props
 
-React 18+ is an optional peer. The client entry supports Next.js and exports `NomiBot`, `registerBot`, `registerBots`, plus TypeScript types `NomiBotProps`, `NomiBotCoreCharacter` (17), `NomiBotThemedCharacter` (200), `NomiBotCharacter` (217), `NomiBotProfile`, `NomiBotHead`, `NomiBotSignatureContext`, and `NomiBotDefinition`. Server rendering emits the host and visible credit. The browser adds the canvas and controls.
+React 18+ is an optional peer. The client entry supports Next.js and exports `NomiBot`, `registerBot`, `registerBots`, plus TypeScript types `NomiBotProps`, `NomiBotCoreCharacter` (17), `NomiBotThemedCharacter` (300), `NomiBotCharacter` (317), `NomiBotProfile`, `NomiBotHead`, `NomiBotSignatureContext`, and `NomiBotDefinition`. Server rendering emits the host and visible credit. The browser adds the canvas and controls.
 
 | Prop                              | Default              | Purpose                                                                        |
 | --------------------------------- | -------------------- | ------------------------------------------------------------------------------ |
@@ -227,7 +246,7 @@ Repeated throws lower trust. Negative scores recover one point every five minute
 
 Use **npm** for normal installs. The scoped GitHub Packages copy is optional and requires GitHub registry authentication. Both distributions contain the same runtime and types.
 
-1. Run `npm ci`, `npm run lint`, `npm run format:check` and `npm test` with Chromium installed. Run `npm run check:pack` to verify the 19 published files (`README.md`, `package.json`, `index.js`, `index.d.ts`, `nomibot.js`, `bots.js`, `bots.d.ts`, `packs/pack.d.ts`, and `packs/{arcade,cafe,cyber,everyday,fantasy,nature,ocean,space,studio,transit,all}.js`) and the Core, per-pack, and tarball size guards. Before publishing, update the changelog and package version, then publish the unscoped package to npm. Keep the repository URL in package.json.
+1. Run `npm ci`, `npm run lint`, `npm run format:check` and `npm test` with Chromium installed. Run `npm run check:pack` to verify the 24 published files (`README.md`, `package.json`, `index.js`, `index.d.ts`, `nomibot.js`, `bots.js`, `bots.d.ts`, `packs/pack.d.ts`, and `packs/{ai,arcade,cafe,cloud,cyber,devtools,everyday,fantasy,frameworks,languages,nature,ocean,space,studio,transit,all}.js`) and the Core, per-pack, and tarball size guards. Before publishing, update the changelog and package version, then publish the unscoped package to npm. Keep the repository URL in package.json.
 2. Verify the published version on npm, then publish a stable [GitHub Release](https://github.com/nmrisrl11/nomibot/releases) with a `v*` tag such as `v0.6.0`.
 3. Check [the mirror workflow](https://github.com/nmrisrl11/nomibot/actions/workflows/github-packages.yml). It fetches that npm archive, checks its name, version and repository, then publishes `@nmrisrl11/nomibot` using the workflow token. It never publishes to npm.
 4. To retry or backfill an existing release, run the workflow from main with the release tag. Existing versions are skipped. Older releases use the GitHub registry’s `previous` tag so they cannot replace `latest`.
