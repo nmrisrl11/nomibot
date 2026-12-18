@@ -1,5 +1,6 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import base from "../package.json" with { type: "json" };
 import { packSource, prepare } from "./aggregates.mjs";
 import { emit, emitNamed } from "./emit.mjs";
 import { readExpansions } from "./expansion-catalog.mjs";
@@ -18,6 +19,12 @@ export async function emitExpansion(
 	const groups = Object.entries(collections);
 	const definitions = prepare(Object.values(collections).flat());
 	const name = "@nomibot/" + slug;
+	const topics = Object.keys(collections);
+	const titles = topics.map((topic) =>
+		topic.replace(/(^|-)([a-z])/g, (_, dash, c) => (dash ? " " : "") + c.toUpperCase()),
+	);
+	const list = new Intl.ListFormat("en").format(titles);
+	const description = `NomiBot pixel companions for React and plain HTML from the ${list} ${topics.length === 1 ? "collection" : "collections"}.`;
 	const files = ["index.js", "index.d.ts", "react.js", "react.d.ts", "all.js", "all.d.ts"];
 	const paths = {
 		".": entry("index"),
@@ -47,8 +54,16 @@ export async function emitExpansion(
 		name,
 		version,
 		private: publishable !== true,
-		license: "UNLICENSED",
+		description,
+		keywords: [...new Set([...base.keywords, "nomibot", slug, ...topics])],
+		author: base.author,
+		license: base.license,
+		homepage: base.homepage,
+		bugs: base.bugs,
+		repository: { ...base.repository, directory: "expansions/" + slug },
+		publishConfig: { access: "public", registry: "https://registry.npmjs.org/" },
 		type: "module",
+		types: "./index.d.ts",
 		files,
 		sideEffects: standalone,
 		exports: paths,
@@ -60,6 +75,10 @@ export async function emitExpansion(
 		join(dir, "README.md"),
 		[
 			"# " + name,
+			"",
+			description,
+			"",
+			"Requires NomiBot 0.6.x or 0.7.x. The React entry also requires React 18 or later.",
 			"",
 			manifest.private
 				? "Private build. Install from a local archive."

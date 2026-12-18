@@ -13,6 +13,7 @@ import { tapLengths } from "../src/reactions.js";
 import { buildSync } from "esbuild";
 import { validateCatalog } from "../scripts/expansion-catalog.mjs";
 import { buildExpansions, emitExpansion } from "../scripts/expansions.mjs";
+import { releasePackage } from "../scripts/release-expansion.mjs";
 import { render } from "./aggregate.mjs";
 import { checkTreeShaking } from "./tree-shaking.mjs";
 
@@ -147,6 +148,17 @@ function checkArchive(dir, pack) {
 	assert.equal(pkg.name, "@nomibot/" + pack.slug);
 	assert.equal(pkg.version, pack.version);
 	assert.equal(manifest.private, pack.publishable !== true);
+	assert.deepEqual(manifest.publishConfig, {
+		access: "public",
+		registry: "https://registry.npmjs.org/",
+	});
+	assert.equal(manifest.repository.url, "git+https://github.com/nmrisrl11/nomibot.git");
+	assert.equal(manifest.repository.directory, "expansions/" + pack.slug);
+	assert.equal(manifest.types, manifest.exports["."].types);
+	for (const group of Object.keys(pack.collections)) {
+		assert.ok(manifest.description.toLowerCase().includes(group.replaceAll("-", " ")));
+		assert.ok(manifest.keywords.includes(group));
+	}
 	if (pack.slug === "weather") assert.equal(manifest.private, true);
 	assert.equal(manifest.dependencies, undefined);
 	assert.equal(manifest.peerDependencies.nomibot, "^0.6.0 || ^0.7.0");
@@ -233,6 +245,14 @@ async function verify(pack, dir) {
 }
 
 export async function checkExpansions() {
+	const tag = weather.slug + "-v" + weather.version;
+	assert.equal(releasePackage([weather], tag, "preview"), weather);
+	assert.throws(() => releasePackage([weather], tag, "release"), /still private/);
+	assert.throws(() => releasePackage([weather], tag, "other"), /preview or release/);
+	for (const invalid of ["v0.7.1", "weather-v9.0.0", "../" + tag, "other-v0.1.0"])
+		assert.throws(() => releasePackage([weather], invalid, "preview"), /version mismatch/);
+	const approved = { ...weather, publishable: true };
+	assert.equal(releasePackage([approved], tag, "release"), approved);
 	const packages = await buildExpansions();
 	if (packages.length) checkCharacters(packages);
 	// Exercise the same checks before any expansion has shipped, outside the live catalog.

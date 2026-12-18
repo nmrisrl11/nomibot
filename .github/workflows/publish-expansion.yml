@@ -1,0 +1,131 @@
+name: Verify and publish an npm expansion
+
+on:
+  push:
+    tags: ["*-v*.*.*"]
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the selected expansion tag to npm as latest
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: expansion-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    if: github.repository == 'nmrisrl11/nomibot' && github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      integrity: ${{ steps.pack.outputs.integrity }}
+      spec: ${{ steps.pack.outputs.spec }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run check:pack
+      - run: npx --no-install playwright install --with-deps --only-shell chromium
+      - run: npm test
+      - name: Verify tag and pack one expansion
+        id: pack
+        env:
+          MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.publish && 'release' || 'preview' }}
+        run: |
+          set -euo pipefail
+          dir=$(node scripts/release-expansion.mjs "$GITHUB_REF_NAME" "$MODE")
+          npm pack "./$dir" --ignore-scripts --json > dist/packed.json
+          node --input-type=module <<'NODE' >> "$GITHUB_OUTPUT"
+          import { readFileSync, renameSync } from "node:fs";
+          const [pkg] = JSON.parse(readFileSync("dist/packed.json", "utf8"));
+          const expected = "@nomibot/" + process.env.GITHUB_REF_NAME.replace(/-v(?=\d+\.\d+\.\d+$)/, "@");
+          if (pkg.id !== expected || pkg.size > 215000) throw Error("Unexpected archive");
+          renameSync(pkg.filename, "dist/expansion.tgz");
+          console.log("spec=" + pkg.id);
+          console.log("integrity=" + pkg.integrity);
+          NODE
+          npm publish ./dist/expansion.tgz --dry-run --ignore-scripts --access public --tag latest --registry=https://registry.npmjs.org/
+      - name: Check clean installs on both supported host lines
+        env:
+          SPEC: ${{ steps.pack.outputs.spec }}
+        run: |
+          set -euo pipefail
+          for version in 0.6.0 0.7.1; do
+            consumer=$(mktemp -d)
+            (
+              cd "$consumer"
+              echo '{"private":true,"type":"module"}' > package.json
+              npm install --ignore-scripts --no-audit --no-fund "$GITHUB_WORKSPACE/dist/expansion.tgz" "nomibot@$version" react@19 react-dom@19 @types/react@19 typescript@6
+              node --input-type=module <<'NODE'
+          import assert from "node:assert/strict";
+          import { writeFileSync } from "node:fs";
+          import { createElement } from "react";
+          import { renderToStaticMarkup } from "react-dom/server";
+          const name = process.env.SPEC.slice(0, process.env.SPEC.lastIndexOf("@"));
+          const bots = await import(name);
+          const adapter = await import(name + "/react");
+          assert.ok(Object.keys(bots).length);
+          for (const [id, character] of Object.entries(bots)) {
+            assert.equal(adapter[id], character);
+            const html = renderToStaticMarkup(createElement(adapter.default, { character }));
+            assert.ok(html.includes('character="' + id + '"'), id);
+          }
+          writeFileSync("check.tsx", `import Footer from "${name}/react";
+          import * as bots from "${name}";
+          export const items = Object.values(bots).map(character => <Footer character={character} />);`);
+          NODE
+              npx --no-install tsc --noEmit --strict --module nodenext --target es2022 --jsx react-jsx check.tsx
+            )
+          done
+      - uses: actions/upload-artifact@v6
+        with:
+          name: expansion
+          path: dist/expansion.tgz
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    needs: verify
+    if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref_type == 'tag'
+    environment: npm-expansions
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: expansion
+      - name: Publish the verified archive with npm trusted publishing
+        env:
+          SPEC: ${{ needs.verify.outputs.spec }}
+          INTEGRITY: ${{ needs.verify.outputs.integrity }}
+        run: |
+          set -euo pipefail
+          test "sha512-$(openssl dgst -sha512 -binary expansion.tgz | openssl base64 -A)" = "$INTEGRITY"
+          npm publish ./expansion.tgz --ignore-scripts --access public --tag latest --registry=https://registry.npmjs.org/
+          for attempt in {1..24}; do
+            if [[ "$(npm view "$SPEC" dist.integrity --prefer-online --fetch-retries=0)" == "$INTEGRITY" ]]; then
+              echo "Verified $SPEC"
+              exit 0
+            fi
+            sleep 15
+          done
+          echo "::error::Check npm processing and archive integrity before retrying $SPEC"
+          exit 1
