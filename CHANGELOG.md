@@ -1,5 +1,10 @@
 # Changelog
 
+## @nomibot/discovery 0.1.0
+
+- Add 80 optional companions across Dinosaurs, Science, Weather and Celestial. Install Discovery separately alongside NomiBot 0.6.x or 0.7.x. The base package is unchanged.
+- Use named imports, the React entry, individual collection scripts or the full expansion. See the [Discovery roster](docs/discovery.md) and [installation guide](docs/npm.md#optional-expansions).
+
 ## 0.7.1
 
 - Return Core companions to their starting pose at the end of each signature loop. Keep Bug and Dash inside the preview and give Flux a distinct reduced-motion pose.

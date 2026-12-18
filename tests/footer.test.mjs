@@ -285,6 +285,33 @@ test("subpath packs support standalone core, reverse load order, late upgrade, a
 	assert.equal(await single.locator("nomi-bot").evaluate((el) => el.character.id), "plush");
 	assert.equal(await single.locator("#pause").getAttribute("aria-label"), "Pause Plush");
 	await single.close();
+	await buildExpansions("discovery");
+	const discovery = await browser.newPage();
+	discovery.on("pageerror", (error) => errors.push(error.message));
+	await discovery.setContent('<nomi-footer character="rexel"></nomi-footer>');
+	await discovery.addScriptTag({ content: source });
+	const script = (file) =>
+		discovery.addScriptTag({
+			content: readFileSync(
+				new URL("../dist/expansions/discovery/" + file + ".js", import.meta.url),
+				"utf8",
+			),
+		});
+	for (const [group, id] of [
+		["dinosaurs", "rexel"],
+		["science", "helix"],
+		["weather", "funnel"],
+		["celestial", "lyric"],
+	]) {
+		await discovery
+			.locator("nomi-footer")
+			.evaluate((el, id) => el.setAttribute("character", id), id);
+		await script("packs/" + group);
+		assert.equal(await discovery.locator("nomi-bot").evaluate((el) => el.character.id), id);
+	}
+	await script("all");
+	assert.equal(await discovery.evaluate(() => customElements.get("nomi-bot").roster.length), 97);
+	await discovery.close();
 	await emitExpansion(fixture, "dist/tests");
 	const weather = readFileSync(new URL("../dist/tests/weather/all.js", import.meta.url), "utf8");
 	for (const scripts of [

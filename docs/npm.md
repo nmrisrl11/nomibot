@@ -63,6 +63,34 @@ export function Footer() {
 }
 ```
 
+## Optional expansions
+
+[Discovery](discovery.md) adds Dinosaurs, Science, Weather and Celestial to the base library. It works with NomiBot 0.6.x and 0.7.x. For a new project, install both packages.
+
+```sh
+npm install nomibot@0.7 @nomibot/discovery@0.1.0
+```
+
+In a React client component, pass a named definition directly. If you already import the component from `nomibot`, import just `{ rexel }` from `@nomibot/discovery`.
+
+```tsx
+import NomiBot, { rexel } from "@nomibot/discovery/react";
+
+export function Footer() {
+	return <NomiBot character={rexel} />;
+}
+```
+
+For string IDs in a browser bundle, import `nomibot/element` and either `@nomibot/discovery/all` or a single collection subpath such as `@nomibot/discovery/dinosaurs`. The other collection subpaths are `/science`, `/weather` and `/celestial`.
+
+For plain HTML, copy `nomibot.js` from the base package and `packs/dinosaurs.js` from Discovery into your site. The scripts can load in either order. Use Discovery's `all.js` for all four collections.
+
+```html
+<script defer src="./nomibot.js"></script>
+<script defer src="./dinosaurs.js"></script>
+<nomi-footer character="rexel"></nomi-footer>
+```
+
 ## React props
 
 React 18+ is an optional peer. The client entry supports Next.js and exports `NomiBot`, `registerBot`, `registerBots`, plus TypeScript types `NomiBotProps`, `NomiBotCoreCharacter` (17), `NomiBotThemedCharacter` (300), `NomiBotCharacter` (317), `NomiBotProfile`, `NomiBotHead`, `NomiBotSignatureContext`, and `NomiBotDefinition`. Server rendering emits the host and visible credit. The browser adds the canvas and controls.

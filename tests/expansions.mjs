@@ -254,6 +254,14 @@ export async function checkExpansions() {
 	const approved = { ...weather, publishable: true };
 	assert.equal(releasePackage([approved], tag, "release"), approved);
 	const packages = await buildExpansions();
+	const discovery = packages.find((pack) => pack.slug === "discovery");
+	assert.ok(discovery?.publishable);
+	assert.deepEqual(Object.keys(discovery.collections), [
+		"dinosaurs",
+		"science",
+		"weather",
+		"celestial",
+	]);
 	if (packages.length) checkCharacters(packages);
 	// Exercise the same checks before any expansion has shipped, outside the live catalog.
 	checkCharacters([weather], 2);

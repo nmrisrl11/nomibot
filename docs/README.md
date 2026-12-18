@@ -1,6 +1,7 @@
 # NomiBot documentation
 
 - [Install and use NomiBot](npm.md) with React, a browser bundle or plain HTML.
+- [Explore Discovery](discovery.md) and its four optional collections.
 - [Verify and publish expansion packages](expansion-publishing.md) under the npm organization.
 - [Browse the character roster](characters.md) and learn how to add a companion.
 - [Build and test optional expansion packages](../expansions/README.md) separately from the base library.
