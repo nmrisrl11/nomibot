@@ -131,6 +131,7 @@ playground/src/
    - Keep `playground/src/index.css` strictly as an ordered `@import` entrypoint (referenced by `components.json`, `tailwind-lint`, `.oxfmtrc.json`, and `.vscode/settings.json`):
      ```css
      @import "tailwindcss" source("./");
+     @source not "./not-found.ts";
      @import "tw-animate-css";
      @import "shadcn/tailwind.css";
      @import "./styles/fonts.css";
@@ -139,7 +140,7 @@ playground/src/
      @import "./styles/scrollbars.css";
      @import "./styles/stage.css";
      ```
-   - Theme tokens follow the **Warm Retro-Terminal Meadow** palette anchored in Twig (`#202034` midnight indigo, `#ff7335` terracotta-amber with WCAG AA `--primary` `#c34315` light / `#ff7d45` dark, `#fff3d9` warm cream, `#68f6e2` terminal mint) with self-hosted Latin variable fonts (`Bricolage Grotesque`, `Plus Jakarta Sans`, `JetBrains Mono` in `styles/fonts.css`, all 3 preloaded in `index.html`).
+   - Theme tokens follow the **Warm Retro-Terminal Meadow** palette anchored in Twig (`#202034` midnight indigo, `#ff7335` terracotta-amber with WCAG AA `--primary` `#c34315` light / `#ff7d45` dark, `#fff3d9` warm cream, `#68f6e2` terminal mint) with self-hosted Latin variable fonts (`Bricolage Grotesque` and `Plus Jakarta Sans` preloaded in `index.html`; `JetBrains Mono` loaded with `font-display: swap` in `styles/fonts.css`).
    - For dynamic tinting, use **`color-mix(in oklab, ...)`** only — never `in oklch` with low-chroma neutrals (avoids Chromium neutral hue-shift bug).
 2. **Custom Scrollbar Standard (`styles/scrollbars.css`):**
    - Use standard `scrollbar-width: thin` and `scrollbar-color` (Firefox) ensuring **>= 3:1 contrast** for the thumb against both track and container background, plus `@media (prefers-contrast: more)` overrides.

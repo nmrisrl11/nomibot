@@ -26,7 +26,7 @@ Defined in `playground/src/styles/tokens.css` under `:root` (light parchment) an
 ### Color Mixing & Theme Rules
 
 - **Use `color-mix(in oklab, ...)` ONLY:** Never use `color-mix(in oklch, ...)` with low-chroma neutrals (avoids Chromium's reddish/magenta interpolation bug on near-neutral colors).
-- **Zero FOUC & FOUT Prevention:** `playground/index.html` declares `<meta name="color-scheme" content="light dark">`, critical inline `html` / `html.dark` surface styles, a blocking pre-paint script that synchronizes `html.dark`, `documentElement.style.colorScheme`, and `<meta name="theme-color">` from `localStorage["nomibot.theme"]` or `prefers-color-scheme`, and `<link rel="preload">` for all 3 active Latin variable `.woff2` fonts (`Bricolage Grotesque`, `Plus Jakarta Sans`, `JetBrains Mono`).
+- **Zero FOUC & FOUT Prevention:** `playground/index.html` declares `<meta name="color-scheme" content="light dark">`, critical inline `html` / `html.dark` surface styles, a blocking pre-paint script that synchronizes `html.dark`, `documentElement.style.colorScheme`, and `<meta name="theme-color">` from `localStorage["nomibot.theme"]` or `prefers-color-scheme`, and `<link rel="preload">` for the 2 above-the-fold Latin variable `.woff2` fonts (`Bricolage Grotesque`, `Plus Jakarta Sans`), while `JetBrains Mono` loads with `font-display: swap` in `styles/fonts.css`.
 - **Two-State Toggle with System Recovery:** Toggling theme persists `nomibot.theme`, syncs across tabs via `window` `"storage"` events, and supports returning to system defaults cleanly while keeping `html.dark` behavior deterministic.
 - **Forced Colors Resilience:** Under `@media (forced-colors: active)`, never rely solely on `box-shadow` or background fills for borders, separators, or focus rings — keep explicit `border` and `outline` declarations.
 
@@ -36,11 +36,11 @@ Defined in `playground/src/styles/tokens.css` under `:root` (light parchment) an
 
 All active fonts are self-hosted via three `@fontsource-variable/*` packages in `playground/package.json` and declared as trimmed Latin-subset `@font-face` blocks in `playground/src/styles/fonts.css` — zero third-party font CDN latency, minimal render-blocking CSS, and zero unused subsets.
 
-| Token            | Font Family                                     | Package                                    | Role                                                                                         |
-| :--------------- | :---------------------------------------------- | :----------------------------------------- | :------------------------------------------------------------------------------------------- |
-| `--font-display` | `"Bricolage Grotesque Variable"`, sans-serif    | `@fontsource-variable/bricolage-grotesque` | Hero `h1`, section `h2` titles, character showcase names (preloaded Latin)                   |
-| `--font-sans`    | `"Plus Jakarta Sans Variable"`, sans-serif      | `@fontsource-variable/plus-jakarta-sans`   | Body text, controls, buttons, form labels, helper microcopy (preloaded Latin)                |
-| `--font-mono`    | `"JetBrains Mono Variable"`, ui-monospace, mono | `@fontsource-variable/jetbrains-mono`      | Code exporter, `$ npm install nomibot`, `<kbd>` chips, live index counters (preloaded Latin) |
+| Token            | Font Family                                     | Package                                    | Role                                                                                      |
+| :--------------- | :---------------------------------------------- | :----------------------------------------- | :---------------------------------------------------------------------------------------- |
+| `--font-display` | `"Bricolage Grotesque Variable"`, sans-serif    | `@fontsource-variable/bricolage-grotesque` | Hero `h1`, section `h2` titles, character showcase names (preloaded Latin)                |
+| `--font-sans`    | `"Plus Jakarta Sans Variable"`, sans-serif      | `@fontsource-variable/plus-jakarta-sans`   | Body text, controls, buttons, form labels, helper microcopy (preloaded Latin)             |
+| `--font-mono`    | `"JetBrains Mono Variable"`, ui-monospace, mono | `@fontsource-variable/jetbrains-mono`      | Code exporter, `$ npm install nomibot`, `<kbd>` chips, live index counters (Latin `swap`) |
 
 - Use `font-mono tabular-nums` on every live numeric readout (character indices, roster counters) to guarantee zero horizontal jitter.
 - Maintain a strict heading hierarchy (`h1` → `h2` → `h3`) with comfortable tracking (avoid overly tight negative tracking on short display titles like `"Meet Twig."`).
@@ -63,6 +63,7 @@ All active fonts are self-hosted via three `@fontsource-variable/*` packages in 
 
 ```css
 @import "tailwindcss" source("./");
+@source not "./not-found.ts";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "./styles/fonts.css";
