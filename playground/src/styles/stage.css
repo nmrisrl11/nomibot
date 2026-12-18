@@ -8,8 +8,6 @@
 
 /* Pixel-art crisp rendering for NomiBot canvases and portraits */
 .pixel-crisp,
-.stage canvas,
-#characters canvas,
 nomi-bot,
 nomi-footer {
 	image-rendering: pixelated;

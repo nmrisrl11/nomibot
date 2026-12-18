@@ -87,7 +87,7 @@ export function SpriteCanvas({
 			aria-label={name + labelSuffix}
 			data-loaded={loaded ? "true" : "false"}
 			className={cn(
-				"block shrink-0 [image-rendering:pixelated]",
+				"pixel-crisp block shrink-0",
 				size === "sm" ? "h-9 w-8" : "h-18 w-16",
 				!loaded && "rounded bg-muted/60",
 				className,
@@ -142,10 +142,7 @@ export function SpriteLoupe({
 					role="img"
 					aria-label={`${name} on ${surface} surface at signature frame ${frame}`}
 					data-loaded={loaded ? "true" : "false"}
-					className={cn(
-						"block size-full [image-rendering:pixelated]",
-						!loaded && "rounded-lg bg-muted/40",
-					)}
+					className={cn("pixel-crisp block size-full", !loaded && "rounded-lg bg-muted/40")}
 				/>
 				{showGrid && (
 					<svg

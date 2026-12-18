@@ -70,7 +70,6 @@ function isValidHttpUrl(value: string): boolean {
 export interface ResolvedFooter {
 	visible: boolean;
 	invalid: boolean;
-	seasonal: boolean;
 	link: string | undefined;
 	credit: string | undefined;
 	style: {
@@ -85,14 +84,13 @@ export function resolveFooter(
 	settings: CustomizationState,
 	surface: FooterSurface,
 ): ResolvedFooter {
-	const { label, show, linked, url, font, size, seasonal } = settings;
+	const { label, show, linked, url, font, size } = settings;
 	const visible = show && label.trim().length > 0;
 	const invalid = visible && linked && !isValidHttpUrl(url);
 
 	return {
 		visible,
 		invalid,
-		seasonal,
 		link: visible && linked && !invalid ? new URL(url).href : undefined,
 		credit: visible && label !== defaults.label ? label : undefined,
 		style: {
@@ -111,8 +109,9 @@ function generate(
 	surface: FooterSurface,
 	html: boolean,
 ): string {
-	const { visible, invalid, seasonal, link, credit, style } = resolveFooter(settings, surface);
+	const { visible, invalid, link, credit, style } = resolveFooter(settings, surface);
 	if (invalid) return "";
+	const { seasonal } = settings;
 
 	const collection = collectionFor(id);
 	const pack = collection === "Core" ? null : collection.toLowerCase();

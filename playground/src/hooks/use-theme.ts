@@ -33,9 +33,7 @@ function applyThemeToDocument(theme: ThemeMode): void {
 }
 
 export interface UseThemeResult {
-	theme: ThemeMode;
 	isDark: boolean;
-	setTheme: (next: ThemeMode) => void;
 	toggleTheme: () => void;
 }
 
@@ -73,24 +71,18 @@ export function useTheme(): UseThemeResult {
 		};
 	}, []);
 
-	const setTheme = useCallback((next: ThemeMode) => {
+	const toggleTheme = useCallback(() => {
+		const next: ThemeMode = theme === "dark" ? "light" : "dark";
 		setThemeState(next);
-		applyThemeToDocument(next);
 		if (next === getSystemTheme()) {
 			removeStorage(THEME_STORAGE_KEY);
 		} else {
 			writeStorage(THEME_STORAGE_KEY, next);
 		}
-	}, []);
-
-	const toggleTheme = useCallback(() => {
-		setTheme(theme === "dark" ? "light" : "dark");
-	}, [theme, setTheme]);
+	}, [theme]);
 
 	return {
-		theme,
 		isDark: theme === "dark",
-		setTheme,
 		toggleTheme,
 	};
 }

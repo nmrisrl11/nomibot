@@ -118,7 +118,7 @@ export function PlayGuide({ className }: PlayGuideProps) {
 					<a
 						href={SITE_CONFIG.links.docs}
 						target="_blank"
-						rel="noreferrer"
+						rel="noreferrer noopener"
 						title="Read the NomiBot npm and HTML integration guide on GitHub"
 						onClick={() => trackOutboundClick("docs")}
 					>

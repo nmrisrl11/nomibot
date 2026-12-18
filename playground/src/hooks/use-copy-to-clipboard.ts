@@ -3,7 +3,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 type CopyStatus = "idle" | "copied" | "failed";
 
 export interface UseCopyToClipboardResult {
-	status: CopyStatus;
 	copied: boolean;
 	copy: (text: string, fallbackElementId?: string) => Promise<boolean>;
 }
@@ -79,7 +78,6 @@ export function useCopyToClipboard(resetDelayMs = 1800): UseCopyToClipboardResul
 	);
 
 	return {
-		status,
 		copied: status === "copied",
 		copy,
 	};
