@@ -3,6 +3,7 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { checkTreeShaking } from "./tree-shaking.mjs";
+import { checkExpansions } from "./expansions.mjs";
 import { checkAggregates } from "./aggregate.mjs";
 import { languageBots } from "../src/collections/languages.js";
 
@@ -104,3 +105,4 @@ assert.equal(bots.loco.profile.name, "Loco");
 assert.equal(bots.floppy.profile.name, "Floppy");
 assert.equal(bots.voidBot.profile.name, "Void");
 assert.equal(bots.void, bots.voidBot);
+await checkExpansions();

@@ -2,6 +2,7 @@
 
 - [Install and use NomiBot](npm.md) with React, a browser bundle or plain HTML.
 - [Browse the character roster](characters.md) and learn how to add a companion.
+- [Build and test optional expansion packages](../expansions/README.md) separately from the base library.
 - [Read the changelog](../CHANGELOG.md) for release notes and migration guidance.
 
 ## Visual references

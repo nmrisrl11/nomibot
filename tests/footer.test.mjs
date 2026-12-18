@@ -1,4 +1,6 @@
 import { buildSync } from "esbuild";
+import { fixture } from "./fixtures/weather.js";
+import { buildExpansions, emitExpansion } from "../scripts/expansions.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
@@ -283,6 +285,23 @@ test("subpath packs support standalone core, reverse load order, late upgrade, a
 	assert.equal(await single.locator("nomi-bot").evaluate((el) => el.character.id), "plush");
 	assert.equal(await single.locator("#pause").getAttribute("aria-label"), "Pause Plush");
 	await single.close();
+	await emitExpansion(fixture, "dist/tests");
+	const weather = readFileSync(new URL("../dist/tests/weather/all.js", import.meta.url), "utf8");
+	for (const scripts of [
+		[source, weather],
+		[weather, source],
+	]) {
+		const expansion = await browser.newPage();
+		expansion.on("pageerror", (error) => errors.push(error.message));
+		await expansion.setContent('<nomi-footer character="drizzle"></nomi-footer>');
+		for (const content of [...scripts, weather, cafePack])
+			await expansion.addScriptTag({ content });
+		assert.equal(await expansion.locator("nomi-bot").evaluate((el) => el.character.id), "drizzle");
+		assert.equal(await expansion.evaluate(() => customElements.get("nomi-bot").roster.length), 39);
+		await expansion.locator("nomi-footer").evaluate((el) => el.setAttribute("character", "squall"));
+		assert.equal(await expansion.locator("nomi-bot").evaluate((el) => el.character.id), "squall");
+		await expansion.close();
+	}
 	assert.deepEqual(errors, []);
 });
 
@@ -307,7 +326,7 @@ test("the full cast shares controls, keeps separate memories and has distinct si
 	});
 	await page.addScriptTag({ content: source });
 	await page.addScriptTag({ content: allPack });
-	const roster = await page.evaluate(() => customElements.get("nomi-bot").roster);
+	let roster = await page.evaluate(() => customElements.get("nomi-bot").roster);
 	assert.equal(roster.length, 317);
 	const types = readFileSync(new URL("../index.d.ts", import.meta.url), "utf8").split(
 		"export type NomiBotCharacter =",
@@ -372,6 +391,16 @@ test("the full cast shares controls, keeps separate memories and has distinct si
 			`${id} is registered by packs/all.js`,
 		);
 	}
+	// Run the same live footer interactions for every optional definition.
+	const packages = await buildExpansions();
+	for (const { slug } of packages) {
+		await page.addScriptTag({ path: "dist/expansions/" + slug + "/all.js" });
+	}
+	roster = await page.evaluate(() => customElements.get("nomi-bot").roster);
+	assert.equal(
+		roster.length,
+		317 + packages.flatMap((p) => Object.values(p.collections).flat()).length,
+	);
 	const host = page.locator("nomi-footer"),
 		bot = page.locator("nomi-bot");
 	const signatures = new Set();
@@ -397,6 +426,17 @@ test("the full cast shares controls, keeps separate memories and has distinct si
 				frames.add(image);
 			}
 			const looped = last === first && canvas.toDataURL() === first;
+			const button = el.shadowRoot.querySelector("button");
+			el.setAttribute("mode", "idle");
+			const idle = canvas.toDataURL();
+			button.click();
+			button.click();
+			window.step(5);
+			const reacted = canvas.toDataURL() !== idle;
+			el.setAttribute("paused", "");
+			const paused = button.disabled && window.active() === 0;
+			el.removeAttribute("paused");
+			window.step(44);
 			for (const action of ["nap", "wave", "hop", "debug", "dance", "coffee", "walk", "idle"]) {
 				el.setAttribute("mode", action);
 				window.step(12);
@@ -406,15 +446,17 @@ test("the full cast shares controls, keeps separate memories and has distinct si
 			window.step(41);
 			const resting = el.shadowRoot.querySelector("button").style.transform;
 			window.step(100);
-			return { count: frames.size, signature: reduced, resting, looped, first };
+			return { count: frames.size, signature: reduced, resting, looped, first, reacted, paused };
 		});
+		assert.ok(result.reacted, name + " reacts to repeated taps");
+		assert.ok(result.paused, name + " suspends playback");
 		assert.ok(result.count >= 3, name);
 		assert.ok(result.resting, name);
 		assert.notEqual(result.signature, result.first, name + " has a reduced-motion pose");
 		assert.ok(result.looped, name + " returns to the starting pose");
 		signatures.add(result.signature);
 	}
-	assert.equal(signatures.size, 317);
+	assert.equal(signatures.size, roster.length);
 	await host.evaluate((el) => el.setAttribute("character", "twig"));
 	assert.equal(await bot.evaluate((el) => el.mood), "Friendly");
 	await bot.evaluate((el) => el.resetTrust());
