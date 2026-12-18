@@ -58,6 +58,7 @@ interface StaticLayerCache {
 
 const MEADOW_HEIGHT = 128;
 const FRAME_INTERVAL_MS = 1000 / 12;
+const INITIAL_LOOP_DELAY_MS = 350;
 const MAX_CACHED_LAYERS = 4;
 const CLOUD_PUFFS: readonly [number, number, number][] = [
 	[0, 0, 1],
@@ -189,6 +190,7 @@ function buildStaticLayer(width: number, height: number, night: boolean): Static
 		[92, "#378f82", 9],
 	];
 	for (const [baseY, color, offset] of hills) {
+		terrainCtx.fillStyle = resolveColor(color, night);
 		for (let x = 0; x < width; x += 2) {
 			const z =
 				Math.round(
@@ -198,36 +200,56 @@ function buildStaticLayer(width: number, height: number, night: boolean): Static
 						12 * Math.abs(x / width - 0.5)) /
 						2,
 				) * 2;
-			drawBox(terrainCtx, x, z, 2, 112 - z, color, night);
+			terrainCtx.fillRect(x, z, 2, 112 - z);
 			if (rng.next(4) === 0) {
-				drawBox(terrainCtx, x, z - rng.next(4), 2, 5, color, night);
+				terrainCtx.fillRect(x, z - rng.next(4), 2, 5);
 			}
 		}
 	}
 
-	// Pine trees framing left & right edges
+	// Pine trees framing left & right edges (batched per-tree by color to minimize fillStyle churn)
+	const pineTrunkColor = resolveColor("#385961", night);
+	const pineBackColor = resolveColor("#22665d", night);
+	const pineLightColor = resolveColor("#3d9971", night);
+	const pineShadeColor = resolveColor("#31826b", night);
+	const pineTipColor = resolveColor("#7dbd68", night);
+
 	function drawPine(x: number, baseY: number, radius: number) {
-		drawBox(terrainCtx, x - 1, baseY - radius, 3, radius, "#385961", night);
+		const backRects: [number, number, number, number][] = [];
+		const lightRects: [number, number, number, number][] = [];
+		const shadeRects: [number, number, number, number][] = [];
+		const tipRects: [number, number, number, number][] = [];
+
 		for (let tier = 0; tier < 3; tier++) {
 			const rows = Math.round(radius * (0.23 + tier * 0.05));
 			const topY = baseY - radius * 2 + tier * radius * 0.43;
 			for (let j = 0; j < rows; j++) {
 				const half = Math.floor(j * 0.75) + 1;
-				drawBox(terrainCtx, x - half, topY + j * 2, 2 * half + 1, 3, "#22665d", night);
-				drawBox(
-					terrainCtx,
-					x - half,
-					topY + j * 2,
-					half + rng.next(3),
-					2,
-					j < rows * 0.7 ? "#3d9971" : "#31826b",
-					night,
-				);
+				const rx = Math.round(x - half);
+				const ry = Math.round(topY + j * 2);
+				backRects.push([rx, ry, 2 * half + 1, 3]);
+				const frontRect: [number, number, number, number] = [rx, ry, half + rng.next(3), 2];
+				if (j < rows * 0.7) {
+					lightRects.push(frontRect);
+				} else {
+					shadeRects.push(frontRect);
+				}
 				if (j % 3 === 0) {
-					drawBox(terrainCtx, x - half, topY + j * 2, 3, 1, "#7dbd68", night);
+					tipRects.push([rx, ry, 3, 1]);
 				}
 			}
 		}
+
+		terrainCtx.fillStyle = pineTrunkColor;
+		terrainCtx.fillRect(Math.round(x - 1), Math.round(baseY - radius), 3, radius);
+		terrainCtx.fillStyle = pineBackColor;
+		for (const [rx, ry, rw, rh] of backRects) terrainCtx.fillRect(rx, ry, rw, rh);
+		terrainCtx.fillStyle = pineLightColor;
+		for (const [rx, ry, rw, rh] of lightRects) terrainCtx.fillRect(rx, ry, rw, rh);
+		terrainCtx.fillStyle = pineShadeColor;
+		for (const [rx, ry, rw, rh] of shadeRects) terrainCtx.fillRect(rx, ry, rw, rh);
+		terrainCtx.fillStyle = pineTipColor;
+		for (const [rx, ry, rw, rh] of tipRects) terrainCtx.fillRect(rx, ry, rw, rh);
 	}
 
 	for (const side of [0, 1]) {
@@ -243,39 +265,54 @@ function buildStaticLayer(width: number, height: number, night: boolean): Static
 	drawBox(terrainCtx, 0, 103, width, 25, "#bde86f", night);
 	drawBox(terrainCtx, 0, 106, width, 3, "#d6ed82", night);
 
-	const grassTones = ["#97d45b", "#e3f694", "#a9db5f"] as const;
+	const grassTones = [
+		resolveColor("#97d45b", night),
+		resolveColor("#e3f694", night),
+		resolveColor("#a9db5f", night),
+	] as const;
+	const grassBuckets: [number, number, number][][] = [[], [], []];
 	for (let i = 0; i < width; i++) {
-		drawBox(
-			terrainCtx,
-			rng.next(width),
-			99 + rng.next(28),
-			rng.next(5) + 1,
-			1,
-			grassTones[rng.next(3)],
-			night,
-		);
+		const gx = rng.next(width);
+		const gy = 99 + rng.next(28);
+		const gw = rng.next(5) + 1;
+		grassBuckets[rng.next(3)]!.push([gx, gy, gw]);
+	}
+	for (let tone = 0; tone < grassTones.length; tone++) {
+		terrainCtx.fillStyle = grassTones[tone]!;
+		for (const [gx, gy, gw] of grassBuckets[tone]!) {
+			terrainCtx.fillRect(gx, gy, gw, 1);
+		}
 	}
 
 	// Grass blades & swaying wildflower metadata
 	const flowerColors = ["#fffbe9", "#ff8464", "#ffcf32"] as const;
+	const blades: [number, number][] = [];
 	const flowers: Flower[] = [];
 	for (let i = 0; i < width / 3; i++) {
 		const x = rng.next(width);
 		const y = 98 + rng.next(29);
 		if (Math.abs(x - width / 2) < width * 0.22 && y < 117) continue;
 
-		drawBox(terrainCtx, x, y, 1, 4, "#468858", night);
-		drawBox(terrainCtx, x - 1, y + 2, 3, 1, "#6db543", night);
+		blades.push([x, y]);
 
 		if (rng.next(3) === 0) {
 			flowers.push({
 				x,
 				y,
-				color: flowerColors[rng.next(3)],
+				color: flowerColors[rng.next(3)]!,
 				phase: (x * 0.17 + y * 0.11) % (Math.PI * 2),
 			});
 		}
 	}
+	terrainCtx.fillStyle = resolveColor("#468858", night);
+	for (const [bx, by] of blades) {
+		terrainCtx.fillRect(bx, by, 1, 4);
+	}
+	terrainCtx.fillStyle = resolveColor("#6db543", night);
+	for (const [bx, by] of blades) {
+		terrainCtx.fillRect(bx - 1, by + 2, 3, 1);
+	}
+	flowers.sort((a, b) => a.color.localeCompare(b.color));
 
 	if (staticLayerCache.size >= MAX_CACHED_LAYERS) {
 		const oldestKey = staticLayerCache.keys().next().value;
@@ -332,16 +369,26 @@ function renderMeadowFrame(
 	// 4. Cached static hills, pines, and meadow terrain
 	ctx.drawImage(terrainCanvas, 0, 0);
 
-	// 5. Gently swaying pixel wildflowers
+	// 5. Gently swaying pixel wildflowers (petals batched by color, then centers in one fillStyle)
+	let activeFlowerColor = "";
+	const flowerPositions: [number, number][] = [];
 	for (const flower of flowers) {
 		const sway =
 			elapsedSeconds === 0 ? 0 : Math.round(Math.sin(elapsedSeconds * 1.5 + flower.phase) * 0.65);
 		const fx = flower.x + sway;
-		ctx.fillStyle = flower.color;
+		if (flower.color !== activeFlowerColor) {
+			activeFlowerColor = flower.color;
+			ctx.fillStyle = activeFlowerColor;
+		}
 		ctx.fillRect(fx - 1, flower.y - 1, 3, 1);
 		ctx.fillRect(fx, flower.y - 2, 1, 3);
+		flowerPositions.push([fx, flower.y - 1]);
+	}
+	if (flowerPositions.length > 0) {
 		ctx.fillStyle = "#ffb538";
-		ctx.fillRect(fx, flower.y - 1, 1, 1);
+		for (const [fx, fy] of flowerPositions) {
+			ctx.fillRect(fx, fy, 1, 1);
+		}
 	}
 }
 
@@ -378,8 +425,10 @@ export function createMeadowAnimator(
 	let paused = options.paused ?? false;
 	let visible = true;
 	let running = false;
+	let loopArmed = false;
 	let rafId = 0;
 	let fallbackRafId = 0;
+	let startDelayId = 0;
 	let lastFrameTime = 0;
 	let elapsedSeconds = 0;
 	let observedWidth = 0;
@@ -419,6 +468,10 @@ export function createMeadowAnimator(
 	}
 
 	function cancelLoop() {
+		if (startDelayId) {
+			window.clearTimeout(startDelayId);
+			startDelayId = 0;
+		}
 		if (rafId) {
 			window.cancelAnimationFrame(rafId);
 			rafId = 0;
@@ -444,6 +497,19 @@ export function createMeadowAnimator(
 
 	function syncLoop() {
 		if (shouldAnimate()) {
+			if (!loopArmed) {
+				if (!startDelayId) {
+					startDelayId = window.setTimeout(() => {
+						startDelayId = 0;
+						loopArmed = true;
+						if (shouldAnimate() && !rafId) {
+							lastFrameTime = 0;
+							rafId = window.requestAnimationFrame(tick);
+						}
+					}, INITIAL_LOOP_DELAY_MS);
+				}
+				return;
+			}
 			if (!rafId) {
 				lastFrameTime = 0;
 				rafId = window.requestAnimationFrame(tick);

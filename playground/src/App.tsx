@@ -18,7 +18,6 @@ import { CompanionRoster } from "@/features/roster";
 import { useCharacterRoute } from "@/hooks/use-character-route";
 import { usePlaygroundState } from "@/hooks/use-playground-state";
 import { useTheme } from "@/hooks/use-theme";
-import { defaults } from "@/lib/export";
 import type { Character } from "@/types/playground";
 
 const FooterStudio = lazy(() =>
@@ -119,6 +118,7 @@ function PlaygroundApp() {
 		resolvedLight,
 		resolvedDark,
 		isInvalidUrl,
+		hasCustomColors,
 		snippet,
 		patchSettings,
 		applyPreset,
@@ -128,7 +128,7 @@ function PlaygroundApp() {
 		toggleExpanded,
 		setCodeLanguage,
 		setCodeSurface,
-	} = usePlaygroundState({ characterId: character.id, isDark });
+	} = usePlaygroundState({ characterId: character.id, isDark, belowFoldReady });
 
 	const handleSelectCharacter = useCallback(
 		(next: Character) => {
@@ -145,12 +145,6 @@ function PlaygroundApp() {
 		},
 		[stepCharacter, playMode],
 	);
-
-	const hasCustomColors =
-		settings.light.color.toLowerCase() !== defaults.light.color.toLowerCase() ||
-		settings.light.backgroundColor.toLowerCase() !== defaults.light.backgroundColor.toLowerCase() ||
-		settings.dark.color.toLowerCase() !== defaults.dark.color.toLowerCase() ||
-		settings.dark.backgroundColor.toLowerCase() !== defaults.dark.backgroundColor.toLowerCase();
 
 	const studioFallback = (
 		<SectionFallback
@@ -205,7 +199,7 @@ function PlaygroundApp() {
 						<div className="mx-auto w-full max-w-5xl space-y-16 px-4 pt-2 pb-12 sm:space-y-20 sm:px-6 sm:pt-4 sm:pb-16">
 							<Separator />
 
-							{belowFoldReady ? (
+							{belowFoldReady && resolvedLight && resolvedDark ? (
 								<Suspense fallback={studioFallback}>
 									<FooterStudio
 										character={character}
@@ -229,7 +223,7 @@ function PlaygroundApp() {
 
 							<Separator />
 
-							{belowFoldReady ? (
+							{belowFoldReady && resolvedLight ? (
 								<Suspense fallback={exporterFallback}>
 									<CodeExporter
 										characterId={character.id}

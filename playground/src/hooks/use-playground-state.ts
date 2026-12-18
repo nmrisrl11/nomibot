@@ -12,6 +12,7 @@ import type {
 export interface UsePlaygroundStateOptions {
 	characterId: NomiBotCharacter;
 	isDark: boolean;
+	belowFoldReady?: boolean;
 }
 
 export interface UsePlaygroundStateResult {
@@ -21,9 +22,10 @@ export interface UsePlaygroundStateResult {
 	expanded: boolean;
 	codeLanguage: CodeLanguage;
 	codeSurface: FooterSurface;
-	resolvedLight: ResolvedFooter;
-	resolvedDark: ResolvedFooter;
+	resolvedLight: ResolvedFooter | null;
+	resolvedDark: ResolvedFooter | null;
 	isInvalidUrl: boolean;
+	hasCustomColors: boolean;
 	snippet: string;
 	patchSettings: (partial: Partial<CustomizationState>) => void;
 	applyPreset: (preset: FooterPreset) => void;
@@ -38,6 +40,7 @@ export interface UsePlaygroundStateResult {
 export function usePlaygroundState({
 	characterId,
 	isDark,
+	belowFoldReady = true,
 }: UsePlaygroundStateOptions): UsePlaygroundStateResult {
 	const [settings, setSettings] = useState<CustomizationState>(defaults);
 	const [mode, setMode] = useState<AnimationMode>("auto");
@@ -82,13 +85,30 @@ export function usePlaygroundState({
 		setSelectedSurface(surface);
 	}, []);
 
-	const resolvedLight = useMemo(() => resolveFooter(settings, "light"), [settings]);
-	const resolvedDark = useMemo(() => resolveFooter(settings, "dark"), [settings]);
+	const resolvedLight = useMemo(
+		() => (belowFoldReady ? resolveFooter(settings, "light") : null),
+		[belowFoldReady, settings],
+	);
+	const resolvedDark = useMemo(
+		() => (belowFoldReady ? resolveFooter(settings, "dark") : null),
+		[belowFoldReady, settings],
+	);
 
 	const snippet = useMemo(
-		() => generateSnippet(characterId, deferredSettings, codeSurface, codeLanguage),
-		[characterId, deferredSettings, codeSurface, codeLanguage],
+		() =>
+			belowFoldReady
+				? generateSnippet(characterId, deferredSettings, codeSurface, codeLanguage)
+				: "",
+		[belowFoldReady, characterId, deferredSettings, codeSurface, codeLanguage],
 	);
+
+	const hasCustomColors =
+		belowFoldReady &&
+		(settings.light.color.toLowerCase() !== defaults.light.color.toLowerCase() ||
+			settings.light.backgroundColor.toLowerCase() !==
+				defaults.light.backgroundColor.toLowerCase() ||
+			settings.dark.color.toLowerCase() !== defaults.dark.color.toLowerCase() ||
+			settings.dark.backgroundColor.toLowerCase() !== defaults.dark.backgroundColor.toLowerCase());
 
 	return {
 		settings,
@@ -99,7 +119,8 @@ export function usePlaygroundState({
 		codeSurface,
 		resolvedLight,
 		resolvedDark,
-		isInvalidUrl: resolvedLight.invalid,
+		isInvalidUrl: resolvedLight?.invalid ?? false,
+		hasCustomColors,
 		snippet,
 		patchSettings,
 		applyPreset,

@@ -22,8 +22,10 @@ import { cn } from "@/lib/utils";
 import type { Character, NomiBotCharacter } from "@/types/playground";
 
 const FILTER_COLLECTIONS: readonly CollectionFilter[] = ["all", ...COLLECTIONS];
-const INITIAL_VISIBLE_TILES = 25;
-const TILE_REVEAL_STEP = 32;
+const INITIAL_VISIBLE_TILES = 20;
+const TILE_REVEAL_STEP = 16;
+const INITIAL_REVEAL_DELAY_MS = 220;
+const BATCH_REVEAL_DELAY_MS = 24;
 
 export interface CompanionRosterProps {
 	characters?: readonly Character[];
@@ -58,12 +60,40 @@ export function CompanionRoster({
 
 	useEffect(() => {
 		if (visibleCount >= characters.length) return;
-		const rafId = window.requestAnimationFrame(() => {
+		let timeoutId = 0;
+		let idleId = 0;
+		const delay =
+			visibleCount === INITIAL_VISIBLE_TILES ? INITIAL_REVEAL_DELAY_MS : BATCH_REVEAL_DELAY_MS;
+
+		const revealNextBatch = () => {
 			startTransition(() => {
 				setVisibleCount((current) => Math.min(characters.length, current + TILE_REVEAL_STEP));
 			});
-		});
-		return () => window.cancelAnimationFrame(rafId);
+		};
+
+		timeoutId = window.setTimeout(() => {
+			timeoutId = 0;
+			if (typeof window.requestIdleCallback === "function") {
+				idleId = window.requestIdleCallback(
+					() => {
+						idleId = 0;
+						revealNextBatch();
+					},
+					{ timeout: 150 },
+				);
+			} else {
+				revealNextBatch();
+			}
+		}, delay);
+
+		return () => {
+			if (timeoutId) {
+				window.clearTimeout(timeoutId);
+			}
+			if (idleId && typeof window.cancelIdleCallback === "function") {
+				window.cancelIdleCallback(idleId);
+			}
+		};
 	}, [visibleCount, characters.length]);
 
 	const collectionCounts = useMemo(() => {
