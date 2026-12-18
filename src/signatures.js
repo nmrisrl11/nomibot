@@ -5,6 +5,7 @@ export function registerLayeredSignature(name, animate) {
 }
 
 export function signatureEffect(name, f, stamp) {
+	if (f === 0 || f === 39) return;
 	const t = f / 39,
 		beat = Math.floor(f / 4) % 2;
 	const pulse = Math.round(4 * Math.sin(t * Math.PI));
@@ -103,7 +104,7 @@ export function signatureEffect(name, f, stamp) {
 			if (beat) stamp(6, -26, ["hhh"]);
 			break;
 		case "Dash":
-			for (let i = 0; i < 3; i++) stamp(-15, -17 + i * 4, [(i + beat) % 2 ? "yyy.rr" : "..ooo"]);
+			for (let i = 0; i < 3; i++) stamp(-12, -17 + i * 4, [(i + beat) % 2 ? "yyy.rr" : "..ooo"]);
 			break;
 		case "Orbit":
 			for (let i = 0; i < 3; i++) {
@@ -144,7 +145,7 @@ export function signatureEffect(name, f, stamp) {
 		}
 		case "Bug":
 			side(9 + beat, -24 - Math.min(4, Math.floor(f / 5)), ["yy", "yy", "oo", "..", "oo"]);
-			if (f > 24) stamp(-2, -30, ["....g", "...g.", "g.g..", ".g..."]);
+			if (f > 24) stamp(-2, -28, ["....g", "...g.", "g.g..", ".g..."]);
 			break;
 		case "Flux":
 			for (let i = 0; i < 3; i++) {

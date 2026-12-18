@@ -2,7 +2,7 @@ import { boot, glove, sprout, shell, smile, heart, arc } from "./sprites.js";
 import { durations } from "./timing.js";
 import { spriteX } from "./credits.js";
 import { signatureEffect } from "./signatures.js";
-import { hasAnimatedHead, headFor } from "./heads.js";
+import { headFor } from "./heads.js";
 
 export function drawCharacter(ctx, frame, mode, reaction, age, pointer, state, pose) {
 	const { character } = state;
@@ -26,9 +26,11 @@ export function drawCharacter(ctx, frame, mode, reaction, age, pointer, state, p
 				? "signature"
 				: selected;
 	const signature = action === "signature";
+	const looping = signature || selected === "signature";
 	const f = reaction
 		? age
-		: (pose?.time ?? (auto ? state.elapsed : frame % (durations[action] ?? 960)));
+		: (pose?.time ??
+			(auto ? state.elapsed : frame % (durations[looping ? "signature" : action] ?? 960)));
 	const walking = action === "walk" || (action === "idle" && state.tracking?.moving);
 	const held = action === "held";
 	const dancing = action === "dance";
@@ -60,7 +62,7 @@ export function drawCharacter(ctx, frame, mode, reaction, age, pointer, state, p
 		!walking &&
 		action !== "hop" &&
 		action !== "love"
-			? 1 + Number(frame % 32 < 16)
+			? 1 + Number((signature ? f : frame) % 32 < 16)
 			: 0;
 	const lift =
 		pose?.crouch && !reaction
@@ -70,10 +72,7 @@ export function drawCharacter(ctx, frame, mode, reaction, age, pointer, state, p
 				: (arc[jump] ?? 0);
 	const bob = sleepy
 		? -2 + Number(f % 48 > 35)
-		: Number(
-				Math.abs(step) === 2 ||
-					(!walking && !reaction && !(signature && hasAnimatedHead(name)) && frame % 48 >= 36),
-			);
+		: Number(Math.abs(step) === 2 || (!walking && !reaction && !looping && frame % 48 >= 36));
 	const blink = (sitting ? f : frame) % 60 >= 58 || (action === "nod" && f >= 6 && f < 11);
 	ctx.clearRect(0, 0, 64, 36);
 	ctx.save();
@@ -82,18 +81,24 @@ export function drawCharacter(ctx, frame, mode, reaction, age, pointer, state, p
 	ctx.fillStyle = "#84789055";
 	if (!pose) ctx.fillRect(-8 + Math.max(0, lift), 0, 16 - 2 * Math.max(0, lift), 1);
 	ctx.translate(0, -Math.max(0, lift) - drift);
-	if (signature) {
+	if (signature && f > 0 && f < 39) {
 		const wave = Math.sin((f * Math.PI) / 20);
 		const dx =
 			name === "Glitch"
 				? [0, -2, 1, 0, 2, 0, -1, 0][f % 8]
 				: name === "Dash"
-					? Math.round(4 * wave)
+					? Math.round(2.5 * wave - 1.5)
 					: name === "Echo"
 						? beat * 2 - 1
 						: 0;
 		const dy =
-			name === "Bug" ? -(arc[f % 16] ?? 0) : name === "Cache" ? beat : name === "Echo" ? -beat : 0;
+			name === "Bug" && f < 32
+				? -(arc[f % 16] ?? 0)
+				: name === "Cache"
+					? beat
+					: name === "Echo"
+						? -beat
+						: 0;
 		ctx.translate(dx, dy);
 	}
 	if (leaning) {
@@ -153,7 +158,7 @@ export function drawCharacter(ctx, frame, mode, reaction, age, pointer, state, p
 
 	if (!art) {
 		// Keep the collar fixed and let the tip trail behind the walk.
-		const breeze = Math.floor((sitting ? f : frame) / (walking || dancing ? 3 : 9)) % 8;
+		const breeze = Math.floor((sitting || looping ? f : frame) / (walking || dancing ? 3 : 9)) % 8;
 		const flutter = adjusting ? -2 + beat : [0, 0, -1, -1, 0, 1, 0, 0][breeze];
 		ctx.save();
 		if ((walking && left) || (pose?.left && !waving)) ctx.scale(-1, 1);

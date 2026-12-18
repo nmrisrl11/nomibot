@@ -19,10 +19,6 @@ export function registerLayeredHead(name, head) {
 	layeredHeads[name] = head;
 }
 
-export function hasAnimatedHead(name) {
-	return Boolean(layeredHeads[name]);
-}
-
 export function headFor(character, frame, time = 12) {
 	const layered = layeredHeads[character.name];
 	let canvas = character.heads[frame];

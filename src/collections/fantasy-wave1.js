@@ -487,7 +487,7 @@ export const fantasyWave1 = [
 					put(10 + x, 5 + y, "cc/.h");
 				}
 				const [x, y] = path[end];
-				put(10 + x, 1 + y, "...kwk/..kwwk/.kwwk/kbk/k");
+				put(10 + x, Math.max(0, 1 + y), "...kwk/..kwwk/.kwwk/kbk/k");
 			} else part(0, 0);
 			if (f > 22 && f < 35) put(14, 3, ".y./yhy/.y.");
 		},

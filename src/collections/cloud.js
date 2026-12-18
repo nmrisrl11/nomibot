@@ -102,7 +102,11 @@ export const cloudBots = [
 			moving: 1,
 			gear: [
 				[5, 14, "kk/kck/kdk/kk", true],
-				[12, 7, "kkkkkkkk/kwwttwwk/kllttllk/kttwwttk/kllttllk/kkkkkkkk"],
+				[
+					11,
+					4,
+					"..kk..kk/..kpkppk/...kppk/kkkkkkkkkk/klllpplllk/ktttpptttk/klllpplllk/klllpplllk/kkkkkkkkkk",
+				],
 			],
 		},
 		animate({ pulse, beat, put, part }) {
@@ -432,7 +436,11 @@ export const cloudBots = [
 			shell: "round",
 			gear: [
 				[5, 14, "kkk/.ka/..k", true],
-				[12, 6, "...vv/..vvvv/.vvvvvv/vvvvvvvv/.wwkkww/.wwkkww/.kkkkkk"],
+				[
+					10,
+					5,
+					".....kk.kk/....kvvkkk/...kvvvvvk/..kvvvvvvvk/.kvvvvvvvvvk/kkwwkkkkwwkk/..wwkddkww/..wwkddkww",
+				],
 			],
 		},
 		animate({ pulse, beat, put }) {
@@ -485,7 +493,11 @@ export const cloudBots = [
 			shell: "square",
 			gear: [
 				[5, 14, "kk/kck/kdk/kk", true],
-				[12, 7, "wwwwwwww/wuyuuugw/wuuuuggw/wugugggw/wggggggw/wwwwwwww"],
+				[
+					10,
+					5,
+					"kkkkkkkkkkkk/kwwwwwwwwwwk/kwuyyuuuugwk/kwuuuuuggdwk/kwugguugddwk/kwgggggdddwk/kwwwwwwwwwwk/kkkkkkkkkkkk",
+				],
 			],
 		},
 		animate({ pulse, beat, put }) {

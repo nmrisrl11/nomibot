@@ -333,7 +333,7 @@ export const everydayWave1 = [
 		},
 		animate({ f, pulse, beat, put, part }) {
 			part(-Math.floor(pulse / 2), 0);
-			const x = 2 + Math.round(3 * Math.sin(f / 6) + 1);
+			const x = 4 + Math.round(3 * Math.sin(f / 6));
 			for (let y = 0; y < 14; y++)
 				put(6 + Math.round(((x - 6) * y) / 14), 14 + y, y > 8 ? "lyy" : "yy");
 			put(x - 1, 28, "yyyyy");
@@ -373,7 +373,7 @@ export const everydayWave1 = [
 		animate({ f, pulse, beat, put }) {
 			for (let i = 0; i < 2; i++) {
 				const t = (f + 6 * i) % 12;
-				put(2 + i * 2 + Math.round(Math.sin(t / 2)), 10 - t, ".b/bw");
+				put(2 + i * 2 + Math.round(Math.sin(t / 2)), 11 - t, ".b/bw");
 			}
 			if (pulse > 2) put(2, 2 + beat, "p.p/ppp/.p");
 			put(12, 9 - beat, "kwwwwwwk");

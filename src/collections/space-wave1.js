@@ -351,9 +351,9 @@ export const spaceWave1 = [
 			],
 		},
 		animate({ f, pulse, put, part }) {
-			part(Math.floor(pulse / 2), 0);
+			part(pulse - 3, 0);
 			for (let i = 0; i < 4; i++) {
-				const t = (f * 2 + i * 7) % 32;
+				const t = (f * 2 + i * 7) % 31;
 				put(t, 25 - i * 7, t < 26 ? "ummh" : "cu");
 			}
 		},
@@ -391,7 +391,7 @@ export const spaceWave1 = [
 		animate({ f, pulse, put, part }) {
 			part(0, 2);
 			const gap = 4 - pulse;
-			put(12 + (f < 20 ? gap : -gap) * 2, 1 - gap, "..kk../.kwwk./kwoowk/kbbbbk/.kwwk");
+			put(12 + (f < 20 ? gap : -gap) * 2, gap ? 0 : 1, "..kk../.kwwk./kwoowk/kbbbbk/.kwwk");
 			put(3, 11, gap ? "yyy" : "ggg", true);
 			if (!gap) put(10, 6, ".g/g.", true);
 		},

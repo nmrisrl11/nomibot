@@ -388,14 +388,15 @@ test("the full cast shares controls, keeps separate memories and has distinct si
 			const frames = new Set();
 			el.setAttribute("mode", "signature");
 			const first = canvas.toDataURL();
-			let reduced;
+			let reduced, last;
 			for (let i = 0; i < 40; i++) {
 				window.step(1);
 				const image = canvas.toDataURL();
 				if (i === 11) reduced = image;
+				if (i === 38) last = image;
 				frames.add(image);
 			}
-			const looped = canvas.toDataURL() === first;
+			const looped = last === first && canvas.toDataURL() === first;
 			for (const action of ["nap", "wave", "hop", "debug", "dance", "coffee", "walk", "idle"]) {
 				el.setAttribute("mode", action);
 				window.step(12);
@@ -409,10 +410,8 @@ test("the full cast shares controls, keeps separate memories and has distinct si
 		});
 		assert.ok(result.count >= 3, name);
 		assert.ok(result.resting, name);
-		if (layeredIds.has(id)) {
-			assert.notEqual(result.signature, result.first, name + " has a reduced-motion pose");
-			assert.ok(result.looped, name + " returns to the starting pose");
-		}
+		assert.notEqual(result.signature, result.first, name + " has a reduced-motion pose");
+		assert.ok(result.looped, name + " returns to the starting pose");
 		signatures.add(result.signature);
 	}
 	assert.equal(signatures.size, 317);

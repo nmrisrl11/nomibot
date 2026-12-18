@@ -293,7 +293,11 @@ export const devtoolsBots = [
 			shell: "round",
 			gear: [
 				[5, 14, "kkk/kdk/kak/kak/kdk/kkk", true],
-				[12, 7, "rrrrrrrr/pppppppp/pwwwpwwp/pwpwpwwp/pwpwpppp/rrrrrrrr"],
+				[
+					9,
+					5,
+					"kk..........kk/kppk......kppk/.kppkkkkkkppk/..krrrrrrrrk/..kpwwwpwwpk/..kpwpwpwwpk/..kpwpwppppk/..kkkkkkkkkk",
+				],
 			],
 		},
 		animate({ pulse, put }) {
@@ -430,7 +434,11 @@ export const devtoolsBots = [
 			shell: "square",
 			gear: [
 				[5, 14, "kkk/kak/kck/kak/kkk", true],
-				[12, 6, "...cc/..cuuc/.cuuuuc/cuccccuc/cuc..cuc/.cuuuuc/..cccc"],
+				[
+					11,
+					4,
+					"....cc/..ccwwcc/ccwwwwwwcc/cuccwwccuc/cuuuccuuuc/cuuuccuuuc/cuuuccuuuc/.ccuccucc/...cccc",
+				],
 			],
 		},
 		animate({ pulse, beat, put }) {
@@ -495,7 +503,7 @@ export const devtoolsBots = [
 			],
 		},
 		animate({ pulse, put, part }) {
-			part(0, pulse);
+			part(0, Math.min(3, pulse));
 			put(13, 6 + pulse, "....m/...mm/m.mm/.mm");
 		},
 	},

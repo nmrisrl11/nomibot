@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.1
+
+- Return Core companions to their starting pose at the end of each signature loop. Keep Bug and Dash inside the preview and give Flux a distinct reduced-motion pose.
+- Prevent clipped effects on Quill, Lumi, Kettle, Comet and Dock. Keep Tick's stamp above its eyes.
+- Make the props of Finch, Cello, Parcel, Den, Quilt, Crate and Bundle easier to distinguish at footer size. All 317 character IDs and existing imports stay the same.
+
 ## 0.7.0
 
 - Add 100 Developer Universe companions across Languages, Frameworks, AI Agents, Cloud and DevTools. Each collection has 20 characters with individual pixel art and signature animations.

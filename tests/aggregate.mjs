@@ -5,13 +5,25 @@ import { registerLayeredSignature } from "../src/signatures.js";
 
 // Exercise the real compositor, including run lengths, mirrors and layer order.
 // The signature canvas is redrawn on each frame, including both resting endpoints.
-export function render({ profile, head, animate }) {
+export function render({ profile, head, animate }, checkBounds = false) {
 	const pixels = new Uint32Array(32 * 36);
 	const context = {
 		clearRect() {
 			pixels.fill(0);
 		},
 		fillRect(x, y, width) {
+			if (checkBounds) {
+				assert.match(this.fillStyle, /^#[0-9a-f]{6}$/i, profile.name);
+				assert.ok(
+					Number.isInteger(x) &&
+						Number.isInteger(y) &&
+						x >= 0 &&
+						x + width <= 32 &&
+						y >= 0 &&
+						y < 36,
+					`${profile.name} paints outside the canvas at ${x},${y}`,
+				);
+			}
 			const color = Number.parseInt(this.fillStyle.slice(1), 16);
 			const start = y * 32 + x;
 			pixels.fill(color, start, start + width);
@@ -49,7 +61,7 @@ export async function checkAggregates(slugs, named) {
 	assert.equal(individual.size, all.length);
 	for (const [i, source] of allThemedBots.entries()) {
 		const { name } = source.profile;
-		const expected = render(source);
+		const expected = render(source, true);
 		for (const [label, bot] of Object.entries({
 			all: all[i],
 			named: named[name.toLowerCase()],

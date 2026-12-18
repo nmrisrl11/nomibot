@@ -379,12 +379,16 @@ export const aiBots = [
 			shell: "square",
 			gear: [
 				[5, 14, "kk/kck/kdk/kk", true],
-				[12, 7, "kkkkkkkk/kuuuwwuk/kuwuwuuk/kuwuwwuk/kuuuuuuk/kkkkkkkk"],
+				[
+					10,
+					5,
+					"kk........kk/kwkkkkkkkkwk/kwuuuwuuuuuk/kwuwuwuwwwuk/kwuuuwuwuuuk/kwuwwwuwuwuk/kwuuuuuuuuwk/kkkkkkkkkkkk",
+				],
 			],
 		},
 		animate({ f, beat, put }) {
-			put(10 + (f % 11), 4, "y/y/y/y/y/y/y");
-			put(17, 5 + beat, "ww/w");
+			put(11 + (f % 10), 5, "y/y/y/y/y/y/y");
+			put(17, 8 + beat, "ww/w");
 		},
 	},
 	{
@@ -513,11 +517,18 @@ export const aiBots = [
 			shell: "square",
 			gear: [
 				[5, 14, "kkk/kak/kck/kak/kkk", true],
-				[12, 7, ".wwwwww/kwvvwwkw/kwvvwwkw/kwvvwwkw/kwvvwwkw/.wwwwww"],
+				[
+					12,
+					3,
+					"...kk/.kkwwkk/kvkbbkvk/kvvvvvvk/kwvvbbvk/kvvvvvvk/kwvvbbvk/kvvvvvvk/kwvvbbvk/kkkkkkkk",
+				],
 			],
 		},
 		animate({ f, put }) {
-			for (let i = 0; i < 3; i++) if (f > i * 5) put(16, 3 + i * 3, "..g/gg");
+			for (let i = 0; i < 3; i++) {
+				const age = f - i * 5;
+				if (age > 0) put(12, 6 + i * 2, age < 3 ? "g/.g" : "..m/mm");
+			}
 		},
 	},
 	{
