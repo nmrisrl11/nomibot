@@ -11,13 +11,15 @@ import {
 } from "react";
 import { FrameworkProvider, type Router } from "fumadocs-core/framework";
 
-interface DocsRouterContextValue {
-	readonly pathname: string;
+interface DocsRouterActions {
 	readonly push: (url: string) => void;
 	readonly refresh: () => void;
 }
 
-const DocsRouterContext = createContext<DocsRouterContextValue | null>(null);
+const DocsPathnameContext = createContext<string | null>(null);
+const DocsRouterActionsContext = createContext<DocsRouterActions | null>(null);
+
+const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 
 export function normalizeDocsPath(rawPath: string): string {
 	const [withoutHash] = rawPath.split("#", 1);
@@ -43,16 +45,108 @@ function readCurrentPathname(): string {
 	return normalizeDocsPath(window.location.pathname);
 }
 
-function useDocsRouterContext(): DocsRouterContextValue {
-	const ctx = useContext(DocsRouterContext);
-	if (!ctx) {
-		throw new Error("DocsRouterContext must be used inside DocsRouterProvider");
+function decodeHashId(rawHash: string): string {
+	const stripped = rawHash.startsWith("#") ? rawHash.slice(1) : rawHash;
+	if (!stripped) return "";
+	try {
+		return decodeURIComponent(stripped);
+	} catch {
+		return stripped;
 	}
-	return ctx;
+}
+
+function getScrollBehavior(instant?: boolean): ScrollBehavior {
+	if (instant || typeof window === "undefined") return "auto";
+	return window.matchMedia(REDUCED_MOTION_QUERY).matches ? "auto" : "smooth";
+}
+
+function activateOwningTabIfHidden(target: HTMLElement): boolean {
+	const hiddenPanel = target.closest<HTMLElement>(
+		'[role="tabpanel"][hidden], [role="tabpanel"][data-inactive]',
+	);
+	if (!hiddenPanel) return false;
+
+	const labelledBy = hiddenPanel.getAttribute("aria-labelledby");
+	const trigger =
+		(labelledBy ? document.getElementById(labelledBy) : null) ??
+		(hiddenPanel.id
+			? document.querySelector<HTMLElement>(`[role="tab"][aria-controls="${hiddenPanel.id}"]`)
+			: null);
+
+	if (trigger) {
+		trigger.click();
+		return true;
+	}
+	return false;
+}
+
+/**
+ * Scrolls reliably to a heading or fragment target in the active doc page.
+ * Handles inactive tab activation, prefers-reduced-motion, and same-hash re-clicks.
+ */
+export function scrollToHashTarget(
+	rawHash: string,
+	options?: { readonly instant?: boolean },
+): boolean {
+	const id = decodeHashId(rawHash);
+	if (!id) return false;
+
+	const target = document.getElementById(id);
+	if (!target) return false;
+
+	const behavior = getScrollBehavior(options?.instant);
+	const didSwitchTab = activateOwningTabIfHidden(target);
+
+	const performScroll = () => {
+		target.scrollIntoView({ behavior, block: "start", inline: "nearest" });
+	};
+
+	if (didSwitchTab) {
+		window.requestAnimationFrame(performScroll);
+	} else {
+		performScroll();
+	}
+	return true;
+}
+
+function extractTextFromChildren(children: ReactNode): string {
+	if (typeof children === "string" || typeof children === "number") {
+		return String(children).trim();
+	}
+	if (Array.isArray(children)) {
+		return children.map(extractTextFromChildren).filter(Boolean).join(" ").trim();
+	}
+	return "";
+}
+
+function resolveLinkTitle(
+	explicitTitle: string | undefined,
+	ariaLabel: string | undefined,
+	children: ReactNode,
+	href: string | undefined,
+): string | undefined {
+	if (explicitTitle?.trim()) return explicitTitle;
+	if (ariaLabel?.trim()) return ariaLabel;
+	const text = extractTextFromChildren(children);
+	if (text) return text;
+	if (href) return href;
+	return undefined;
 }
 
 function useDocsPathname(): string {
-	return useDocsRouterContext().pathname;
+	const pathname = useContext(DocsPathnameContext);
+	if (pathname === null) {
+		throw new Error("useDocsPathname must be used inside DocsRouterProvider");
+	}
+	return pathname;
+}
+
+function useDocsRouterActions(): DocsRouterActions {
+	const actions = useContext(DocsRouterActionsContext);
+	if (!actions) {
+		throw new Error("useDocsRouter must be used inside DocsRouterProvider");
+	}
+	return actions;
 }
 
 function useDocsParams(): Record<string, string | string[]> {
@@ -71,19 +165,20 @@ function useDocsParams(): Record<string, string | string[]> {
 }
 
 function useDocsRouter(): Router {
-	const { push, refresh } = useDocsRouterContext();
-	return useMemo(() => ({ push, refresh }), [push, refresh]);
+	return useDocsRouterActions();
 }
 
 function DocsLink({
 	href,
+	title,
 	onClick,
 	target,
 	download,
 	prefetch: _prefetch,
+	children,
 	...rest
 }: ComponentProps<"a"> & { prefetch?: boolean }) {
-	const { push } = useDocsRouterContext();
+	const { push } = useDocsRouterActions();
 
 	const handleClick = (event: MouseEvent<HTMLAnchorElement>) => {
 		onClick?.(event);
@@ -105,7 +200,20 @@ function DocsLink({
 		push(href);
 	};
 
-	return <a href={href} target={target} download={download} onClick={handleClick} {...rest} />;
+	const resolvedTitle = resolveLinkTitle(title, rest["aria-label"], children, href);
+
+	return (
+		<a
+			href={href}
+			title={resolvedTitle}
+			target={target}
+			download={download}
+			onClick={handleClick}
+			{...rest}
+		>
+			{children}
+		</a>
+	);
 }
 
 export function DocsRouterProvider({ children }: { children: ReactNode }) {
@@ -113,10 +221,79 @@ export function DocsRouterProvider({ children }: { children: ReactNode }) {
 
 	useEffect(() => {
 		const onPopState = () => {
-			setPathname(readCurrentPathname());
+			const nextPath = readCurrentPathname();
+			setPathname(nextPath);
+			if (window.location.hash) {
+				window.requestAnimationFrame(() => {
+					scrollToHashTarget(window.location.hash, { instant: true });
+				});
+			}
 		};
+
+		const onHashChange = () => {
+			if (window.location.hash) {
+				scrollToHashTarget(window.location.hash);
+			}
+		};
+
+		// Intercept plain <a href="#..."> clicks inside TOC, SkipToContent, and headings
+		// so same-hash re-clicks, inactive-tab headings, and focus transfer always work.
+		const onDocumentClick = (event: globalThis.MouseEvent) => {
+			if (
+				event.defaultPrevented ||
+				event.button !== 0 ||
+				event.metaKey ||
+				event.ctrlKey ||
+				event.shiftKey ||
+				event.altKey
+			) {
+				return;
+			}
+			const targetEl = event.target instanceof Element ? event.target : null;
+			const anchor = targetEl?.closest<HTMLAnchorElement>('a[href^="#"]');
+			if (!anchor) return;
+
+			const href = anchor.getAttribute("href");
+			if (!href || href === "#") return;
+
+			const inManagedRegion = Boolean(
+				anchor.closest("#nd-toc, [data-toc-popover], #nd-page") || href === "#nd-page",
+			);
+			if (!inManagedRegion) return;
+
+			const id = decodeHashId(href);
+			if (!id) return;
+
+			const heading = document.getElementById(id);
+			if (!heading) return;
+
+			event.preventDefault();
+			const nextUrl = `${window.location.pathname}${window.location.search}#${encodeURIComponent(id)}`;
+			if (
+				window.location.hash !== `#${encodeURIComponent(id)}` &&
+				window.location.hash !== `#${id}`
+			) {
+				window.history.pushState(null, "", nextUrl);
+			}
+
+			if (href === "#nd-page") {
+				heading.focus({ preventScroll: true });
+				window.scrollTo({ top: 0, behavior: getScrollBehavior() });
+				return;
+			}
+
+			scrollToHashTarget(href);
+		};
+
 		window.addEventListener("popstate", onPopState);
-		return () => window.removeEventListener("popstate", onPopState);
+		window.addEventListener("hashchange", onHashChange);
+		document.addEventListener("click", onDocumentClick);
+
+		return () => {
+			window.removeEventListener("popstate", onPopState);
+			window.removeEventListener("hashchange", onHashChange);
+			document.removeEventListener("click", onDocumentClick);
+		};
 	}, []);
 
 	const push = useCallback((url: string) => {
@@ -126,25 +303,38 @@ export function DocsRouterProvider({ children }: { children: ReactNode }) {
 		}
 
 		if (url.startsWith("#")) {
-			window.history.pushState(null, "", url);
-			const target = document.getElementById(url.slice(1));
-			target?.scrollIntoView();
+			const id = decodeHashId(url);
+			if (id) {
+				const encodedHash = `#${encodeURIComponent(id)}`;
+				if (window.location.hash !== encodedHash && window.location.hash !== `#${id}`) {
+					window.history.pushState(null, "", encodedHash);
+				}
+				scrollToHashTarget(url);
+			}
 			return;
 		}
 
 		const [pathPart, hashPart] = url.split("#", 2);
 		const nextPath = normalizeDocsPath(pathPart);
+		const samePage = nextPath === readCurrentPathname();
 		const nextUrl = hashPart ? `${nextPath}#${hashPart}` : nextPath;
 
 		if (window.location.pathname + window.location.hash !== nextUrl) {
 			window.history.pushState(null, "", nextUrl);
 		}
-		setPathname(nextPath);
+
+		if (!samePage) {
+			setPathname(nextPath);
+		}
 
 		if (hashPart) {
-			window.requestAnimationFrame(() => {
-				document.getElementById(hashPart)?.scrollIntoView();
-			});
+			// If already mounted (same page or cached module), scroll immediately;
+			// otherwise ActiveDocsContent's post-mount effect completes the jump.
+			if (!scrollToHashTarget(`#${hashPart}`)) {
+				window.requestAnimationFrame(() => {
+					scrollToHashTarget(`#${hashPart}`);
+				});
+			}
 		} else {
 			window.scrollTo({ top: 0, behavior: "auto" });
 		}
@@ -154,22 +344,21 @@ export function DocsRouterProvider({ children }: { children: ReactNode }) {
 		setPathname(readCurrentPathname());
 	}, []);
 
-	const value = useMemo<DocsRouterContextValue>(
-		() => ({ pathname, push, refresh }),
-		[pathname, push, refresh],
-	);
+	const actions = useMemo<DocsRouterActions>(() => ({ push, refresh }), [push, refresh]);
 
 	return (
-		<DocsRouterContext.Provider value={value}>
-			<FrameworkProvider
-				usePathname={useDocsPathname}
-				useParams={useDocsParams}
-				useRouter={useDocsRouter}
-				Link={DocsLink}
-			>
-				{children}
-			</FrameworkProvider>
-		</DocsRouterContext.Provider>
+		<DocsRouterActionsContext.Provider value={actions}>
+			<DocsPathnameContext.Provider value={pathname}>
+				<FrameworkProvider
+					usePathname={useDocsPathname}
+					useParams={useDocsParams}
+					useRouter={useDocsRouter}
+					Link={DocsLink}
+				>
+					{children}
+				</FrameworkProvider>
+			</DocsPathnameContext.Provider>
+		</DocsRouterActionsContext.Provider>
 	);
 }
 

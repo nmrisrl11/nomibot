@@ -97,8 +97,38 @@ for (const page of docsSource.getPages()) {
 	});
 }
 
+const resolvedModules = new Map<string, CompiledDocModule>();
+const inflightLoads = new Map<string, Promise<CompiledDocModule>>();
+
 export function getDocsPageByPathname(pathname: string): DocsPageRecord | null {
 	return pagesByUrl.get(pathname) ?? null;
+}
+
+export function getCachedDocModule(url: string): CompiledDocModule | null {
+	return resolvedModules.get(url) ?? null;
+}
+
+export function loadDocModule(page: DocsPageRecord): Promise<CompiledDocModule> {
+	const cached = resolvedModules.get(page.url);
+	if (cached) return Promise.resolve(cached);
+
+	const inflight = inflightLoads.get(page.url);
+	if (inflight) return inflight;
+
+	const request = page
+		.load()
+		.then((compiled) => {
+			resolvedModules.set(page.url, compiled);
+			inflightLoads.delete(page.url);
+			return compiled;
+		})
+		.catch((error: unknown) => {
+			inflightLoads.delete(page.url);
+			throw error;
+		});
+
+	inflightLoads.set(page.url, request);
+	return request;
 }
 
 export const DOCS_QUICK_LINKS: SearchLink[] = [

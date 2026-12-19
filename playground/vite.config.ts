@@ -215,12 +215,8 @@ export default defineConfig({
 							test: /[/\\]node_modules[/\\](?:@floating-ui|aria-hidden|tabbable|detect-node-es|class-variance-authority|clsx|tailwind-merge|lucide-react|react-remove-scroll|react-remove-scroll-bar|react-style-singleton|use-callback-ref|use-sidecar|get-nonce|tslib)[/\\]/u,
 						},
 						{
-							name: "fumadocs-search",
-							test: /[/\\]node_modules[/\\]zbsearch[/\\]/u,
-						},
-						{
 							name: "fumadocs",
-							test: /[/\\]node_modules[/\\](?:fumadocs-core|fumadocs-ui|@base-ui|next-themes)[/\\]/u,
+							test: /[/\\]node_modules[/\\](?:fumadocs-core[/\\](?!dist[/\\](?:search[/\\]|advanced-|use-search-|highlights-))|fumadocs-ui[/\\](?!dist[/\\]components[/\\]dialog[/\\]search)|@base-ui|next-themes)/u,
 						},
 						{
 							name: "pack-fantasy",

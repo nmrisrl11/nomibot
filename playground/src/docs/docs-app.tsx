@@ -1,5 +1,5 @@
-import { lazy, useEffect, useState } from "react";
-import { ArrowLeftIcon } from "lucide-react";
+import { Component, Suspense, lazy, useEffect, useState, type ReactNode } from "react";
+import { ArrowLeftIcon, RotateCcwIcon } from "lucide-react";
 import { DocsLayout } from "fumadocs-ui/layouts/docs";
 import { DocsBody, DocsDescription, DocsPage, DocsTitle } from "fumadocs-ui/layouts/docs/page";
 import { RootProvider } from "fumadocs-ui/provider/base";
@@ -7,17 +7,55 @@ import { VercelAnalytics } from "@/components/analytics/vercel-analytics";
 import { THEME_STORAGE_KEY } from "@/lib/storage";
 import { docsLayoutOptions } from "@/docs/layout-options";
 import { docsMdxComponents } from "@/docs/mdx-components";
-import { DocsRouterProvider, useDocsPathname, useDocsRouter } from "@/docs/router";
+import {
+	DocsRouterProvider,
+	scrollToHashTarget,
+	useDocsPathname,
+	useDocsRouter,
+} from "@/docs/router";
+import type { StaticDocsSearchDialogProps } from "@/docs/search-dialog";
 import {
 	DOCS_QUICK_LINKS,
 	docsPageTree,
+	getCachedDocModule,
 	getDocsPageByPathname,
+	loadDocModule,
 	type CompiledDocModule,
 	type DocsPageRecord,
 } from "@/docs/source";
 import { DocsThemeSync } from "@/docs/theme-sync";
 
 const LazyStaticSearchDialog = lazy(() => import("@/docs/search-dialog"));
+
+/**
+ * Defers downloading the ~112 KB static search runtime until the user actually
+ * opens search (Ctrl/Cmd+K or Search trigger), keeping initial /docs load lean.
+ */
+function LazySearchDialogGate(props: StaticDocsSearchDialogProps) {
+	const [activated, setActivated] = useState(props.open);
+	if (props.open && !activated) {
+		setActivated(true);
+	}
+	if (!activated) return null;
+	return (
+		<Suspense fallback={null}>
+			<LazyStaticSearchDialog {...props} />
+		</Suspense>
+	);
+}
+
+const DOCS_THEME_CONFIG = {
+	storageKey: THEME_STORAGE_KEY,
+	attribute: "class" as const,
+	defaultTheme: "system",
+	enableSystem: true,
+	disableTransitionOnChange: true,
+};
+
+const DOCS_SEARCH_CONFIG = {
+	SearchDialog: LazySearchDialogGate,
+	links: DOCS_QUICK_LINKS,
+};
 
 type PageLoadState =
 	| {
@@ -31,13 +69,101 @@ type PageLoadState =
 			readonly message: string;
 	  };
 
+interface DocsErrorBoundaryProps {
+	readonly resetKey: string;
+	readonly children: ReactNode;
+}
+
+interface DocsErrorBoundaryState {
+	readonly hasError: boolean;
+	readonly prevResetKey: string;
+}
+
+class DocsErrorBoundary extends Component<DocsErrorBoundaryProps, DocsErrorBoundaryState> {
+	override state: DocsErrorBoundaryState = {
+		hasError: false,
+		prevResetKey: this.props.resetKey,
+	};
+
+	static getDerivedStateFromError(): Partial<DocsErrorBoundaryState> {
+		return { hasError: true };
+	}
+
+	static getDerivedStateFromProps(
+		props: DocsErrorBoundaryProps,
+		state: DocsErrorBoundaryState,
+	): Partial<DocsErrorBoundaryState> | null {
+		if (props.resetKey !== state.prevResetKey) {
+			return { hasError: false, prevResetKey: props.resetKey };
+		}
+		return null;
+	}
+
+	override render(): ReactNode {
+		if (!this.state.hasError) {
+			return this.props.children;
+		}
+		return (
+			<DocsPage breadcrumb={{ enabled: false }} footer={{ enabled: false }} tabIndex={-1}>
+				<DocsTitle>Something went wrong</DocsTitle>
+				<DocsDescription>
+					An unexpected error interrupted this documentation page. Try reloading or return to the
+					Docs Overview.
+				</DocsDescription>
+				<DocsBody>
+					<div className="not-prose mt-4 flex flex-wrap gap-3">
+						<button
+							type="button"
+							onClick={() => this.setState({ hasError: false })}
+							className="docs-pressable bg-fd-primary text-fd-primary-foreground inline-flex h-9 items-center gap-2 rounded-lg px-4 text-sm font-semibold transition-opacity duration-150 ease-out"
+						>
+							<RotateCcwIcon className="size-4" aria-hidden="true" />
+							Try again
+						</button>
+						<a
+							href="/docs"
+							title="Return to NomiBot Docs Overview"
+							className="docs-pressable border-fd-border bg-fd-card text-fd-foreground inline-flex h-9 items-center gap-2 rounded-lg border px-4 text-sm font-medium transition-colors duration-150 ease-out"
+						>
+							<ArrowLeftIcon className="size-4" aria-hidden="true" />
+							Docs Overview
+						</a>
+					</div>
+				</DocsBody>
+			</DocsPage>
+		);
+	}
+}
+
+function hydrateA11yAttributes(): void {
+	const root = document.getElementById("nd-docs-layout");
+	if (!root) return;
+
+	for (const anchor of root.querySelectorAll<HTMLAnchorElement>("a:not([title])")) {
+		const label =
+			anchor.getAttribute("aria-label")?.trim() ||
+			anchor.textContent?.replace(/Copy Anchor Link|Copied Anchor Link/g, "").trim() ||
+			anchor.getAttribute("href") ||
+			"";
+		if (label) {
+			anchor.setAttribute("title", label);
+		}
+	}
+
+	for (const bar of root.querySelectorAll<Element>('[role="progressbar"]:not([aria-label])')) {
+		bar.setAttribute("aria-label", "Page reading progress");
+	}
+}
+
 function ActiveDocsContent({ page }: { readonly page: DocsPageRecord }) {
+	const cachedCompiled = getCachedDocModule(page.url);
 	const [loadState, setLoadState] = useState<PageLoadState | null>(null);
 
 	useEffect(() => {
+		if (getCachedDocModule(page.url)) return;
+
 		let cancelled = false;
-		void page
-			.load()
+		void loadDocModule(page)
 			.then((compiled) => {
 				if (!cancelled) {
 					setLoadState({ url: page.url, status: "loaded", compiled });
@@ -58,16 +184,31 @@ function ActiveDocsContent({ page }: { readonly page: DocsPageRecord }) {
 	}, [page]);
 
 	const activeState = loadState?.url === page.url ? loadState : null;
-	const activeCompiled = activeState?.status === "loaded" ? activeState.compiled : null;
+	const activeCompiled =
+		cachedCompiled ?? (activeState?.status === "loaded" ? activeState.compiled : null);
 	const activeError = activeState?.status === "error" ? activeState.message : null;
 	const MdxBody = activeCompiled?.default;
+
+	// Complete cold deep-links and cross-page hash navigation once MDX headings mount.
+	useEffect(() => {
+		if (!activeCompiled) return;
+		hydrateA11yAttributes();
+
+		const { hash } = window.location;
+		if (!hash) return;
+		const frame = window.requestAnimationFrame(() => {
+			scrollToHashTarget(hash, { instant: true });
+		});
+		return () => window.cancelAnimationFrame(frame);
+	}, [activeCompiled, page.url]);
 
 	return (
 		<DocsPage
 			toc={activeCompiled?.toc ?? []}
 			breadcrumb={{ enabled: true }}
-			footer={{ enabled: true }}
+			footer={{ enabled: Boolean(MdxBody) }}
 			tableOfContent={{ enabled: true, style: "clerk" }}
+			tabIndex={-1}
 		>
 			<DocsTitle>{page.title}</DocsTitle>
 			{page.description ? <DocsDescription>{page.description}</DocsDescription> : null}
@@ -75,17 +216,17 @@ function ActiveDocsContent({ page }: { readonly page: DocsPageRecord }) {
 				{activeError ? (
 					<div
 						role="alert"
-						className="rounded-xl border border-border bg-card p-5 text-sm text-foreground"
+						className="border-fd-border bg-fd-card text-fd-foreground rounded-xl border p-5 text-sm"
 					>
 						{activeError}
 					</div>
 				) : MdxBody ? (
 					<MdxBody components={docsMdxComponents} />
 				) : (
-					<div className="min-h-64 animate-pulse space-y-3 pt-2" aria-busy="true">
-						<div className="h-4 w-3/4 rounded bg-muted" />
-						<div className="h-4 w-5/6 rounded bg-muted" />
-						<div className="h-4 w-2/3 rounded bg-muted" />
+					<div className="min-h-64 space-y-3 pt-2" aria-busy="true" aria-label="Loading page">
+						<div className="bg-fd-muted h-4 w-3/4 rounded" />
+						<div className="bg-fd-muted h-4 w-5/6 rounded" />
+						<div className="bg-fd-muted h-4 w-2/3 rounded" />
 					</div>
 				)}
 			</DocsBody>
@@ -96,8 +237,12 @@ function ActiveDocsContent({ page }: { readonly page: DocsPageRecord }) {
 function DocsNotFound({ pathname }: { readonly pathname: string }) {
 	const router = useDocsRouter();
 
+	useEffect(() => {
+		hydrateA11yAttributes();
+	}, [pathname]);
+
 	return (
-		<DocsPage breadcrumb={{ enabled: false }} footer={{ enabled: false }}>
+		<DocsPage breadcrumb={{ enabled: false }} footer={{ enabled: false }} tabIndex={-1}>
 			<DocsTitle>Page not found</DocsTitle>
 			<DocsDescription>
 				No documentation page matches <code className="font-mono text-sm">{pathname}</code>.
@@ -107,7 +252,7 @@ function DocsNotFound({ pathname }: { readonly pathname: string }) {
 					<button
 						type="button"
 						onClick={() => router.push("/docs")}
-						className="inline-flex h-9 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition-opacity duration-150 ease-out hover:opacity-90"
+						className="docs-pressable bg-fd-primary text-fd-primary-foreground inline-flex h-9 items-center gap-2 rounded-lg px-4 text-sm font-semibold transition-opacity duration-150 ease-out"
 					>
 						<ArrowLeftIcon className="size-4" aria-hidden="true" />
 						Back to Docs Overview
@@ -115,7 +260,7 @@ function DocsNotFound({ pathname }: { readonly pathname: string }) {
 					<a
 						href="/"
 						title="Open the interactive NomiBot Playground"
-						className="inline-flex h-9 items-center rounded-lg border border-border bg-card px-4 text-sm font-medium text-foreground transition-colors duration-150 ease-out hover:bg-muted"
+						className="docs-pressable border-fd-border bg-fd-card text-fd-foreground inline-flex h-9 items-center rounded-lg border px-4 text-sm font-medium transition-colors duration-150 ease-out"
 					>
 						Open Playground
 					</a>
@@ -131,11 +276,14 @@ function DocsShell() {
 
 	useEffect(() => {
 		document.title = page ? `${page.title} — NomiBot Docs` : "Page not found — NomiBot Docs";
-	}, [page]);
+		hydrateA11yAttributes();
+	}, [page, pathname]);
 
 	return (
 		<DocsLayout tree={docsPageTree} {...docsLayoutOptions}>
-			{page ? <ActiveDocsContent page={page} /> : <DocsNotFound pathname={pathname} />}
+			<DocsErrorBoundary resetKey={pathname}>
+				{page ? <ActiveDocsContent page={page} /> : <DocsNotFound pathname={pathname} />}
+			</DocsErrorBoundary>
 		</DocsLayout>
 	);
 }
@@ -143,19 +291,7 @@ function DocsShell() {
 export function DocsApp() {
 	return (
 		<DocsRouterProvider>
-			<RootProvider
-				theme={{
-					storageKey: THEME_STORAGE_KEY,
-					attribute: "class",
-					defaultTheme: "system",
-					enableSystem: true,
-					disableTransitionOnChange: true,
-				}}
-				search={{
-					SearchDialog: LazyStaticSearchDialog,
-					links: DOCS_QUICK_LINKS,
-				}}
-			>
+			<RootProvider theme={DOCS_THEME_CONFIG} search={DOCS_SEARCH_CONFIG}>
 				<DocsThemeSync />
 				<DocsShell />
 				<VercelAnalytics />

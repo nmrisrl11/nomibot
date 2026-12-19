@@ -2,8 +2,6 @@ import { useEffect } from "react";
 import { useTheme } from "fumadocs-ui/provider/base";
 import { THEME_STORAGE_KEY } from "@/lib/storage";
 
-const DARK_MEDIA_QUERY = "(prefers-color-scheme: dark)";
-
 function syncDocumentMeta(isDark: boolean): void {
 	document.documentElement.style.colorScheme = isDark ? "dark" : "light";
 	const themeMeta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
@@ -28,8 +26,7 @@ export function DocsThemeSync(): null {
 			if (event.newValue === "light" || event.newValue === "dark") {
 				setTheme(event.newValue);
 			} else {
-				const prefersDark = window.matchMedia(DARK_MEDIA_QUERY).matches;
-				setTheme(prefersDark ? "dark" : "light");
+				setTheme("system");
 			}
 		}
 

@@ -74,7 +74,11 @@ export async function buildDocsSearchIndexJson(contentDir: string): Promise<stri
 		});
 	}
 
-	const server = initAdvancedSearch({ indexes });
+	const server = initAdvancedSearch({
+		indexes,
+		language: "english",
+		sort: { enabled: false },
+	});
 	const exported = await server.export();
 	return JSON.stringify(exported);
 }

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join } from "node:path";
 import test, { after, before } from "node:test";
@@ -9,6 +9,7 @@ import { preview } from "vite";
 const { chromium } = createRequire(import.meta.url)("playwright");
 const playgroundRoot = fileURLToPath(new URL("..", import.meta.url));
 const distDir = join(playgroundRoot, "dist");
+const docsSrcDir = join(playgroundRoot, "src", "docs");
 
 let site;
 let base;
@@ -23,25 +24,57 @@ before(async () => {
 
 after(() => site?.close());
 
-test("landing page index.html stays completely isolated from Fumadocs and MDX chunks", () => {
+test("landing page stays isolated, docs.html defers search chunk, and Lucide imports use *Icon suffix", () => {
 	const indexHtml = readFileSync(join(distDir, "index.html"), "utf8");
 	assert.doesNotMatch(indexHtml, /fumadocs/i);
 	assert.doesNotMatch(indexHtml, /docs-search/i);
 
 	const docsHtml = readFileSync(join(distDir, "docs.html"), "utf8");
 	assert.match(docsHtml, /Documentation — NomiBot/);
+	assert.doesNotMatch(
+		docsHtml,
+		/modulepreload[^>]+(?:search-dialog|fumadocs-search)/i,
+		"docs.html must not eagerly modulepreload search runtime",
+	);
 
-	const searchIndex = JSON.parse(readFileSync(join(distDir, "docs-search.json"), "utf8"));
+	const searchRaw = readFileSync(join(distDir, "docs-search.json"), "utf8");
+	const searchIndex = JSON.parse(searchRaw);
 	assert.equal(searchIndex.type, "advanced");
+	assert.ok(
+		Buffer.byteLength(searchRaw, "utf8") <= 175_000,
+		`expected lean docs-search.json (<= 175 KB), got ${Buffer.byteLength(searchRaw, "utf8")} B`,
+	);
+
+	// Enforce canonical Lucide *Icon suffix across all playground/src/docs source files.
+	for (const entry of readdirSync(docsSrcDir)) {
+		if (!entry.endsWith(".ts") && !entry.endsWith(".tsx")) continue;
+		const src = readFileSync(join(docsSrcDir, entry), "utf8");
+		const matches = src.matchAll(/import\s*\{([^}]+)\}\s*from\s*["']lucide-react["']/g);
+		for (const match of matches) {
+			const specifiers = match[1]
+				.split(",")
+				.map((s) => s.trim())
+				.filter(Boolean);
+			for (const spec of specifiers) {
+				if (spec === "type LucideIcon") continue;
+				assert.doesNotMatch(spec, /\bas\b/, `${entry}: avoid Lucide rename alias (${spec})`);
+				assert.match(
+					spec,
+					/^(?:type\s+)?[A-Z][A-Za-z0-9]*Icon$/,
+					`${entry}: Lucide import must use *Icon suffix (${spec})`,
+				);
+			}
+		}
+	}
 });
 
-test("/docs portal loads cleanly, supports navigation, static search, theme sync, and preserves true 404s", async (t) => {
+test("/docs portal: left-flush sidebar, full-width 0-CLS preview, clean callouts/tabs, TOC scroll, lazy search, theme sync & a11y", async (t) => {
 	const browser = await chromium.launch({ channel: process.env.NOMIBOT_BROWSER || undefined });
 	t.after(() => browser.close());
 
 	const page = await browser.newPage({
 		colorScheme: "light",
-		viewport: { width: 1280, height: 800 },
+		viewport: { width: 1440, height: 900 },
 	});
 	const errors = [];
 	const consoleErrors = [];
@@ -61,9 +94,9 @@ test("/docs portal loads cleanly, supports navigation, static search, theme sync
 	await page.waitForSelector("#chosen");
 	page.off("request", trackLanding);
 	assert.equal(
-		landingRequests.some((url) => /fumadocs|docs-search/i.test(url)),
+		landingRequests.some((url) => /fumadocs|docs-search|search-dialog/i.test(url)),
 		false,
-		`expected zero fumadocs requests on /, got: ${landingRequests.filter((u) => /fumadocs|docs-search/i.test(u)).join(", ")}`,
+		`expected zero fumadocs requests on /, got: ${landingRequests.filter((u) => /fumadocs|docs-search|search-dialog/i.test(u)).join(", ")}`,
 	);
 
 	// 2. Unknown routes still return true HTTP 404 (no global SPA catch-all).
@@ -76,34 +109,160 @@ test("/docs portal loads cleanly, supports navigation, static search, theme sync
 	const searchRes = await page.request.get(base + "docs-search.json");
 	assert.equal(searchRes.status(), 200);
 
-	// 4. /docs loads cleanly with HTTP 200, sidebar, Overview heading, and live companion preview.
-	const docsRes = await page.goto(base + "docs");
+	// 4. Cold /docs load: ZERO eager search-dialog / docs-search.json requests & ZERO CLS.
+	const docsInitialRequests = [];
+	const trackDocsInitial = (request) => docsInitialRequests.push(request.url());
+	page.on("request", trackDocsInitial);
+	await page.addInitScript(() => {
+		window.__docsCls = 0;
+		new PerformanceObserver((list) => {
+			for (const entry of list.getEntries()) {
+				if (!entry.hadRecentInput) window.__docsCls += entry.value;
+			}
+		}).observe({ type: "layout-shift", buffered: true });
+	});
+
+	const docsRes = await page.goto(base + "docs", { waitUntil: "networkidle" });
 	assert.equal(docsRes?.status(), 200);
 	await page.evaluate(() => document.fonts.ready);
 	await page.waitForSelector("h1");
+	await page.waitForSelector("nomi-footer.docs-preview-bot");
+	await page.waitForTimeout(300);
+	page.off("request", trackDocsInitial);
+
 	assert.equal(await page.locator("h1").first().textContent(), "Overview");
 	assert.equal(await page.title(), "Overview — NomiBot Docs");
-	await page.waitForSelector("nomi-footer.docs-preview-bot");
-
-	// 5. Client-side navigation between doc pages updates route, heading, and title.
-	await page.locator("aside").getByRole("link", { name: "Props & Attributes" }).click();
-	await page.waitForFunction(
-		() => document.querySelector("h1")?.textContent === "Props & Attributes",
+	assert.equal(
+		docsInitialRequests.some((url) => /search-dialog|docs-search\.json/i.test(url)),
+		false,
+		`expected search runtime to load lazily, got: ${docsInitialRequests.filter((u) => /search-dialog|docs-search\.json/i.test(u)).join(", ")}`,
 	);
-	assert.equal(new URL(page.url()).pathname, "/docs/reference/props-and-attributes");
-	assert.equal(await page.title(), "Props & Attributes — NomiBot Docs");
-	const propsBody = await page.locator("article").innerText();
-	assert.match(propsBody, /showPause/);
-	assert.match(propsBody, /pause-control/);
 
-	// Direct deep link into nested /docs/* route also returns HTTP 200.
-	const deepRes = await page.goto(base + "docs/companions/expansions");
+	const initialCls = await page.evaluate(() => window.__docsCls);
+	assert.ok(initialCls <= 0.005, `expected near-zero CLS on /docs, got ${initialCls}`);
+
+	// 5. Full-width <CompanionPreview /> fills the stage cleanly.
+	const previewRatio = await page.evaluate(() => {
+		const card = document.querySelector("[data-docs-preview]");
+		const bot = document.querySelector("nomi-footer.docs-preview-bot");
+		if (!card || !bot) return 0;
+		return bot.getBoundingClientRect().width / card.getBoundingClientRect().width;
+	});
+	assert.ok(
+		previewRatio >= 0.85,
+		`expected full-width CompanionPreview (>= 0.85), got ${previewRatio}`,
+	);
+
+	// 6. Left-flush sidebar at 1280px, 1440px, and 1920px.
+	for (const width of [1280, 1440, 1920]) {
+		await page.setViewportSize({ width, height: 900 });
+		const { sidebarLeft, childLeft } = await page.evaluate(() => {
+			const sidebar = document.querySelector("#nd-sidebar");
+			const firstChild = sidebar?.firstElementChild;
+			return {
+				sidebarLeft: sidebar ? sidebar.getBoundingClientRect().left : -1,
+				childLeft: firstChild ? firstChild.getBoundingClientRect().left : -1,
+			};
+		});
+		assert.ok(
+			sidebarLeft >= 0 && sidebarLeft <= 1,
+			`sidebar not flush left at ${width}px: ${sidebarLeft}`,
+		);
+		assert.ok(
+			childLeft >= 0 && childLeft <= 1,
+			`sidebar content not flush left at ${width}px: ${childLeft}`,
+		);
+	}
+	await page.setViewportSize({ width: 1440, height: 900 });
+
+	// 7. Sidebar footer renders labeled GitHub link + compact theme switch cleanly.
+	const footerInfo = await page.evaluate(() => {
+		const footer = document.querySelector("[data-docs-sidebar-footer]");
+		const githubLink = footer?.querySelector('a[href*="github.com"]');
+		const toggle = footer?.querySelector("[data-theme-toggle]");
+		return {
+			hasFooter: Boolean(footer),
+			githubText: githubLink?.textContent?.trim() ?? "",
+			githubTitle: githubLink?.getAttribute("title") ?? "",
+			hasToggle: Boolean(toggle),
+		};
+	});
+	assert.equal(footerInfo.hasFooter, true);
+	assert.match(footerInfo.githubText, /GitHub/);
+	assert.ok(footerInfo.githubTitle.length > 0);
+	assert.equal(footerInfo.hasToggle, true);
+
+	// 8. A11y: zero untitled links and focusable #nd-page skip target.
+	const a11ySummary = await page.evaluate(() => {
+		const untitled = [...document.querySelectorAll("a")].filter(
+			(a) => !a.getAttribute("title"),
+		).length;
+		const article = document.getElementById("nd-page");
+		return { untitled, articleTabIndex: article?.getAttribute("tabindex") };
+	});
+	assert.equal(a11ySummary.untitled, 0, "expected 0 untitled <a> elements on /docs");
+	assert.equal(a11ySummary.articleTabIndex, "-1");
+
+	// 9. Quick Start: zero colored Callout left stripe, clean Tabs spacing, and rock-solid TOC scrolling.
+	await page.locator("aside").getByRole("link", { name: "Quick Start" }).click();
+	await page.waitForFunction(() => document.querySelector("h1")?.textContent === "Quick Start");
+	await page.waitForSelector("[data-docs-callout]");
+
+	const quickStartUi = await page.evaluate(() => {
+		const callout = document.querySelector("[data-docs-callout]");
+		const stripes = document.querySelectorAll('[data-docs-callout] [role="none"]').length;
+		const panel = document.querySelector("[data-docs-tabs] [data-docs-tab-panel]");
+		return {
+			stripes,
+			calloutBorderLeft: callout ? getComputedStyle(callout).borderLeftWidth : "",
+			tabPanelPaddingTop: panel ? parseFloat(getComputedStyle(panel).paddingTop) : 0,
+		};
+	});
+	assert.equal(quickStartUi.stripes, 0, "callout must not render Fumadocs colored vertical stripe");
+	assert.equal(quickStartUi.calloutBorderLeft, "1px");
+	assert.ok(
+		quickStartUi.tabPanelPaddingTop >= 20,
+		`expected generous Tabs panel padding-top (>= 20px), got ${quickStartUi.tabPanelPaddingTop}px`,
+	);
+
+	// TOC click scrolls accurately AND re-clicking the same TOC item still scrolls back!
+	const tocTarget = page.locator('#nd-toc a[href="#entry-points-at-a-glance"]').first();
+	await tocTarget.waitFor({ state: "visible" });
+	await tocTarget.click();
+	await page.waitForFunction(() => {
+		const el = document.getElementById("entry-points-at-a-glance");
+		return el !== null && window.scrollY > 100 && Math.abs(el.getBoundingClientRect().top) < 120;
+	});
+
+	// Scroll back to top once settled, then click the EXACT SAME TOC item again.
+	await page.waitForTimeout(250);
+	await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+	await page.waitForFunction(() => window.scrollY === 0);
+	await tocTarget.click();
+	await page.waitForFunction(() => {
+		const el = document.getElementById("entry-points-at-a-glance");
+		return el !== null && window.scrollY > 100 && Math.abs(el.getBoundingClientRect().top) < 120;
+	});
+
+	// 10. Cold deep link with #hash scrolls accurately once lazy MDX mounts.
+	const deepRes = await page.goto(base + "docs/reference/styling#layout-tips");
 	assert.equal(deepRes?.status(), 200);
+	await page.waitForFunction(
+		() => document.querySelector("h1")?.textContent === "Styling & Customization",
+	);
+	await page.waitForFunction(() => {
+		const el = document.getElementById("layout-tips");
+		if (!el) return false;
+		const { top } = el.getBoundingClientRect();
+		return window.scrollY > 100 && top >= 0 && top < window.innerHeight;
+	});
+
+	// 11. Client-side navigation to Expansions + static client-side search on Ctrl+K.
+	await page.locator("aside").getByRole("link", { name: "Optional Expansions" }).click();
 	await page.waitForFunction(
 		() => document.querySelector("h1")?.textContent === "Optional Expansions",
 	);
 
-	// 6. Static client-side search opens, queries docs-search.json, and navigates to matching page.
 	await page.keyboard.press("Control+k");
 	const searchInput = page.locator("[data-fd-search-dialog-input]").first();
 	await searchInput.waitFor({ state: "visible" });
@@ -117,7 +276,7 @@ test("/docs portal loads cleanly, supports navigation, static search, theme sync
 		() => document.querySelector("h1")?.textContent === "Props & Attributes",
 	);
 
-	// 7. Theme toggle switches /docs to dark, persists nomibot.theme, and syncs to /.
+	// 12. Theme toggle switches /docs to dark, persists nomibot.theme, and syncs to /.
 	await page.locator("aside [data-theme-toggle]").first().click();
 	await page.waitForSelector("html.dark");
 	const storedTheme = await page.evaluate(() => localStorage.getItem("nomibot.theme"));
@@ -130,14 +289,14 @@ test("/docs portal loads cleanly, supports navigation, static search, theme sync
 		true,
 	);
 
-	// 8. Responsive overflow check on /docs (mobile + desktop).
+	// 13. Break-UI responsive overflow check across 320px–1920px.
 	await page.goto(base + "docs");
 	await page.waitForSelector("h1");
-	for (const width of [390, 1280]) {
+	for (const width of [320, 390, 768, 1280, 1440, 1920]) {
 		await page.setViewportSize({ width, height: 800 });
 		assert.ok(
 			await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
-			`/docs overflow at ${width}px`,
+			`/docs horizontal overflow at ${width}px`,
 		);
 	}
 
