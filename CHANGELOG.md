@@ -1,5 +1,9 @@
 # Changelog
 
+## @nomibot/wildlife 0.1.0
+
+- Add 80 optional companions across Mammals, Birds, Insects and Reptiles for NomiBot 0.6.x and 0.7.x. See the [Wildlife roster](docs/wildlife.md) and [installation guide](docs/npm.md#more-expansion-collections).
+
 ## @nomibot/infrastructure 0.1.0
 
 - Add 40 optional companions across Databases and Observability for NomiBot 0.6.x and 0.7.x. See the [Infrastructure roster](docs/infrastructure.md) and [installation guide](docs/npm.md#more-expansion-collections).
