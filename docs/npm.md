@@ -1,6 +1,6 @@
 # Using NomiBot
 
-[Quick start and previews](../README.md) · [npm package](https://www.npmjs.com/package/nomibot)
+[Quick start and previews](../README.md) · [Interactive Docs](https://try-nomibot.vercel.app/docs) · [npm package](https://www.npmjs.com/package/nomibot)
 
 [Customize a footer and copy the code](https://try-nomibot.vercel.app/). Install with `npm install nomibot`. Choose one integration per footer.
 
@@ -65,12 +65,12 @@ export function Footer() {
 
 ## Optional expansions
 
-Keep using `nomibot`, `nomibot/bots`, bundled collection subpaths, and `nomibot/all` for the 317-companion base roster. Optional `@nomibot/*` expansion packages ship separately, share the host runtime, and add zero network requests or manual registration steps. All 13 expansion packages are published on npm at `0.1.0` and work with NomiBot `0.6.x` and `0.7.x` (`^0.6.0 || ^0.7.0`).
+Keep using `nomibot`, `nomibot/bots`, bundled collection subpaths, and `nomibot/all` for the 317-companion base roster. Optional `@nomibot/*` expansion packages ship separately under the MIT License, share the host runtime, and add zero network requests or manual registration steps. All 13 expansion packages are published on npm at `1.0.0` and work with NomiBot `0.6.x`, `0.7.x`, and `1.0.x` (`^0.6.0 || ^0.7.0 || ^1.0.0`).
 
 [Discovery](discovery.md) adds Dinosaurs, Science, Weather, and Celestial to the base library. For a new project, install both packages:
 
 ```sh
-npm install nomibot@0.7.1 @nomibot/discovery@0.1.0
+npm install nomibot@1.0.0 @nomibot/discovery@1.0.0
 ```
 
 In a React client component, pass a named definition directly. If you already import the component from `nomibot`, import just `{ rexel }` from `@nomibot/discovery`. Both forms support tree shaking. In a React Server Components app, keep the definition import and JSX together in a client component (`"use client"`) because definitions contain functions.
@@ -97,7 +97,7 @@ For plain HTML, copy `nomibot.js` from the base package and `packs/dinosaurs.js`
 
 ### More expansion collections
 
-Install any expansion alongside NomiBot `0.6.x` or `0.7.x` (for example, `npm install nomibot@0.7.1 @nomibot/legends@0.1.0`). Append a collection subpath to the package name to load only that collection, or use `/all` to register the entire expansion. Check the [changelog](../CHANGELOG.md) for release versions. For local builds, see the [expansion guide](../expansions/README.md).
+Install any expansion alongside NomiBot `0.6.x`, `0.7.x`, or `1.0.x` (for example, `npm install nomibot@1.0.0 @nomibot/legends@1.0.0`). Append a collection subpath to the package name to load only that collection, or use `/all` to register the entire expansion. Check the [changelog](../CHANGELOG.md) for release versions. For local builds, see the [expansion guide](../expansions/README.md).
 
 | Package                                        | Collections                                                | Companions | Example React import                                            |
 | ---------------------------------------------- | ---------------------------------------------------------- | ---------: | --------------------------------------------------------------- |
@@ -119,17 +119,18 @@ Install any expansion alongside NomiBot `0.6.x` or `0.7.x` (for example, `npm in
 
 React 18+ is an optional peer. The client entry supports Next.js and exports `NomiBot`, `registerBot`, `registerBots`, plus TypeScript types `NomiBotProps`, `NomiBotCoreCharacter` (17), `NomiBotThemedCharacter` (300), `NomiBotCharacter` (317), `NomiBotProfile`, `NomiBotHead`, `NomiBotSignatureContext`, and `NomiBotDefinition`. Server rendering emits the host and visible credit. The browser adds the canvas and controls.
 
-| Prop                              | Default              | Purpose                                                                        |
-| --------------------------------- | -------------------- | ------------------------------------------------------------------------------ |
-| `character`                       | `"twig"`             | Any [companion ID](characters.md) or a `NomiBotDefinition` from `nomibot/bots` |
-| `credit`                          | Created by **Nomer** | String, number or React node. Empty text, null and booleans hide it            |
-| `className` / `style`             | —                    | Classes and React CSS properties on the host                                   |
-| `creditClassName` / `creditStyle` | —                    | Classes and React CSS properties on the credit                                 |
-| `showCredit`                      | `true`               | Set false to hide the credit and skip visits                                   |
-| `paused`                          | `false`              | Force playback off and hide the local play control                             |
-| `seasonal`                        | `false`              | Local October pumpkin or December holly                                        |
+| Prop                              | Default              | Purpose                                                                                  |
+| --------------------------------- | -------------------- | ---------------------------------------------------------------------------------------- |
+| `character`                       | `"twig"`             | Any [companion ID](characters.md) or a `NomiBotDefinition` from `nomibot/bots`           |
+| `credit`                          | Created by **Nomer** | String, number or React node. Empty text, null and booleans hide it                      |
+| `className` / `style`             | —                    | Classes and React CSS properties on the host                                             |
+| `creditClassName` / `creditStyle` | —                    | Classes and React CSS properties on the credit                                           |
+| `showCredit`                      | `true`               | Set false to hide the credit and skip visits                                             |
+| `showPause`                       | `false`              | Show the opt-in floating pause button (`                                                 |     | `) in the top-right corner (new in 1.0) |
+| `paused`                          | `false`              | Force playback off programmatically (hides the pause button even if `showPause` is true) |
+| `seasonal`                        | `false`              | Local October pumpkin or December holly                                                  |
 
-Standard host attributes such as `id` and `aria-label` pass through. Supply content through `credit` instead of children. Releasing a forced pause preserves any pause the visitor chose. Reduced motion takes priority.
+Standard host attributes such as `id` and `aria-label` pass through. Supply content through `credit` instead of children. The top-right pause button is opt-in (`showPause={true}`) so footers stay clutter-free by default; programmatic `paused`, `prefers-reduced-motion: reduce`, and offscreen/hidden-tab auto-pause always work out of the box. Releasing a forced pause preserves any pause the visitor chose when `showPause` is enabled. Reduced motion takes priority.
 
 ### Inline styles
 
@@ -165,12 +166,13 @@ export function Signature() {
 />
 ```
 
-Plain text uses a native button. Rich content sits inside a span, so links keep normal focus, keyboard activation and navigation. Use inline markup with visible text. If a rich credit needs keyboard activation, give it an anchor or button. Global CSS can style these elements. Set the host color for pause control contrast, too.
+Plain text uses a native button. Rich content sits inside a span, so links keep normal focus, keyboard activation and navigation. Use inline markup with visible text. If a rich credit needs keyboard activation, give it an anchor or button. Global CSS can style these elements. Set the host color for credit and optional pause control contrast, too.
 
 The bot measures rendered letters, including nested text. Long labels wrap and visits use the top line. Keep short labels for the best results. Avoid clipping ancestors and fixed heights.
 
 ```tsx
 <NomiBot showCredit={false} />
+<NomiBot showPause />
 <NomiBot paused={isPanelOpen} seasonal />
 ```
 
@@ -196,7 +198,7 @@ For static sites or CDNs without a bundler, load `nomibot.js` (Core 17) and add 
 <nomi-footer character="boba" credit="Designed by Sam"></nomi-footer>
 ```
 
-On `nomi-footer`, use `credit` for literal text or one child with `slot="credit"` for markup. The slot takes precedence. Use `character="twig"` and the boolean attributes `seasonal`, `paused` and `hide-credit`. Omit a boolean attribute to turn it off. Ordinary classes and inline styles work on the host and slotted child.
+On `nomi-footer`, use `credit` for literal text or one child with `slot="credit"` for markup. The slot takes precedence. Use `character="twig"` and the boolean attributes `seasonal`, `paused`, `pause-control`, and `hide-credit`. Omit a boolean attribute to turn it off. The floating top-right pause button (`||`) is hidden by default unless `pause-control` is set. Ordinary classes and inline styles work on the host and slotted child.
 
 ```html
 <nomi-footer credit="Designed by Sam" class="signature"></nomi-footer>
@@ -226,7 +228,7 @@ On `nomi-footer`, use `credit` for literal text or one child with `slot="credit"
 }
 ```
 
-The default HTML credit exposes `::part(credit)`. The robot and playback control expose `::part(bot)` and `::part(pause)`. To extend the character list, see [Adding a character](characters.md).
+The default HTML credit exposes `::part(credit)`. The robot exposes `::part(bot)`, and the opt-in pause button (when `pause-control` is set) exposes `::part(pause)`. To extend the character list, see [Adding a character](characters.md).
 
 ## Bring your own credit
 
@@ -289,7 +291,7 @@ Repeated throws lower trust. Negative scores recover one point every five minute
 
 ## Troubleshooting
 
-- **Twig is still.** Check reduced motion, the pause control and whether the footer is visible.
+- **Twig is still.** Check reduced motion, the `paused` attribute (or the opt-in pause control if enabled), and whether the footer is visible.
 - **Credit interactions are missing.** Make sure the credit exists before connecting the bare bot, its ID matches, and Auto is active.
 - **Jumps are clipped.** Check ancestors for overflow clipping. Keep the parent visible above the credit.
 - **No component appears.** Verify the script loaded in the browser. Plain HTML needs a closing tag on both custom elements.
@@ -298,8 +300,8 @@ Repeated throws lower trust. Negative scores recover one point every five minute
 
 Use **npm** for normal installs. The scoped GitHub Packages copy is optional and requires GitHub registry authentication. Both distributions contain the same runtime and types.
 
-1. Run `npm ci`, `npm run lint`, `npm run format:check` and `npm test` with Chromium installed. Run `npm run check:pack` to verify the 24 published files (`README.md`, `package.json`, `index.js`, `index.d.ts`, `nomibot.js`, `bots.js`, `bots.d.ts`, `packs/pack.d.ts`, and `packs/{ai,arcade,cafe,cloud,cyber,devtools,everyday,fantasy,frameworks,languages,nature,ocean,space,studio,transit,all}.js`) and the Core, per-pack, and tarball size guards. Before publishing, update the changelog and package version, then publish the unscoped package to npm. Keep the repository URL in package.json.
-2. Verify the published version on npm, then publish a stable [GitHub Release](https://github.com/nmrisrl11/nomibot/releases) with a `v*` tag such as `v0.6.0`.
+1. Run `npm ci`, `npm run lint`, `npm run format:check` and `npm test` with Chromium installed. Run `npm run check:pack` to verify the 25 published files (`README.md`, `LICENSE`, `package.json`, `index.js`, `index.d.ts`, `nomibot.js`, `bots.js`, `bots.d.ts`, `packs/pack.d.ts`, and `packs/{ai,arcade,cafe,cloud,cyber,devtools,everyday,fantasy,frameworks,languages,nature,ocean,space,studio,transit,all}.js`) and the Core, per-pack, and tarball size guards. Before publishing, update the changelog and package version, then publish the unscoped MIT-licensed package to npm. Keep the repository URL in package.json.
+2. Verify the published version on npm, then publish a stable [GitHub Release](https://github.com/nmrisrl11/nomibot/releases) with a `v*` tag such as `v1.0.0`.
 3. Check [the mirror workflow](https://github.com/nmrisrl11/nomibot/actions/workflows/github-packages.yml). It fetches that npm archive, checks its name, version and repository, then publishes `@nmrisrl11/nomibot` using the workflow token. It never publishes to npm.
 4. To retry or backfill an existing release, run the workflow from main with the release tag. Existing versions are skipped. Older releases use the GitHub registry’s `previous` tag so they cannot replace `latest`.
 

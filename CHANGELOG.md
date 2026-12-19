@@ -1,8 +1,18 @@
 # Changelog
 
-## Unreleased
+## 1.0.0
 
-- Integrate all five Developer Universe collections and all 13 published `@nomibot/*` expansion packages (43 additional collections, 1,177 total companions) into the playground with build-time catalog derivation, per-collection lazy chunking, package and collection filtering, inspiration search, loading/retry states, Character Lab expansion inspection, and package-aware React and HTML snippet exports.
+- **Breaking change — Opt-in footer pause button:** The floating top-right `#pause` button (`||`) on `<nomi-footer>` is now **opt-in** (`showPause` in React, `pause-control` in plain HTML; default `false`) so embedded footers stay clean and clutter-free by default. Programmatic `paused`, `prefers-reduced-motion: reduce`, and offscreen/hidden-tab auto-pause continue working out of the box.
+- **MIT License:** Relicense `nomibot` and all 13 `@nomibot/*` expansion packages under the **MIT License**, shipping `LICENSE` in the root repository, the 25-file base npm archive, and every expansion archive.
+- **Coordinated `@nomibot/*@1.0.0` expansion release:** Update all 13 published `@nomibot/*` expansion packages (43 collections, 860 companions) to `1.0.0` under the MIT License with expanded host peer compatibility (`peerDependencies.nomibot: "^0.6.0 || ^0.7.0 || ^1.0.0"`).
+- **Playground 1,177-companion studio & Fumadocs `/docs` portal:**
+  - Integrate all five Developer Universe collections and all 13 `@nomibot/*` expansion packages (1,177 total companions across 59 collections) into `https://try-nomibot.vercel.app/` with build-time catalog derivation, per-collection lazy chunking, package and collection filtering, inspiration search, loading/retry states, Character Lab expansion inspection, and package-aware React and HTML snippet exports.
+  - Launch the dedicated Fumadocs documentation portal at `https://try-nomibot.vercel.app/docs` (`playground/docs.html`, `playground/content/docs/`, `playground/src/docs/`) with a scoped `/docs/:path*` rewrite preserving true HTTP 404 for unknown paths.
+  - Overhaul `README.md` for GitHub and npm, refresh `docs/assets/examples/footer.png` and `docs/assets/examples/custom.png`, reconcile all maintainer and integration guides to v1.0.0, and remove finished consolidation handoff clutter (`docs/TODO.md`, `docs/library-handoff.md`).
+
+### Upgrading from 0.7.x
+
+Run `npm install nomibot@1.0.0` (and update any installed expansions with `npm install @nomibot/<slug>@1.0.0`). All companion IDs, subpath imports, props, and saved local trust memory are preserved. If you want the built-in floating pause toggle button in the top-right corner of `<nomi-footer>`, pass `showPause` in React (`<NomiBot showPause />`) or add the `pause-control` attribute in HTML (`<nomi-footer pause-control></nomi-footer>`).
 
 ## @nomibot/adventure 0.1.0
 

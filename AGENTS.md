@@ -1,6 +1,6 @@
 # NomiBot — Agent Instructions (`AGENTS.md`)
 
-> **NomiBot** is a lightweight, zero-dependency interactive pixel-art footer companion library (`nomibot` on npm — led by **Twig**, with Core 17 loaded by default and 15 bundled themes: AI Agents, Arcade, Cafe, Cloud, Cyber, DevTools, Everyday, Fantasy, Frameworks, Languages, Nature, Ocean, Space, Studio, and Transit available via opt-in subpaths inside the base package, plus 13 optional `@nomibot/*` expansion packages covering 43 additional collections) paired with a private React 19 + Vite 8 + TypeScript 7 + Tailwind CSS v4 + shadcn/ui (Radix UI) playground deployed to Vercel (`https://try-nomibot.vercel.app/`).
+> **NomiBot** is a lightweight, zero-dependency, MIT-licensed interactive pixel-art footer companion library (`nomibot@1.0.0` on npm — led by **Twig**, with Core 17 loaded by default and 15 bundled themes: AI Agents, Arcade, Cafe, Cloud, Cyber, DevTools, Everyday, Fantasy, Frameworks, Languages, Nature, Ocean, Space, Studio, and Transit available via opt-in subpaths inside the base package, plus 13 optional `@nomibot/*@1.0.0` expansion packages covering 43 additional collections) paired with a private React 19 + Vite 8 + TypeScript 7 + Tailwind CSS v4 + shadcn/ui (Radix UI) playground and Fumadocs `/docs` documentation portal deployed to Vercel (`https://try-nomibot.vercel.app/` and `https://try-nomibot.vercel.app/docs`).
 >
 > **Tagline:** _Tiny pixel companions that live on your footer._
 
@@ -51,9 +51,10 @@ Read the relevant guide before modifying the published library, character roster
 
 NomiBot maintains an unbreakable boundary between the published `nomibot` npm library (root) and the private playground app (`playground/`):
 
-1. **Zero Runtime Dependencies on npm (Single-Package Base + Optional Expansions):**
-   - Root `package.json` publishes **24 files** with zero runtime dependencies: `README.md`, `package.json`, `index.js`, `index.d.ts`, `nomibot.js` (Core 17 standalone), `bots.js`, `bots.d.ts` (tree-shakeable single-bot ESM exports for all 300 bundled themed companions), `packs/pack.d.ts`, and `packs/{ai,arcade,cafe,cloud,cyber,devtools,everyday,fantasy,frameworks,languages,nature,ocean,space,studio,transit,all}.js` (self-registering collection subpaths that work identically in ESM and plain HTML in any load order).
-   - Optional `@nomibot/*` expansion packages (13 public packages at `0.1.0`, 43 collections, 860 companions, peering on `nomibot` `^0.6.0 || ^0.7.0`) live in `expansions/` and emit into gitignored `dist/expansions/<slug>/` via `node scripts/expansions.mjs`. Never fold optional expansions into `nomibot/all`, the base ID union, or the base npm archive.
+1. **Zero Runtime Dependencies on npm (Single-Package Base + Optional Expansions, MIT):**
+   - Root `package.json` publishes **25 files** (MIT License) with zero runtime dependencies: `README.md`, `LICENSE`, `package.json`, `index.js`, `index.d.ts`, `nomibot.js` (Core 17 standalone), `bots.js`, `bots.d.ts` (tree-shakeable single-bot ESM exports for all 300 bundled themed companions), `packs/pack.d.ts`, and `packs/{ai,arcade,cafe,cloud,cyber,devtools,everyday,fantasy,frameworks,languages,nature,ocean,space,studio,transit,all}.js` (self-registering collection subpaths that work identically in ESM and plain HTML in any load order).
+   - The floating top-right `#pause` button (`||`) on `<nomi-footer>` is **opt-in** as of `v1.0.0` (`showPause` in React / `pause-control` in HTML, default `false`), while programmatic `paused`, `prefers-reduced-motion: reduce`, and offscreen/hidden-tab auto-pause always work out of the box.
+   - Optional `@nomibot/*` expansion packages (13 public MIT packages at `1.0.0`, 43 collections, 860 companions, peering on `nomibot` `^0.6.0 || ^0.7.0 || ^1.0.0`, each shipping `LICENSE`) live in `expansions/` and emit into gitignored `dist/expansions/<slug>/` via `node scripts/expansions.mjs`. Never fold optional expansions into `nomibot/all`, the base ID union, or the base npm archive.
    - Never add runtime dependencies, UI libraries, fonts, CSS, or playground assets to root `package.json`, `src/`, or `expansions/`.
 2. **Compressed Package Guard:**
    - Core `nomibot.js` (`<= 58,000 B` raw / `<= 22,000 B` gzip), every collection pack under `packs/` (`<= 9,000 B` gzip), `packs/all.js` (`<= 58,000 B` gzip), `bots.js` (`<= 60,000 B` gzip), the packed base npm tarball (`<= 215,000 B`), and every expansion archive (`<= 215,000 B`) must stay within the guards enforced by `npm.cmd run check:pack` (`tests/package.mjs` and `tests/expansions.mjs`).
@@ -73,26 +74,30 @@ NomiBot maintains an unbreakable boundary between the published `nomibot` npm li
 Organize `playground/src/` by domain feature and clear responsibility:
 
 ```text
-playground/src/
-├── App.tsx, main.tsx, not-found.ts, index.css
-├── config/               # Centralized runtime site metadata & links (`site.ts`)
-├── components/
-│   ├── analytics/        # Production-guarded Vercel Web Analytics wrapper (`vercel-analytics.tsx`)
-│   ├── brand/            # Bespoke Twig SVG logo mark & terminal dots ornament
-│   ├── layout/           # Shared page chrome (SiteHeader, SiteFooter, SkipLink, ThemeToggle)
-│   ├── states/           # Runtime ErrorBoundary, ErrorState & zero-CLS SectionFallback
-│   └── ui/               # shadcn/ui (Radix) primitives ONLY — zero business logic
-├── features/             # Domain modules grouped by responsibility
-│   ├── hero/             # Meadow stage, mood badge, primary/secondary CTAs, Try live bar
-│   ├── roster/           # Split-Pane Companion Browser (desktop Collection Rail, mobile Select, search/utility strip, content-visibility lazy tiles, docked inspector)
-│   ├── studio/           # Light & dark footer previews anchored above visit triggers & Customize panel
-│   ├── exporter/         # Copyable npm install bar, integration highlights & subpath-aware React/HTML code card
-│   ├── guide/            # Generic "How NomiBot works" interactive gesture & privacy/weight cards
-│   └── character-lab/    # Local dev-only Character Lab Workbench (`/character-lab` lazy route in App.tsx: 6× loupe, f=0..39 scrubber, grid overlay, 5-frame strip, viewport-lazy Collection Sheet; excluded from prod builds)
-├── hooks/                # Reusable hooks (useTheme, useCharacterRoute, usePlaygroundState, useCopyToClipboard, useReducedMotion)
-├── lib/                  # Pure TS helpers (analytics.ts, bot.ts, catalog.ts, collections.ts, meadow.ts, export.ts, storage.ts, utils.ts)
-├── styles/               # Modular CSS (fonts.css, tokens.css, base.css, scrollbars.css, stage.css, startup.css, not-found.css)
-└── types/                # Shared playground TypeScript interfaces (playground.ts)
+playground/
+├── index.html, docs.html, 404.html   # MPA entries (studio, Fumadocs /docs portal, interactive 404)
+├── content/docs/                     # MDX documentation source pages for the /docs portal
+└── src/
+    ├── App.tsx, main.tsx, not-found.ts, index.css
+    ├── config/               # Centralized runtime site metadata & links (`site.ts`)
+    ├── docs/                 # Fumadocs `/docs` portal app, layout, navigation & MDX wiring
+    ├── components/
+    │   ├── analytics/        # Production-guarded Vercel Web Analytics wrapper (`vercel-analytics.tsx`)
+    │   ├── brand/            # Bespoke Twig SVG logo mark & terminal dots ornament
+    │   ├── layout/           # Shared page chrome (SiteHeader, SiteFooter, SkipLink, ThemeToggle)
+    │   ├── states/           # Runtime ErrorBoundary, ErrorState & zero-CLS SectionFallback
+    │   └── ui/               # shadcn/ui (Radix) primitives ONLY — zero business logic
+    ├── features/             # Domain modules grouped by responsibility
+    │   ├── hero/             # Meadow stage, mood badge, primary/secondary CTAs, Try live bar
+    │   ├── roster/           # Split-Pane Companion Browser (desktop Collection Rail, mobile Select, search/utility strip, content-visibility lazy tiles, docked inspector)
+    │   ├── studio/           # Light & dark footer previews anchored above visit triggers & Customize panel
+    │   ├── exporter/         # Copyable npm install bar, integration highlights & subpath-aware React/HTML code card
+    │   ├── guide/            # Generic "How NomiBot works" interactive gesture & privacy/weight cards
+    │   └── character-lab/    # Local dev-only Character Lab Workbench (`/character-lab` lazy route in App.tsx: 6× loupe, f=0..39 scrubber, grid overlay, 5-frame strip, viewport-lazy Collection Sheet; excluded from prod builds)
+    ├── hooks/                # Reusable hooks (useTheme, useCharacterRoute, usePlaygroundState, useCopyToClipboard, useReducedMotion)
+    ├── lib/                  # Pure TS helpers (analytics.ts, bot.ts, catalog.ts, collections.ts, meadow.ts, export.ts, storage.ts, utils.ts)
+    ├── styles/               # Modular CSS (fonts.css, tokens.css, base.css, scrollbars.css, stage.css, startup.css, not-found.css)
+    └── types/                # Shared playground TypeScript interfaces (playground.ts)
 ```
 
 - Keep feature-specific sub-components and helpers inside `playground/src/features/<feature>/`. Promote to `components/`, `hooks/`, or `lib/` only when shared by 2+ features.
@@ -171,8 +176,8 @@ playground/src/
 
 ### Vercel & MPA Invariants
 
-- Preserve `base: "/"` and `appType: "mpa"` (with `index.html` and `404.html` entries) in `playground/vite.config.ts`, plus the dev-only `/character-lab` middleware rewrite (`configureServer`, excluded from `vite preview` and `vite build`) and `/ph/capture` dev/preview proxy.
-- Maintain domain-agnostic repo-root `vercel.json` (`framework: "vite"`, `installCommand: "npm ci --prefix playground"`, `buildCommand: "npm run build --prefix playground"`, `outputDirectory: "playground/dist"`, `cleanUrls: true`, `git.deploymentEnabled: false`, security + `Cache-Control` headers including explicit `/404` + `/404.html` `public, max-age=0, must-revalidate` and `/ph/capture` `no-store`, and `/ph/capture` PostHog rewrite with NO SPA catch-all rewrite so unknown paths return true HTTP 404 via `playground/404.html`). Keep the legacy `nomibot-app.vercel.app` → `https://try-nomibot.vercel.app/` permanent HTTP 308 redirect strictly at the Vercel Project Domain Redirect layer (never duplicate a host-matched redirect in `vercel.json`).
+- Preserve `base: "/"` and `appType: "mpa"` (with `index.html`, `docs.html`, and `404.html` entries) in `playground/vite.config.ts`, plus the dev-only `/character-lab` middleware rewrite (`configureServer`, excluded from `vite preview` and `vite build`) and `/ph/capture` dev/preview proxy.
+- Maintain domain-agnostic repo-root `vercel.json` (`framework: "vite"`, `installCommand: "npm ci --prefix playground"`, `buildCommand: "npm run build --prefix playground"`, `outputDirectory: "playground/dist"`, `cleanUrls: true`, `git.deploymentEnabled: false`, security + `Cache-Control` headers including explicit `/404` + `/404.html` `public, max-age=0, must-revalidate` and `/ph/capture` `no-store`, scoped `/docs/:path*` → `/docs.html` rewrite for the Fumadocs portal, and `/ph/capture` PostHog rewrite — with NO global SPA catch-all rewrite so unknown paths return true HTTP 404 via `playground/404.html`). Keep the legacy `nomibot-app.vercel.app` → `https://try-nomibot.vercel.app/` permanent HTTP 308 redirect strictly at the Vercel Project Domain Redirect layer (never duplicate a host-matched redirect in `vercel.json`).
 - Keep `playground/public/` SEO, PWA, and icon assets (`bot.svg`, `favicon.ico`, `icons/*`, `apple-touch-icon.png`, evergreen `og-image.jpg`, `manifest.webmanifest`, `robots.txt`, `sitemap.xml`, `llms.txt`) synchronized with `playground/index.html` (`https://try-nomibot.vercel.app/`, Google Search Console verification, `@graph` JSON-LD, FOUC/FOUT preloads, `#startup-screen` loading shell, and crawler-friendly `.startup-intro`) and runtime links in `playground/src/config/site.ts` — keeping all user-facing copy evergreen without hardcoded character counts or byte stats.
 - Preserve `?character=<id>` deep-linking and `#companions`, `#footer-studio`, `#install-guide`, and `#how-it-works` section anchor navigation.
 - Local Git hooks are managed by parallel/multithreaded `lefthook.yml` (`pre-commit` runs `oxlint`, `tailwind-lint`, `oxfmt`, and `lefthook-validate`; `pre-push` runs `typecheck` in parallel with piped `check-pack` → `test`), mirroring the grouped multi-job cached `.github/workflows/ci.yml` that gates Vercel CLI prebuilt production deploys.

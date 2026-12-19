@@ -1,5 +1,7 @@
 # NomiBot documentation
 
+Explore the interactive **[Documentation Portal](https://try-nomibot.vercel.app/docs)** and **[Live Playground](https://try-nomibot.vercel.app/)**, or read the repository reference guides below:
+
 - [Install and use NomiBot](npm.md) with React, a browser bundle, plain HTML, or optional `@nomibot/*` expansions.
 - [Browse the character roster](characters.md) and learn how to add a companion or author an expansion.
 - [Build and test optional expansion packages](../expansions/README.md) separately from the base library.
@@ -8,6 +10,8 @@
 - [Read the changelog](../CHANGELOG.md) for release notes and migration guidance.
 
 ## Published expansion rosters
+
+All 13 expansion packages are MIT-licensed and published at `1.0.0` (`peerDependencies.nomibot: "^0.6.0 || ^0.7.0 || ^1.0.0"`):
 
 - [Discovery](discovery.md) (`@nomibot/discovery`) covers Dinosaurs, Science, Weather, and Celestial.
 - [Legends & Mysteries](legends.md) (`@nomibot/legends`) covers Mythology and Haunted.
@@ -31,4 +35,4 @@
 | [Animations](assets/animations/)         | Twig, Core signatures and themed previews           |
 | [Examples](assets/examples/)             | Default footer and custom credit screenshots        |
 
-Keep preview files here so they stay outside the npm archive. See the [playground guide](../playground/README.md) for site development and the [library handoff](library-handoff.md) / [integration TODO](TODO.md) for active consolidation notes.
+Keep preview files here so they stay outside the npm archive. See the [playground guide](../playground/README.md) for site development, the [interactive docs portal](https://try-nomibot.vercel.app/docs), and the [MIT License](../LICENSE).

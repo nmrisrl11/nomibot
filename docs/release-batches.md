@@ -1,12 +1,12 @@
 # Collection release ledger
 
-All 15 batches are complete and published on npm. See the [library handoff](library-handoff.md) for release evidence and the [integration TODO](TODO.md) for the remaining playground integration work.
+All 15 collection batches and playground integration are complete for **NomiBot v1.0.0** (MIT License). Explore the full 1,177-companion catalog in the [live playground](https://try-nomibot.vercel.app/#companions) and [interactive documentation portal](https://try-nomibot.vercel.app/docs), or see [CHANGELOG.md](../CHANGELOG.md) for release notes.
 
-Batch 01 added 100 Developer Universe characters to the original 217 in [NomiBot 0.7.0](https://github.com/nmrisrl11/nomibot/releases/tag/v0.7.0). Base `0.7.1` retains all 317 base IDs with visual fixes. Batch 02 introduced [expansion tooling](characters.md#building-an-expansion). Drizzle and Squall remain internal test fixtures.
+Batch 01 added 100 Developer Universe characters to the original 217 in [NomiBot 0.7.0](https://github.com/nmrisrl11/nomibot/releases/tag/v0.7.0), refined in `0.7.1`, and carried forward under the MIT License in **NomiBot 1.0.0** (317 base IDs). Batch 02 introduced [expansion tooling](characters.md#building-an-expansion). Drizzle and Squall remain internal test fixtures.
 
 ## Published expansions
 
-All 13 packages below are published on npm at `0.1.0` with `peerDependencies.nomibot: "^0.6.0 || ^0.7.0"`. Their 43 collections add 860 optional companions. The running total assumes base `0.7.1` with the listed packages loaded together.
+All 13 packages below are MIT-licensed and published on npm at `1.0.0` (originally introduced at `0.1.0`) with `peerDependencies.nomibot: "^0.6.0 || ^0.7.0 || ^1.0.0"`. Their 43 collections add 860 optional companions. The running total assumes base `nomibot@1.0.0` with the listed packages loaded together.
 
 | Batch | Package                                      | Collections                                    | Catalog total |
 | ----- | -------------------------------------------- | ---------------------------------------------- | ------------- |
@@ -24,30 +24,30 @@ All 13 packages below are published on npm at `0.1.0` with `peerDependencies.nom
 | 14    | [@nomibot/celebration](celebration.md)       | Festivals, Holidays, Traditions                | 1097          |
 | 15    | [@nomibot/adventure](adventure.md)           | Camping, Exploration, Survival, Extreme        | 1177          |
 
-See the [installation guide](npm.md#optional-expansions). Playground integration is tracked separately as Milestone B in the [integration TODO](TODO.md).
+See the [installation guide](npm.md#optional-expansions) and the [playground guide](../playground/README.md) for the live 1,177-companion studio and `/docs` portal.
 
 ## Batch scope
 
 Each expansion has independently loadable collections of 20 original designs. See the [character standards](characters.md) for future additions.
 
-| Batch | Collections                                    | Scope                                                                                     |
-| ----- | ---------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| 01    | Developer Universe                             | Released with Languages, Frameworks, AI Agents, Cloud and DevTools                        |
-| 02    | Expansion architecture                         | Independent packages, named imports, optional collection scripts and compatibility checks |
-| 03    | Dinosaurs, Science, Weather, Celestial         | Natural history, experiments, atmospheric events and constellations                       |
-| 04    | Mythology, Haunted                             | Traditional mythological subjects and original ghost stories                              |
-| 05    | Sports, Professions                            | Athletic techniques and skilled work                                                      |
-| 06    | Databases, Observability                       | Data engines and monitoring systems                                                       |
-| 07    | Mammals, Birds, Insects, Reptiles              | Living species with distinct anatomy, checked against Ocean and Nature                    |
-| 08    | Civilizations, Archaeology, Wonders            | Ancient cultures, excavation methods and architectural landmarks                          |
-| 09    | Instruments, Performance, Photography          | Instrument playing, stage movement and photographic techniques                            |
-| 10    | Cuisine, Desserts, Fruits, Vegetables          | Dishes, sweets and produce beyond the Cafe roster                                         |
-| 11    | Robotics, Machinery, Construction, Energy      | Robot mechanisms, industrial machinery, building and power generation                     |
-| 12    | Systems, Browsers, Communication, Productivity | Operating systems, browsers, messaging and productivity software                          |
-| 13    | Minerals, Formations, Volcanoes, Fossils       | Geology and preserved remains, separate from living species and dinosaur reconstructions  |
-| 14    | Festivals, Holidays, Traditions                | Community events, holiday observances and traditional crafts                              |
-| 15    | Camping, Exploration, Survival, Extreme        | Outdoor equipment, navigation, survival techniques and extreme activities                 |
-| Last  | Playground integration                         | Tracked in Milestone B after Milestone A library consolidation.                           |
+| Batch | Collections                                    | Scope                                                                                               |
+| ----- | ---------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| 01    | Developer Universe                             | Released with Languages, Frameworks, AI Agents, Cloud and DevTools                                  |
+| 02    | Expansion architecture                         | Independent packages, named imports, optional collection scripts and compatibility checks           |
+| 03    | Dinosaurs, Science, Weather, Celestial         | Natural history, experiments, atmospheric events and constellations                                 |
+| 04    | Mythology, Haunted                             | Traditional mythological subjects and original ghost stories                                        |
+| 05    | Sports, Professions                            | Athletic techniques and skilled work                                                                |
+| 06    | Databases, Observability                       | Data engines and monitoring systems                                                                 |
+| 07    | Mammals, Birds, Insects, Reptiles              | Living species with distinct anatomy, checked against Ocean and Nature                              |
+| 08    | Civilizations, Archaeology, Wonders            | Ancient cultures, excavation methods and architectural landmarks                                    |
+| 09    | Instruments, Performance, Photography          | Instrument playing, stage movement and photographic techniques                                      |
+| 10    | Cuisine, Desserts, Fruits, Vegetables          | Dishes, sweets and produce beyond the Cafe roster                                                   |
+| 11    | Robotics, Machinery, Construction, Energy      | Robot mechanisms, industrial machinery, building and power generation                               |
+| 12    | Systems, Browsers, Communication, Productivity | Operating systems, browsers, messaging and productivity software                                    |
+| 13    | Minerals, Formations, Volcanoes, Fossils       | Geology and preserved remains, separate from living species and dinosaur reconstructions            |
+| 14    | Festivals, Holidays, Traditions                | Community events, holiday observances and traditional crafts                                        |
+| 15    | Camping, Exploration, Survival, Extreme        | Outdoor equipment, navigation, survival techniques and extreme activities                           |
+| Last  | Playground & docs portal                       | All 1,177 companions integrated in `playground/` alongside the Fumadocs `/docs` documentation site. |
 
 ## Subject boundaries
 
@@ -69,6 +69,6 @@ Each expansion has independently loadable collections of 20 original designs. Se
 1. Record the inspiration, ID, silhouette, personality and signature motion. Search the entire roster and all other planned groups, including aliases and related concepts. Resolve ambiguous subjects before drawing.
 2. Run the catalog validator and compare resting and animated frames. Duplicate text and matching layers can be detected mechanically. Related ideas and similar motion need a visual review.
 3. Keep each collection in a single expansion. The public-facing Weather designs belong to Discovery. The original internal fixture lives under `tests/fixtures/` and is excluded from expansion discovery.
-4. Run the [package checks](characters.md#checking-catalog-growth) and verify a clean consumer before any release. Keep playground UI, snippets and deployment synchronized in the playground milestone.
+4. Run the [package checks](characters.md#checking-catalog-growth) and verify a clean consumer before any release. Keep playground catalog generation (`npm run sync:catalog --prefix playground`), snippets, and `/docs` pages synchronized.
 
 Check future IDE, food, music and holiday proposals against DevTools, Cafe, Everyday, Culinary World, Creative Arts and Celebration.

@@ -2,21 +2,24 @@
 
 [![npm version](https://img.shields.io/npm/v/nomibot?color=cb3837)](https://www.npmjs.com/package/nomibot)
 [![Monthly downloads](https://img.shields.io/npm/dm/nomibot)](https://www.npmjs.com/package/nomibot)
+[![License: MIT](https://img.shields.io/npm/l/nomibot?color=2ea043)](https://github.com/nmrisrl11/nomibot/blob/main/LICENSE)
 [![CI](https://github.com/nmrisrl11/nomibot/actions/workflows/ci.yml/badge.svg)](https://github.com/nmrisrl11/nomibot/actions/workflows/ci.yml)
 
-**NomiBot** adds a lightweight, zero-dependency pixel companion to your footer. Meet **Twig**, the default, alongside a full cast spanning **Core**, **AI Agents**, **Arcade**, **Cafe**, **Cloud**, **Cyber**, **DevTools**, **Everyday**, **Fantasy**, **Frameworks**, **Languages**, **Nature**, **Ocean**, **Space**, **Studio**, and **Transit** collections. They walk across the letters, curl up for a nap and remember how you treat them.
+**Tiny pixel companions that live on your footer.** Zero runtime dependencies, zero network requests, React 18+ and plain HTML.
 
 ![Twig waving, drinking coffee, sending a heart, debugging and dancing](https://raw.githubusercontent.com/nmrisrl11/nomibot/main/docs/assets/animations/twig.gif)
 
-**[Try the live playground](https://try-nomibot.vercel.app/)** · [GitHub releases](https://github.com/nmrisrl11/nomibot/releases) · [On npm](https://www.npmjs.com/package/nomibot) · [Integration guide](https://github.com/nmrisrl11/nomibot/blob/main/docs/npm.md) · [Report an issue](https://github.com/nmrisrl11/nomibot/issues)
+**[Live Playground](https://try-nomibot.vercel.app/)** · **[Documentation](https://try-nomibot.vercel.app/docs)** · [npm](https://www.npmjs.com/package/nomibot) · [Releases](https://github.com/nmrisrl11/nomibot/releases) · [Issues](https://github.com/nmrisrl11/nomibot/issues)
 
-## Add Twig to your footer
+---
+
+## 30-second quick start
+
+### React or Next.js
 
 ```sh
 npm install nomibot
 ```
-
-### React or Next.js
 
 ```tsx
 import NomiBot from "nomibot";
@@ -30,99 +33,137 @@ export default function Footer() {
 }
 ```
 
-React 18+ with TypeScript declarations included. Add `seasonal` to give Twig holly in December or a pumpkin in October.
+TypeScript declarations are included. For non-React bundlers, `import "nomibot/element"` and render `<nomi-footer></nomi-footer>`.
 
-## Meet the cast
+### Plain HTML / CDN
 
-[Play with Orbit](https://try-nomibot.vercel.app/?character=orbit), try a signature move or drag a companion onto your credit. Choose **Customize** to edit the credit, link and styles. Under **Use this footer**, select React or HTML and a light or dark theme, then choose **Copy code**. Focus a robot and press **P** to pet it.
+```html
+<script defer src="https://cdn.jsdelivr.net/npm/nomibot/nomibot.js"></script>
+<nomi-footer credit="Made by Alex"></nomi-footer>
+```
 
-Try `<NomiBot character="echo" />` or `<nomi-footer character="orbit"></nomi-footer>`. Each character has its own expressions, signature move and trust memory. [Compare personalities and favorite actions](https://github.com/nmrisrl11/nomibot/blob/main/docs/characters.md).
+---
 
-![Pixel, Byte, Sprite, Glitch, Cache, Patch, Voxel, Echo, Kernel, Syntax, Dash, Orbit, Proxy, Vector, Bug and Flux performing their signature moves](https://raw.githubusercontent.com/nmrisrl11/nomibot/main/docs/assets/animations/signatures.gif)
+## Companion model
 
-| ID       | Personality  | Signature       |
-| -------- | ------------ | --------------- |
-| `twig`   | Friendly     | Scarf flutter   |
-| `pixel`  | Affectionate | Heart burst     |
-| `byte`   | Quick-witted | Binary cascade  |
-| `sprite` | Playful      | Leaf flurry     |
-| `glitch` | Mischievous  | Signal scramble |
-| `cache`  | Drowsy       | Sleep cycle     |
-| `patch`  | Caring       | Pixel repair    |
-| `voxel`  | Methodical   | Cube spin       |
-| `echo`   | Musical      | Beat drop       |
-| `kernel` | Steady       | Power surge     |
-| `syntax` | Studious     | Code compile    |
-| `dash`   | Restless     | Turbo dash      |
-| `orbit`  | Dreamy       | Star orbit      |
-| `proxy`  | Cautious     | Lockdown        |
-| `vector` | Curious      | Compass sweep   |
-| `bug`    | Clumsy       | Error bounce    |
-| `flux`   | Magnetic     | Magnet pull     |
+NomiBot keeps your default bundle tiny while scaling cleanly across three tiers:
 
-Use the ID exactly as shown. Every character shares the same controls. Only Twig wears the scarf.
-
-### Themed collections
-
-All themed collections ship inside the single `nomibot` package with zero extra installs. The **Core** cast (`twig` through `flux`) loads by default to keep the base bundle lean (~20.1 KiB gzip). Load any themed collection with one subpath import, or pick a single tree-shaken companion:
+| Tier                    | Scope                                            | Install                 | How to load                                                      |
+| ----------------------- | ------------------------------------------------ | ----------------------- | ---------------------------------------------------------------- |
+| **Core**                | **17** built-in companions (`twig` → `flux`)     | `npm i nomibot`         | Included by default (`~20.1 KiB` gzip) — no extra import         |
+| **Bundled Themes**      | **15** themes · **300** companions               | Included in `nomibot`   | `import "nomibot/cafe"` or `import { boba } from "nomibot/bots"` |
+| **Optional Expansions** | **13** `@nomibot/*` pkgs · **43** sets · **860** | `npm i @nomibot/<slug>` | `import NomiBot, { rexel } from "@nomibot/discovery/react"`      |
 
 ```tsx
-// Load only the collection you use
+// Bundled theme (zero extra install)
 import NomiBot from "nomibot";
 import "nomibot/cafe";
 
-export default function Footer() {
+export function CafeFooter() {
 	return <NomiBot character="boba" />;
 }
 ```
 
 ```tsx
-// Or import a single tree-shaken companion
+// Single tree-shaken companion (~0.4–0.8 KiB gzip over Core)
 import NomiBot from "nomibot";
 import { boba } from "nomibot/bots";
 
-export default function Footer() {
+export function SingleBotFooter() {
 	return <NomiBot character={boba} />;
 }
 ```
 
-Use `import "nomibot/all"` to register every themed collection at once (`"nomibot/ai"`, `"nomibot/arcade"`, `"nomibot/cafe"`, `"nomibot/cloud"`, `"nomibot/cyber"`, `"nomibot/devtools"`, `"nomibot/everyday"`, `"nomibot/fantasy"`, `"nomibot/frameworks"`, `"nomibot/languages"`, `"nomibot/nature"`, `"nomibot/ocean"`, `"nomibot/space"`, `"nomibot/studio"`, `"nomibot/transit"`).
-
-- **AI Agents (`nomibot/ai`):** `muse`, `lilt`, `duo`, `codie`, `wing`, `caret`, `gust`, `pincer`, `weft`, `sage`, `seek`, `grin`, `peri`, `finch`, `tabby`, `ampere`, `julesy`, `gander`, `cello`, `wren`
-- **Arcade (`nomibot/arcade`):** `cab`, `claw`, `kart`, `pawn`, `pin`, `token`, `juke`, `mecha`, `cube`, `card`, `yoyo`, `boom`, `joy`, `brick`, `paddle`, `medal`, `domino`, `gacha`, `dart`, `plush`
-- **Cafe (`nomibot/cafe`):** `boba`, `mochi`, `ramen`, `matcha`, `bao`, `donut`, `honey`, `berry`, `waffle`, `scoop`, `nori`, `pie`, `latte`, `scone`, `flan`, `cocoa`, `bagel`, `muffin`, `taco`, `sushi`
-- **Cloud (`nomibot/cloud`):** `peak`, `mesh`, `ray`, `parcel`, `nimbus`, `cobalt`, `atlas`, `station`, `bloom`, `float`, `aviator`, `plum`, `sprout`, `fuse`, `pod`, `den`, `stack`, `quilt`, `lift`, `port`
-- **Cyber (`nomibot/cyber`):** `floppy`, `modem`, `pager`, `crt`, `chip`, `laser`, `drone`, `visor`, `coil`, `servo`, `reel`, `vault`, `node`, `volt`, `holo`, `sentry`, `scan`, `plug`, `cell`, `term`
-- **DevTools (`nomibot/devtools`):** `fork`, `octet`, `pounce`, `cargo`, `skipper`, `slate`, `modal`, `jet`, `courier`, `lensy`, `crate`, `skein`, `bun`, `latch`, `whisk`, `bundle`, `gale`, `tick`, `trace`, `scope`
-- **Everyday (`nomibot/everyday`):** `crema`, `dial`, `slot`, `snap`, `spool`, `toast`, `bell`, `whirl`, `lumi`, `kettle`, `gram`, `wash`, `keys`, `post`, `bento`, `cord`, `twist`, `tally`, `seam`, `globe`
-- **Fantasy (`nomibot/fantasy`):** `crown`, `folio`, `hex`, `prism`, `rune`, `veil`, `ember`, `brew`, `wick`, `mimic`, `briar`, `quill`, `spore`, `lute`, `slime`, `dice`, `anvil`, `golem`, `sands`, `moth`
-- **Frameworks (`nomibot/frameworks`):** `nucleus`, `sprig`, `angle`, `stitch`, `page`, `dune`, `aster`, `forge`, `biscuit`, `track`, `boot`, `blink`, `flask`, `quark`, `plume`, `sail`, `kite`, `hopper`, `nest`, `turbo`
-- **Languages (`nomibot/languages`):** `jolt`, `tys`, `pip`, `oxide`, `rill`, `roast`, `ripple`, `garnet`, `plus`, `swoop`, `knot`, `sharp`, `bitty`, `moonie`, `plot`, `ziggy`, `vial`, `chime`, `schema`, `puck`
-- **Nature (`nomibot/nature`):** `acorn`, `cloud`, `petal`, `pebble`, `breeze`, `frost`, `dew`, `pine`, `fern`, `hive`, `sunny`, `brook`, `maple`, `clover`, `cactus`, `bamboo`, `willow`, `moss`, `tulip`, `amber`
-- **Ocean (`nomibot/ocean`):** `beacon`, `buoy`, `helm`, `naut`, `sub`, `jelly`, `pearl`, `anchor`, `coral`, `squid`, `crab`, `bottle`, `whale`, `shell`, `otter`, `shark`, `manta`, `puffer`, `kelp`, `conch`
-- **Space (`nomibot/space`):** `flare`, `hatch`, `lander`, `relay`, `scout`, `zenith`, `cosmo`, `halo`, `comet`, `dock`, `nova`, `void`, `luna`, `radar`, `gyro`, `probe`, `glide`, `quasar`, `crater`, `nebula`
-- **Studio (`nomibot/studio`):** `brush`, `ink`, `clay`, `crane`, `ruler`, `film`, `lens`, `yarn`, `chalk`, `stamp`, `washi`, `easel`, `swatch`, `nib`, `kiln`, `loom`, `press`, `spray`, `sketch`, `carve`
-- **Transit (`nomibot/transit`):** `loco`, `tram`, `vespa`, `blimp`, `ferry`, `taxi`, `metro`, `prop`, `wagon`, `bike`, `heli`, `cable`, `tuktuk`, `canoe`, `sled`, `drift`, `signal`, `trunk`, `pass`, `jeep`
-
-![Sample themed preview: Fantasy, Everyday, and Space companions performing their signature moves](https://raw.githubusercontent.com/nmrisrl11/nomibot/main/docs/assets/animations/collections.gif)
-
-_Preview sample from Fantasy, Everyday, and Space — [browse the playground](https://try-nomibot.vercel.app/#companions)._
-
-### Optional expansions
-
-Need even more companions without growing the base package? Install any of the 13 optional `@nomibot/*` expansion packages (43 additional collections, 860 companions — all compatible with `nomibot` `^0.6.0 || ^0.7.0` and zero runtime dependencies): `@nomibot/discovery`, `@nomibot/legends`, `@nomibot/skills`, `@nomibot/infrastructure`, `@nomibot/wildlife`, `@nomibot/ancient`, `@nomibot/arts`, `@nomibot/culinary`, `@nomibot/engineering`, `@nomibot/digital`, `@nomibot/earth`, `@nomibot/celebration`, and `@nomibot/adventure`.
-
 ```tsx
+// Optional expansion package (client component in React Server Components)
 import NomiBot, { rexel } from "@nomibot/discovery/react";
 
-export default function Footer() {
+export function DiscoveryFooter() {
 	return <NomiBot character={rexel} />;
 }
 ```
 
-See the [optional expansions guide](https://github.com/nmrisrl11/nomibot/blob/main/docs/npm.md#optional-expansions) and [release ledger](https://github.com/nmrisrl11/nomibot/blob/main/docs/release-batches.md) for every collection subpath and companion roster.
+In plain HTML, add any pack script in any load order (`<script defer src="https://cdn.jsdelivr.net/npm/nomibot/packs/cafe.js"></script>`). Use `import "nomibot/all"` to register all 15 bundled themes at once.
 
-## Make it yours
+---
+
+## Meet the cast
+
+[Browse all 1,177 companions live in the playground](https://try-nomibot.vercel.app/#companions) or read the [full companion docs](https://try-nomibot.vercel.app/docs). Every character has its own silhouette, expressions, signature move, and local trust memory.
+
+![Core companions performing their signature moves](https://raw.githubusercontent.com/nmrisrl11/nomibot/main/docs/assets/animations/signatures.gif)
+
+<details>
+<summary><strong>Core 17</strong> — built into <code>nomibot</code> with zero extra imports</summary>
+
+| ID       | Personality  | Signature       | ID       | Personality | Signature     |
+| -------- | ------------ | --------------- | -------- | ----------- | ------------- |
+| `twig`   | Friendly     | Scarf flutter   | `kernel` | Steady      | Power surge   |
+| `pixel`  | Affectionate | Heart burst     | `syntax` | Studious    | Code compile  |
+| `byte`   | Quick-witted | Binary cascade  | `dash`   | Restless    | Turbo dash    |
+| `sprite` | Playful      | Leaf flurry     | `orbit`  | Dreamy      | Star orbit    |
+| `glitch` | Mischievous  | Signal scramble | `proxy`  | Cautious    | Lockdown      |
+| `cache`  | Drowsy       | Sleep cycle     | `vector` | Curious     | Compass sweep |
+| `patch`  | Caring       | Pixel repair    | `bug`    | Clumsy      | Error bounce  |
+| `voxel`  | Methodical   | Cube spin       | `flux`   | Magnetic    | Magnet pull   |
+| `echo`   | Musical      | Beat drop       |          |             |               |
+
+</details>
+
+### Bundled themes (15 themes · 300 companions)
+
+All 15 themes ship inside `nomibot` with zero extra installs. Import a theme subpath, pick one tree-shaken export from `nomibot/bots`, or load `packs/<theme>.js` in plain HTML.
+
+| Theme      | Subpath              | Sample IDs                                    |
+| ---------- | -------------------- | --------------------------------------------- |
+| AI Agents  | `nomibot/ai`         | `muse`, `lilt`, `duo`, `codie`, `caret`       |
+| Arcade     | `nomibot/arcade`     | `cab`, `claw`, `kart`, `mecha`, `gacha`       |
+| Cafe       | `nomibot/cafe`       | `boba`, `mochi`, `ramen`, `matcha`, `latte`   |
+| Cloud      | `nomibot/cloud`      | `peak`, `mesh`, `ray`, `nimbus`, `sprout`     |
+| Cyber      | `nomibot/cyber`      | `floppy`, `modem`, `crt`, `drone`, `holo`     |
+| DevTools   | `nomibot/devtools`   | `fork`, `octet`, `cargo`, `slate`, `whisk`    |
+| Everyday   | `nomibot/everyday`   | `crema`, `toast`, `kettle`, `gram`, `bento`   |
+| Fantasy    | `nomibot/fantasy`    | `crown`, `rune`, `ember`, `brew`, `moth`      |
+| Frameworks | `nomibot/frameworks` | `nucleus`, `sprig`, `stitch`, `page`, `aster` |
+| Languages  | `nomibot/languages`  | `jolt`, `tys`, `pip`, `oxide`, `rill`         |
+| Nature     | `nomibot/nature`     | `acorn`, `cloud`, `petal`, `pine`, `clover`   |
+| Ocean      | `nomibot/ocean`      | `beacon`, `jelly`, `pearl`, `whale`, `otter`  |
+| Space      | `nomibot/space`      | `flare`, `lander`, `cosmo`, `nova`, `luna`    |
+| Studio     | `nomibot/studio`     | `brush`, `ink`, `clay`, `crane`, `easel`      |
+| Transit    | `nomibot/transit`    | `loco`, `tram`, `vespa`, `blimp`, `metro`     |
+
+![Sample themed preview: Fantasy, Everyday, and Space companions performing their signature moves](https://raw.githubusercontent.com/nmrisrl11/nomibot/main/docs/assets/animations/collections.gif)
+
+_Sample preview from Fantasy, Everyday, and Space — [browse all 317 base companions](https://github.com/nmrisrl11/nomibot/blob/main/docs/characters.md) or [explore the live playground](https://try-nomibot.vercel.app/#companions)._
+
+### Optional expansions (13 packages · 43 collections · 860 companions)
+
+Every `@nomibot/*` expansion is zero-dependency, MIT-licensed, and compatible with `nomibot` `^0.6.0 || ^0.7.0 || ^1.0.0`.
+
+<details>
+<summary><strong>Browse all 13 <code>@nomibot/*</code> expansion packages</strong></summary>
+
+| Package                                                                                            | Collections                                                | Companions |
+| -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- | ---------: |
+| [`@nomibot/discovery`](https://github.com/nmrisrl11/nomibot/blob/main/docs/discovery.md)           | `/dinosaurs`, `/science`, `/weather`, `/celestial`         |         80 |
+| [`@nomibot/legends`](https://github.com/nmrisrl11/nomibot/blob/main/docs/legends.md)               | `/mythology`, `/haunted`                                   |         40 |
+| [`@nomibot/skills`](https://github.com/nmrisrl11/nomibot/blob/main/docs/skills.md)                 | `/sports`, `/professions`                                  |         40 |
+| [`@nomibot/infrastructure`](https://github.com/nmrisrl11/nomibot/blob/main/docs/infrastructure.md) | `/databases`, `/observability`                             |         40 |
+| [`@nomibot/wildlife`](https://github.com/nmrisrl11/nomibot/blob/main/docs/wildlife.md)             | `/mammals`, `/birds`, `/insects`, `/reptiles`              |         80 |
+| [`@nomibot/ancient`](https://github.com/nmrisrl11/nomibot/blob/main/docs/ancient.md)               | `/civilizations`, `/archaeology`, `/wonders`               |         60 |
+| [`@nomibot/arts`](https://github.com/nmrisrl11/nomibot/blob/main/docs/arts.md)                     | `/instruments`, `/performance`, `/photography`             |         60 |
+| [`@nomibot/culinary`](https://github.com/nmrisrl11/nomibot/blob/main/docs/culinary.md)             | `/cuisine`, `/desserts`, `/fruits`, `/vegetables`          |         80 |
+| [`@nomibot/engineering`](https://github.com/nmrisrl11/nomibot/blob/main/docs/engineering.md)       | `/robotics`, `/machinery`, `/construction`, `/energy`      |         80 |
+| [`@nomibot/digital`](https://github.com/nmrisrl11/nomibot/blob/main/docs/digital.md)               | `/systems`, `/browsers`, `/communication`, `/productivity` |         80 |
+| [`@nomibot/earth`](https://github.com/nmrisrl11/nomibot/blob/main/docs/earth.md)                   | `/minerals`, `/formations`, `/volcanoes`, `/fossils`       |         80 |
+| [`@nomibot/celebration`](https://github.com/nmrisrl11/nomibot/blob/main/docs/celebration.md)       | `/festivals`, `/holidays`, `/traditions`                   |         60 |
+| [`@nomibot/adventure`](https://github.com/nmrisrl11/nomibot/blob/main/docs/adventure.md)           | `/camping`, `/exploration`, `/survival`, `/extreme`        |         80 |
+
+</details>
+
+---
+
+## Customize & light/dark surfaces
 
 ```tsx
 <NomiBot
@@ -134,48 +175,53 @@ See the [optional expansions guide](https://github.com/nmrisrl11/nomibot/blob/ma
 />
 ```
 
-Use a string or a React element with a link. Set `showCredit={false}` for Twig alone, or `paused` to suspend playback. [See every prop and example](https://github.com/nmrisrl11/nomibot/blob/main/docs/npm.md).
+Pass a string or a React element with a link for `credit`. Set `showCredit={false}` for a solo companion, `seasonal` for an October pumpkin or December holly, or `showPause` if you want the opt-in floating pause toggle.
 
 ![A custom serif credit with a link and a dark monospace signature](https://raw.githubusercontent.com/nmrisrl11/nomibot/main/docs/assets/examples/custom.png)
 
-### Plain HTML
-
-With a bundler, import `"nomibot/element"` (and any `"nomibot/<collection>"` pack) once in your JavaScript and use `<nomi-footer></nomi-footer>`. For a static site, copy `node_modules/nomibot/nomibot.js` (and any `packs/<collection>.js` file you use) alongside your HTML — pack scripts work in any load order.
-
-```html
-<script defer src="./nomibot.js"></script>
-<nomi-footer credit="Made by Alex"></nomi-footer>
-
-<!-- Optional themed collection pack (load in any order) -->
-<script defer src="./packs/cafe.js"></script>
-<nomi-footer character="boba" credit="Made by Alex"></nomi-footer>
-```
-
-## Light and dark
-
 ![The default footer with Twig beside Created by Nomer on light and dark backgrounds](https://raw.githubusercontent.com/nmrisrl11/nomibot/main/docs/assets/examples/footer.png)
 
-The footer inherits your text color and leaves the background transparent. Twig draws himself on a tiny canvas. No stylesheets, sprite downloads or API keys are required.
+The footer inherits your text color and keeps a transparent background — no stylesheets, image downloads, or API keys required.
 
-## Say hello
+---
 
-| Try this                                     | Watch for                                        |
-| -------------------------------------------- | ------------------------------------------------ |
-| Hover or tap the credit                      | A wave, a heart or a shy peek                    |
-| Rub Twig’s head or focus him and press **P** | A smile and growing trust                        |
-| Drag and release                             | A soft landing, a tumble or a seat on the credit |
-| Give him a quiet minute                      | A nap, sometimes leaning against the last letter |
+## Props & interactions reference
 
-**Enter** and **Space** activate the focused control. Use the pause button to freeze the scene. Twig respects reduced motion and stops animating when offscreen or in a hidden tab.
+| React prop                        | HTML attribute   | Default              | Notes                                                          |
+| --------------------------------- | ---------------- | -------------------- | -------------------------------------------------------------- |
+| `character`                       | `character`      | `"twig"`             | Lowercase companion ID or a `NomiBotDefinition` object         |
+| `credit`                          | `credit` / slot  | Created by **Nomer** | String or React node (`slot="credit"` in HTML for rich markup) |
+| `showCredit`                      | `hide-credit`    | `true`               | Hide the credit label and skip letter visits                   |
+| `className` / `style`             | `class`/`style`  | —                    | Applied directly to the `<nomi-footer>` host                   |
+| `creditClassName` / `creditStyle` | `::part(credit)` | —                    | Styled independently from the host                             |
+| `seasonal`                        | `seasonal`       | `false`              | Local calendar accessories (October pumpkin, December holly)   |
+| `showPause`                       | `pause-control`  | `false`              | Opt-in floating pause button (`                                |     | `) in the top-right corner (new in 1.0) |
+| `paused`                          | `paused`         | `false`              | Programmatically suspend animation playback                    |
 
-Trust stays in the visitor’s browser, per site. [Read about memory, custom credits and controls](https://github.com/nmrisrl11/nomibot/blob/main/docs/npm.md).
+| Gesture                                   | Reaction                                         |
+| ----------------------------------------- | ------------------------------------------------ |
+| Hover or tap the credit                   | A wave, a heart, or a shy peek                   |
+| Rub the bot’s head or focus + press **P** | A smile and growing local trust                  |
+| Drag and release                          | A soft landing, a tumble, or a seat on a letter  |
+| Give them a quiet minute                  | A nap, sometimes leaning against the last letter |
 
-## Explore locally
+**Accessibility & privacy:** `prefers-reduced-motion: reduce`, offscreen visibility, and hidden tabs pause animation automatically. **Enter** and **Space** activate the focused control. Trust memory is stored strictly per site in `localStorage` with zero accounts, analytics, or network requests.
 
-Use Node 24 and run `npm ci`, `npm ci --prefix playground` and `npm run dev --prefix playground` from the repository root. The [playground guide](https://github.com/nmrisrl11/nomibot/blob/main/playground/README.md) covers local development, browser tests, OXC, Tailwind and Vercel deployment.
+---
 
-Run `npm run check:pack` to verify the published npm package files and Core, per-pack, and tarball size guards. Only the Core runtime, React wrapper, collection packs, tree-shakeable `bots.js`, TypeScript declarations, README, and manifest ship on npm (24 files, zero runtime dependencies).
+## Documentation & local development
 
-[Adding future characters](https://github.com/nmrisrl11/nomibot/blob/main/docs/characters.md) · [Changelog and migration](https://github.com/nmrisrl11/nomibot/blob/main/CHANGELOG.md)
+- **[Interactive Documentation](https://try-nomibot.vercel.app/docs)** — Getting started, API reference, collections, and recipes
+- **[Integration Guide](https://github.com/nmrisrl11/nomibot/blob/main/docs/npm.md)** — React, Next.js, browser bundles, plain HTML, bare `<nomi-bot>`, and `@nomibot/*` expansions
+- **[Character Roster & Authoring](https://github.com/nmrisrl11/nomibot/blob/main/docs/characters.md)** — Full base cast, sprite pipeline, and expansion authoring
+- **[Changelog & Migration](https://github.com/nmrisrl11/nomibot/blob/main/CHANGELOG.md)** — Release history and upgrade guides
 
-Created by [Nomer Israel](https://github.com/nmrisrl11). All rights reserved.
+Run locally with Node 24:
+
+```sh
+npm ci && npm ci --prefix playground && npm run dev --prefix playground
+```
+
+Run `npm run check:pack` to verify the 25 published base package files (zero runtime dependencies) and Core, per-pack, and tarball size guards. See the [playground guide](https://github.com/nmrisrl11/nomibot/blob/main/playground/README.md) for site development and tests.
+
+[MIT License](https://github.com/nmrisrl11/nomibot/blob/main/LICENSE) © [Nomer Israel](https://github.com/nmrisrl11).

@@ -1,6 +1,6 @@
 # Playground expansion integration
 
-Read the [library handoff](../../docs/library-handoff.md) and [TODO](../../docs/TODO.md) from the original folder. Start site work after the library checkpoint. No expansion still needs publication.
+> **Status:** Completed for **NomiBot v1.0.0**. See the [collection release ledger](../../docs/release-batches.md), [CHANGELOG.md](../../CHANGELOG.md), and [playground handoff](handoff.md) for current architecture and release state. This note is preserved as the original integration design spec.
 
 ## Recover the 317-character baseline
 
@@ -25,7 +25,7 @@ The current [exporter](../src/lib/export.ts) imports the host version from the r
 | Expansion definition  | Named export from `@nomibot/<slug>` or component and definition from its `/react` entry | Expansion `packs/<collection>.js` |
 | Entire expansion      | Import `@nomibot/<slug>/all` for string IDs                                             | Expansion `all.js`                |
 
-For a new app using Funnel, install `npm install nomibot@0.7.1 @nomibot/discovery@0.1.0`. Existing compatible hosts need only Discovery. The host peer range is `^0.6.0 || ^0.7.0`. Use a client component for function-bearing definitions.
+For a new app using Funnel, install `npm install nomibot@1.0.0 @nomibot/discovery@1.0.0`. Existing compatible hosts need only Discovery. The host peer range is `^0.6.0 || ^0.7.0 || ^1.0.0`. Use a client component for function-bearing definitions.
 
 ```tsx
 "use client";
