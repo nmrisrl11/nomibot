@@ -49,6 +49,7 @@
 		<meta name="application-name" content="NomiBot" />
 		<meta name="author" content="Nomer Israel" />
 		<meta name="robots" content="index, follow, max-image-preview:large" />
+		<meta name="google-site-verification" content="wiH5cVCaWj7CVP8HtnVAvwJdvIz6EP0dWlZj1M1GQBY" />
 		<link rel="canonical" href="https://try-nomibot.vercel.app/docs" />
 		<meta property="og:type" content="website" />
 		<meta property="og:locale" content="en_US" />
@@ -60,6 +61,13 @@
 			content="Guides, props, styling, and expansion reference for NomiBot interactive pixel-art footer companions."
 		/>
 		<meta property="og:image" content="https://try-nomibot.vercel.app/og-image.jpg" />
+		<meta property="og:image:type" content="image/jpeg" />
+		<meta property="og:image:width" content="1200" />
+		<meta property="og:image:height" content="630" />
+		<meta
+			property="og:image:alt"
+			content="NomiBot — Tiny pixel companions that live on your footer. Warm parchment card featuring waving pixel-art Twig beside a footer preview with lightweight, zero-dependency React &amp; HTML support."
+		/>
 		<meta name="twitter:card" content="summary_large_image" />
 		<meta name="twitter:title" content="Documentation — NomiBot" />
 		<meta
@@ -67,6 +75,22 @@
 			content="Guides, props, styling, and expansion reference for NomiBot interactive pixel-art footer companions."
 		/>
 		<meta name="twitter:image" content="https://try-nomibot.vercel.app/og-image.jpg" />
+		<meta
+			name="twitter:image:alt"
+			content="NomiBot — Tiny pixel companions that live on your footer. Warm parchment card featuring waving pixel-art Twig beside a footer preview with lightweight, zero-dependency React &amp; HTML support."
+		/>
+		<script>
+			(() => {
+				const raw = window.location.pathname.replace(/\/+$/, "");
+				if (raw.startsWith("/docs/")) {
+					const url = "https://try-nomibot.vercel.app" + raw;
+					const canonical = document.querySelector('link[rel="canonical"]');
+					const ogUrl = document.querySelector('meta[property="og:url"]');
+					if (canonical) canonical.setAttribute("href", url);
+					if (ogUrl) ogUrl.setAttribute("content", url);
+				}
+			})();
+		</script>
 		<link rel="icon" type="image/svg+xml" href="/bot.svg" />
 		<link rel="icon" href="/favicon.ico" sizes="any" />
 		<link rel="icon" type="image/png" sizes="16x16" href="/icons/favicon-16x16.png" />
@@ -94,9 +118,37 @@
 			type="font/woff2"
 			crossorigin
 		/>
+		<script type="application/ld+json">
+			{
+				"@context": "https://schema.org",
+				"@type": "CollectionPage",
+				"@id": "https://try-nomibot.vercel.app/docs#documentation",
+				"name": "Documentation — NomiBot",
+				"url": "https://try-nomibot.vercel.app/docs",
+				"description": "Official documentation for NomiBot — lightweight, zero-dependency interactive pixel-art footer companions for React, Next.js, and plain HTML.",
+				"inLanguage": "en",
+				"isPartOf": { "@id": "https://try-nomibot.vercel.app/#website" },
+				"about": {
+					"@type": "SoftwareSourceCode",
+					"@id": "https://try-nomibot.vercel.app/#library",
+					"name": "nomibot",
+					"license": "https://opensource.org/license/mit",
+					"url": "https://www.npmjs.com/package/nomibot",
+					"codeRepository": "https://github.com/nmrisrl11/nomibot"
+				},
+				"author": {
+					"@type": "Person",
+					"name": "Nomer Israel",
+					"url": "https://nmrisrl.dev"
+				}
+			}
+		</script>
 	</head>
 	<body>
 		<div id="root"></div>
+		<noscript>
+			<p>Enable JavaScript to browse the interactive NomiBot documentation.</p>
+		</noscript>
 		<script type="module" src="/src/docs/main.tsx"></script>
 	</body>
 </html>

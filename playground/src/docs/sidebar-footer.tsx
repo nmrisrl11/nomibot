@@ -2,6 +2,7 @@ import { useSyncExternalStore } from "react";
 import { ArrowUpRightIcon, MoonIcon, SunIcon } from "lucide-react";
 import { useTheme } from "fumadocs-ui/provider/base";
 import { SITE_CONFIG } from "@/config/site";
+import { trackOutboundClick } from "@/lib/analytics";
 
 const noopSubscribe = () => () => {};
 
@@ -39,6 +40,7 @@ export function DocsSidebarFooter() {
 				title="View NomiBot on GitHub"
 				target="_blank"
 				rel="noopener noreferrer"
+				onClick={() => trackOutboundClick("github")}
 				className="docs-pressable border-fd-border/80 bg-fd-background text-fd-foreground inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors duration-150 ease-out"
 			>
 				<GitHubMark />

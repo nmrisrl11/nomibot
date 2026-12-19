@@ -10,6 +10,8 @@ import {
 	type ReactNode,
 } from "react";
 import { FrameworkProvider, type Router } from "fumadocs-core/framework";
+import { SITE_CONFIG } from "@/config/site";
+import { trackOutboundClick } from "@/lib/analytics";
 
 interface DocsRouterActions {
 	readonly push: (url: string) => void;
@@ -182,6 +184,11 @@ function DocsLink({
 
 	const handleClick = (event: MouseEvent<HTMLAnchorElement>) => {
 		onClick?.(event);
+		if (href === SITE_CONFIG.links.npm) {
+			trackOutboundClick("npm");
+		} else if (href === SITE_CONFIG.links.repository) {
+			trackOutboundClick("github");
+		}
 		if (
 			event.defaultPrevented ||
 			event.button !== 0 ||
@@ -220,11 +227,18 @@ export function DocsRouterProvider({ children }: { children: ReactNode }) {
 	const [pathname, setPathname] = useState<string>(readCurrentPathname);
 
 	useEffect(() => {
+		let popStateFrame = 0;
+
 		const onPopState = () => {
 			const nextPath = readCurrentPathname();
 			setPathname(nextPath);
+			if (popStateFrame) {
+				window.cancelAnimationFrame(popStateFrame);
+				popStateFrame = 0;
+			}
 			if (window.location.hash) {
-				window.requestAnimationFrame(() => {
+				popStateFrame = window.requestAnimationFrame(() => {
+					popStateFrame = 0;
 					scrollToHashTarget(window.location.hash, { instant: true });
 				});
 			}
@@ -290,6 +304,9 @@ export function DocsRouterProvider({ children }: { children: ReactNode }) {
 		document.addEventListener("click", onDocumentClick);
 
 		return () => {
+			if (popStateFrame) {
+				window.cancelAnimationFrame(popStateFrame);
+			}
 			window.removeEventListener("popstate", onPopState);
 			window.removeEventListener("hashchange", onHashChange);
 			document.removeEventListener("click", onDocumentClick);

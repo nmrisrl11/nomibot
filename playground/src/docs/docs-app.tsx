@@ -135,23 +135,110 @@ class DocsErrorBoundary extends Component<DocsErrorBoundaryProps, DocsErrorBound
 	}
 }
 
-function hydrateA11yAttributes(): void {
-	const root = document.getElementById("nd-docs-layout");
-	if (!root) return;
+const SITE_ORIGIN = "https://try-nomibot.vercel.app";
+const DEFAULT_DOCS_DESCRIPTION =
+	"Official documentation for NomiBot — lightweight, zero-dependency interactive pixel-art footer companions for React, Next.js, and plain HTML.";
 
-	for (const anchor of root.querySelectorAll<HTMLAnchorElement>("a:not([title])")) {
-		const label =
-			anchor.getAttribute("aria-label")?.trim() ||
-			anchor.textContent?.replace(/Copy Anchor Link|Copied Anchor Link/g, "").trim() ||
-			anchor.getAttribute("href") ||
-			"";
-		if (label) {
-			anchor.setAttribute("title", label);
-		}
+let autoFieldCounter = 0;
+
+function hydrateA11yAttributes(scope: ParentNode = document.body): void {
+	if (!scope) return;
+
+	if (scope instanceof Element) {
+		hydrateElementA11y(scope);
 	}
 
-	for (const bar of root.querySelectorAll<Element>('[role="progressbar"]:not([aria-label])')) {
+	for (const anchor of scope.querySelectorAll<HTMLAnchorElement>("a:not([title])")) {
+		hydrateAnchorTitle(anchor);
+	}
+
+	for (const bar of scope.querySelectorAll<Element>('[role="progressbar"]:not([aria-label])')) {
 		bar.setAttribute("aria-label", "Page reading progress");
+	}
+
+	for (const field of scope.querySelectorAll<
+		HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
+	>("input, select, textarea")) {
+		hydrateFormFieldIdentity(field);
+	}
+}
+
+function hydrateElementA11y(el: Element): void {
+	if (el instanceof HTMLAnchorElement && !el.hasAttribute("title")) {
+		hydrateAnchorTitle(el);
+	} else if (el.getAttribute("role") === "progressbar" && !el.hasAttribute("aria-label")) {
+		el.setAttribute("aria-label", "Page reading progress");
+	} else if (
+		el instanceof HTMLInputElement ||
+		el instanceof HTMLSelectElement ||
+		el instanceof HTMLTextAreaElement
+	) {
+		hydrateFormFieldIdentity(el);
+	}
+}
+
+function hydrateAnchorTitle(anchor: HTMLAnchorElement): void {
+	const label =
+		anchor.getAttribute("aria-label")?.trim() ||
+		anchor.textContent?.replace(/Copy Anchor Link|Copied Anchor Link/g, "").trim() ||
+		anchor.getAttribute("href") ||
+		"";
+	if (label) {
+		anchor.setAttribute("title", label);
+	}
+}
+
+function hydrateFormFieldIdentity(
+	field: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement,
+): void {
+	const existingId = field.id.trim();
+	const existingName = field.getAttribute("name")?.trim() ?? "";
+	if (existingId && existingName) return;
+
+	if (!existingId && !existingName) {
+		autoFieldCounter += 1;
+		const generated = field.hasAttribute("data-fd-search-dialog-input")
+			? "fd-docs-search-input"
+			: `fd-docs-field-${autoFieldCounter}`;
+		field.id = generated;
+		field.setAttribute("name", generated);
+		return;
+	}
+
+	if (!existingId) {
+		field.id = existingName;
+	} else if (!existingName) {
+		field.setAttribute("name", existingId);
+	}
+}
+
+function setMetaContent(selector: string, content: string): void {
+	const node = document.querySelector<HTMLMetaElement>(selector);
+	if (node) {
+		node.setAttribute("content", content);
+	}
+}
+
+function syncDocsHeadMetadata(page: DocsPageRecord | null): void {
+	const fullTitle = page ? `${page.title} — NomiBot Docs` : "Page not found — NomiBot Docs";
+	const description = page?.description?.trim() || DEFAULT_DOCS_DESCRIPTION;
+	const canonicalUrl = `${SITE_ORIGIN}${page ? page.url : "/docs"}`;
+
+	document.title = fullTitle;
+	setMetaContent('meta[name="description"]', description);
+	setMetaContent(
+		'meta[name="robots"]',
+		page ? "index, follow, max-image-preview:large" : "noindex, follow",
+	);
+	setMetaContent('meta[property="og:title"]', fullTitle);
+	setMetaContent('meta[property="og:description"]', description);
+	setMetaContent('meta[property="og:url"]', canonicalUrl);
+	setMetaContent('meta[name="twitter:title"]', fullTitle);
+	setMetaContent('meta[name="twitter:description"]', description);
+
+	const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+	if (canonical) {
+		canonical.setAttribute("href", canonicalUrl);
 	}
 }
 
@@ -275,9 +362,24 @@ function DocsShell() {
 	const page = getDocsPageByPathname(pathname);
 
 	useEffect(() => {
-		document.title = page ? `${page.title} — NomiBot Docs` : "Page not found — NomiBot Docs";
+		syncDocsHeadMetadata(page);
 		hydrateA11yAttributes();
 	}, [page, pathname]);
+
+	useEffect(() => {
+		hydrateA11yAttributes();
+		const observer = new MutationObserver((mutations) => {
+			for (const mutation of mutations) {
+				for (const node of mutation.addedNodes) {
+					if (node instanceof Element) {
+						hydrateA11yAttributes(node);
+					}
+				}
+			}
+		});
+		observer.observe(document.body, { childList: true, subtree: true });
+		return () => observer.disconnect();
+	}, []);
 
 	return (
 		<DocsLayout tree={docsPageTree} {...docsLayoutOptions}>

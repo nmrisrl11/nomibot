@@ -38,11 +38,14 @@ export default function StaticDocsSearchDialog({
 
 	return (
 		<SearchDialog {...search} {...props}>
-			<SearchDialogOverlay />
+			<SearchDialogOverlay className="bg-fd-overlay backdrop-blur-none" />
 			<SearchDialogContent>
 				<SearchDialogHeader>
+					<label htmlFor="fd-docs-search-input" className="sr-only">
+						Search documentation
+					</label>
 					<SearchDialogIcon />
-					<SearchDialogInput />
+					<SearchDialogInput id="fd-docs-search-input" name="docs-search" autoComplete="off" />
 					<SearchDialogClose />
 				</SearchDialogHeader>
 				<SearchDialogList defaultItems={defaultItems} />
