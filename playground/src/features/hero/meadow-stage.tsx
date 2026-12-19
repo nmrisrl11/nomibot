@@ -10,13 +10,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
-import {
-	normalizeMood,
-	retryCollection,
-	roster,
-	useCollectionStatus,
-	useRosterVersion,
-} from "@/lib/bot";
+import { normalizeMood, retryCollection, roster, useCollectionStatus } from "@/lib/bot";
 import { createMeadowAnimator, type MeadowAnimator } from "@/lib/meadow";
 import { cn } from "@/lib/utils";
 import type { AnimationMode, Character, MoodState, Robot } from "@/types/playground";
@@ -57,7 +51,6 @@ export function MeadowStage({
 	const robotRef = useRef<Robot>(null);
 	const animatorRef = useRef<MeadowAnimator | null>(null);
 	const reducedMotion = useReducedMotion();
-	const rosterVersion = useRosterVersion();
 	const collectionStatus = useCollectionStatus(character.collection);
 	const initialMeadowRef = useRef({ night: isDark, reducedMotion, paused });
 
@@ -96,7 +89,7 @@ export function MeadowStage({
 		syncMood();
 		document.addEventListener("nomibot-mood", syncMood);
 		return () => document.removeEventListener("nomibot-mood", syncMood);
-	}, [character.id, onMoodChange, rosterVersion]);
+	}, [character.id, collectionStatus, onMoodChange]);
 
 	const indexStr = String(characterIndex + 1).padStart(2, "0");
 	const totalStr = String(totalCharacters).padStart(2, "0");

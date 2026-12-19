@@ -88,6 +88,60 @@ function preserveCoreRuntime(): Plugin {
 	};
 }
 
+function stubReactDomServer(): Plugin {
+	const virtualId = "\0nomibot-react-dom-server-stub";
+	const serverImportPattern = /^react-dom\/server(?:\.[a-z]+)?$/;
+	const stubCode = [
+		"export const renderToString = () => '';",
+		"export const renderToStaticMarkup = () => '';",
+		"export const renderToReadableStream = () => { throw new Error('SSR unavailable in browser'); };",
+		"export const resume = renderToReadableStream;",
+		"export default { renderToString, renderToStaticMarkup, renderToReadableStream, resume };",
+	].join("\n");
+
+	return {
+		name: "stub-react-dom-server",
+		apply: "build",
+		enforce: "pre",
+		resolveId(source) {
+			if (serverImportPattern.test(source)) {
+				return virtualId;
+			}
+			return null;
+		},
+		load(id) {
+			if (id === virtualId) {
+				return stubCode;
+			}
+			return null;
+		},
+	};
+}
+
+function excludeDevCssSources(): Plugin {
+	const appCssPath = fileURLToPath(new URL("./src/index.css", import.meta.url)).replaceAll(
+		"\\",
+		"/",
+	);
+
+	return {
+		name: "exclude-dev-css-sources",
+		apply: "build",
+		enforce: "pre",
+		transform(code, id) {
+			const cleanId = id.split("?", 1)[0].replaceAll("\\", "/");
+			if (cleanId !== appCssPath) return null;
+			return {
+				code: code.replace(
+					'@source not "./lib";',
+					'@source not "./lib";\n@source not "./features/character-lab";',
+				),
+				map: null,
+			};
+		},
+	};
+}
+
 function optimizePixelCollections(): Plugin {
 	return {
 		name: "optimize-pixel-collections",
@@ -167,6 +221,8 @@ export default defineConfig({
 	// Query params (?character=<id>) and #anchors only request the root document; unknown paths return HTTP 404.
 	appType: "mpa",
 	plugins: [
+		stubReactDomServer(),
+		excludeDevCssSources(),
 		...fumadocsMdx({ forcedConfig: {} }),
 		react(),
 		tailwindcss(),

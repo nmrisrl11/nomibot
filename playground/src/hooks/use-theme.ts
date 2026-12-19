@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { ThemeMode } from "@/types/playground";
 import { THEME_STORAGE_KEY, readStorage, removeStorage, writeStorage } from "@/lib/storage";
 
@@ -39,8 +39,10 @@ export interface UseThemeResult {
 
 export function useTheme(): UseThemeResult {
 	const [theme, setThemeState] = useState<ThemeMode>(resolveInitialTheme);
+	const themeRef = useRef<ThemeMode>(theme);
 
 	useEffect(() => {
+		themeRef.current = theme;
 		applyThemeToDocument(theme);
 	}, [theme]);
 
@@ -73,14 +75,15 @@ export function useTheme(): UseThemeResult {
 	}, []);
 
 	const toggleTheme = useCallback(() => {
-		const next: ThemeMode = theme === "dark" ? "light" : "dark";
+		const next: ThemeMode = themeRef.current === "dark" ? "light" : "dark";
+		themeRef.current = next;
 		setThemeState(next);
 		if (next === getSystemTheme()) {
 			removeStorage(THEME_STORAGE_KEY);
 		} else {
 			writeStorage(THEME_STORAGE_KEY, next);
 		}
-	}, [theme]);
+	}, []);
 
 	return {
 		isDark: theme === "dark",

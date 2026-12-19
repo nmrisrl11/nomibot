@@ -7,6 +7,7 @@ import {
 	useMemo,
 	useRef,
 	useState,
+	useSyncExternalStore,
 } from "react";
 import { RotateCwIcon, SearchXIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -35,8 +36,39 @@ import {
 import { cn } from "@/lib/utils";
 import type { Character, CompanionId } from "@/types/playground";
 
+const SYNC_INITIAL_TILES = 15;
 const INITIAL_VISIBLE_TILES = 40;
 const TILE_LOAD_STEP = 60;
+const DESKTOP_RAIL_QUERY = "(min-width: 768px)";
+
+function subscribeDesktopRail(callback: () => void): () => void {
+	if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+		return () => {};
+	}
+	const media = window.matchMedia(DESKTOP_RAIL_QUERY);
+	media.addEventListener("change", callback);
+	return () => media.removeEventListener("change", callback);
+}
+
+function getDesktopRailSnapshot(): boolean {
+	if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+		return true;
+	}
+	return window.matchMedia(DESKTOP_RAIL_QUERY).matches;
+}
+
+const searchHaystackCache = new WeakMap<Character, string>();
+
+function getSearchHaystack(character: Character): string {
+	let cached = searchHaystackCache.get(character);
+	if (cached === undefined) {
+		const pkg = packageMetaFor(character.packageSlug);
+		cached =
+			`${character.id} ${character.name} ${character.personality} ${character.signature} ${character.trait} ${character.collection} ${pkg.label} ${pkg.npmName}`.toLowerCase();
+		searchHaystackCache.set(character, cached);
+	}
+	return cached;
+}
 
 export interface CompanionRosterProps {
 	characters?: readonly Character[];
@@ -47,10 +79,7 @@ export interface CompanionRosterProps {
 
 function matchesSearch(character: Character, query: string): boolean {
 	if (!query) return true;
-	const pkg = packageMetaFor(character.packageSlug);
-	const haystack =
-		`${character.id} ${character.name} ${character.personality} ${character.signature} ${character.trait} ${character.collection} ${pkg.label} ${pkg.npmName}`.toLowerCase();
-	return haystack.includes(query);
+	return getSearchHaystack(character).includes(query);
 }
 
 export function CompanionRoster({
@@ -62,11 +91,29 @@ export function CompanionRoster({
 	const [activePackage, setActivePackage] = useState<PackageFilter>("all");
 	const [activeCollection, setActiveCollection] = useState<CollectionFilter>("all");
 	const [searchQuery, setSearchQuery] = useState("");
-	const [visibleCount, setVisibleCount] = useState(INITIAL_VISIBLE_TILES);
+	const [visibleCount, setVisibleCount] = useState(SYNC_INITIAL_TILES);
+	const isDesktopRail = useSyncExternalStore(
+		subscribeDesktopRail,
+		getDesktopRailSnapshot,
+		() => true,
+	);
 	const deferredQuery = useDeferredValue(searchQuery.trim().toLowerCase());
 	const gridRef = useRef<HTMLDivElement>(null);
 	const trayRef = useRef<HTMLDivElement>(null);
 	const loadMoreRef = useRef<HTMLDivElement>(null);
+
+	// Yield mounting the remaining initial tiles past the visible fold onto the next frame
+	// to reduce synchronous initial hydration blocking time without altering tray height (0 CLS).
+	useEffect(() => {
+		const frameId = window.requestAnimationFrame(() => {
+			startTransition(() => {
+				setVisibleCount((current) =>
+					current < INITIAL_VISIBLE_TILES ? INITIAL_VISIBLE_TILES : current,
+				);
+			});
+		});
+		return () => window.cancelAnimationFrame(frameId);
+	}, []);
 
 	const activeCollectionStatus = useCollectionStatus(
 		activeCollection === "all" ? "Core" : activeCollection,
@@ -93,19 +140,20 @@ export function CompanionRoster({
 		[characters, selectedId],
 	);
 
-	const filteredCharacters = useMemo(
-		() =>
-			characters.filter((character) => {
-				if (activePackage !== "all" && character.packageSlug !== activePackage) {
-					return false;
-				}
-				if (activeCollection !== "all" && character.collection !== activeCollection) {
-					return false;
-				}
-				return matchesSearch(character, deferredQuery);
-			}),
-		[activeCollection, activePackage, characters, deferredQuery],
-	);
+	const filteredCharacters = useMemo(() => {
+		if (activePackage === "all" && activeCollection === "all" && !deferredQuery) {
+			return characters;
+		}
+		return characters.filter((character) => {
+			if (activePackage !== "all" && character.packageSlug !== activePackage) {
+				return false;
+			}
+			if (activeCollection !== "all" && character.collection !== activeCollection) {
+				return false;
+			}
+			return matchesSearch(character, deferredQuery);
+		});
+	}, [activeCollection, activePackage, characters, deferredQuery]);
 
 	const hasMatchesInAll = useMemo(() => {
 		if (
@@ -127,7 +175,7 @@ export function CompanionRoster({
 	}, [filteredCharacters.length]);
 
 	useEffect(() => {
-		if (!hasMoreTiles) return;
+		if (!hasMoreTiles || visibleCount < INITIAL_VISIBLE_TILES) return;
 		const sentinel = loadMoreRef.current;
 		const root = trayRef.current;
 		if (!sentinel || !root || typeof IntersectionObserver !== "function") return;
@@ -141,7 +189,7 @@ export function CompanionRoster({
 		);
 		observer.observe(sentinel);
 		return () => observer.disconnect();
-	}, [hasMoreTiles, revealMoreTiles]);
+	}, [hasMoreTiles, revealMoreTiles, visibleCount]);
 
 	const handleSelectPackage = useCallback((nextPackage: PackageFilter) => {
 		setActivePackage(nextPackage);
@@ -298,14 +346,16 @@ export function CompanionRoster({
 
 			<div className="overflow-hidden rounded-2xl border border-border bg-card">
 				<div className="flex min-w-0 flex-col md:flex-row">
-					<CollectionRail
-						packages={PACKAGES}
-						activePackage={activePackage}
-						activeCollection={activeCollection}
-						allCount={packageCounts.get(activePackage) ?? characters.length}
-						counts={collectionCounts}
-						onSelectCollection={handleSelectCollection}
-					/>
+					{isDesktopRail ? (
+						<CollectionRail
+							packages={PACKAGES}
+							activePackage={activePackage}
+							activeCollection={activeCollection}
+							allCount={packageCounts.get(activePackage) ?? characters.length}
+							counts={collectionCounts}
+							onSelectCollection={handleSelectCollection}
+						/>
+					) : null}
 
 					<div className="flex min-w-0 flex-1 flex-col">
 						<CompanionToolbar

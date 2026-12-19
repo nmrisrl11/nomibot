@@ -68,6 +68,26 @@ const CLOUD_PUFFS: readonly [number, number, number][] = [
 ];
 
 const staticLayerCache = new Map<string, StaticLayerCache>();
+const activeLayerRefs = new Map<StaticLayerCache, number>();
+
+function retainLayer(layer: StaticLayerCache | null): void {
+	if (!layer) return;
+	activeLayerRefs.set(layer, (activeLayerRefs.get(layer) ?? 0) + 1);
+}
+
+function releaseLayer(layer: StaticLayerCache | null): void {
+	if (!layer) return;
+	const next = (activeLayerRefs.get(layer) ?? 0) - 1;
+	if (next > 0) {
+		activeLayerRefs.set(layer, next);
+	} else {
+		activeLayerRefs.delete(layer);
+		if (!staticLayerCache.has(layer.key)) {
+			layer.skyCanvas.width = 0;
+			layer.terrainCanvas.width = 0;
+		}
+	}
+}
 
 function createRng(initialSeed = 143) {
 	let seed = initialSeed;
@@ -134,6 +154,9 @@ function buildStaticLayer(width: number, height: number, night: boolean): Static
 	const key = `${width}x${height}:${night ? "night" : "day"}`;
 	const existing = staticLayerCache.get(key);
 	if (existing) {
+		// Refresh LRU recency on hit.
+		staticLayerCache.delete(key);
+		staticLayerCache.set(key, existing);
 		return existing;
 	}
 
@@ -318,11 +341,11 @@ function buildStaticLayer(width: number, height: number, night: boolean): Static
 		const oldestKey = staticLayerCache.keys().next().value;
 		if (oldestKey !== undefined) {
 			const evicted = staticLayerCache.get(oldestKey);
-			if (evicted) {
+			staticLayerCache.delete(oldestKey);
+			if (evicted && !activeLayerRefs.has(evicted)) {
 				evicted.skyCanvas.width = 0;
 				evicted.terrainCanvas.width = 0;
 			}
-			staticLayerCache.delete(oldestKey);
 		}
 	}
 
@@ -432,6 +455,7 @@ export function createMeadowAnimator(
 	let running = false;
 	let loopArmed = false;
 	let rafId = 0;
+	let frameTimerId = 0;
 	let fallbackRafId = 0;
 	let startDelayId = 0;
 	let lastFrameTime = 0;
@@ -440,16 +464,24 @@ export function createMeadowAnimator(
 	let observedHeight = 0;
 	let currentLayer: StaticLayerCache | null = null;
 
+	function setCurrentLayer(nextLayer: StaticLayerCache | null) {
+		if (currentLayer === nextLayer) return;
+		retainLayer(nextLayer);
+		releaseLayer(currentLayer);
+		currentLayer = nextLayer;
+	}
+
 	function syncSize(cssWidth?: number, cssHeight?: number): StaticLayerCache | null {
 		if (!ctx) return null;
-		const nextCssWidth = cssWidth ?? observedWidth;
-		const nextCssHeight = cssHeight ?? observedHeight;
-		const width =
-			nextCssWidth && nextCssHeight
-				? computeCanvasWidth(nextCssWidth, nextCssHeight)
-				: computeCanvasWidth(meadow.clientWidth, meadow.clientHeight);
+		const nextCssWidth = cssWidth ?? (observedWidth || meadow.clientWidth);
+		const nextCssHeight = cssHeight ?? (observedHeight || meadow.clientHeight);
+		const width = computeCanvasWidth(nextCssWidth, nextCssHeight);
 		if (!width) return null;
 
+		if (!observedWidth && !observedHeight) {
+			observedWidth = nextCssWidth;
+			observedHeight = nextCssHeight;
+		}
 		if (meadow.width !== width || meadow.height !== MEADOW_HEIGHT) {
 			meadow.width = width;
 			meadow.height = MEADOW_HEIGHT;
@@ -457,7 +489,7 @@ export function createMeadowAnimator(
 		if (currentLayer && currentLayer.width === width && currentLayer.night === night) {
 			return currentLayer;
 		}
-		currentLayer = buildStaticLayer(width, MEADOW_HEIGHT, night);
+		setCurrentLayer(buildStaticLayer(width, MEADOW_HEIGHT, night));
 		return currentLayer;
 	}
 
@@ -477,6 +509,10 @@ export function createMeadowAnimator(
 			window.clearTimeout(startDelayId);
 			startDelayId = 0;
 		}
+		if (frameTimerId) {
+			window.clearTimeout(frameTimerId);
+			frameTimerId = 0;
+		}
 		if (rafId) {
 			window.cancelAnimationFrame(rafId);
 			rafId = 0;
@@ -487,17 +523,24 @@ export function createMeadowAnimator(
 		}
 	}
 
+	function scheduleNextFrame() {
+		if (!shouldAnimate() || rafId || frameTimerId) return;
+		frameTimerId = window.setTimeout(() => {
+			frameTimerId = 0;
+			if (!shouldAnimate() || rafId) return;
+			rafId = window.requestAnimationFrame(tick);
+		}, FRAME_INTERVAL_MS);
+	}
+
 	function tick(now: number) {
 		rafId = 0;
 		if (!shouldAnimate()) return;
 
-		if (!lastFrameTime || now - lastFrameTime >= FRAME_INTERVAL_MS) {
-			const delta = lastFrameTime ? Math.min((now - lastFrameTime) / 1000, 0.25) : 0;
-			lastFrameTime = now;
-			elapsedSeconds += delta;
-			drawNow(elapsedSeconds);
-		}
-		rafId = window.requestAnimationFrame(tick);
+		const delta = lastFrameTime ? Math.min((now - lastFrameTime) / 1000, 0.25) : 0;
+		lastFrameTime = now;
+		elapsedSeconds += delta;
+		drawNow(elapsedSeconds);
+		scheduleNextFrame();
 	}
 
 	function syncLoop() {
@@ -507,7 +550,7 @@ export function createMeadowAnimator(
 					startDelayId = window.setTimeout(() => {
 						startDelayId = 0;
 						loopArmed = true;
-						if (shouldAnimate() && !rafId) {
+						if (shouldAnimate() && !rafId && !frameTimerId) {
 							lastFrameTime = 0;
 							rafId = window.requestAnimationFrame(tick);
 						}
@@ -515,7 +558,7 @@ export function createMeadowAnimator(
 				}
 				return;
 			}
-			if (!rafId) {
+			if (!rafId && !frameTimerId) {
 				lastFrameTime = 0;
 				rafId = window.requestAnimationFrame(tick);
 			}
@@ -548,7 +591,7 @@ export function createMeadowAnimator(
 	const intersectionObserver =
 		typeof IntersectionObserver !== "undefined"
 			? new IntersectionObserver((entries) => {
-					const entry = entries[0];
+					const entry = entries[entries.length - 1];
 					if (!entry) return;
 					visible = entry.isIntersecting;
 					syncLoop();
@@ -582,13 +625,15 @@ export function createMeadowAnimator(
 		setNight(nextNight: boolean) {
 			if (night === nextNight) return;
 			night = nextNight;
-			currentLayer = null;
+			setCurrentLayer(null);
 			if (observedWidth && observedHeight) {
 				syncSize(observedWidth, observedHeight);
-				if (running) {
-					drawNow(reducedMotion ? 0 : elapsedSeconds);
-					syncLoop();
-				}
+			} else if (!resizeObserver) {
+				syncSize();
+			}
+			if (running && currentLayer) {
+				drawNow(reducedMotion ? 0 : elapsedSeconds);
+				syncLoop();
 			}
 		},
 		setPaused(nextPaused: boolean) {
@@ -606,7 +651,7 @@ export function createMeadowAnimator(
 		},
 		destroy() {
 			running = false;
-			currentLayer = null;
+			setCurrentLayer(null);
 			cancelLoop();
 			resizeObserver?.disconnect();
 			intersectionObserver?.disconnect();

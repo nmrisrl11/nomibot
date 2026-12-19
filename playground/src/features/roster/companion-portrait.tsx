@@ -5,7 +5,7 @@ import {
 	getCollectionStatus,
 	isCharacterLoaded,
 	loadCollection,
-	useRosterVersion,
+	useCollectionStatus,
 } from "@/lib/bot";
 import { collectionFor } from "@/lib/collections";
 import { cn } from "@/lib/utils";
@@ -87,17 +87,23 @@ export const CompanionPortrait = memo(function CompanionPortrait({
 }: CompanionPortraitProps) {
 	const canvasRef = useRef<HTMLCanvasElement>(null);
 	const drawnKeyRef = useRef<string | null>(null);
-	useRosterVersion();
 	const collection = collectionFor(character.id);
-	const status = getCollectionStatus(collection);
+	const status = useCollectionStatus(collection);
 	const loaded = status === "loaded";
 	const drawKey = `${character.id}:${frame}`;
 
 	useLayoutEffect(() => {
-		if (!eager || !loaded) return;
-		if (drawnKeyRef.current === drawKey) return;
+		if (!eager) return;
 		const canvas = canvasRef.current;
 		if (!canvas) return;
+		if (!loaded) {
+			if (drawnKeyRef.current !== null) {
+				canvas.getContext("2d")?.clearRect(0, 0, 32, 36);
+				drawnKeyRef.current = null;
+			}
+			return;
+		}
+		if (drawnKeyRef.current === drawKey) return;
 		drawPortrait(canvas, {
 			id: character.id,
 			frame,

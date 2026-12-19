@@ -92,9 +92,10 @@ test("production dist excludes character-lab and splits all 58 lazy collection p
 		}
 	}
 
-	// Verify index.html has ZERO eager pack-* or server.edge modulepreload links.
+	// Verify index.html has ZERO eager pack-*, export-*, or server.edge modulepreload links.
 	const indexHtml = readFileSync(join(distDir, "index.html"), "utf8");
 	assert.doesNotMatch(indexHtml, /rel="modulepreload"[^>]+pack-/i);
+	assert.doesNotMatch(indexHtml, /rel="modulepreload"[^>]+export-/i);
 	assert.doesNotMatch(indexHtml, /rel="modulepreload"[^>]+server\.edge/i);
 
 	// Verify 404.html ships ZERO React runtime (no react-* or server.edge modulepreload/script).
@@ -102,8 +103,13 @@ test("production dist excludes character-lab and splits all 58 lazy collection p
 	assert.doesNotMatch(notFoundHtml, /react-[A-Za-z0-9_-]+\.js/i);
 	assert.doesNotMatch(notFoundHtml, /server\.edge/i);
 
-	// Verify all 15 bundled + 43 expansion collections produced separate lazy chunks.
+	// Verify zero dead React SSR server.edge chunk emitted in dist/assets/ and all 58 lazy packs split cleanly.
 	const assetNames = readdirSync(join(distDir, "assets"));
+	assert.deepEqual(
+		assetNames.filter((name) => /server\.edge/i.test(name)),
+		[],
+		"expected zero dead server.edge SSR chunks in dist/assets",
+	);
 	const packChunks = assetNames.filter((name) => name.startsWith("pack-") && name.endsWith(".js"));
 	assert.ok(
 		packChunks.length >= 58,
@@ -228,6 +234,10 @@ test("playground loads deep links, filters packages & collections, handles lazy 
 	});
 	assert.equal(footerPauseHidden, true);
 	const resourcesNav = page.locator("footer").getByRole("navigation", { name: "Resources" });
+	assert.equal(
+		await page.locator('footer a[href="#install-guide"]').textContent(),
+		"Drop it into your footer",
+	);
 	const supportLink = resourcesNav.getByRole("link", { name: "Buy me a coffee" });
 	assert.equal(await supportLink.getAttribute("href"), "https://buymeacoffee.com/nmrisrl11");
 	assert.equal(await supportLink.getAttribute("target"), "_blank");
@@ -492,6 +502,7 @@ test("playground loads deep links, filters packages & collections, handles lazy 
 
 	// Invalid & fixture deep links fall back cleanly to Twig.
 	await page.goto(base + "?character=drizzle");
+	await page.evaluate(() => document.fonts.ready);
 	assert.equal(await chosen.textContent(), "Twig");
 	await page.goto(base + "?character=REXEL");
 	await page.waitForFunction(

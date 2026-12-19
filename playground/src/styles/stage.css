@@ -30,10 +30,6 @@ nomi-footer {
 	line-height: 1.4;
 }
 
-.site-footer-bot::part(pause) {
-	display: none;
-}
-
 .site-footer-bot::part(credit) {
 	font-family: var(--font-sans);
 	font-size: 0.875rem;

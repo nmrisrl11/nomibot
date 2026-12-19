@@ -28,10 +28,6 @@ export const BASE_COLLECTIONS: readonly CompanionCollection[] = COLLECTIONS_META
 	(c) => c.packageSlug === "nomibot",
 ).map((c) => c.name);
 
-export const LOADABLE_COLLECTIONS: readonly LoadableCollection[] = COLLECTIONS_META.filter(
-	(c): c is CollectionMeta & { name: LoadableCollection } => c.name !== "Core",
-).map((c) => c.name);
-
 export const EXPANSION_PACKAGES: readonly PackageMeta[] = PACKAGES.filter(
 	(pkg) => pkg.kind === "expansion",
 );
@@ -42,9 +38,10 @@ const collectionMetaByName = new Map<CompanionCollection, CollectionMeta>(
 
 const packageMetaBySlug = new Map<PackageSlug, PackageMeta>(PACKAGES.map((pkg) => [pkg.slug, pkg]));
 
-const collectionById = new Map<CompanionId, CompanionCollection>(
-	CATALOG.map((character) => [character.id, character.collection]),
-);
+const collectionById = new Map<CompanionId, CompanionCollection>();
+for (const character of CATALOG) {
+	collectionById.set(character.id, character.collection);
+}
 
 export function collectionMetaFor(name: CompanionCollection): CollectionMeta {
 	return collectionMetaByName.get(name) ?? COLLECTIONS_META[0];

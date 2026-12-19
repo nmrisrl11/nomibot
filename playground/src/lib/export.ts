@@ -10,7 +10,7 @@ import type {
 	SyntaxToken,
 } from "@/types/playground";
 
-export const INSTALL_COMMAND = `npm install nomibot@${HOST_VERSION}`;
+const INSTALL_COMMAND = `npm install nomibot@${HOST_VERSION}`;
 const cdn = "https://cdn.jsdelivr.net/npm";
 const coreScript = `${cdn}/nomibot@${HOST_VERSION}/nomibot.js`;
 

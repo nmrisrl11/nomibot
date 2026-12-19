@@ -1,5 +1,6 @@
-import { useCallback, useDeferredValue, useMemo, useState } from "react";
-import { defaults, generateSnippet, resolveFooter, type ResolvedFooter } from "@/lib/export";
+import { useCallback, useDeferredValue, useEffect, useMemo, useState } from "react";
+import { SITE_CONFIG } from "@/config/site";
+import type { ResolvedFooter } from "@/lib/export";
 import type {
 	AnimationMode,
 	CodeLanguage,
@@ -8,6 +9,22 @@ import type {
 	FooterPreset,
 	FooterSurface,
 } from "@/types/playground";
+
+type ExportModule = typeof import("@/lib/export");
+
+const INITIAL_SETTINGS: CustomizationState = {
+	label: "Created by Nomer",
+	show: true,
+	linked: false,
+	url: SITE_CONFIG.links.repository,
+	seasonal: false,
+	font: "system-ui",
+	size: "14",
+	light: { color: "#242338", backgroundColor: "#ffffff" },
+	dark: { color: "#fff3d9", backgroundColor: "#202034" },
+};
+
+let cachedExportModule: ExportModule | null = null;
 
 export interface UsePlaygroundStateOptions {
 	characterId: CompanionId;
@@ -42,12 +59,29 @@ export function usePlaygroundState({
 	isDark,
 	belowFoldReady = true,
 }: UsePlaygroundStateOptions): UsePlaygroundStateResult {
-	const [settings, setSettings] = useState<CustomizationState>(defaults);
+	const [settings, setSettings] = useState<CustomizationState>(INITIAL_SETTINGS);
 	const [mode, setMode] = useState<AnimationMode>("auto");
 	const [paused, setPaused] = useState(false);
 	const [expanded, setExpanded] = useState(false);
 	const [codeLanguage, setCodeLanguage] = useState<CodeLanguage>("react");
 	const [selectedSurface, setSelectedSurface] = useState<FooterSurface | undefined>(undefined);
+	const [exportModule, setExportModule] = useState<ExportModule | null>(() => cachedExportModule);
+
+	useEffect(() => {
+		if (!belowFoldReady || exportModule) return;
+		let active = true;
+		void import("@/lib/export")
+			.then((mod) => {
+				cachedExportModule = mod;
+				if (active) {
+					setExportModule(mod);
+				}
+			})
+			.catch(() => {});
+		return () => {
+			active = false;
+		};
+	}, [belowFoldReady, exportModule]);
 
 	const deferredSettings = useDeferredValue(settings);
 	const codeSurface: FooterSurface = selectedSurface ?? (isDark ? "dark" : "light");
@@ -65,7 +99,7 @@ export function usePlaygroundState({
 	}, []);
 
 	const resetSettings = useCallback(() => {
-		setSettings(defaults);
+		setSettings(INITIAL_SETTINGS);
 	}, []);
 
 	const playMode = useCallback((nextMode: string) => {
@@ -86,29 +120,30 @@ export function usePlaygroundState({
 	}, []);
 
 	const resolvedLight = useMemo(
-		() => (belowFoldReady ? resolveFooter(settings, "light") : null),
-		[belowFoldReady, settings],
+		() => (belowFoldReady && exportModule ? exportModule.resolveFooter(settings, "light") : null),
+		[belowFoldReady, exportModule, settings],
 	);
 	const resolvedDark = useMemo(
-		() => (belowFoldReady ? resolveFooter(settings, "dark") : null),
-		[belowFoldReady, settings],
+		() => (belowFoldReady && exportModule ? exportModule.resolveFooter(settings, "dark") : null),
+		[belowFoldReady, exportModule, settings],
 	);
 
 	const snippet = useMemo(
 		() =>
-			belowFoldReady
-				? generateSnippet(characterId, deferredSettings, codeSurface, codeLanguage)
+			belowFoldReady && exportModule
+				? exportModule.generateSnippet(characterId, deferredSettings, codeSurface, codeLanguage)
 				: "",
-		[belowFoldReady, characterId, deferredSettings, codeSurface, codeLanguage],
+		[belowFoldReady, characterId, codeLanguage, codeSurface, deferredSettings, exportModule],
 	);
 
 	const hasCustomColors =
 		belowFoldReady &&
-		(settings.light.color.toLowerCase() !== defaults.light.color.toLowerCase() ||
+		(settings.light.color.toLowerCase() !== INITIAL_SETTINGS.light.color.toLowerCase() ||
 			settings.light.backgroundColor.toLowerCase() !==
-				defaults.light.backgroundColor.toLowerCase() ||
-			settings.dark.color.toLowerCase() !== defaults.dark.color.toLowerCase() ||
-			settings.dark.backgroundColor.toLowerCase() !== defaults.dark.backgroundColor.toLowerCase());
+				INITIAL_SETTINGS.light.backgroundColor.toLowerCase() ||
+			settings.dark.color.toLowerCase() !== INITIAL_SETTINGS.dark.color.toLowerCase() ||
+			settings.dark.backgroundColor.toLowerCase() !==
+				INITIAL_SETTINGS.dark.backgroundColor.toLowerCase());
 
 	return {
 		settings,

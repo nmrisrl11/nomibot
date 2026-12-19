@@ -3,7 +3,6 @@ import type { NomiBotDefinition } from "../../../index";
 import { CATALOG } from "@/lib/catalog";
 import {
 	collectionFor,
-	LOADABLE_COLLECTIONS,
 	type CompanionCollection,
 	type LoadableCollection,
 } from "@/lib/collections";
@@ -40,12 +39,13 @@ export const Bot = customElements.get("nomi-bot") as NomiBotConstructor;
 
 export const roster: readonly Character[] = CATALOG;
 
-const characterById = new Map<CompanionId, Character>(
-	roster.map((character) => [character.id, character]),
-);
-const characterIndexById = new Map<CompanionId, number>(
-	roster.map((character, index) => [character.id, index]),
-);
+const characterById = new Map<CompanionId, Character>();
+const characterIndexById = new Map<CompanionId, number>();
+for (let i = 0; i < roster.length; i++) {
+	const character = roster[i];
+	characterById.set(character.id, character);
+	characterIndexById.set(character.id, i);
+}
 
 const loadedCollections = new Set<CompanionCollection>(["Core"]);
 const pendingCollections = new Map<LoadableCollection, Promise<void>>();
@@ -283,10 +283,6 @@ export function loadCollections(collections: readonly CompanionCollection[]): Pr
 	);
 }
 
-export function loadAllCollections(): Promise<void> {
-	return loadCollections(LOADABLE_COLLECTIONS);
-}
-
 interface AnimationOption {
 	readonly value: AnimationMode;
 	readonly label: string;
@@ -357,5 +353,5 @@ export function normalizeMood(rawMood: string | null | undefined): MoodState {
 }
 
 export function findBot(footer: Element): Robot {
-	return footer.shadowRoot!.querySelector<Robot>("nomi-bot")!;
+	return footer.shadowRoot?.querySelector<Robot>("nomi-bot") as Robot;
 }

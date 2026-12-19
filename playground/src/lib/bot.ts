@@ -13,7 +13,6 @@ export {
 	getCollectionStatus,
 	getExpansionDescription,
 	isCharacterLoaded,
-	loadAllCollections,
 	loadCollection,
 	loadCollections,
 	normalizeMood,
@@ -45,6 +44,9 @@ export function useRosterVersion(): number {
 }
 
 export function useCollectionStatus(collection: CompanionCollection): CollectionLoadStatus {
-	useRosterVersion();
-	return getCollectionStatus(collection);
+	return useSyncExternalStore(
+		subscribeRoster,
+		() => getCollectionStatus(collection),
+		() => getCollectionStatus(collection),
+	);
 }

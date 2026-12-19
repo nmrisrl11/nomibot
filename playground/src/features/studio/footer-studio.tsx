@@ -48,14 +48,24 @@ export function FooterStudio({
 }: FooterStudioProps) {
 	const headingId = useId();
 	const samplesRef = useRef<HTMLDivElement>(null);
+	const visitRafRef = useRef<number | null>(null);
+
+	useEffect(() => {
+		return () => {
+			if (visitRafRef.current !== null) {
+				window.cancelAnimationFrame(visitRafRef.current);
+				visitRafRef.current = null;
+			}
+		};
+	}, []);
 
 	useEffect(() => {
 		const container = samplesRef.current;
 		if (!container) return;
 		const normalizedMode = mode.toLowerCase();
 		for (const footer of container.querySelectorAll("nomi-footer")) {
-			const bot = findBot(footer);
-			if ((bot.getAttribute("mode") ?? "auto") !== normalizedMode) {
+			const bot = footer.shadowRoot ? findBot(footer) : null;
+			if (bot && (bot.getAttribute("mode") ?? "auto") !== normalizedMode) {
 				bot.setAttribute("mode", normalizedMode);
 			}
 		}
@@ -68,11 +78,16 @@ export function FooterStudio({
 
 	function handleTriggerVisit(action: VisitAction) {
 		onPlayMode("auto");
-		requestAnimationFrame(() => {
+		if (visitRafRef.current !== null) {
+			window.cancelAnimationFrame(visitRafRef.current);
+		}
+		visitRafRef.current = window.requestAnimationFrame(() => {
+			visitRafRef.current = null;
 			const container = samplesRef.current;
 			if (!container) return;
 			for (const footer of container.querySelectorAll("nomi-footer")) {
-				findBot(footer).greet(action);
+				const bot = footer.shadowRoot ? findBot(footer) : null;
+				bot?.greet(action);
 			}
 		});
 	}

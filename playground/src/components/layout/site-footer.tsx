@@ -22,7 +22,7 @@ const PLAYGROUND_LINKS = [
 	},
 	{
 		href: "#install-guide",
-		label: "Use this footer",
+		label: "Drop it into your footer",
 		title: "Install nomibot and copy React or HTML code",
 	},
 	{

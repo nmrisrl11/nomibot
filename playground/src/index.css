@@ -1,6 +1,7 @@
 @import "tailwindcss" source("./");
 @source not "./not-found.ts";
 @source not "./docs";
+@source not "./lib";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "./styles/fonts.css";
