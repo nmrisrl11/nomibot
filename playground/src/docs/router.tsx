@@ -23,7 +23,7 @@ const DocsRouterActionsContext = createContext<DocsRouterActions | null>(null);
 
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 
-export function normalizeDocsPath(rawPath: string): string {
+function normalizeDocsPath(rawPath: string): string {
 	const [withoutHash] = rawPath.split("#", 1);
 	const [withoutQuery] = withoutHash.split("?", 1);
 	if (withoutQuery === "/docs.html" || withoutQuery === "/docs/") {

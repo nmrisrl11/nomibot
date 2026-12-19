@@ -1,5 +1,5 @@
 import { Component, Suspense, lazy, useEffect, useState, type ReactNode } from "react";
-import { ArrowLeftIcon, RotateCcwIcon } from "lucide-react";
+import { ArrowLeftIcon, RotateCcwIcon, XIcon } from "lucide-react";
 import { DocsLayout } from "fumadocs-ui/layouts/docs";
 import { DocsBody, DocsDescription, DocsPage, DocsTitle } from "fumadocs-ui/layouts/docs/page";
 import { RootProvider } from "fumadocs-ui/provider/base";
@@ -27,6 +27,127 @@ import { DocsThemeSync } from "@/docs/theme-sync";
 
 const LazyStaticSearchDialog = lazy(() => import("@/docs/search-dialog"));
 
+interface SearchDialogBoundaryProps {
+	readonly open: boolean;
+	readonly onOpenChange: (open: boolean) => void;
+	readonly children: ReactNode;
+}
+
+interface SearchDialogBoundaryState {
+	readonly hasError: boolean;
+	readonly prevOpen: boolean;
+}
+
+function SearchDialogFallback({
+	onRetry,
+	onClose,
+}: {
+	readonly onRetry: () => void;
+	readonly onClose: () => void;
+}) {
+	useEffect(() => {
+		const onKeyDown = (event: KeyboardEvent) => {
+			if (event.key === "Escape") {
+				onClose();
+			}
+		};
+		window.addEventListener("keydown", onKeyDown);
+		return () => window.removeEventListener("keydown", onKeyDown);
+	}, [onClose]);
+
+	return (
+		<div
+			className="bg-fd-overlay fixed inset-0 z-50 flex items-start justify-center p-4 pt-20"
+			onClick={(event) => {
+				if (event.target === event.currentTarget) {
+					onClose();
+				}
+			}}
+		>
+			<div
+				role="dialog"
+				aria-modal="true"
+				aria-label="Search unavailable"
+				className="border-fd-border bg-fd-popover text-fd-popover-foreground w-full max-w-md rounded-xl border p-5 shadow-lg"
+			>
+				<div className="flex items-start justify-between gap-3">
+					<div className="space-y-1">
+						<h2 className="font-display text-base font-semibold">Search couldn’t load</h2>
+						<p className="text-fd-muted-foreground text-sm">
+							Check your connection and try again, or browse pages from the sidebar.
+						</p>
+					</div>
+					<button
+						type="button"
+						onClick={onClose}
+						aria-label="Close search dialog"
+						className="text-fd-muted-foreground hover:text-fd-foreground inline-flex size-8 shrink-0 items-center justify-center rounded-lg"
+					>
+						<XIcon className="size-4" aria-hidden="true" />
+					</button>
+				</div>
+				<div className="mt-4 flex flex-wrap gap-2">
+					<button
+						type="button"
+						onClick={onRetry}
+						className="docs-pressable bg-fd-primary text-fd-primary-foreground inline-flex h-9 items-center gap-2 rounded-lg px-3.5 text-sm font-semibold transition-opacity duration-150 ease-out"
+					>
+						<RotateCcwIcon className="size-4" aria-hidden="true" />
+						Try again
+					</button>
+					<button
+						type="button"
+						onClick={onClose}
+						className="docs-pressable border-fd-border bg-fd-card text-fd-foreground inline-flex h-9 items-center rounded-lg border px-3.5 text-sm font-medium transition-colors duration-150 ease-out"
+					>
+						Close
+					</button>
+				</div>
+			</div>
+		</div>
+	);
+}
+
+class SearchDialogErrorBoundary extends Component<
+	SearchDialogBoundaryProps,
+	SearchDialogBoundaryState
+> {
+	override state: SearchDialogBoundaryState = {
+		hasError: false,
+		prevOpen: this.props.open,
+	};
+
+	static getDerivedStateFromError(): Partial<SearchDialogBoundaryState> {
+		return { hasError: true };
+	}
+
+	static getDerivedStateFromProps(
+		props: SearchDialogBoundaryProps,
+		state: SearchDialogBoundaryState,
+	): Partial<SearchDialogBoundaryState> | null {
+		if (props.open !== state.prevOpen) {
+			return {
+				hasError: props.open ? false : state.hasError,
+				prevOpen: props.open,
+			};
+		}
+		return null;
+	}
+
+	override render(): ReactNode {
+		if (this.state.hasError) {
+			if (!this.props.open) return null;
+			return (
+				<SearchDialogFallback
+					onRetry={() => this.setState({ hasError: false })}
+					onClose={() => this.props.onOpenChange(false)}
+				/>
+			);
+		}
+		return this.props.children;
+	}
+}
+
 /**
  * Defers downloading the ~112 KB static search runtime until the user actually
  * opens search (Ctrl/Cmd+K or Search trigger), keeping initial /docs load lean.
@@ -38,9 +159,11 @@ function LazySearchDialogGate(props: StaticDocsSearchDialogProps) {
 	}
 	if (!activated) return null;
 	return (
-		<Suspense fallback={null}>
-			<LazyStaticSearchDialog {...props} />
-		</Suspense>
+		<SearchDialogErrorBoundary open={props.open} onOpenChange={props.onOpenChange}>
+			<Suspense fallback={null}>
+				<LazyStaticSearchDialog {...props} />
+			</Suspense>
+		</SearchDialogErrorBoundary>
 	);
 }
 
@@ -279,7 +402,6 @@ function ActiveDocsContent({ page }: { readonly page: DocsPageRecord }) {
 	// Complete cold deep-links and cross-page hash navigation once MDX headings mount.
 	useEffect(() => {
 		if (!activeCompiled) return;
-		hydrateA11yAttributes();
 
 		const { hash } = window.location;
 		if (!hash) return;
@@ -295,6 +417,7 @@ function ActiveDocsContent({ page }: { readonly page: DocsPageRecord }) {
 			breadcrumb={{ enabled: true }}
 			footer={{ enabled: Boolean(MdxBody) }}
 			tableOfContent={{ enabled: true, style: "clerk" }}
+			tableOfContentPopover={{ enabled: true }}
 			tabIndex={-1}
 		>
 			<DocsTitle>{page.title}</DocsTitle>
@@ -323,10 +446,6 @@ function ActiveDocsContent({ page }: { readonly page: DocsPageRecord }) {
 
 function DocsNotFound({ pathname }: { readonly pathname: string }) {
 	const router = useDocsRouter();
-
-	useEffect(() => {
-		hydrateA11yAttributes();
-	}, [pathname]);
 
 	return (
 		<DocsPage breadcrumb={{ enabled: false }} footer={{ enabled: false }} tabIndex={-1}>
@@ -363,7 +482,6 @@ function DocsShell() {
 
 	useEffect(() => {
 		syncDocsHeadMetadata(page);
-		hydrateA11yAttributes();
 	}, [page, pathname]);
 
 	useEffect(() => {

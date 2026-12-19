@@ -255,10 +255,6 @@ nomi-footer {
 	font-weight: 500;
 }
 
-.docs-preview-bot:not([pause-control])::part(pause) {
-	display: none;
-}
-
 /* Calm, restrained Callout surfaces (zero colored vertical left stripes) */
 .docs-callout[data-callout-type="info"] {
 	background-color: color-mix(in oklab, var(--color-fd-muted) 65%, var(--color-fd-card));

@@ -40,8 +40,8 @@ test("landing page stays isolated, docs.html defers search chunk, and Lucide imp
 	assert.match(docsHtml, /"CollectionPage"/);
 	assert.doesNotMatch(
 		docsHtml,
-		/modulepreload[^>]+(?:search-dialog|fumadocs-search|server\.edge)/i,
-		"docs.html must not eagerly modulepreload search runtime or server.edge",
+		/modulepreload[^>]+(?:search-dialog|fumadocs-search|server\.edge|nomibot-)/i,
+		"docs.html must not eagerly modulepreload search runtime, server.edge, or nomibot",
 	);
 
 	// Verify /docs entrypoint mounts the production-guarded VercelAnalytics component.
@@ -188,6 +188,29 @@ test("/docs portal: left-flush sidebar, full-width 0-CLS preview, clean callouts
 
 	const initialCls = await page.evaluate(() => window.__docsCls);
 	assert.ok(initialCls <= 0.005, `expected near-zero CLS on /docs, got ${initialCls}`);
+
+	// 4b. Cold mobile (390x844) /docs load also maintains near-zero CLS (<= 0.005).
+	const mobilePage = await browser.newPage({
+		colorScheme: "light",
+		viewport: { width: 390, height: 844 },
+	});
+	t.after(() => mobilePage.close());
+	await mobilePage.addInitScript(() => {
+		window.__docsMobileCls = 0;
+		new PerformanceObserver((list) => {
+			for (const entry of list.getEntries()) {
+				if (!entry.hadRecentInput) window.__docsMobileCls += entry.value;
+			}
+		}).observe({ type: "layout-shift", buffered: true });
+	});
+	const mobileDocsRes = await mobilePage.goto(base + "docs", { waitUntil: "networkidle" });
+	assert.equal(mobileDocsRes?.status(), 200);
+	await mobilePage.evaluate(() => document.fonts.ready);
+	await mobilePage.waitForSelector("h1");
+	await mobilePage.waitForTimeout(300);
+	const mobileCls = await mobilePage.evaluate(() => window.__docsMobileCls);
+	assert.ok(mobileCls <= 0.005, `expected near-zero mobile CLS on /docs, got ${mobileCls}`);
+	await mobilePage.close();
 
 	// 5. Full-width <CompanionPreview /> fills the stage cleanly, clips rounded corners, uses accurate copywriting,
 	//    and keeps Twig contained inside the preview box after dragging sideways and scrolling.

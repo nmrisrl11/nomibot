@@ -1,4 +1,4 @@
-import { createElement, useEffect, useState } from "react";
+import { createElement, useEffect, useRef, useState } from "react";
 import { TerminalWindowDots } from "@/components/brand/pixel-accents";
 
 export type PreviewPack = "cafe" | "frameworks" | "languages";
@@ -82,10 +82,34 @@ export function CompanionPreview({
 	surface = "auto",
 	showPause = false,
 }: CompanionPreviewProps) {
+	const containerRef = useRef<HTMLElement>(null);
+	const [inView, setInView] = useState<boolean>(
+		() => isRuntimeReady(pack) || typeof IntersectionObserver === "undefined",
+	);
 	const [asyncResult, setAsyncResult] = useState<AsyncLoadResult | null>(null);
 
 	useEffect(() => {
-		if (isRuntimeReady(pack)) return;
+		if (inView) return;
+		const node = containerRef.current;
+		if (!node || typeof IntersectionObserver === "undefined") {
+			setInView(true);
+			return;
+		}
+		const observer = new IntersectionObserver(
+			(entries) => {
+				if (entries.some((entry) => entry.isIntersecting)) {
+					setInView(true);
+					observer.disconnect();
+				}
+			},
+			{ rootMargin: "120px 0px" },
+		);
+		observer.observe(node);
+		return () => observer.disconnect();
+	}, [inView]);
+
+	useEffect(() => {
+		if (!inView || isRuntimeReady(pack)) return;
 		let active = true;
 		void loadPreviewRuntime(pack)
 			.then(() => {
@@ -97,7 +121,7 @@ export function CompanionPreview({
 		return () => {
 			active = false;
 		};
-	}, [pack]);
+	}, [inView, pack]);
 
 	const status: "loading" | "ready" | "error" = isRuntimeReady(pack)
 		? "ready"
@@ -124,6 +148,7 @@ export function CompanionPreview({
 
 	return (
 		<figure
+			ref={containerRef}
 			data-docs-preview=""
 			className="not-prose border-fd-border bg-fd-card my-6 overflow-hidden rounded-2xl border"
 		>
