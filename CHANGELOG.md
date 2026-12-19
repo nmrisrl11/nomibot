@@ -1,5 +1,9 @@
 # Changelog
 
+## @nomibot/infrastructure 0.1.0
+
+- Add 40 optional companions across Databases and Observability for NomiBot 0.6.x and 0.7.x. See the [Infrastructure roster](docs/infrastructure.md) and [installation guide](docs/npm.md#more-expansion-collections).
+
 ## @nomibot/skills 0.1.0
 
 - Add 40 optional companions across Sports and Professions for NomiBot 0.6.x and 0.7.x. See the [Skills & Sports roster](docs/skills.md) and [installation guide](docs/npm.md#more-expansion-collections).
