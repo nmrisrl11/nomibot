@@ -282,6 +282,7 @@ export async function checkExpansions() {
 			"culinary",
 			"digital",
 			"discovery",
+			"earth",
 			"engineering",
 			"infrastructure",
 			"legends",

@@ -1,5 +1,9 @@
 # Changelog
 
+## @nomibot/earth 0.1.0
+
+- Add 80 optional companions across Minerals, Formations, Volcanoes and Fossils for NomiBot 0.6.x and 0.7.x. See the [Earth roster](docs/earth.md) and [installation guide](docs/npm.md#more-expansion-collections).
+
 ## @nomibot/digital 0.1.0
 
 - Add 80 optional companions across Systems, Browsers, Communication and Productivity for NomiBot 0.6.x and 0.7.x. See the [Digital Universe roster](docs/digital.md) and [installation guide](docs/npm.md#more-expansion-collections).
