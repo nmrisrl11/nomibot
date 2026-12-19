@@ -4,7 +4,7 @@ A living engineering snapshot of verified environment details, locked-in convent
 
 ---
 
-**NomiBot v1.0.0 release state (paused on `main`, ready to push & publish).** The published library (`nomibot@1.0.0` + 13 `@nomibot/*@1.0.0` expansion packages, all MIT-licensed with `peerDependencies.nomibot: "^0.6.0 || ^0.7.0 || ^1.0.0"`), opt-in `<nomi-footer>` pause control (`showPause` / `pause-control`, default `false`), box-local drag-scroll anchoring (`src/drag.js`, `src/bot.js`), the full **1,177-companion** playground studio (`59` collections across `14` packages), and the polished Fumadocs 17 `/docs` MPA portal (`playground/docs.html`, 11 MDX pages in `playground/content/docs/`, `playground/src/docs/`, static `150.07 kB` `docs-search.json`, deferred `search-dialog`, `0` CLS) are verified locally on `main` ahead of `origin/main` (`af76fbb`) with a clean working tree and empty stash. See [`docs/TODO.md`](../../docs/TODO.md) for the ordered push and publish checklist.
+**NomiBot v1.0.0 shipped.** The MIT-licensed library (`nomibot@1.0.0` on npm + GitHub Packages mirror `@nmrisrl11/nomibot@1.0.0` + all 13 `@nomibot/*@1.0.0` expansion packages via OIDC trusted publishing, peering on `nomibot: "^0.6.0 || ^0.7.0 || ^1.0.0"`), opt-in `<nomi-footer>` pause control (`showPause` / `pause-control`, default `false`), box-local drag-scroll anchoring (`src/drag.js`, `src/bot.js`), the full **1,177-companion** playground studio (`59` collections across `14` packages), and the Fumadocs 17 `/docs` MPA portal (`https://try-nomibot.vercel.app/docs`, static `docs-search.json`, deferred `search-dialog`, zero backdrop-blur, `0` CLS) are published, deployed, and verified live on `main`.
 
 ## 1. Verified Environment
 
@@ -69,23 +69,9 @@ npm.cmd test --prefix playground
 
 ## 5. Release and Deployment Posture
 
-- **Current Git State on `main` (Unpushed Ahead of `origin/main` `af76fbb`):**
-  - Clean working tree, empty `git stash`, and no stale feature branches.
-  - Verified unpushed commits ready to push & release:
-    1. `a2eaaf1` — `nomibot@1.0.0` + MIT License + opt-in `showPause`/`pause-control` + 13 `@nomibot/*@1.0.0` expansions (`^0.6.0 || ^0.7.0 || ^1.0.0`)
-    2. `2443551` — Fumadocs `/docs` MPA portal and v1.0.0 playground sync
-    3. `5d0cf08` — README, maintainer guides, screenshots, and CHANGELOG overhaul for v1.0.0
-    4. `00aa7e7` — Playground catalog (`catalog.generated.ts`) and docs sync to v1.0.0
-    5. `d158fbe` — Fumadocs 17 `/docs` UI/UX overhaul (layout, TOC scrolling, `<CompanionPreview />`, `0` CLS, a11y, deferred `search-dialog`, static `docs-search.json`)
-    6. `de5ee2b` — `PauseIconBadge` replacing fake pause glyphs and MDX hierarchy polish
-    7. `8b91690` — All 5 targeted polish fixes: core `src/drag.js`/`src/bot.js` box-local drag-scroll anchoring, single desktop/mobile sidebar footer hairline, `overflow-hidden` `<CompanionPreview />` rounded corners, calm `Live/Dark/Light preview` labels, and zero vertical scrollbar on `<Tabs>` headers (with regression tests in `tests/footer.test.mjs` and `playground/tests/docs.test.mjs`)
-    8. Handoff, `docs/TODO.md`, and changelog sync commit on top of `8b91690`
-- **Next-Session Resume Steps (see [`docs/TODO.md`](../../docs/TODO.md) for full commands & checkboxes):**
-  1. Optional local spot-check via `npm.cmd run dev --prefix playground` (`/` and `/docs`).
-  2. Push `main` to `origin` and confirm `.github/workflows/ci.yml` passes and deploys `https://try-nomibot.vercel.app/` + `/docs`.
-  3. Rehearse (`npm.cmd run check:pack`, `npm.cmd publish --dry-run`) and publish `nomibot@1.0.0` to npm; verify README and MIT badge.
-  4. Publish stable GitHub Release `v1.0.0` and verify `.github/workflows/github-packages.yml` mirrors `@nmrisrl11/nomibot@1.0.0`.
-  5. Tag (`<slug>-v1.0.0`) and publish all 13 `@nomibot/*@1.0.0` expansion packages via `.github/workflows/publish-expansion.yml` / OIDC (see [`docs/expansion-publishing.md`](../../docs/expansion-publishing.md)); verify clean `npm install nomibot @nomibot/<slug>` with zero peer conflicts.
-  6. Run post-release spot-checks (`/`, `/docs`, `/docs-search.json`, `/404`, `nomibot-app.vercel.app` 308 redirect, jsDelivr `nomibot@1.0.0`) and remove temporary `docs/TODO.md`.
+- **Current Published Baseline (`v1.0.0`):**
+  - **npm & CDN:** `nomibot@1.0.0` (MIT, 25 files, `211,862 B` packed) and all 13 `@nomibot/*@1.0.0` expansion packages (`adventure`, `ancient`, `arts`, `celebration`, `culinary`, `digital`, `discovery`, `earth`, `engineering`, `infrastructure`, `legends`, `skills`, `wildlife`) published to npm and verified live on jsDelivr (`immutable`) and via clean consumer install with zero peer-dependency warnings.
+  - **GitHub Release & Mirror:** Stable tag/release `v1.0.0` published on GitHub (`@nmrisrl11/nomibot@1.0.0` mirrored to GitHub Packages via `.github/workflows/github-packages.yml`), plus all 13 `<slug>-v1.0.0` expansion tags verified and published via `.github/workflows/publish-expansion.yml` (OIDC `npm-expansions`).
+  - **Production Site:** `https://try-nomibot.vercel.app/` and `https://try-nomibot.vercel.app/docs` deployed via GitHub Actions prebuilt Vercel deploy (`vercel.json`), with verified `docs-search.json` caching, true HTTP `404` on unknown routes & `/character-lab`, and permanent HTTP `308` redirect from `https://nomibot-app.vercel.app/`.
 - **Prior Published Baselines:** `nomibot@0.6.0` (single-package subpath architecture, 217 companions), `nomibot@0.7.0` / `0.7.1` (Developer Universe, 317 base companions), and the initial 13 `@nomibot/*@0.1.0` expansion launches (860 expansion companions).
-- **Cleanup State:** Pre-v1.0.0 consolidation handoff (`docs/library-handoff.md`) and disposable `temp/` removed; temporary `docs/TODO.md` tracks the remaining v1.0.0 push/publish steps until shipped; ignored `video/` HyperFrames workspace kept intact; `v1.1` & `v1.2` roadmap items (`playground/docs/roadmap.md`) remain tracked separately.
+- **Cleanup State:** Temporary `docs/TODO.md`, pre-v1.0.0 consolidation handoff (`docs/library-handoff.md`), and disposable `temp/` removed; ignored `video/` HyperFrames workspace kept intact; `v1.1` & `v1.2` roadmap items (`playground/docs/roadmap.md`) remain tracked separately.
