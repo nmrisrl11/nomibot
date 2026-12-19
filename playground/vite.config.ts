@@ -153,6 +153,23 @@ export default defineConfig({
 							test: /[/\\]src[/\\]collections[/\\](?:packs[/\\]space|space-wave[12])\.js$/u,
 						},
 						{
+							name: "pack-ai",
+							test: /[/\\]src[/\\]collections[/\\](?:packs[/\\])?ai\.js$/u,
+						},
+						{ name: "pack-cloud", test: /[/\\]src[/\\]collections[/\\](?:packs[/\\])?cloud\.js$/u },
+						{
+							name: "pack-devtools",
+							test: /[/\\]src[/\\]collections[/\\](?:packs[/\\])?devtools\.js$/u,
+						},
+						{
+							name: "pack-frameworks",
+							test: /[/\\]src[/\\]collections[/\\](?:packs[/\\])?frameworks\.js$/u,
+						},
+						{
+							name: "pack-languages",
+							test: /[/\\]src[/\\]collections[/\\](?:packs[/\\]languages|languages)\.js$/u,
+						},
+						{
 							name: "pack-nature",
 							test: /[/\\]src[/\\]collections[/\\](?:packs[/\\]nature|nature)\.js$/u,
 						},

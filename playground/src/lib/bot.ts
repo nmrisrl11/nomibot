@@ -95,16 +95,26 @@ async function importThemeCollection(
 	collection: ThemeCollection,
 ): Promise<readonly NomiBotDefinition[]> {
 	switch (collection) {
+		case "AI Agents":
+			return (await import("../../../src/collections/packs/ai.js")).bots;
 		case "Arcade":
 			return (await import("../../../src/collections/packs/arcade.js")).bots;
 		case "Cafe":
 			return (await import("../../../src/collections/packs/cafe.js")).bots;
+		case "Cloud":
+			return (await import("../../../src/collections/packs/cloud.js")).bots;
 		case "Cyber":
 			return (await import("../../../src/collections/packs/cyber.js")).bots;
+		case "DevTools":
+			return (await import("../../../src/collections/packs/devtools.js")).bots;
 		case "Everyday":
 			return (await import("../../../src/collections/packs/everyday.js")).bots;
 		case "Fantasy":
 			return (await import("../../../src/collections/packs/fantasy.js")).bots;
+		case "Frameworks":
+			return (await import("../../../src/collections/packs/frameworks.js")).bots;
+		case "Languages":
+			return (await import("../../../src/collections/packs/languages.js")).bots;
 		case "Nature":
 			return (await import("../../../src/collections/packs/nature.js")).bots;
 		case "Ocean":

@@ -3,7 +3,7 @@ import test from "node:test";
 import { chromium } from "playwright";
 import { createServer } from "vite";
 
-test("character lab workbench inspects all 217 companions with bounded live clocks", async (t) => {
+test("character lab workbench inspects all 317 companions with bounded live clocks", async (t) => {
 	const server = await createServer({ server: { host: "127.0.0.1", port: 0, open: false } });
 	await server.listen();
 	t.after(() => server.close());
@@ -37,7 +37,7 @@ test("character lab workbench inspects all 217 companions with bounded live cloc
 	await page.waitForFunction(
 		() => document.querySelectorAll('canvas[data-loaded="true"]').length > 0,
 	);
-	assert.equal(await page.locator("#inspector-bot-heading").textContent(), "Floppy");
+	assert.equal(await page.locator("#inspector-bot-heading").textContent(), "Muse");
 
 	// Frame scrubber: f=0 Rest vs f=12 Reduced produce distinct pixels, and Grid overlay toggles cleanly.
 	const loupeCanvas = page.locator('canvas[aria-label*="on light surface"]').first();
@@ -52,9 +52,9 @@ test("character lab workbench inspects all 217 companions with bounded live cloc
 
 	// Keyboard ArrowRight / ArrowLeft stepping.
 	await page.keyboard.press("ArrowRight");
-	assert.equal(await page.locator("#inspector-bot-heading").textContent(), "Modem");
+	assert.equal(await page.locator("#inspector-bot-heading").textContent(), "Lilt");
 	await page.keyboard.press("ArrowLeft");
-	assert.equal(await page.locator("#inspector-bot-heading").textContent(), "Floppy");
+	assert.equal(await page.locator("#inspector-bot-heading").textContent(), "Muse");
 
 	// Live Light & Dark signature loop + reduced-motion parity on the 2 inspector footers.
 	await page.getByRole("button", { name: /^Signature$/i }).click();
@@ -115,9 +115,9 @@ test("character lab workbench inspects all 217 companions with bounded live cloc
 	assert.deepEqual(interaction.moods, ["Friendly", "Friendly"]);
 	assert.ok(interaction.visiting);
 
-	// Wave switch to All (217 companions accessible) + search for Boba (lazy-loads Cafe).
+	// Wave switch to All (317 companions accessible) + search for Boba (lazy-loads Cafe).
 	await page.getByRole("button", { name: "All", exact: true }).click();
-	await page.waitForFunction(() => document.querySelectorAll("aside li").length === 217);
+	await page.waitForFunction(() => document.querySelectorAll("aside li").length === 317);
 	await page.locator("#lab-search").fill("boba");
 	await page.waitForFunction(
 		() =>
@@ -134,7 +134,7 @@ test("character lab workbench inspects all 217 companions with bounded live cloc
 		sheetClocks >= 2 && sheetClocks <= 32,
 		`Expected bounded viewport-lazy clocks on 1280x900, got ${sheetClocks}`,
 	);
-	assert.equal(await page.locator("section ul li").count(), 217);
+	assert.equal(await page.locator("section ul li").count(), 317);
 
 	// Clicking Inspect on a card opens it back in Inspector view with 2 live clocks.
 	await page.getByRole("button", { name: "Inspect Twig" }).click();

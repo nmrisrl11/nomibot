@@ -2,7 +2,7 @@ import { SparklesIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { COLLECTION_ICONS } from "@/features/roster/collection-meta";
 import { CompanionPortrait } from "@/features/roster/companion-portrait";
-import type { CompanionCollection } from "@/lib/collections";
+import { collectionSlug, type CompanionCollection } from "@/lib/collections";
 import type { Character } from "@/types/playground";
 
 export interface CompanionInspectorProps {
@@ -17,7 +17,7 @@ export function CompanionInspector({
 	onSelectCollection,
 }: CompanionInspectorProps) {
 	const CollectionIcon = COLLECTION_ICONS[collection];
-	const subpathLabel = collection === "Core" ? "nomibot" : `nomibot/${collection.toLowerCase()}`;
+	const subpathLabel = collection === "Core" ? "nomibot" : `nomibot/${collectionSlug(collection)}`;
 
 	return (
 		<div

@@ -18,7 +18,6 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { useTheme } from "@/hooks/use-theme";
 import { ensureCharacterLoaded, loadAllCollections, loadCollection, roster } from "@/lib/bot";
 import {
-	ADDITIONS,
 	COLLECTIONS,
 	type CompanionCollection,
 	collectionFor,
@@ -35,13 +34,16 @@ type LabView = "inspector" | "sheet";
 type CollectionFilter = "all" | CompanionCollection;
 
 const MODES: readonly Mode[] = ["auto", "signature", "neutral", "happy"];
-const LATEST_IDS = new Set<NomiBotCharacter>(Object.values(ADDITIONS).flat());
-const LATEST_COLLECTIONS: readonly CompanionCollection[] = THEME_COLLECTIONS.filter(
-	(name) => ADDITIONS[name].length > 0,
-);
+const LATEST_COLLECTIONS: readonly CompanionCollection[] = [
+	"AI Agents",
+	"Cloud",
+	"DevTools",
+	"Frameworks",
+	"Languages",
+];
 
 const WAVE_OPTIONS: readonly { readonly value: WaveFilter; readonly label: string }[] = [
-	{ value: "latest", label: "Latest wave" },
+	{ value: "latest", label: "Developer Universe" },
 	{ value: "themed", label: "All themed" },
 	{ value: "core", label: "Core" },
 	{ value: "all", label: "All" },
@@ -58,13 +60,13 @@ function matchesWave(bot: Character, wave: WaveFilter): boolean {
 	if (wave === "all") return true;
 	if (wave === "core") return collectionFor(bot.id) === "Core";
 	if (wave === "themed") return collectionFor(bot.id) !== "Core";
-	return LATEST_IDS.has(bot.id);
+	return LATEST_COLLECTIONS.includes(collectionFor(bot.id));
 }
 
 export function CharacterLabPage() {
 	const { isDark, toggleTheme } = useTheme();
 	const [wave, setWave] = useState<WaveFilter>("latest");
-	const [collection, setCollection] = useState<CollectionFilter>(LATEST_COLLECTIONS[0] ?? "Cyber");
+	const [collection, setCollection] = useState<CollectionFilter>(LATEST_COLLECTIONS[0]);
 	const [query, setQuery] = useState("");
 	const deferredQuery = useDeferredValue(query);
 	const [view, setView] = useState<LabView>("inspector");

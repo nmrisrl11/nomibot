@@ -1,6 +1,6 @@
 import { version } from "../../../package.json";
 import { SITE_CONFIG } from "@/config/site";
-import { collectionFor } from "@/lib/collections";
+import { collectionFor, collectionSlug } from "@/lib/collections";
 import type {
 	CodeLanguage,
 	CustomizationState,
@@ -114,7 +114,7 @@ function generate(
 	const { seasonal } = settings;
 
 	const collection = collectionFor(id);
-	const pack = collection === "Core" ? null : collection.toLowerCase();
+	const pack = collection === "Core" ? null : collectionSlug(collection);
 
 	if (html) {
 		const footer = document.createElement("nomi-footer");

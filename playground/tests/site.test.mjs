@@ -131,10 +131,10 @@ test("playground loads deep links, previews every character, and supports roster
 	assert.equal(await page.locator("#footer-studio nomi-footer").count(), 0);
 	assert.equal(await page.locator("footer nomi-footer.site-footer-bot").count(), 0);
 
-	// Initial load stays lean (Core 17 + intersecting collection only, not all 217 bots eagerly).
+	// Initial load stays lean (Core 17 + intersecting collection only, not all 317 bots eagerly).
 	const initialRegistered = await page.evaluate(() => customElements.get("nomi-bot").roster.length);
 	assert.ok(
-		initialRegistered >= 17 && initialRegistered < 217,
+		initialRegistered >= 17 && initialRegistered < 317,
 		`expected lazy load, got ${initialRegistered}`,
 	);
 
@@ -202,11 +202,16 @@ test("playground loads deep links, previews every character, and supports roster
 	const expectedCollectionLabels = [
 		"All",
 		"Core",
+		"AI Agents",
 		"Arcade",
 		"Cafe",
+		"Cloud",
 		"Cyber",
+		"DevTools",
 		"Everyday",
 		"Fantasy",
+		"Frameworks",
+		"Languages",
 		"Nature",
 		"Ocean",
 		"Space",
@@ -219,7 +224,7 @@ test("playground loads deep links, previews every character, and supports roster
 			(count) => document.querySelectorAll("#characters button").length === count,
 			expected,
 		);
-	await waitForTileCount(217);
+	await waitForTileCount(317);
 	const collectionRail = page.getByRole("navigation", { name: "Collections" });
 	assert.equal(await collectionRail.isVisible(), true);
 	const railEntries = await collectionRail
@@ -251,7 +256,7 @@ test("playground loads deep links, previews every character, and supports roster
 			return { w: Math.round(rect.width), h: Math.round(rect.height) };
 		});
 	});
-	assert.equal(tileMetrics.length, 217);
+	assert.equal(tileMetrics.length, 317);
 	assert.equal(await page.locator("#characters button span").count(), 0);
 	for (const metric of tileMetrics) {
 		assert.equal(metric.w, tileMetrics[0].w);
@@ -260,17 +265,22 @@ test("playground loads deep links, previews every character, and supports roster
 
 	for (const [filterValue, expectedCount] of Object.entries({
 		Core: 17,
+		"AI Agents": 20,
 		Arcade: 20,
 		Cafe: 20,
+		Cloud: 20,
 		Cyber: 20,
+		DevTools: 20,
 		Everyday: 20,
 		Fantasy: 20,
+		Frameworks: 20,
+		Languages: 20,
 		Nature: 20,
 		Ocean: 20,
 		Space: 20,
 		Studio: 20,
 		Transit: 20,
-		all: 217,
+		all: 317,
 	})) {
 		const railButton = collectionRail.locator(`button[data-collection-filter="${filterValue}"]`);
 		await railButton.click();
@@ -291,7 +301,7 @@ test("playground loads deep links, previews every character, and supports roster
 		.click();
 	assert.equal(await page.locator("#characters button").count(), 17);
 	await collectionRail.locator('button[data-collection-filter="all"]').click();
-	assert.equal(await page.locator("#characters button").count(), 217);
+	assert.equal(await page.locator("#characters button").count(), 317);
 
 	// Search filters by name, personality, signature, and collection with empty state & clear recovery.
 	const searchInput = page.locator("#companion-search");
@@ -307,6 +317,9 @@ test("playground loads deep links, previews every character, and supports roster
 	await waitForTileCount(1);
 	assert.equal(await page.locator("#characters button").first().textContent(), "Pixel");
 
+	await searchInput.fill("vercel");
+	await waitForTileCount(1);
+	assert.equal(await page.locator("#characters button").first().textContent(), "Peak");
 	await searchInput.fill("space");
 	await waitForTileCount(20);
 	await searchInput.fill("cafe");
@@ -315,10 +328,17 @@ test("playground loads deep links, previews every character, and supports roster
 	await waitForTileCount(20);
 	await searchInput.fill("transit");
 	await waitForTileCount(20);
+	await searchInput.fill("languages");
+	await waitForTileCount(20);
+	await collectionRail.locator('button[data-collection-filter="Languages"]').click();
+	await searchInput.fill("rust");
+	await waitForTileCount(1);
+	assert.equal(await page.locator("#characters button").first().textContent(), "Oxide");
+	await collectionRail.locator('button[data-collection-filter="all"]').click();
 	await searchInput.fill("cyber");
 	await waitForTileCount(20);
 	await page.locator('#companions button[aria-label="Clear search"]').click();
-	await waitForTileCount(217);
+	await waitForTileCount(317);
 
 	await searchInput.fill("zzzz-no-match");
 	await waitForTileCount(0);
@@ -330,7 +350,7 @@ test("playground loads deep links, previews every character, and supports roster
 		.locator(".roster-tray")
 		.getByRole("button", { name: "Clear search", exact: true })
 		.click();
-	await waitForTileCount(217);
+	await waitForTileCount(317);
 
 	// Shuffle and Prev/Next stepper controls update the selected companion and docked inspector.
 	const beforeShuffle = await chosen.textContent();
@@ -352,7 +372,7 @@ test("playground loads deep links, previews every character, and supports roster
 	await page.evaluate(() => window.scrollTo(0, 0));
 	const baseline = await measureHeroGeometry(page);
 	const buttons = page.locator("#characters button");
-	assert.equal(await buttons.count(), 217);
+	assert.equal(await buttons.count(), 317);
 	for (const button of await buttons.all()) {
 		await button.click();
 		assert.equal(await chosen.textContent(), await button.textContent());
@@ -439,7 +459,7 @@ test("playground loads deep links, previews every character, and supports roster
 	assert.equal(await page.locator("#characters button").count(), 20);
 	assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
 	await selectRadixOption(page, "#roster-collection-select", "All");
-	assert.equal(await page.locator("#characters button").count(), 217);
+	assert.equal(await page.locator("#characters button").count(), 317);
 
 	for (const width of [320, 390, 768, 1024, 1440]) {
 		await page.setViewportSize({ width, height: 780 });
@@ -617,6 +637,12 @@ test("footer export preserves custom text, links, styles and unified single-pack
 		["jeep", "transit"],
 		["floppy", "cyber"],
 		["term", "cyber"],
+		["oxide", "languages"],
+		["puck", "languages"],
+		["muse", "ai"],
+		["peak", "cloud"],
+		["cargo", "devtools"],
+		["nucleus", "frameworks"],
 	]) {
 		await page.goto(base + "?character=" + id);
 		await page.waitForFunction(
@@ -782,7 +808,7 @@ test("404 page renders interactive meadow companion, respects theme, and avoids 
 	await page.click("#nf-swap");
 	assert.equal(await bot.getAttribute("character"), "pixel");
 	assert.equal(await page.locator("#nf-bot-name").textContent(), "Pixel");
-	assert.equal(await page.locator("#nf-counter").textContent(), "02 / 217");
+	assert.equal(await page.locator("#nf-counter").textContent(), "02 / 317");
 	assert.equal(await page.locator("#nf-signature-label").textContent(), "Heart burst");
 
 	// Signature move activates signature mode and Explore 404 resumes auto mode.

@@ -13,7 +13,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useCopyToClipboard } from "@/hooks/use-copy-to-clipboard";
 import { findBot, getCharacterById } from "@/lib/bot";
-import { collectionFor } from "@/lib/collections";
+import { collectionFor, collectionSlug } from "@/lib/collections";
 import { defaults } from "@/lib/export";
 import { cn } from "@/lib/utils";
 import type { Character, FooterSurface } from "@/types/playground";
@@ -37,7 +37,7 @@ function importLinesFor(character: Character): {
 	}
 	const exportName = character.id === "void" ? "voidBot" : character.id;
 	return {
-		pack: `import "nomibot/${collection.toLowerCase()}";`,
+		pack: `import "nomibot/${collectionSlug(collection)}";`,
 		single: `import { ${exportName} } from "nomibot/bots";`,
 	};
 }
