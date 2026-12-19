@@ -65,15 +65,19 @@ export function Footer() {
 
 ## Optional expansions
 
-[Discovery](discovery.md) adds Dinosaurs, Science, Weather and Celestial to the base library. It works with NomiBot 0.6.x and 0.7.x. For a new project, install both packages.
+Keep using `nomibot`, `nomibot/bots`, bundled collection subpaths, and `nomibot/all` for the 317-companion base roster. Optional `@nomibot/*` expansion packages ship separately, share the host runtime, and add zero network requests or manual registration steps. All 13 expansion packages are published on npm at `0.1.0` and work with NomiBot `0.6.x` and `0.7.x` (`^0.6.0 || ^0.7.0`).
+
+[Discovery](discovery.md) adds Dinosaurs, Science, Weather, and Celestial to the base library. For a new project, install both packages:
 
 ```sh
-npm install nomibot@0.7 @nomibot/discovery@0.1.0
+npm install nomibot@0.7.1 @nomibot/discovery@0.1.0
 ```
 
-In a React client component, pass a named definition directly. If you already import the component from `nomibot`, import just `{ rexel }` from `@nomibot/discovery`.
+In a React client component, pass a named definition directly. If you already import the component from `nomibot`, import just `{ rexel }` from `@nomibot/discovery`. Both forms support tree shaking. In a React Server Components app, keep the definition import and JSX together in a client component (`"use client"`) because definitions contain functions.
 
 ```tsx
+"use client";
+
 import NomiBot, { rexel } from "@nomibot/discovery/react";
 
 export function Footer() {
@@ -81,7 +85,7 @@ export function Footer() {
 }
 ```
 
-For string IDs in a browser bundle, import `nomibot/element` and either `@nomibot/discovery/all` or a single collection subpath such as `@nomibot/discovery/dinosaurs`. The other collection subpaths are `/science`, `/weather` and `/celestial`.
+For string IDs in a browser bundle, import `nomibot/element` and either `@nomibot/discovery/all` or a single collection subpath such as `@nomibot/discovery/dinosaurs`. The other collection subpaths are `/science`, `/weather`, and `/celestial`.
 
 For plain HTML, copy `nomibot.js` from the base package and `packs/dinosaurs.js` from Discovery into your site. The scripts can load in either order. Use Discovery's `all.js` for all four collections.
 
@@ -93,24 +97,23 @@ For plain HTML, copy `nomibot.js` from the base package and `packs/dinosaurs.js`
 
 ### More expansion collections
 
-Legends includes Mythology and Haunted. Install it with `npm install nomibot@0.7 @nomibot/legends@0.1.0`. For example, import `NomiBot, { mino }` from `@nomibot/legends/react` and pass `character={mino}`. For string IDs, load `nomibot/element` and `@nomibot/legends/mythology`.
+Install any expansion alongside NomiBot `0.6.x` or `0.7.x` (for example, `npm install nomibot@0.7.1 @nomibot/legends@0.1.0`). Append a collection subpath to the package name to load only that collection, or use `/all` to register the entire expansion. Check the [changelog](../CHANGELOG.md) for release versions. For local builds, see the [expansion guide](../expansions/README.md).
 
-Install each expansion separately alongside NomiBot 0.6.x or 0.7.x. Append a collection subpath to the package name to load only that collection, or use `/all` to register the entire expansion. Check the [changelog](../CHANGELOG.md) for release versions. For local builds, see the [expansion guide](../expansions/README.md).
-
-| Package                                        | Collections                                                | Companions |
-| ---------------------------------------------- | ---------------------------------------------------------- | ---------: |
-| [`@nomibot/legends`](legends.md)               | `/mythology`, `/haunted`                                   |         40 |
-| [`@nomibot/skills`](skills.md)                 | `/sports`, `/professions`                                  |         40 |
-| [`@nomibot/infrastructure`](infrastructure.md) | `/databases`, `/observability`                             |         40 |
-| [`@nomibot/wildlife`](wildlife.md)             | `/mammals`, `/birds`, `/insects`, `/reptiles`              |         80 |
-| [`@nomibot/ancient`](ancient.md)               | `/civilizations`, `/archaeology`, `/wonders`               |         60 |
-| [`@nomibot/arts`](arts.md)                     | `/instruments`, `/performance`, `/photography`             |         60 |
-| [`@nomibot/culinary`](culinary.md)             | `/cuisine`, `/desserts`, `/fruits`, `/vegetables`          |         80 |
-| [`@nomibot/engineering`](engineering.md)       | `/robotics`, `/machinery`, `/construction`, `/energy`      |         80 |
-| [`@nomibot/digital`](digital.md)               | `/systems`, `/browsers`, `/communication`, `/productivity` |         80 |
-| [`@nomibot/earth`](earth.md)                   | `/minerals`, `/formations`, `/volcanoes`, `/fossils`       |         80 |
-| [`@nomibot/celebration`](celebration.md)       | `/festivals`, `/holidays`, `/traditions`                   |         60 |
-| [`@nomibot/adventure`](adventure.md)           | `/camping`, `/exploration`, `/survival`, `/extreme`        |         80 |
+| Package                                        | Collections                                                | Companions | Example React import                                            |
+| ---------------------------------------------- | ---------------------------------------------------------- | ---------: | --------------------------------------------------------------- |
+| [`@nomibot/discovery`](discovery.md)           | `/dinosaurs`, `/science`, `/weather`, `/celestial`         |         80 | `import NomiBot, { rexel } from "@nomibot/discovery/react"`     |
+| [`@nomibot/legends`](legends.md)               | `/mythology`, `/haunted`                                   |         40 | `import NomiBot, { mino } from "@nomibot/legends/react"`        |
+| [`@nomibot/skills`](skills.md)                 | `/sports`, `/professions`                                  |         40 | `import NomiBot, { smash } from "@nomibot/skills/react"`        |
+| [`@nomibot/infrastructure`](infrastructure.md) | `/databases`, `/observability`                             |         40 | `import NomiBot, { tusk } from "@nomibot/infrastructure/react"` |
+| [`@nomibot/wildlife`](wildlife.md)             | `/mammals`, `/birds`, `/insects`, `/reptiles`              |         80 | `import NomiBot, { rusko } from "@nomibot/wildlife/react"`      |
+| [`@nomibot/ancient`](ancient.md)               | `/civilizations`, `/archaeology`, `/wonders`               |         60 | `import NomiBot, { reedy } from "@nomibot/ancient/react"`       |
+| [`@nomibot/arts`](arts.md)                     | `/instruments`, `/performance`, `/photography`             |         60 | `import NomiBot, { fidda } from "@nomibot/arts/react"`          |
+| [`@nomibot/culinary`](culinary.md)             | `/cuisine`, `/desserts`, `/fruits`, `/vegetables`          |         80 | `import NomiBot, { pho } from "@nomibot/culinary/react"`        |
+| [`@nomibot/engineering`](engineering.md)       | `/robotics`, `/machinery`, `/construction`, `/energy`      |         80 | `import NomiBot, { grip } from "@nomibot/engineering/react"`    |
+| [`@nomibot/digital`](digital.md)               | `/systems`, `/browsers`, `/communication`, `/productivity` |         80 | `import NomiBot, { tux } from "@nomibot/digital/react"`         |
+| [`@nomibot/earth`](earth.md)                   | `/minerals`, `/formations`, `/volcanoes`, `/fossils`       |         80 | `import NomiBot, { quartz } from "@nomibot/earth/react"`        |
+| [`@nomibot/celebration`](celebration.md)       | `/festivals`, `/holidays`, `/traditions`                   |         60 | `import NomiBot, { rio } from "@nomibot/celebration/react"`     |
+| [`@nomibot/adventure`](adventure.md)           | `/camping`, `/exploration`, `/survival`, `/extreme`        |         80 | `import NomiBot, { tenty } from "@nomibot/adventure/react"`     |
 
 ## React props
 

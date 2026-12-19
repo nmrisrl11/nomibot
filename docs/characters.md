@@ -555,6 +555,25 @@ Run `npm run check:pack` before and after adding a collection. It checks the npm
 
 Tree shaking reduces application downloads. The published archive still contains each themed character in three forms. Splitting the named entry into re-exports alone would leave that cost in the archive. To estimate the cost of another collection, compare the last two roster sizes with the same generator and compression settings. Include the standalone pack and declarations when measuring the archive.
 
-The [package checks](../tests/package.mjs) verify the exact 24 files in the base package.
+The [package checks](../tests/package.mjs) verify the exact 24 files in the base package. Keep new opt-in expansion collections outside that archive. The base build never imports the expansion catalog.
+
+### Building an expansion
+
+Add a module like [Discovery](../expansions/discovery.js) at `expansions/<slug>.js`. Export a three-part `version` and a `collections` object mapping each collection slug to its nonempty array of 20 definitions. Put large source arrays in subdirectories. Several collections can share one package and one install.
+
+```js
+export const version = "0.1.0";
+export const collections = { dinosaurs, science };
+```
+
+Run `node scripts/expansions.mjs <slug>` for one package or omit the slug for all. The builder validates the whole catalog before writing to `dist/expansions/<slug>/`. Packages default to private; only explicitly approved public packages export `publishable = true`. Keep the [two-bot fixture](../tests/fixtures/weather.js) in tests. To regenerate a package's roster doc, collection PNG sheets, and local animated gallery, run `node scripts/expansions.mjs <slug>` followed by `node scripts/preview-discovery.mjs <slug>` (for example, `discovery` or `legends`), then open `dist/<slug>.html` locally. All preview files stay outside the npm archive.
+
+The catalog check reserves existing collection slugs and catches duplicate IDs, normalized trait text, signature titles, and matching compressed gear arrays. Compare proposed inspirations and designs with the [release ledger boundaries](release-batches.md#subject-boundaries) and existing sheets before drawing. Two different descriptions can refer to the same subject.
+
+The expansion tests compare the main moving sprite, the uncolored outline above the visor at rest, and the pixel changes across all 40 signature frames against both bundled themed collections and earlier expansions. Review the complete sprite at rest, at frame 12, and during playback to verify recognizable props and motion.
+
+Run `npm run check:pack` to test single imports, side-effect imports, React adapter bundling, source frame parity, and package contents. Each collection stays within 9,000 gzip bytes. A multi-collection package also enforces the 60,000-byte named, 58,000-byte aggregate gzip, and 215,000-byte archive limits. Single-collection packages reuse the same standalone file for the collection and `/all`.
+
+Do not add expansion IDs to the base string union or `nomibot/all`. Pass the typed definition directly in React or load the expansion pack subpath. See [optional expansions](npm.md#optional-expansions) and [expansion publishing](expansion-publishing.md).
 
 Run `npm run format` and `npm run lint`. See [publishing](npm.md#publishing-and-maintaining-the-mirror).

@@ -108,6 +108,20 @@ Use `import "nomibot/all"` to register every themed collection at once (`"nomibo
 
 _Preview sample from Fantasy, Everyday, and Space — [browse the playground](https://try-nomibot.vercel.app/#companions)._
 
+### Optional expansions
+
+Need even more companions without growing the base package? Install any of the 13 optional `@nomibot/*` expansion packages (43 additional collections, 860 companions — all compatible with `nomibot` `^0.6.0 || ^0.7.0` and zero runtime dependencies): `@nomibot/discovery`, `@nomibot/legends`, `@nomibot/skills`, `@nomibot/infrastructure`, `@nomibot/wildlife`, `@nomibot/ancient`, `@nomibot/arts`, `@nomibot/culinary`, `@nomibot/engineering`, `@nomibot/digital`, `@nomibot/earth`, `@nomibot/celebration`, and `@nomibot/adventure`.
+
+```tsx
+import NomiBot, { rexel } from "@nomibot/discovery/react";
+
+export default function Footer() {
+	return <NomiBot character={rexel} />;
+}
+```
+
+See the [optional expansions guide](https://github.com/nmrisrl11/nomibot/blob/main/docs/npm.md#optional-expansions) and [release ledger](https://github.com/nmrisrl11/nomibot/blob/main/docs/release-batches.md) for every collection subpath and companion roster.
+
 ## Make it yours
 
 ```tsx

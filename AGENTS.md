@@ -1,6 +1,6 @@
 # NomiBot — Agent Instructions (`AGENTS.md`)
 
-> **NomiBot** is a lightweight, zero-dependency interactive pixel-art footer companion library (`nomibot` on npm — led by **Twig**, with Core loaded by default and Arcade, Cafe, Cyber, Everyday, Fantasy, Nature, Ocean, Space, Studio, and Transit collections available via opt-in subpaths inside the same package) paired with a private React 19 + Vite 8 + TypeScript 7 + Tailwind CSS v4 + shadcn/ui (Radix UI) playground deployed to Vercel (`https://try-nomibot.vercel.app/`).
+> **NomiBot** is a lightweight, zero-dependency interactive pixel-art footer companion library (`nomibot` on npm — led by **Twig**, with Core 17 loaded by default and 15 bundled themes: AI Agents, Arcade, Cafe, Cloud, Cyber, DevTools, Everyday, Fantasy, Frameworks, Languages, Nature, Ocean, Space, Studio, and Transit available via opt-in subpaths inside the base package, plus 13 optional `@nomibot/*` expansion packages covering 43 additional collections) paired with a private React 19 + Vite 8 + TypeScript 7 + Tailwind CSS v4 + shadcn/ui (Radix UI) playground deployed to Vercel (`https://try-nomibot.vercel.app/`).
 >
 > **Tagline:** _Tiny pixel companions that live on your footer._
 
@@ -12,12 +12,16 @@ Read the relevant guide before modifying the published library, character roster
 
 ### Published Library (`docs/`)
 
-| Document             | Purpose                                                                                           |
-| :------------------- | :------------------------------------------------------------------------------------------------ |
-| `README.md`          | Public npm & GitHub overview, quick-start snippets, core table & themed collections               |
-| `docs/npm.md`        | Full integration guide for React (`nomibot`), browser bundles (`nomibot/element`), and plain HTML |
-| `docs/characters.md` | Complete companion roster, behavior fields, sprite/head/signature pipeline, and onboarding guide  |
-| `CHANGELOG.md`       | Release history and migration notes                                                               |
+| Document                       | Purpose                                                                                                           |
+| :----------------------------- | :---------------------------------------------------------------------------------------------------------------- |
+| `README.md`                    | Public npm & GitHub overview, quick-start snippets, Core table, bundled themes, and optional expansions           |
+| `docs/README.md`               | Documentation index linking guides, expansion rosters, and visual references                                      |
+| `docs/npm.md`                  | Full integration guide for React (`nomibot`), browser bundles (`nomibot/element`), plain HTML, and `@nomibot/*`   |
+| `docs/characters.md`           | Complete base roster, behavior fields, sprite/head/signature pipeline, and onboarding / expansion authoring guide |
+| `docs/expansion-publishing.md` | Expansion package rehearsal, verification, and npm OIDC trusted publishing workflow                               |
+| `docs/release-batches.md`      | Release ledger and subject boundaries across base Developer Universe and all 13 published `@nomibot/*` expansions |
+| `expansions/README.md`         | Authoring, building, and testing optional `@nomibot/*` expansion packages separately from the base library        |
+| `CHANGELOG.md`                 | Release history across base `nomibot` and all published `@nomibot/*` expansion packages, plus migration notes     |
 
 ### Playground Documentation (`playground/README.md` & `playground/docs/`)
 
@@ -47,13 +51,14 @@ Read the relevant guide before modifying the published library, character roster
 
 NomiBot maintains an unbreakable boundary between the published `nomibot` npm library (root) and the private playground app (`playground/`):
 
-1. **Zero Runtime Dependencies on npm (Single-Package Subpath Architecture):**
-   - Root `package.json` publishes **19 files** with zero runtime dependencies: `README.md`, `package.json`, `index.js`, `index.d.ts`, `nomibot.js` (Core 17 standalone), `bots.js`, `bots.d.ts` (tree-shakeable single-bot ESM exports), `packs/pack.d.ts`, and `packs/{arcade,cafe,cyber,everyday,fantasy,nature,ocean,space,studio,transit,all}.js` (self-registering collection subpaths that work identically in ESM and plain HTML in any load order).
-   - Never add runtime dependencies, UI libraries, fonts, CSS, or playground assets to root `package.json` or `src/`.
+1. **Zero Runtime Dependencies on npm (Single-Package Base + Optional Expansions):**
+   - Root `package.json` publishes **24 files** with zero runtime dependencies: `README.md`, `package.json`, `index.js`, `index.d.ts`, `nomibot.js` (Core 17 standalone), `bots.js`, `bots.d.ts` (tree-shakeable single-bot ESM exports for all 300 bundled themed companions), `packs/pack.d.ts`, and `packs/{ai,arcade,cafe,cloud,cyber,devtools,everyday,fantasy,frameworks,languages,nature,ocean,space,studio,transit,all}.js` (self-registering collection subpaths that work identically in ESM and plain HTML in any load order).
+   - Optional `@nomibot/*` expansion packages (13 public packages at `0.1.0`, 43 collections, 860 companions, peering on `nomibot` `^0.6.0 || ^0.7.0`) live in `expansions/` and emit into gitignored `dist/expansions/<slug>/` via `node scripts/expansions.mjs`. Never fold optional expansions into `nomibot/all`, the base ID union, or the base npm archive.
+   - Never add runtime dependencies, UI libraries, fonts, CSS, or playground assets to root `package.json`, `src/`, or `expansions/`.
 2. **Compressed Package Guard:**
-   - Core `nomibot.js`, every collection pack under `packs/`, and the packed npm tarball must stay within the raw and gzip size guards enforced by `npm.cmd run check:pack` (`tests/package.mjs`).
+   - Core `nomibot.js` (`<= 58,000 B` raw / `<= 22,000 B` gzip), every collection pack under `packs/` (`<= 9,000 B` gzip), `packs/all.js` (`<= 58,000 B` gzip), `bots.js` (`<= 60,000 B` gzip), the packed base npm tarball (`<= 215,000 B`), and every expansion archive (`<= 215,000 B`) must stay within the guards enforced by `npm.cmd run check:pack` (`tests/package.mjs` and `tests/expansions.mjs`).
 3. **Never Hand-Edit Generated Build Outputs:**
-   - Root `nomibot.js`, `bots.js`, `bots.d.ts`, and `packs/` are gitignored and generated from `src/` by `node scripts/build.mjs` (`npm.cmd run build`). Always edit source modules under `src/` (Core 17 in `src/profiles.js`, `src/heads.js`, `src/signatures.js`; themed collections in `src/collections/*.js`).
+   - Root `nomibot.js`, `bots.js`, `bots.d.ts`, `packs/`, and `dist/expansions/` are gitignored and generated from `src/` by `node scripts/build.mjs` (`npm.cmd run build`) and from `expansions/` by `node scripts/expansions.mjs`. Always edit source modules under `src/` (Core 17 in `src/profiles.js`, `src/heads.js`, `src/signatures.js`; bundled themes in `src/collections/*.js`) or `expansions/<slug>/`.
 4. **Playground Isolation & Direct Source Imports:**
    - `playground/` has its own private `package.json` and `package-lock.json`.
    - It imports Core eagerly (`../../../src/element.js`) alongside a static metadata catalog (`playground/src/lib/catalog.ts`) and lazy-loads themed collections on demand (`../../../src/collections/packs/{arcade..transit}.js`, RLE-optimized during `vite build` via `optimizePixelCollections` in `playground/vite.config.ts`), enabled by `server.fs.allow: [".."]`. After changing custom element definitions in `src/`, reload the browser so the updated element registers.
