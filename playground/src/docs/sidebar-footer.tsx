@@ -33,10 +33,7 @@ export function DocsSidebarFooter() {
 	const toggleLabel = isDark ? "Switch to light mode" : "Switch to dark mode";
 
 	return (
-		<div
-			data-docs-sidebar-footer=""
-			className="border-fd-border/80 flex w-full items-center justify-between gap-2 border-t pt-3"
-		>
+		<div data-docs-sidebar-footer="" className="flex w-full items-center justify-between gap-2">
 			<a
 				href={SITE_CONFIG.links.repository}
 				title="View NomiBot on GitHub"

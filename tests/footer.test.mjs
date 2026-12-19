@@ -156,6 +156,44 @@ test("Twig's footer", async (t) => {
 	assert.ok(await page.locator("#pause").isHidden());
 	assert.equal(await page.evaluate(() => window.active()), 1);
 	await bot.evaluate((el) => el.removeAttribute("mode"));
+	// Dragging Twig sideways and scrolling while visible must keep Twig anchored inside the footer.
+	await page.evaluate(() => {
+		document.querySelector("nomi-footer").style.marginTop = "160px";
+		scrollTo(0, 0);
+	});
+	const btnBox = await button.boundingBox();
+	assert.ok(btnBox);
+	await page.mouse.move(btnBox.x + btnBox.width / 2, btnBox.y + btnBox.height / 2);
+	await page.mouse.down();
+	await page.mouse.move(btnBox.x - 40, btnBox.y + btnBox.height / 2, { steps: 6 });
+	await page.mouse.up();
+	await advance(4);
+	await page.evaluate(() => scrollTo(0, 120));
+	await advance(6);
+	const dragAfterScroll = await page.evaluate(() => {
+		const footer = document.querySelector("nomi-footer").getBoundingClientRect();
+		const btn = document
+			.querySelector("nomi-footer")
+			.shadowRoot.querySelector("nomi-bot")
+			.shadowRoot.querySelector("button")
+			.getBoundingClientRect();
+		return {
+			footerTop: footer.top,
+			footerBottom: footer.bottom,
+			btnTop: btn.top,
+			btnBottom: btn.bottom,
+		};
+	});
+	assert.ok(
+		dragAfterScroll.btnTop >= dragAfterScroll.footerTop - 24 &&
+			dragAfterScroll.btnBottom <= dragAfterScroll.footerBottom + 12,
+		`expected dragged bot to stay anchored inside footer after scroll, got ${JSON.stringify(dragAfterScroll)}`,
+	);
+	await page.evaluate(() => {
+		document.querySelector("nomi-footer").style.marginTop = "";
+		scrollTo(0, 0);
+	});
+	await advance(200);
 	await page.evaluate(() => scrollTo(0, innerHeight));
 	await page.waitForFunction(() => !window.active());
 	await page.evaluate(() => {

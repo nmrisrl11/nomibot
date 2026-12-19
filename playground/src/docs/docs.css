@@ -151,6 +151,13 @@
 	width: 100%;
 }
 
+/* Single consistent hairline divider for both desktop #nd-sidebar and mobile drawer footer */
+div:has(> [data-docs-sidebar-footer]) {
+	border-top: 1px solid var(--color-fd-border);
+	padding-block: 0.75rem;
+	padding-inline: 1rem;
+}
+
 /* Light-mode active sidebar item contrast >= 4.9:1 (WCAG AA) */
 :root:not(.dark) #nd-sidebar a[data-active="true"] {
 	background-color: color-mix(in oklab, var(--color-fd-primary) 7%, transparent);
@@ -274,6 +281,7 @@ nomi-footer {
 /* Polished Tabs header separation, generous inner padding, and concentric radii */
 [data-docs-tabs] {
 	margin-block: 1.5rem;
+	overflow: hidden;
 	border-radius: var(--radius-xl);
 	border: 1px solid var(--color-fd-border);
 	background-color: var(--color-fd-secondary);
@@ -281,13 +289,20 @@ nomi-footer {
 
 [data-docs-tabs] [role="tablist"] {
 	gap: 1.25rem;
+	overflow-x: auto;
+	overflow-y: hidden;
 	border-bottom: 1px solid var(--color-fd-border);
 	padding-inline: 1.25rem;
+	scrollbar-width: none;
+}
+
+[data-docs-tabs] [role="tablist"]::-webkit-scrollbar {
+	display: none;
 }
 
 [data-docs-tabs] [role="tab"] {
 	padding-block: 0.75rem;
-	margin-bottom: -1px;
+	margin-bottom: 0;
 	border-bottom-width: 2px;
 	font-weight: 500;
 	transition:
@@ -296,7 +311,7 @@ nomi-footer {
 }
 
 [data-docs-tabs] [data-docs-tab-panel] {
-	border-radius: 0 0 calc(var(--radius-xl) - 1px) calc(var(--radius-xl) - 1px);
+	border-radius: 0;
 	background-color: var(--color-fd-card);
 	padding: 1.5rem 1.25rem;
 }

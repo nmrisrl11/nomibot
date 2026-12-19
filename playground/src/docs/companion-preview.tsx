@@ -120,24 +120,26 @@ export function CompanionPreview({
 	};
 
 	const surfaceLabel =
-		surface === "dark"
-			? "Dark footer"
-			: surface === "light"
-				? "Light footer"
-				: "Interactive footer";
+		surface === "dark" ? "Dark preview" : surface === "light" ? "Light preview" : "Live preview";
 
 	return (
 		<figure
 			data-docs-preview=""
-			className="not-prose border-fd-border bg-fd-card my-6 overflow-visible rounded-2xl border"
+			className="not-prose border-fd-border bg-fd-card my-6 overflow-hidden rounded-2xl border"
 		>
-			<div className="border-fd-border/80 bg-fd-card flex items-center justify-between gap-3 rounded-t-[calc(1rem-1px)] border-b px-4 py-2.5">
+			<div className="border-fd-border/80 bg-fd-card flex items-center justify-between gap-3 border-b px-4 py-2.5">
 				<div className="flex min-w-0 items-center gap-2.5">
 					<TerminalWindowDots />
 					<span className="text-fd-foreground truncate font-mono text-xs font-medium">
 						{formatCharacterLabel(character)}
 					</span>
-					<span className="border-fd-border bg-fd-muted text-fd-muted-foreground hidden rounded-md border px-1.5 py-0.5 font-mono text-[11px] sm:inline-block">
+					<span aria-hidden="true" className="text-fd-border hidden select-none sm:inline">
+						/
+					</span>
+					<span
+						data-docs-preview-label=""
+						className="text-fd-muted-foreground hidden text-xs sm:inline"
+					>
 						{surfaceLabel}
 					</span>
 				</div>
@@ -147,9 +149,7 @@ export function CompanionPreview({
 			</div>
 
 			<div
-				className={`docs-preview-stage relative flex min-h-42 w-full items-end justify-center overflow-visible px-4 pt-6 pb-4 sm:px-8 ${
-					caption ? "" : "rounded-b-[calc(1rem-1px)]"
-				} ${stageSurfaceClass}`}
+				className={`docs-preview-stage relative flex min-h-42 w-full items-end justify-center overflow-hidden px-4 pt-6 pb-4 sm:px-8 ${stageSurfaceClass}`}
 			>
 				{status === "ready" ? (
 					createElement("nomi-footer", footerAttrs)
@@ -168,7 +168,7 @@ export function CompanionPreview({
 			</div>
 
 			{caption ? (
-				<figcaption className="border-fd-border/80 bg-fd-muted/40 text-fd-muted-foreground rounded-b-[calc(1rem-1px)] border-t px-4 py-2.5 text-xs leading-relaxed">
+				<figcaption className="border-fd-border/80 bg-fd-muted/40 text-fd-muted-foreground border-t px-4 py-2.5 text-xs leading-relaxed">
 					{caption}
 				</figcaption>
 			) : null}

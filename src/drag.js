@@ -18,14 +18,18 @@ export function samplePointer(press, event) {
 export function setLanding(drag, x, box, bounds, name) {
 	const scale = box.width / 64;
 	const margin = 15 * scale;
-	drag.x = Math.max(bounds.left + margin, Math.min(bounds.right - margin, x));
-	drag.onText = !!name && drag.x >= name.left - margin && drag.x <= name.right + margin;
-	drag.textTop = name ? name.top + 3 : undefined;
-	drag.leftEdge = name?.left;
-	drag.rightEdge = name?.right;
-	drag.ledge = name ? name.right + 8 * scale : undefined;
-	drag.floor = drag.onText ? drag.textTop : box.top + 33 * scale;
-	drag.ceiling = bounds.top + 27 * scale;
+	const left = bounds.left - box.left;
+	const right = bounds.right - box.left;
+	const nLeft = name ? name.left - box.left : undefined;
+	const nRight = name ? name.right - box.left : undefined;
+	drag.x = Math.max(left + margin, Math.min(right - margin, x));
+	drag.onText = !!name && drag.x >= nLeft - margin && drag.x <= nRight + margin;
+	drag.textTop = name ? name.top - box.top + 3 : undefined;
+	drag.leftEdge = nLeft;
+	drag.rightEdge = nRight;
+	drag.ledge = name ? nRight + 8 * scale : undefined;
+	drag.floor = drag.onText ? drag.textTop : 33 * scale;
+	drag.ceiling = bounds.top - box.top + 27 * scale;
 }
 
 export function releaseDrag(drag, velocity, box, bounds, credit, streak) {
@@ -43,7 +47,8 @@ export function releaseDrag(drag, velocity, box, bounds, credit, streak) {
 	// Only the horizontal component hits a side. Reflect the unused travel
 	// before choosing Twig's landing surface and the letter he can sit on.
 	const side = Math.sign(distance);
-	const wall = side < 0 ? bounds.left + 15 * scale : bounds.right - 15 * scale;
+	const wall =
+		side < 0 ? bounds.left - box.left + 15 * scale : bounds.right - box.left - 15 * scale;
 	const reach = drag.startX + distance;
 	const overshoot = side * (reach - wall);
 	if (side && overshoot >= 0) {
@@ -62,7 +67,8 @@ export function releaseDrag(drag, velocity, box, bounds, credit, streak) {
 		setLanding(drag, wall - side * rebound, box, bounds, name);
 	} else setLanding(drag, reach, box, bounds, name);
 	if (drag.onText) {
-		const centers = letterCenters(credit).map((center) => name.left + center * name.width);
+		const nLeft = name.left - box.left;
+		const centers = letterCenters(credit).map((center) => nLeft + center * name.width);
 		drag.x = centers.reduce((a, b) => (Math.abs(a - drag.x) < Math.abs(b - drag.x) ? a : b));
 	}
 	const height = Math.max(0, drag.floor - drag.y);
@@ -90,7 +96,9 @@ export function releaseDrag(drag, velocity, box, bounds, credit, streak) {
 	drag.sit = drag.onText && !drag.grumpy ? 48 : 0;
 	if (streak >= 3 && name) {
 		const inset = Math.min(name.width / 2, 12 * scale);
-		const spot = Math.min(name.right - inset, Math.max(name.left + inset, drag.x));
+		const nLeft = name.left - box.left;
+		const nRight = name.right - box.left;
+		const spot = Math.min(nRight - inset, Math.max(nLeft + inset, drag.x));
 		const direction = Math.sign(spot - drag.x);
 		const run = Math.max(0, Math.abs(spot - drag.x) - 30 * scale);
 		drag.retreat = {

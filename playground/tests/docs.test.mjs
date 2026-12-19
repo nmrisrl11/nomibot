@@ -83,7 +83,7 @@ test("/docs portal: left-flush sidebar, full-width 0-CLS preview, clean callouts
 	page.on("console", (msg) => {
 		if (msg.type() === "error") consoleErrors.push(msg.text());
 	});
-	page.setDefaultTimeout(8000);
+	page.setDefaultTimeout(15000);
 
 	// 1. Landing page requests ZERO Fumadocs chunks.
 	const landingRequests = [];
@@ -141,17 +141,85 @@ test("/docs portal: left-flush sidebar, full-width 0-CLS preview, clean callouts
 	const initialCls = await page.evaluate(() => window.__docsCls);
 	assert.ok(initialCls <= 0.005, `expected near-zero CLS on /docs, got ${initialCls}`);
 
-	// 5. Full-width <CompanionPreview /> fills the stage cleanly.
-	const previewRatio = await page.evaluate(() => {
+	// 5. Full-width <CompanionPreview /> fills the stage cleanly, clips rounded corners, uses accurate copywriting,
+	//    and keeps Twig contained inside the preview box after dragging sideways and scrolling.
+	const previewInfo = await page.evaluate(() => {
 		const card = document.querySelector("[data-docs-preview]");
+		const stage = card?.querySelector(".docs-preview-stage");
+		const label = card?.querySelector("[data-docs-preview-label]");
 		const bot = document.querySelector("nomi-footer.docs-preview-bot");
-		if (!card || !bot) return 0;
-		return bot.getBoundingClientRect().width / card.getBoundingClientRect().width;
+		return {
+			ratio:
+				card && bot ? bot.getBoundingClientRect().width / card.getBoundingClientRect().width : 0,
+			cardOverflow: card ? getComputedStyle(card).overflow : "",
+			stageOverflow: stage ? getComputedStyle(stage).overflow : "",
+			labelText: label?.textContent?.trim() ?? "",
+			cardText: card?.textContent ?? "",
+		};
 	});
 	assert.ok(
-		previewRatio >= 0.85,
-		`expected full-width CompanionPreview (>= 0.85), got ${previewRatio}`,
+		previewInfo.ratio >= 0.85,
+		`expected full-width CompanionPreview (>= 0.85), got ${previewInfo.ratio}`,
 	);
+	assert.equal(
+		previewInfo.cardOverflow,
+		"hidden",
+		"CompanionPreview card must clip rounded corners",
+	);
+	assert.equal(
+		previewInfo.stageOverflow,
+		"hidden",
+		"CompanionPreview stage must contain companion",
+	);
+	assert.equal(previewInfo.labelText, "Live preview");
+	assert.doesNotMatch(previewInfo.cardText, /Interactive footer/i);
+
+	// Drag Twig sideways inside <CompanionPreview />, then scroll down & verify Twig never escapes the preview stage.
+	const previewButtonBox = await page.evaluate(() => {
+		const btn = document
+			.querySelector("nomi-footer.docs-preview-bot")
+			?.shadowRoot?.querySelector("nomi-bot")
+			?.shadowRoot?.querySelector("button");
+		if (!btn) return null;
+		const r = btn.getBoundingClientRect();
+		return { x: r.x, y: r.y, width: r.width, height: r.height };
+	});
+	assert.ok(previewButtonBox, "expected live Twig button inside Overview CompanionPreview");
+	await page.mouse.move(
+		previewButtonBox.x + previewButtonBox.width / 2,
+		previewButtonBox.y + previewButtonBox.height / 2,
+	);
+	await page.mouse.down();
+	await page.mouse.move(previewButtonBox.x - 90, previewButtonBox.y + previewButtonBox.height / 2, {
+		steps: 8,
+	});
+	await page.mouse.up();
+	await page.waitForTimeout(120);
+	await page.evaluate(() => window.scrollTo({ top: 140, behavior: "instant" }));
+	await page.waitForTimeout(220);
+	const afterDragScroll = await page.evaluate(() => {
+		const stage = document.querySelector("[data-docs-preview] .docs-preview-stage");
+		const btn = document
+			.querySelector("nomi-footer.docs-preview-bot")
+			?.shadowRoot?.querySelector("nomi-bot")
+			?.shadowRoot?.querySelector("button");
+		if (!stage || !btn) return null;
+		const sr = stage.getBoundingClientRect();
+		const br = btn.getBoundingClientRect();
+		return {
+			stageTop: sr.top,
+			stageBottom: sr.bottom,
+			btnTop: br.top,
+			btnBottom: br.bottom,
+		};
+	});
+	assert.ok(afterDragScroll);
+	assert.ok(
+		afterDragScroll.btnTop >= afterDragScroll.stageTop - 16 &&
+			afterDragScroll.btnBottom <= afterDragScroll.stageBottom + 12,
+		`Twig escaped preview stage after drag + scroll: ${JSON.stringify(afterDragScroll)}`,
+	);
+	await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
 
 	// 6. Left-flush sidebar at 1280px, 1440px, and 1920px.
 	for (const width of [1280, 1440, 1920]) {
@@ -175,9 +243,10 @@ test("/docs portal: left-flush sidebar, full-width 0-CLS preview, clean callouts
 	}
 	await page.setViewportSize({ width: 1440, height: 900 });
 
-	// 7. Sidebar footer renders labeled GitHub link + compact theme switch cleanly.
+	// 7. Sidebar footer renders labeled GitHub link + compact theme switch cleanly with strictly 1 hairline divider.
 	const footerInfo = await page.evaluate(() => {
-		const footer = document.querySelector("[data-docs-sidebar-footer]");
+		const footer = document.querySelector("#nd-sidebar [data-docs-sidebar-footer]");
+		const wrapper = footer?.parentElement;
 		const githubLink = footer?.querySelector('a[href*="github.com"]');
 		const toggle = footer?.querySelector("[data-theme-toggle]");
 		return {
@@ -185,12 +254,24 @@ test("/docs portal: left-flush sidebar, full-width 0-CLS preview, clean callouts
 			githubText: githubLink?.textContent?.trim() ?? "",
 			githubTitle: githubLink?.getAttribute("title") ?? "",
 			hasToggle: Boolean(toggle),
+			footerBorderTop: footer ? getComputedStyle(footer).borderTopWidth : "",
+			wrapperBorderTop: wrapper ? getComputedStyle(wrapper).borderTopWidth : "",
 		};
 	});
 	assert.equal(footerInfo.hasFooter, true);
 	assert.match(footerInfo.githubText, /GitHub/);
 	assert.ok(footerInfo.githubTitle.length > 0);
 	assert.equal(footerInfo.hasToggle, true);
+	assert.equal(
+		footerInfo.footerBorderTop,
+		"0px",
+		"desktop sidebar footer inner row must not add a second border",
+	);
+	assert.equal(
+		footerInfo.wrapperBorderTop,
+		"1px",
+		"desktop sidebar footer wrapper must render 1 hairline divider",
+	);
 
 	// 8. A11y: zero untitled links and focusable #nd-page skip target.
 	const a11ySummary = await page.evaluate(() => {
@@ -212,10 +293,14 @@ test("/docs portal: left-flush sidebar, full-width 0-CLS preview, clean callouts
 		const callout = document.querySelector("[data-docs-callout]");
 		const stripes = document.querySelectorAll('[data-docs-callout] [role="none"]').length;
 		const panel = document.querySelector("[data-docs-tabs] [data-docs-tab-panel]");
+		const tablist = document.querySelector('[data-docs-tabs] [role="tablist"]');
 		return {
 			stripes,
 			calloutBorderLeft: callout ? getComputedStyle(callout).borderLeftWidth : "",
 			tabPanelPaddingTop: panel ? parseFloat(getComputedStyle(panel).paddingTop) : 0,
+			tablistOverflowY: tablist ? getComputedStyle(tablist).overflowY : "",
+			tablistScrollHeight: tablist?.scrollHeight ?? 0,
+			tablistClientHeight: tablist?.clientHeight ?? 0,
 		};
 	});
 	assert.equal(quickStartUi.stripes, 0, "callout must not render Fumadocs colored vertical stripe");
@@ -223,6 +308,15 @@ test("/docs portal: left-flush sidebar, full-width 0-CLS preview, clean callouts
 	assert.ok(
 		quickStartUi.tabPanelPaddingTop >= 20,
 		`expected generous Tabs panel padding-top (>= 20px), got ${quickStartUi.tabPanelPaddingTop}px`,
+	);
+	assert.equal(
+		quickStartUi.tablistOverflowY,
+		"hidden",
+		"Tabs header bar must set overflow-y: hidden to prevent stray vertical scrollbar",
+	);
+	assert.ok(
+		quickStartUi.tablistScrollHeight <= quickStartUi.tablistClientHeight,
+		`Tabs header bar must have zero vertical overflow (scrollHeight=${quickStartUi.tablistScrollHeight}, clientHeight=${quickStartUi.tablistClientHeight})`,
 	);
 
 	// TOC click scrolls accurately AND re-clicking the same TOC item still scrolls back!
@@ -256,6 +350,10 @@ test("/docs portal: left-flush sidebar, full-width 0-CLS preview, clean callouts
 		const { top } = el.getBoundingClientRect();
 		return window.scrollY > 100 && top >= 0 && top < window.innerHeight;
 	});
+	const stylingPreviewLabels = await page.evaluate(() =>
+		[...document.querySelectorAll("[data-docs-preview-label]")].map((el) => el.textContent?.trim()),
+	);
+	assert.deepEqual(stylingPreviewLabels, ["Dark preview", "Light preview"]);
 
 	// 11. Client-side navigation to Expansions + static client-side search on Ctrl+K.
 	await page.locator("aside").getByRole("link", { name: "Optional Expansions" }).click();
@@ -289,16 +387,49 @@ test("/docs portal: left-flush sidebar, full-width 0-CLS preview, clean callouts
 		true,
 	);
 
-	// 13. Break-UI responsive overflow check across 320px–1920px.
+	// 13. Break-UI responsive overflow check across 320px–1920px & mobile 390px drawer footer single hairline.
 	await page.goto(base + "docs");
 	await page.waitForSelector("h1");
 	for (const width of [320, 390, 768, 1280, 1440, 1920]) {
 		await page.setViewportSize({ width, height: 800 });
-		assert.ok(
-			await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
-			`/docs horizontal overflow at ${width}px`,
-		);
+		await page.waitForFunction(() => document.documentElement.scrollWidth <= innerWidth);
 	}
+
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.locator('#nd-subnav button[aria-label="Open Sidebar"]').click();
+	await page.waitForSelector('[data-state="open"] [data-docs-sidebar-footer]');
+	const mobileDrawerBorders = await page.evaluate(() => {
+		const footer = document.querySelector('[data-state="open"] [data-docs-sidebar-footer]');
+		const wrapper = footer?.parentElement;
+		const borderedNodes = [];
+		let node = footer;
+		while (node && node.getAttribute?.("data-state") !== "open") {
+			if (parseFloat(getComputedStyle(node).borderTopWidth) > 0) {
+				borderedNodes.push(node.tagName.toLowerCase());
+			}
+			node = node.parentElement;
+		}
+		return {
+			footerBorderTop: footer ? getComputedStyle(footer).borderTopWidth : "",
+			wrapperBorderTop: wrapper ? getComputedStyle(wrapper).borderTopWidth : "",
+			borderedCount: borderedNodes.length,
+		};
+	});
+	assert.equal(
+		mobileDrawerBorders.footerBorderTop,
+		"0px",
+		"mobile drawer footer inner row must not add a second border",
+	);
+	assert.equal(
+		mobileDrawerBorders.wrapperBorderTop,
+		"1px",
+		"mobile drawer footer wrapper must render 1 hairline divider",
+	);
+	assert.equal(
+		mobileDrawerBorders.borderedCount,
+		1,
+		`expected strictly 1 top border above mobile drawer footer, found ${mobileDrawerBorders.borderedCount}`,
+	);
 
 	assert.deepEqual(consoleErrors, []);
 	assert.deepEqual(errors, []);

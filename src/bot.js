@@ -240,11 +240,20 @@ button:focus-visible canvas{box-shadow:inset 0 3px #4075d9,inset 0 -3px #4075d9}
 							pose.y -= Math.max(0, pose.y - pose.clip - (8 * box.width) / 64) * reveal;
 						}
 						if (drag) {
-							const home = pose ?? {
-								x: box.left + (x * box.width) / 64,
-								y: box.top + (33 * box.width) / 64,
-							};
+							const home = pose
+								? {
+										x: pose.x - box.left,
+										y: pose.y - box.top,
+										clip: pose.clip !== undefined ? pose.clip - box.top : undefined,
+									}
+								: {
+										x: (x * box.width) / 64,
+										y: (33 * box.width) / 64,
+									};
 							pose = carryPose(drag, home, box.width / 64);
+							pose.x += box.left;
+							pose.y += box.top;
+							if (pose.clip !== undefined) pose.clip += box.top;
 							if (reaction === "pet" && pose.clip !== undefined) {
 								pose.y -= Math.max(0, pose.y - pose.clip) * Math.min(1, age / 10);
 							}
@@ -491,16 +500,20 @@ button:focus-visible canvas{box-shadow:inset 0 3px #4075d9,inset 0 -3px #4075d9}
 					if (button.disabled || !event.isPrimary || event.button !== 0) return;
 					ignoreClick = false;
 					stroke = null;
+					const box = this.getBoundingClientRect();
 					const rect = canvas.getBoundingClientRect();
 					const scale = rect.width / 64;
+					const feetX = rect.left + spriteX(mode(), frame, state) * scale;
+					const feetY = rect.top + 33 * scale;
 					press = {
 						id: event.pointerId,
 						head: rubHead(event),
 						samples: [],
 						startX: event.clientX,
 						startY: event.clientY,
-						x: rect.left + spriteX(mode(), frame, state) * scale,
-						y: rect.top + 33 * scale,
+						x: feetX - box.left,
+						offsetX: feetX - event.clientX,
+						offsetY: feetY - event.clientY,
 					};
 					samplePointer(press, event);
 					button.setPointerCapture(event.pointerId);
@@ -528,14 +541,18 @@ button:focus-visible canvas{box-shadow:inset 0 3px #4075d9,inset 0 -3px #4075d9}
 							lastTap = -Infinity;
 							drag = { id: press.id, age: 0, homeX: drag?.homeX ?? press.x };
 						}
+						const box = this.getBoundingClientRect();
 						setLanding(
 							drag,
-							press.x + dx,
-							this.getBoundingClientRect(),
+							event.clientX + press.offsetX - box.left,
+							box,
 							(this.parentElement ?? this).getBoundingClientRect(),
 							credit?.getBoundingClientRect(),
 						);
-						drag.y = Math.min(drag.floor, Math.max(drag.ceiling, press.y + dy));
+						drag.y = Math.min(
+							drag.floor,
+							Math.max(drag.ceiling, event.clientY + press.offsetY - box.top),
+						);
 						drag.fastUntil = !motion.matches && Math.hypot(vx, vy) >= tossSpeed ? drag.age + 3 : 0;
 						paint();
 						return;
