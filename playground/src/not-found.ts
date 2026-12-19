@@ -1,4 +1,4 @@
-import { ensureCharacterLoaded, getCharacterById, normalizeMood, roster } from "@/lib/bot";
+import { ensureCharacterLoaded, getCharacterById, normalizeMood, roster } from "@/lib/bot-runtime";
 import { createMeadowAnimator } from "@/lib/meadow";
 import {
 	THEME_STORAGE_KEY,
@@ -75,11 +75,13 @@ function initNotFoundPage(): void {
 		pathEl.textContent = formatMissingPath(window.location.pathname);
 	}
 
-	const darkMedia = window.matchMedia(DARK_MEDIA_QUERY);
-	const motionMedia = window.matchMedia(REDUCED_MOTION_QUERY);
+	const darkMedia =
+		typeof window.matchMedia === "function" ? window.matchMedia(DARK_MEDIA_QUERY) : null;
+	const motionMedia =
+		typeof window.matchMedia === "function" ? window.matchMedia(REDUCED_MOTION_QUERY) : null;
 
 	let theme: ThemeMode = resolveTheme();
-	let reducedMotion = motionMedia.matches;
+	let reducedMotion = motionMedia?.matches ?? false;
 	let paused = false;
 	let signatureTimer = 0;
 	let introTourTimer = 0;
@@ -255,26 +257,43 @@ function initNotFoundPage(): void {
 	signatureButton?.addEventListener("click", handleSignature);
 	visitButton?.addEventListener("click", handleVisitSignpost);
 	document.addEventListener("nomibot-mood", syncMoodUi);
-	darkMedia.addEventListener("change", handleDarkMediaChange);
-	motionMedia.addEventListener("change", handleMotionMediaChange);
+	darkMedia?.addEventListener("change", handleDarkMediaChange);
+	motionMedia?.addEventListener("change", handleMotionMediaChange);
 	window.addEventListener("storage", handleStorageChange);
 
-	window.addEventListener(
-		"pagehide",
-		() => {
-			clearSignatureTimer();
-			if (introTourTimer) {
-				window.clearTimeout(introTourTimer);
-				introTourTimer = 0;
-			}
-			animator.destroy();
-			document.removeEventListener("nomibot-mood", syncMoodUi);
-			darkMedia.removeEventListener("change", handleDarkMediaChange);
-			motionMedia.removeEventListener("change", handleMotionMediaChange);
-			window.removeEventListener("storage", handleStorageChange);
-		},
-		{ once: true },
-	);
+	function handlePageHide(event: PageTransitionEvent): void {
+		clearSignatureTimer();
+		if (introTourTimer) {
+			window.clearTimeout(introTourTimer);
+			introTourTimer = 0;
+		}
+		if (event.persisted) {
+			animator.setPaused(true);
+			return;
+		}
+		animator.destroy();
+		themeToggle?.removeEventListener("click", toggleTheme);
+		pauseButton?.removeEventListener("click", handleTogglePause);
+		swapButton?.removeEventListener("click", handleSwapCompanion);
+		signatureButton?.removeEventListener("click", handleSignature);
+		visitButton?.removeEventListener("click", handleVisitSignpost);
+		document.removeEventListener("nomibot-mood", syncMoodUi);
+		darkMedia?.removeEventListener("change", handleDarkMediaChange);
+		motionMedia?.removeEventListener("change", handleMotionMediaChange);
+		window.removeEventListener("storage", handleStorageChange);
+		window.removeEventListener("pagehide", handlePageHide);
+		window.removeEventListener("pageshow", handlePageShow);
+	}
+
+	function handlePageShow(event: PageTransitionEvent): void {
+		if (!event.persisted) return;
+		syncThemeUi(resolveTheme());
+		reducedMotion = motionMedia?.matches ?? false;
+		syncPlaybackUi();
+	}
+
+	window.addEventListener("pagehide", handlePageHide);
+	window.addEventListener("pageshow", handlePageShow);
 }
 
 initNotFoundPage();

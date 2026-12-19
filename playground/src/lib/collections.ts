@@ -20,21 +20,12 @@ export type {
 	PackageSlug,
 };
 
-export type ThemeCollection = BundledCollection;
 export type LoadableCollection = Exclude<CompanionCollection, "Core">;
 
 export const COLLECTIONS: readonly CompanionCollection[] = COLLECTIONS_META.map((c) => c.name);
 
 export const BASE_COLLECTIONS: readonly CompanionCollection[] = COLLECTIONS_META.filter(
 	(c) => c.packageSlug === "nomibot",
-).map((c) => c.name);
-
-export const THEME_COLLECTIONS: readonly BundledCollection[] = COLLECTIONS_META.filter(
-	(c): c is CollectionMeta & { name: BundledCollection } => c.kind === "bundled",
-).map((c) => c.name);
-
-export const EXPANSION_COLLECTIONS: readonly ExpansionCollection[] = COLLECTIONS_META.filter(
-	(c): c is CollectionMeta & { name: ExpansionCollection } => c.kind === "expansion",
 ).map((c) => c.name);
 
 export const LOADABLE_COLLECTIONS: readonly LoadableCollection[] = COLLECTIONS_META.filter(
@@ -63,18 +54,10 @@ export function packageMetaFor(slug: PackageSlug): PackageMeta {
 	return packageMetaBySlug.get(slug) ?? PACKAGES[0];
 }
 
-export function collectionSlug(name: CompanionCollection): string {
-	return collectionMetaFor(name).slug;
-}
-
 export function collectionFor(id: CompanionId): CompanionCollection {
 	return collectionById.get(id) ?? "Core";
 }
 
 export function collectionMetaForId(id: CompanionId): CollectionMeta {
 	return collectionMetaFor(collectionFor(id));
-}
-
-export function packageForId(id: CompanionId): PackageMeta {
-	return packageMetaFor(collectionMetaForId(id).packageSlug);
 }

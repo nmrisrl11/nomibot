@@ -317,6 +317,11 @@ function buildStaticLayer(width: number, height: number, night: boolean): Static
 	if (staticLayerCache.size >= MAX_CACHED_LAYERS) {
 		const oldestKey = staticLayerCache.keys().next().value;
 		if (oldestKey !== undefined) {
+			const evicted = staticLayerCache.get(oldestKey);
+			if (evicted) {
+				evicted.skyCanvas.width = 0;
+				evicted.terrainCanvas.width = 0;
+			}
 			staticLayerCache.delete(oldestKey);
 		}
 	}
@@ -601,6 +606,7 @@ export function createMeadowAnimator(
 		},
 		destroy() {
 			running = false;
+			currentLayer = null;
 			cancelLoop();
 			resizeObserver?.disconnect();
 			intersectionObserver?.disconnect();

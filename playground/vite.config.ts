@@ -78,7 +78,7 @@ function preserveCoreRuntime(): Plugin {
 		apply: "build",
 		enforce: "pre",
 		async resolveId(source, importer, options) {
-			if (!importer) return null;
+			if (!importer || importer.includes("node_modules") || !source.endsWith(".js")) return null;
 			const resolved = await this.resolve(source, importer, { ...options, skipSelf: true });
 			if (resolved && coreRuntimePattern.test(resolved.id)) {
 				return { id: resolved.id, moduleSideEffects: true };
@@ -192,6 +192,7 @@ export default defineConfig({
 	},
 	build: {
 		target: "es2022",
+		emptyOutDir: true,
 		cssCodeSplit: true,
 		assetsInlineLimit: 4096,
 		rolldownOptions: {
@@ -207,8 +208,12 @@ export default defineConfig({
 				codeSplitting: {
 					groups: [
 						{
+							name: "preload-helper",
+							test: /preload-helper/u,
+						},
+						{
 							name: "react",
-							test: /[/\\]node_modules[/\\](?:react|react-dom|scheduler)[/\\]|preload-helper/u,
+							test: /[/\\]node_modules[/\\](?:(?:react|scheduler)[/\\]|react-dom[/\\](?!.*server))/u,
 						},
 						{
 							name: "ui-vendor",

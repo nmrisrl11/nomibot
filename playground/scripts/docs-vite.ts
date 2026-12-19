@@ -115,11 +115,14 @@ export function docsRoutesPlugin(): Plugin {
 }
 
 export function docsSearchIndexPlugin(contentDir: string): Plugin {
-	let cachedJson: string | null = null;
+	let cachedPromise: Promise<string> | null = null;
 
-	async function getIndexJson(): Promise<string> {
-		cachedJson ??= await buildDocsSearchIndexJson(contentDir);
-		return cachedJson;
+	function getIndexJson(): Promise<string> {
+		cachedPromise ??= buildDocsSearchIndexJson(contentDir).catch((error: unknown) => {
+			cachedPromise = null;
+			throw error;
+		});
+		return cachedPromise;
 	}
 
 	return {
@@ -127,7 +130,7 @@ export function docsSearchIndexPlugin(contentDir: string): Plugin {
 		configureServer(server) {
 			const invalidate = (file: string) => {
 				if (file.endsWith(".mdx") || file.endsWith(".md")) {
-					cachedJson = null;
+					cachedPromise = null;
 				}
 			};
 			server.watcher.on("change", invalidate);

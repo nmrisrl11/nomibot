@@ -45,7 +45,8 @@ export function useTheme(): UseThemeResult {
 	}, [theme]);
 
 	useEffect(() => {
-		const media = window.matchMedia(DARK_MEDIA_QUERY);
+		const media =
+			typeof window.matchMedia === "function" ? window.matchMedia(DARK_MEDIA_QUERY) : null;
 
 		function handleMediaChange(event: MediaQueryListEvent) {
 			const stored = readStorage(THEME_STORAGE_KEY);
@@ -63,10 +64,10 @@ export function useTheme(): UseThemeResult {
 			}
 		}
 
-		media.addEventListener("change", handleMediaChange);
+		media?.addEventListener("change", handleMediaChange);
 		window.addEventListener("storage", handleStorageChange);
 		return () => {
-			media.removeEventListener("change", handleMediaChange);
+			media?.removeEventListener("change", handleMediaChange);
 			window.removeEventListener("storage", handleStorageChange);
 		};
 	}, []);
