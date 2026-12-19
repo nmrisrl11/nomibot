@@ -81,7 +81,7 @@
 	/* Stage Framing */
 	--stage-bezel: #e5dfd2;
 	--stage-glow: color-mix(in oklab, var(--foreground) 5%, transparent);
-	--stage-pill-bg: color-mix(in oklab, #ffffff 90%, transparent);
+	--stage-pill-bg: color-mix(in oklab, #ffffff 94%, transparent);
 	--stage-pill-border: color-mix(in oklab, #202034 12%, transparent);
 }
 
@@ -122,6 +122,6 @@
 	/* Stage Framing */
 	--stage-bezel: #2d3047;
 	--stage-glow: color-mix(in oklab, #ffffff 5%, transparent);
-	--stage-pill-bg: color-mix(in oklab, #181a28 88%, transparent);
+	--stage-pill-bg: color-mix(in oklab, #181a28 94%, transparent);
 	--stage-pill-border: color-mix(in oklab, #f7f3e8 14%, transparent);
 }

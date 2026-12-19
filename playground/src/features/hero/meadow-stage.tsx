@@ -36,7 +36,7 @@ export interface MeadowStageProps {
 }
 
 const hudPillClass =
-	"inline-flex items-center rounded-lg border border-(--stage-pill-border) bg-(--stage-pill-bg) p-0.5 text-foreground backdrop-blur-sm";
+	"inline-flex items-center rounded-lg border border-(--stage-pill-border) bg-(--stage-pill-bg) p-0.5 text-foreground shadow-2xs";
 
 const hudButtonClass = "size-8 rounded-md text-foreground hover:bg-muted/85";
 

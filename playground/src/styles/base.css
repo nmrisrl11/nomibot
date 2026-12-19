@@ -95,7 +95,8 @@
 		input,
 		[role="combobox"],
 		[data-slot="card"],
-		[data-slot="badge"] {
+		[data-slot="badge"],
+		[data-slot="popover-content"] {
 			border-color: ButtonText;
 		}
 

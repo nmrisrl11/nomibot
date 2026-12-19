@@ -223,7 +223,7 @@ export function CharacterLabPage() {
 			<div className="min-h-dvh bg-background text-foreground">
 				<SkipLink />
 
-				<header className="sticky top-0 z-20 border-b border-border bg-card/95 backdrop-blur-xs">
+				<header className="sticky top-0 z-20 border-b border-border bg-card">
 					<div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
 						<div className="flex min-w-0 items-center gap-2.5">
 							<NomiBotMark size={26} />

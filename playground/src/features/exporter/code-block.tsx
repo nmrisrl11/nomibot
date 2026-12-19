@@ -1,7 +1,6 @@
 import { useMemo } from "react";
 import { AlertCircleIcon, CheckIcon, CopyIcon, MoonIcon, SunIcon } from "lucide-react";
 import { TerminalWindowDots } from "@/components/brand/pixel-accents";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
 	Select,
@@ -80,8 +79,6 @@ export function CodeBlock({
 	onCopy,
 	onCopyFallback,
 }: CodeBlockProps) {
-	const filename = language === "html" ? "index.html" : "Footer.tsx";
-
 	const tokens = useMemo(
 		() => (snippet && !isInvalidUrl ? tokenizeSnippet(snippet, language) : []),
 		[snippet, isInvalidUrl, language],
@@ -130,13 +127,8 @@ export function CodeBlock({
 			onValueChange={(value) => onSurfaceChange(value as FooterSurface)}
 			className="min-w-0 gap-0 rounded-2xl border border-border bg-card p-2"
 		>
-			<div className="flex flex-wrap items-center gap-2 px-2 pt-1 pb-2.5">
-				<div className="flex min-w-0 items-center gap-2.5">
-					<TerminalWindowDots />
-					<Badge variant="outline" className="font-mono text-xs font-medium text-foreground">
-						{filename}
-					</Badge>
-				</div>
+			<div className="flex flex-wrap items-center justify-between gap-2 px-2 pt-1 pb-2.5">
+				<TerminalWindowDots className="shrink-0" />
 
 				<div className="ml-auto flex flex-wrap items-center gap-2">
 					<Select

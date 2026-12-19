@@ -1,5 +1,6 @@
 import { ArrowUpRightIcon } from "lucide-react";
 import { NomiBotMark } from "@/components/brand/nomibot-mark";
+import { MobileNavMenu } from "@/components/layout/mobile-nav-menu";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { SITE_CONFIG } from "@/config/site";
@@ -16,8 +17,8 @@ const navLinkClass =
 
 export function SiteHeader({ isDark, onToggleTheme }: SiteHeaderProps) {
 	return (
-		<header className="site-header sticky top-0 z-40 border-b border-border/80 bg-background md:bg-background/92 md:backdrop-blur-sm">
-			<div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-2 px-4 sm:gap-3 sm:px-6">
+		<header className="site-header sticky top-0 z-40 border-b border-border/80 bg-background">
+			<div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-1.5 px-3 min-[380px]:gap-2 min-[380px]:px-4 sm:gap-3 sm:px-6">
 				<a
 					href="./"
 					title="NomiBot playground home"
@@ -53,7 +54,18 @@ export function SiteHeader({ isDark, onToggleTheme }: SiteHeaderProps) {
 					</a>
 				</nav>
 
-				<div className="flex shrink-0 items-center gap-1.5">
+				<div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
+					<a
+						href={SITE_CONFIG.links.docs}
+						title="Read the NomiBot documentation"
+						className={cn(
+							navLinkClass,
+							"hidden px-2 text-[13px] min-[380px]:inline-flex sm:px-2.5 sm:text-sm md:hidden",
+						)}
+					>
+						Docs
+					</a>
+
 					<a
 						href={SITE_CONFIG.links.repository}
 						title="View the NomiBot repository on GitHub"
@@ -70,11 +82,17 @@ export function SiteHeader({ isDark, onToggleTheme }: SiteHeaderProps) {
 
 					<ThemeToggle isDark={isDark} onToggle={onToggleTheme} className="shrink-0" />
 
-					<Button asChild size="default" className="h-9 shrink-0 px-3.5 leading-none font-semibold">
+					<Button
+						asChild
+						size="default"
+						className="h-9 shrink-0 px-2.5 text-[13px] leading-none font-semibold sm:px-3.5 sm:text-sm"
+					>
 						<a href="#install-guide" title="Copy React or HTML installation code for your footer">
 							Get NomiBot
 						</a>
 					</Button>
+
+					<MobileNavMenu />
 				</div>
 			</div>
 		</header>
