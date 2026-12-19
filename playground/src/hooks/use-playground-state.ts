@@ -3,14 +3,14 @@ import { defaults, generateSnippet, resolveFooter, type ResolvedFooter } from "@
 import type {
 	AnimationMode,
 	CodeLanguage,
+	CompanionId,
 	CustomizationState,
 	FooterPreset,
 	FooterSurface,
-	NomiBotCharacter,
 } from "@/types/playground";
 
 export interface UsePlaygroundStateOptions {
-	characterId: NomiBotCharacter;
+	characterId: CompanionId;
 	isDark: boolean;
 	belowFoldReady?: boolean;
 }

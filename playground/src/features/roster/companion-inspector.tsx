@@ -1,23 +1,29 @@
-import { SparklesIcon } from "lucide-react";
+import { RotateCwIcon, SparklesIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { COLLECTION_ICONS } from "@/features/roster/collection-meta";
 import { CompanionPortrait } from "@/features/roster/companion-portrait";
-import { collectionSlug, type CompanionCollection } from "@/lib/collections";
+import { retryCollection, useCollectionStatus } from "@/lib/bot";
+import { collectionMetaFor, type CompanionCollection, type PackageSlug } from "@/lib/collections";
 import type { Character } from "@/types/playground";
 
 export interface CompanionInspectorProps {
 	character: Character;
 	collection: CompanionCollection;
 	onSelectCollection?: (collection: CompanionCollection) => void;
+	onSelectPackage?: (pkg: PackageSlug) => void;
 }
 
 export function CompanionInspector({
 	character,
 	collection,
 	onSelectCollection,
+	onSelectPackage,
 }: CompanionInspectorProps) {
 	const CollectionIcon = COLLECTION_ICONS[collection];
-	const subpathLabel = collection === "Core" ? "nomibot" : `nomibot/${collectionSlug(collection)}`;
+	const meta = collectionMetaFor(collection);
+	const status = useCollectionStatus(collection);
+	const subpathLabel = meta.subpath;
 
 	return (
 		<div
@@ -42,12 +48,22 @@ export function CompanionInspector({
 							<CollectionIcon className="size-3 text-primary" aria-hidden="true" />
 							<span>{collection}</span>
 						</button>
-						<Badge
-							variant="outline"
-							className="h-5 rounded-md border-border/70 bg-background/70 px-1.5 font-mono text-[11px] font-normal text-muted-foreground"
+						<button
+							type="button"
+							onClick={() => onSelectPackage?.(meta.packageSlug)}
+							aria-label={`Filter by ${meta.npmName} package`}
+							className="inline-flex h-5 items-center rounded-md border border-border/70 bg-background/70 px-1.5 font-mono text-[11px] font-normal text-muted-foreground transition-[background-color,border-color,color] duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring [@media(hover:hover)_and_(pointer:fine)]:hover:border-primary/45 [@media(hover:hover)_and_(pointer:fine)]:hover:text-foreground"
 						>
 							{subpathLabel}
-						</Badge>
+						</button>
+						{meta.kind === "expansion" ? (
+							<Badge
+								variant="secondary"
+								className="h-5 rounded-md px-1.5 font-mono text-[10px] font-medium"
+							>
+								Expansion · v{meta.packageVersion}
+							</Badge>
+						) : null}
 					</div>
 					<p className="mt-0.5 truncate text-xs text-muted-foreground">
 						<span>{character.personality}</span>
@@ -59,10 +75,32 @@ export function CompanionInspector({
 				</div>
 			</div>
 
-			<div className="flex shrink-0 items-center gap-1.5 border-t border-border/60 pt-2 text-xs sm:border-t-0 sm:pt-0">
-				<SparklesIcon className="size-3.5 shrink-0 text-primary" aria-hidden="true" />
-				<span className="text-muted-foreground">Signature:</span>
-				<span className="font-mono font-medium text-foreground">{character.signature}</span>
+			<div className="flex shrink-0 flex-wrap items-center gap-2 border-t border-border/60 pt-2 text-xs sm:border-t-0 sm:pt-0">
+				{status === "loading" ? (
+					<span
+						role="status"
+						data-slot="inspector-load-status"
+						className="font-mono text-[11px] text-muted-foreground"
+					>
+						Loading artwork…
+					</span>
+				) : status === "error" ? (
+					<Button
+						type="button"
+						variant="outline"
+						size="xs"
+						data-retry-collection={collection}
+						onClick={() => void retryCollection(collection)}
+					>
+						<RotateCwIcon className="size-3" aria-hidden="true" />
+						Retry artwork
+					</Button>
+				) : null}
+				<span className="inline-flex items-center gap-1.5">
+					<SparklesIcon className="size-3.5 shrink-0 text-primary" aria-hidden="true" />
+					<span className="text-muted-foreground">Signature:</span>
+					<span className="font-mono font-medium text-foreground">{character.signature}</span>
+				</span>
 			</div>
 		</div>
 	);

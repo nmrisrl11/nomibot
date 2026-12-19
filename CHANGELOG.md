@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Browse all five Developer Universe collections in the playground, search by inspiration, preview signatures in Character Lab and export collection-specific snippets.
+- Integrate all five Developer Universe collections and all 13 published `@nomibot/*` expansion packages (43 additional collections, 1,177 total companions) into the playground with build-time catalog derivation, per-collection lazy chunking, package and collection filtering, inspiration search, loading/retry states, Character Lab expansion inspection, and package-aware React and HTML snippet exports.
 
 ## @nomibot/adventure 0.1.0
 

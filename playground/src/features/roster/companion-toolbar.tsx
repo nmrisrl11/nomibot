@@ -4,7 +4,10 @@ import { Input } from "@/components/ui/input";
 import {
 	Select,
 	SelectContent,
+	SelectGroup,
 	SelectItem,
+	SelectLabel,
+	SelectSeparator,
 	SelectTrigger,
 	SelectValue,
 } from "@/components/ui/select";
@@ -13,15 +16,22 @@ import {
 	COLLECTION_ICONS,
 	type CollectionFilter,
 	collectionLabel,
+	PACKAGE_ICONS,
+	type PackageFilter,
+	packageLabel,
 } from "@/features/roster/collection-meta";
+import type { PackageMeta } from "@/lib/collections";
 
 export interface CompanionToolbarProps {
-	collections: readonly CollectionFilter[];
+	packages: readonly PackageMeta[];
+	activePackage: PackageFilter;
 	activeCollection: CollectionFilter;
+	packageCounts: ReadonlyMap<PackageFilter, number>;
 	counts: ReadonlyMap<CollectionFilter, number>;
 	matchCount: number;
 	collectionTotal: number;
 	searchQuery: string;
+	onSelectPackage: (pkg: PackageFilter) => void;
 	onSelectCollection: (collection: CollectionFilter) => void;
 	onSearchChange: (value: string) => void;
 	onShuffle: () => void;
@@ -30,52 +40,71 @@ export interface CompanionToolbarProps {
 }
 
 export function CompanionToolbar({
-	collections,
+	packages,
+	activePackage,
 	activeCollection,
+	packageCounts,
 	counts,
 	matchCount,
 	collectionTotal,
 	searchQuery,
+	onSelectPackage,
 	onSelectCollection,
 	onSearchChange,
 	onShuffle,
 	onStep,
 	canStep,
 }: CompanionToolbarProps) {
-	const ActiveIcon = COLLECTION_ICONS[activeCollection];
+	const ActivePackageIcon = PACKAGE_ICONS[activePackage];
+	const ActiveCollectionIcon = COLLECTION_ICONS[activeCollection];
 	const countReadout =
 		searchQuery.trim().length > 0 ? `${matchCount} / ${collectionTotal}` : `${matchCount}`;
 
+	const visiblePackages =
+		activePackage === "all" ? packages : packages.filter((pkg) => pkg.slug === activePackage);
+
 	return (
-		<div className="flex flex-wrap items-center gap-2 border-b border-border/80 bg-card/60 px-2.5 py-2 sm:flex-nowrap sm:px-3">
-			<div className="flex min-w-0 flex-1 items-center gap-1.5">
-				<div className="shrink-0 md:hidden">
+		<div className="flex flex-wrap items-center gap-2 border-b border-border/80 bg-card/60 px-2.5 py-2 sm:px-3">
+			<div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5 sm:flex-nowrap">
+				<div className="shrink-0">
 					<Select
-						name="rosterCollection"
-						value={activeCollection}
-						onValueChange={(value) => onSelectCollection(value as CollectionFilter)}
+						name="rosterPackage"
+						value={activePackage}
+						onValueChange={(value) => onSelectPackage(value as PackageFilter)}
 					>
 						<SelectTrigger
-							id="roster-collection-select"
+							id="roster-package-select"
 							size="sm"
-							aria-label="Filter by collection"
-							className="h-9 w-28 bg-background px-2.5 text-xs font-medium sm:w-34"
+							aria-label="Filter by package"
+							className="h-9 w-34 bg-background px-2.5 text-xs font-medium sm:w-40"
 						>
 							<span className="flex min-w-0 items-center gap-1.5">
-								<ActiveIcon className="size-3.5 shrink-0 text-primary" aria-hidden="true" />
-								<SelectValue>{collectionLabel(activeCollection)}</SelectValue>
+								<ActivePackageIcon className="size-3.5 shrink-0 text-primary" aria-hidden="true" />
+								<SelectValue>{packageLabel(activePackage)}</SelectValue>
 							</span>
 						</SelectTrigger>
 						<SelectContent>
-							{collections.map((filter) => {
-								const Icon = COLLECTION_ICONS[filter];
-								const count = counts.get(filter) ?? 0;
+							<SelectItem value="all">
+								<span className="flex w-full items-center justify-between gap-3">
+									<span>All packages</span>
+									<span
+										aria-hidden="true"
+										className="font-mono text-[11px] text-muted-foreground tabular-nums"
+									>
+										{packageCounts.get("all") ?? 0}
+									</span>
+								</span>
+							</SelectItem>
+							<SelectSeparator />
+							{packages.map((pkg) => {
+								const Icon = PACKAGE_ICONS[pkg.slug];
+								const count = packageCounts.get(pkg.slug) ?? 0;
 								return (
-									<SelectItem key={filter} value={filter}>
+									<SelectItem key={pkg.slug} value={pkg.slug}>
 										<span className="flex w-full items-center justify-between gap-3">
 											<span className="flex items-center gap-2">
 												<Icon className="size-3.5 text-muted-foreground" aria-hidden="true" />
-												<span>{collectionLabel(filter)}</span>
+												<span>{pkg.label}</span>
 											</span>
 											<span
 												aria-hidden="true"
@@ -91,7 +120,69 @@ export function CompanionToolbar({
 					</Select>
 				</div>
 
-				<div className="relative min-w-0 flex-1">
+				<div className="shrink-0 md:hidden">
+					<Select
+						name="rosterCollection"
+						value={activeCollection}
+						onValueChange={(value) => onSelectCollection(value as CollectionFilter)}
+					>
+						<SelectTrigger
+							id="roster-collection-select"
+							size="sm"
+							aria-label="Filter by collection"
+							className="h-9 w-28 bg-background px-2.5 text-xs font-medium sm:w-34"
+						>
+							<span className="flex min-w-0 items-center gap-1.5">
+								<ActiveCollectionIcon
+									className="size-3.5 shrink-0 text-primary"
+									aria-hidden="true"
+								/>
+								<SelectValue>{collectionLabel(activeCollection)}</SelectValue>
+							</span>
+						</SelectTrigger>
+						<SelectContent>
+							<SelectItem value="all">
+								<span className="flex w-full items-center justify-between gap-3">
+									<span>All</span>
+									<span
+										aria-hidden="true"
+										className="font-mono text-[11px] text-muted-foreground tabular-nums"
+									>
+										{packageCounts.get(activePackage) ?? 0}
+									</span>
+								</span>
+							</SelectItem>
+							{visiblePackages.map((pkg) => (
+								<SelectGroup key={pkg.slug}>
+									<SelectSeparator />
+									<SelectLabel>{pkg.kind === "base" ? "Base · nomibot" : pkg.label}</SelectLabel>
+									{pkg.collections.map((collection) => {
+										const Icon = COLLECTION_ICONS[collection];
+										const count = counts.get(collection) ?? 0;
+										return (
+											<SelectItem key={collection} value={collection}>
+												<span className="flex w-full items-center justify-between gap-3">
+													<span className="flex items-center gap-2">
+														<Icon className="size-3.5 text-muted-foreground" aria-hidden="true" />
+														<span>{collectionLabel(collection)}</span>
+													</span>
+													<span
+														aria-hidden="true"
+														className="font-mono text-[11px] text-muted-foreground tabular-nums"
+													>
+														{count}
+													</span>
+												</span>
+											</SelectItem>
+										);
+									})}
+								</SelectGroup>
+							))}
+						</SelectContent>
+					</Select>
+				</div>
+
+				<div className="relative min-w-36 flex-1">
 					<label htmlFor="companion-search" className="sr-only">
 						Search companions
 					</label>
@@ -110,7 +201,7 @@ export function CompanionToolbar({
 						spellCheck={false}
 						value={searchQuery}
 						onChange={(event) => onSearchChange(event.target.value)}
-						placeholder="Search by name, trait, or signature…"
+						placeholder="Search name, inspiration, or move…"
 						className="h-9 bg-background pr-8 pl-8 text-sm"
 					/>
 					{searchQuery ? (

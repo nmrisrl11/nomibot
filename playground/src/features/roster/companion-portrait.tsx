@@ -2,16 +2,17 @@ import { memo, useEffect, useLayoutEffect, useRef } from "react";
 import {
 	Bot,
 	ensureCharacterLoaded,
+	getCollectionStatus,
 	isCharacterLoaded,
 	loadCollection,
 	useRosterVersion,
 } from "@/lib/bot";
 import { collectionFor } from "@/lib/collections";
 import { cn } from "@/lib/utils";
-import type { Character, NomiBotCharacter } from "@/types/playground";
+import type { Character, CompanionId } from "@/types/playground";
 
 interface PortraitDrawJob {
-	id: NomiBotCharacter;
+	id: CompanionId;
 	frame: number;
 	onDrawn: () => void;
 }
@@ -87,7 +88,9 @@ export const CompanionPortrait = memo(function CompanionPortrait({
 	const canvasRef = useRef<HTMLCanvasElement>(null);
 	const drawnKeyRef = useRef<string | null>(null);
 	useRosterVersion();
-	const loaded = isCharacterLoaded(character.id);
+	const collection = collectionFor(character.id);
+	const status = getCollectionStatus(collection);
+	const loaded = status === "loaded";
 	const drawKey = `${character.id}:${frame}`;
 
 	useLayoutEffect(() => {
@@ -105,13 +108,14 @@ export const CompanionPortrait = memo(function CompanionPortrait({
 	}, [character.id, drawKey, eager, frame, loaded]);
 
 	useEffect(() => {
-		if (!eager || loaded) return;
+		if (!eager || status !== "idle") return;
 		void ensureCharacterLoaded(character.id);
-	}, [character.id, eager, loaded]);
+	}, [character.id, eager, status]);
 
 	useEffect(() => {
 		if (eager) return;
 		if (loaded && drawnKeyRef.current === drawKey) return;
+		if (status === "error") return;
 		const canvas = canvasRef.current;
 		if (!canvas) return;
 
@@ -128,15 +132,15 @@ export const CompanionPortrait = memo(function CompanionPortrait({
 			observerCallbacks.set(canvas, () => {
 				if (isCharacterLoaded(job.id)) {
 					enqueuePortrait(canvas, job);
-				} else {
-					void loadCollection(collectionFor(job.id));
+				} else if (getCollectionStatus(collection) === "idle") {
+					void loadCollection(collection);
 				}
 			});
 			observer.observe(canvas);
 		} else if (loaded) {
 			enqueuePortrait(canvas, job);
-		} else {
-			void loadCollection(collectionFor(job.id));
+		} else if (status === "idle") {
+			void loadCollection(collection);
 		}
 
 		return () => {
@@ -144,7 +148,7 @@ export const CompanionPortrait = memo(function CompanionPortrait({
 			observerCallbacks.delete(canvas);
 			pendingJobs.delete(canvas);
 		};
-	}, [character.id, drawKey, eager, frame, loaded]);
+	}, [character.id, collection, drawKey, eager, frame, loaded, status]);
 
 	return (
 		<canvas

@@ -4,10 +4,11 @@
 	"type": "module",
 	"scripts": {
 		"dev": "vite",
+		"sync:catalog": "node scripts/generate-catalog.mjs",
 		"build": "tsc --noEmit && vite build",
 		"preview": "vite preview",
 		"lint:tailwind": "tailwind-lint --config src/index.css \"src/**/*.{ts,tsx,css}\"",
-		"test": "node --test tests/analytics.test.mjs tests/site.test.mjs tests/character-lab.test.mjs"
+		"test": "node --test tests/analytics.test.mjs tests/catalog.test.mjs tests/site.test.mjs tests/character-lab.test.mjs"
 	},
 	"dependencies": {
 		"@fontsource-variable/bricolage-grotesque": "^5.3.2",

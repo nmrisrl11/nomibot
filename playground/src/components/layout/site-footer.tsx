@@ -5,10 +5,10 @@ import { Button } from "@/components/ui/button";
 import { SITE_CONFIG } from "@/config/site";
 import { trackOutboundClick, type OutboundDestination } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
-import type { NomiBotCharacter } from "@/types/playground";
+import type { CompanionId } from "@/types/playground";
 
 export interface SiteFooterProps {
-	characterId?: NomiBotCharacter;
+	characterId?: CompanionId;
 	hydrateBot?: boolean;
 	className?: string;
 }

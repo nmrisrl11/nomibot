@@ -2,10 +2,11 @@ import { useId, useState } from "react";
 import { CodeBlock } from "@/features/exporter/code-block";
 import { InstallCommandBar } from "@/features/exporter/install-command-bar";
 import { trackSnippetCopy } from "@/lib/analytics";
-import type { CodeLanguage, FooterSurface, NomiBotCharacter } from "@/types/playground";
+import { collectionMetaForId } from "@/lib/collections";
+import type { CodeLanguage, CompanionId, FooterSurface } from "@/types/playground";
 
 export interface CodeExporterProps {
-	characterId: NomiBotCharacter;
+	characterId: CompanionId;
 	snippet: string;
 	language: CodeLanguage;
 	surface: FooterSurface;
@@ -50,11 +51,14 @@ export function CodeExporter({
 		});
 	}
 
+	const meta = collectionMetaForId(characterId);
 	const helperText = showManualCopyHint
 		? "Copy the selected code manually."
 		: language === "html"
 			? "Paste the snippet into your page. It loads NomiBot directly from jsDelivr."
-			: "React 18+ TypeScript ready. Install the package, then save this component as Footer.tsx.";
+			: meta.kind === "expansion"
+				? `React 18+ client component. Install nomibot with ${meta.npmName}, then save as Footer.tsx.`
+				: "React 18+ TypeScript ready. Install the package, then save this component as Footer.tsx.";
 
 	return (
 		<section

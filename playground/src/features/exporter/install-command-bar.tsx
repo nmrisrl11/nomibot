@@ -10,9 +10,9 @@ import {
 import { Button } from "@/components/ui/button";
 import { useCopyToClipboard } from "@/hooks/use-copy-to-clipboard";
 import { trackInstallCopy } from "@/lib/analytics";
-import { INSTALL_COMMAND } from "@/lib/export";
+import { installCommandFor } from "@/lib/export";
 import { cn } from "@/lib/utils";
-import type { NomiBotCharacter } from "@/types/playground";
+import type { CompanionId } from "@/types/playground";
 
 const INTEGRATION_HIGHLIGHTS = [
 	{
@@ -38,22 +38,19 @@ const INTEGRATION_HIGHLIGHTS = [
 ] as const;
 
 export interface InstallCommandBarProps {
-	characterId: NomiBotCharacter;
+	characterId: CompanionId;
 	command?: string | null;
 	className?: string;
 }
 
-export function InstallCommandBar({
-	characterId,
-	command = INSTALL_COMMAND,
-	className,
-}: InstallCommandBarProps) {
+export function InstallCommandBar({ characterId, command, className }: InstallCommandBarProps) {
+	const resolvedCommand = command === undefined ? installCommandFor(characterId) : command;
 	const { copied, copy } = useCopyToClipboard();
 	const ActionIcon = copied ? CheckIcon : CopyIcon;
 
 	return (
 		<div className={cn("space-y-4", className)}>
-			{command && (
+			{resolvedCommand && (
 				<div className="rounded-xl border border-border bg-card p-1.5">
 					<div className="flex items-center justify-between gap-2 rounded-lg bg-muted/55 px-3 py-2">
 						<div className="flex min-w-0 items-center gap-2">
@@ -69,7 +66,7 @@ export function InstallCommandBar({
 								tabIndex={-1}
 								className="min-w-0 font-mono text-sm wrap-anywhere text-foreground"
 							>
-								{command}
+								{resolvedCommand}
 							</code>
 						</div>
 						<Button
@@ -80,7 +77,7 @@ export function InstallCommandBar({
 							aria-live="polite"
 							className="w-21 shrink-0 justify-center bg-card"
 							onClick={() => {
-								void copy(command, "install-command");
+								void copy(resolvedCommand, "install-command");
 								trackInstallCopy(characterId);
 							}}
 						>

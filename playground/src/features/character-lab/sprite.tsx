@@ -5,7 +5,7 @@ import { drawCharacter } from "../../../../src/draw.js";
 import { findBot, isCharacterLoaded, useRosterVersion } from "@/lib/bot";
 import { defaults } from "@/lib/export";
 import { cn } from "@/lib/utils";
-import type { FooterSurface, NomiBotCharacter } from "@/types/playground";
+import type { CompanionId, FooterSurface } from "@/types/playground";
 
 export type Mode = "auto" | "signature" | "neutral" | "happy";
 export type ExpressionFrame = 0 | 1 | 2 | 3 | 4;
@@ -216,7 +216,7 @@ export function FooterSample({
 }) {
 	const rosterVersion = useRosterVersion();
 	const internalRef = useRef<HTMLElement | null>(null);
-	const id = name.toLowerCase() as NomiBotCharacter;
+	const id: CompanionId = name.toLowerCase();
 	const Icon = surface === "light" ? SunIcon : MoonIcon;
 	const live = mode === "auto" || mode === "signature";
 

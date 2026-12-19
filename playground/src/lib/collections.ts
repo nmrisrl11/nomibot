@@ -1,369 +1,80 @@
-import type { NomiBotCharacter } from "@/types/playground";
+import { CATALOG } from "@/lib/catalog";
+import { COLLECTIONS_META, PACKAGES } from "@/lib/catalog.generated";
+import type {
+	BundledCollection,
+	CollectionMeta,
+	CompanionCollection,
+	CompanionId,
+	ExpansionCollection,
+	PackageMeta,
+	PackageSlug,
+} from "@/types/playground";
 
-export type CompanionCollection = "Core" | ThemeCollection;
-
-export const THEME_COLLECTIONS = [
-	"AI Agents",
-	"Arcade",
-	"Cafe",
-	"Cloud",
-	"Cyber",
-	"DevTools",
-	"Everyday",
-	"Fantasy",
-	"Frameworks",
-	"Languages",
-	"Nature",
-	"Ocean",
-	"Space",
-	"Studio",
-	"Transit",
-] as const;
-export type ThemeCollection = (typeof THEME_COLLECTIONS)[number];
-
-export const COLLECTIONS: readonly CompanionCollection[] = ["Core", ...THEME_COLLECTIONS];
-
-export function collectionSlug(name: ThemeCollection) {
-	return name === "AI Agents" ? "ai" : name.toLowerCase();
-}
-
-const THEME_COLLECTION_IDS: Record<ThemeCollection, readonly NomiBotCharacter[]> = {
-	"AI Agents": [
-		"muse",
-		"lilt",
-		"duo",
-		"codie",
-		"wing",
-		"caret",
-		"gust",
-		"pincer",
-		"weft",
-		"sage",
-		"seek",
-		"grin",
-		"peri",
-		"finch",
-		"tabby",
-		"ampere",
-		"julesy",
-		"gander",
-		"cello",
-		"wren",
-	],
-	Arcade: [
-		"cab",
-		"claw",
-		"kart",
-		"pawn",
-		"pin",
-		"token",
-		"juke",
-		"mecha",
-		"cube",
-		"card",
-		"yoyo",
-		"boom",
-		"joy",
-		"brick",
-		"paddle",
-		"medal",
-		"domino",
-		"gacha",
-		"dart",
-		"plush",
-	],
-	Cafe: [
-		"boba",
-		"mochi",
-		"ramen",
-		"matcha",
-		"bao",
-		"donut",
-		"honey",
-		"berry",
-		"waffle",
-		"scoop",
-		"nori",
-		"pie",
-		"latte",
-		"scone",
-		"flan",
-		"cocoa",
-		"bagel",
-		"muffin",
-		"taco",
-		"sushi",
-	],
-	Cloud: [
-		"peak",
-		"mesh",
-		"ray",
-		"parcel",
-		"nimbus",
-		"cobalt",
-		"atlas",
-		"station",
-		"bloom",
-		"float",
-		"aviator",
-		"plum",
-		"sprout",
-		"fuse",
-		"pod",
-		"den",
-		"stack",
-		"quilt",
-		"lift",
-		"port",
-	],
-	Cyber: [
-		"floppy",
-		"modem",
-		"pager",
-		"crt",
-		"chip",
-		"laser",
-		"drone",
-		"visor",
-		"coil",
-		"servo",
-		"reel",
-		"vault",
-		"node",
-		"volt",
-		"holo",
-		"sentry",
-		"scan",
-		"plug",
-		"cell",
-		"term",
-	],
-	DevTools: [
-		"fork",
-		"octet",
-		"pounce",
-		"cargo",
-		"skipper",
-		"slate",
-		"modal",
-		"jet",
-		"courier",
-		"lensy",
-		"crate",
-		"skein",
-		"bun",
-		"latch",
-		"whisk",
-		"bundle",
-		"gale",
-		"tick",
-		"trace",
-		"scope",
-	],
-	Everyday: [
-		"crema",
-		"dial",
-		"slot",
-		"snap",
-		"spool",
-		"toast",
-		"bell",
-		"whirl",
-		"lumi",
-		"kettle",
-		"gram",
-		"wash",
-		"keys",
-		"post",
-		"bento",
-		"cord",
-		"twist",
-		"tally",
-		"seam",
-		"globe",
-	],
-	Fantasy: [
-		"crown",
-		"folio",
-		"hex",
-		"prism",
-		"rune",
-		"veil",
-		"ember",
-		"brew",
-		"wick",
-		"mimic",
-		"briar",
-		"quill",
-		"spore",
-		"lute",
-		"slime",
-		"dice",
-		"anvil",
-		"golem",
-		"sands",
-		"moth",
-	],
-	Frameworks: [
-		"nucleus",
-		"sprig",
-		"angle",
-		"stitch",
-		"page",
-		"dune",
-		"aster",
-		"forge",
-		"biscuit",
-		"track",
-		"boot",
-		"blink",
-		"flask",
-		"quark",
-		"plume",
-		"sail",
-		"kite",
-		"hopper",
-		"nest",
-		"turbo",
-	],
-	Languages: [
-		"jolt",
-		"tys",
-		"pip",
-		"oxide",
-		"rill",
-		"roast",
-		"ripple",
-		"garnet",
-		"plus",
-		"swoop",
-		"knot",
-		"sharp",
-		"bitty",
-		"moonie",
-		"plot",
-		"ziggy",
-		"vial",
-		"chime",
-		"schema",
-		"puck",
-	],
-	Nature: [
-		"acorn",
-		"cloud",
-		"petal",
-		"pebble",
-		"breeze",
-		"frost",
-		"dew",
-		"pine",
-		"fern",
-		"hive",
-		"sunny",
-		"brook",
-		"maple",
-		"clover",
-		"cactus",
-		"bamboo",
-		"willow",
-		"moss",
-		"tulip",
-		"amber",
-	],
-	Ocean: [
-		"beacon",
-		"buoy",
-		"helm",
-		"naut",
-		"sub",
-		"jelly",
-		"pearl",
-		"anchor",
-		"coral",
-		"squid",
-		"crab",
-		"bottle",
-		"whale",
-		"shell",
-		"otter",
-		"shark",
-		"manta",
-		"puffer",
-		"kelp",
-		"conch",
-	],
-	Space: [
-		"flare",
-		"hatch",
-		"lander",
-		"relay",
-		"scout",
-		"zenith",
-		"cosmo",
-		"halo",
-		"comet",
-		"dock",
-		"nova",
-		"void",
-		"luna",
-		"radar",
-		"gyro",
-		"probe",
-		"glide",
-		"quasar",
-		"crater",
-		"nebula",
-	],
-	Studio: [
-		"brush",
-		"ink",
-		"clay",
-		"crane",
-		"ruler",
-		"film",
-		"lens",
-		"yarn",
-		"chalk",
-		"stamp",
-		"washi",
-		"easel",
-		"swatch",
-		"nib",
-		"kiln",
-		"loom",
-		"press",
-		"spray",
-		"sketch",
-		"carve",
-	],
-	Transit: [
-		"loco",
-		"tram",
-		"vespa",
-		"blimp",
-		"ferry",
-		"taxi",
-		"metro",
-		"prop",
-		"wagon",
-		"bike",
-		"heli",
-		"cable",
-		"tuktuk",
-		"canoe",
-		"sled",
-		"drift",
-		"signal",
-		"trunk",
-		"pass",
-		"jeep",
-	],
+export { COLLECTIONS_META, PACKAGES };
+export type {
+	BundledCollection,
+	CollectionMeta,
+	CompanionCollection,
+	ExpansionCollection,
+	PackageMeta,
+	PackageSlug,
 };
 
-const collectionById = new Map<string, CompanionCollection>(
-	THEME_COLLECTIONS.flatMap((name) => THEME_COLLECTION_IDS[name].map((id) => [id, name] as const)),
+export type ThemeCollection = BundledCollection;
+export type LoadableCollection = Exclude<CompanionCollection, "Core">;
+
+export const COLLECTIONS: readonly CompanionCollection[] = COLLECTIONS_META.map((c) => c.name);
+
+export const BASE_COLLECTIONS: readonly CompanionCollection[] = COLLECTIONS_META.filter(
+	(c) => c.packageSlug === "nomibot",
+).map((c) => c.name);
+
+export const THEME_COLLECTIONS: readonly BundledCollection[] = COLLECTIONS_META.filter(
+	(c): c is CollectionMeta & { name: BundledCollection } => c.kind === "bundled",
+).map((c) => c.name);
+
+export const EXPANSION_COLLECTIONS: readonly ExpansionCollection[] = COLLECTIONS_META.filter(
+	(c): c is CollectionMeta & { name: ExpansionCollection } => c.kind === "expansion",
+).map((c) => c.name);
+
+export const LOADABLE_COLLECTIONS: readonly LoadableCollection[] = COLLECTIONS_META.filter(
+	(c): c is CollectionMeta & { name: LoadableCollection } => c.name !== "Core",
+).map((c) => c.name);
+
+export const EXPANSION_PACKAGES: readonly PackageMeta[] = PACKAGES.filter(
+	(pkg) => pkg.kind === "expansion",
 );
 
-export function collectionFor(id: string): CompanionCollection {
-	return collectionById.get(id.toLowerCase()) ?? "Core";
+const collectionMetaByName = new Map<CompanionCollection, CollectionMeta>(
+	COLLECTIONS_META.map((meta) => [meta.name, meta]),
+);
+
+const packageMetaBySlug = new Map<PackageSlug, PackageMeta>(PACKAGES.map((pkg) => [pkg.slug, pkg]));
+
+const collectionById = new Map<CompanionId, CompanionCollection>(
+	CATALOG.map((character) => [character.id, character.collection]),
+);
+
+export function collectionMetaFor(name: CompanionCollection): CollectionMeta {
+	return collectionMetaByName.get(name) ?? COLLECTIONS_META[0];
+}
+
+export function packageMetaFor(slug: PackageSlug): PackageMeta {
+	return packageMetaBySlug.get(slug) ?? PACKAGES[0];
+}
+
+export function collectionSlug(name: CompanionCollection): string {
+	return collectionMetaFor(name).slug;
+}
+
+export function collectionFor(id: CompanionId): CompanionCollection {
+	return collectionById.get(id) ?? "Core";
+}
+
+export function collectionMetaForId(id: CompanionId): CollectionMeta {
+	return collectionMetaFor(collectionFor(id));
+}
+
+export function packageForId(id: CompanionId): PackageMeta {
+	return packageMetaFor(collectionMetaForId(id).packageSlug);
 }

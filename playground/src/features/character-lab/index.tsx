@@ -11,25 +11,34 @@ import {
 	Select,
 	SelectContent,
 	SelectItem,
+	SelectSeparator,
 	SelectTrigger,
 	SelectValue,
 } from "@/components/ui/select";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { useTheme } from "@/hooks/use-theme";
-import { ensureCharacterLoaded, loadAllCollections, loadCollection, roster } from "@/lib/bot";
 import {
+	ensureCharacterLoaded,
+	getExpansionDescription,
+	loadCollection,
+	loadCollections,
+	roster,
+} from "@/lib/bot";
+import {
+	BASE_COLLECTIONS,
 	COLLECTIONS,
 	type CompanionCollection,
-	collectionFor,
-	THEME_COLLECTIONS,
+	EXPANSION_PACKAGES,
+	packageMetaFor,
+	type PackageSlug,
 } from "@/lib/collections";
-import type { Character, NomiBotCharacter } from "@/types/playground";
+import type { Character, CompanionId } from "@/types/playground";
 import { CollectionSheet } from "./collection-sheet";
 import { descriptions } from "./descriptions";
 import { InspectorWorkbench } from "./inspector-workbench";
 import type { Mode } from "./sprite";
 
-type WaveFilter = "latest" | "themed" | "core" | "all";
+type ScopeFilter = "latest" | "base" | "core" | "all" | Exclude<PackageSlug, "nomibot">;
 type LabView = "inspector" | "sheet";
 type CollectionFilter = "all" | CompanionCollection;
 
@@ -42,36 +51,38 @@ const LATEST_COLLECTIONS: readonly CompanionCollection[] = [
 	"Languages",
 ];
 
-const WAVE_OPTIONS: readonly { readonly value: WaveFilter; readonly label: string }[] = [
+const QUICK_SCOPES: readonly { readonly value: ScopeFilter; readonly label: string }[] = [
 	{ value: "latest", label: "Developer Universe" },
-	{ value: "themed", label: "All themed" },
+	{ value: "base", label: "Base (nomibot)" },
 	{ value: "core", label: "Core" },
 	{ value: "all", label: "All" },
 ];
 
-function collectionsForWave(wave: WaveFilter): readonly CompanionCollection[] {
-	if (wave === "latest") return LATEST_COLLECTIONS;
-	if (wave === "themed") return THEME_COLLECTIONS;
-	if (wave === "core") return ["Core"];
-	return COLLECTIONS;
+function collectionsForScope(scope: ScopeFilter): readonly CompanionCollection[] {
+	if (scope === "latest") return LATEST_COLLECTIONS;
+	if (scope === "base") return BASE_COLLECTIONS;
+	if (scope === "core") return ["Core"];
+	if (scope === "all") return COLLECTIONS;
+	return packageMetaFor(scope).collections;
 }
 
-function matchesWave(bot: Character, wave: WaveFilter): boolean {
-	if (wave === "all") return true;
-	if (wave === "core") return collectionFor(bot.id) === "Core";
-	if (wave === "themed") return collectionFor(bot.id) !== "Core";
-	return LATEST_COLLECTIONS.includes(collectionFor(bot.id));
+function matchesScope(bot: Character, scope: ScopeFilter): boolean {
+	if (scope === "all") return true;
+	if (scope === "core") return bot.collection === "Core";
+	if (scope === "base") return bot.packageSlug === "nomibot";
+	if (scope === "latest") return LATEST_COLLECTIONS.includes(bot.collection);
+	return bot.packageSlug === scope;
 }
 
 export function CharacterLabPage() {
 	const { isDark, toggleTheme } = useTheme();
-	const [wave, setWave] = useState<WaveFilter>("latest");
+	const [scope, setScope] = useState<ScopeFilter>("latest");
 	const [collection, setCollection] = useState<CollectionFilter>(LATEST_COLLECTIONS[0]);
 	const [query, setQuery] = useState("");
 	const deferredQuery = useDeferredValue(query);
 	const [view, setView] = useState<LabView>("inspector");
 	const [mode, setMode] = useState<Mode>("auto");
-	const [selectedId, setSelectedId] = useState<NomiBotCharacter | null>(null);
+	const [selectedId, setSelectedId] = useState<CompanionId | null>(null);
 
 	useEffect(() => {
 		const previousTitle = document.title;
@@ -81,18 +92,17 @@ export function CharacterLabPage() {
 		};
 	}, []);
 
-	const waveCompanions = useMemo(() => roster.filter((bot) => matchesWave(bot, wave)), [wave]);
+	const scopeCompanions = useMemo(() => roster.filter((bot) => matchesScope(bot, scope)), [scope]);
 
-	const availableCollections = useMemo(() => collectionsForWave(wave), [wave]);
+	const availableCollections = useMemo(() => collectionsForScope(scope), [scope]);
 
 	const collectionCounts = useMemo(() => {
 		const counts = new Map<CompanionCollection, number>();
-		for (const bot of waveCompanions) {
-			const group = collectionFor(bot.id);
-			counts.set(group, (counts.get(group) ?? 0) + 1);
+		for (const bot of scopeCompanions) {
+			counts.set(bot.collection, (counts.get(bot.collection) ?? 0) + 1);
 		}
 		return counts;
-	}, [waveCompanions]);
+	}, [scopeCompanions]);
 
 	const activeCollection: CollectionFilter =
 		collection === "all" || availableCollections.includes(collection)
@@ -101,22 +111,30 @@ export function CharacterLabPage() {
 
 	const filteredCompanions = useMemo(() => {
 		const trimmed = deferredQuery.trim().toLowerCase();
-		return waveCompanions.filter((bot) => {
-			if (activeCollection !== "all" && collectionFor(bot.id) !== activeCollection) {
+		return scopeCompanions.filter((bot) => {
+			if (activeCollection !== "all" && bot.collection !== activeCollection) {
 				return false;
 			}
 			if (!trimmed) return true;
-			const details = (descriptions[bot.name] ?? "").toLowerCase();
+			const pkg = packageMetaFor(bot.packageSlug);
+			const details = (
+				descriptions[bot.name] ??
+				getExpansionDescription(bot.id) ??
+				""
+			).toLowerCase();
 			return (
 				bot.name.toLowerCase().includes(trimmed) ||
 				bot.id.toLowerCase().includes(trimmed) ||
 				bot.trait.toLowerCase().includes(trimmed) ||
 				bot.personality.toLowerCase().includes(trimmed) ||
 				bot.signature.toLowerCase().includes(trimmed) ||
+				bot.collection.toLowerCase().includes(trimmed) ||
+				pkg.label.toLowerCase().includes(trimmed) ||
+				pkg.npmName.toLowerCase().includes(trimmed) ||
 				details.includes(trimmed)
 			);
 		});
-	}, [waveCompanions, activeCollection, deferredQuery]);
+	}, [scopeCompanions, activeCollection, deferredQuery]);
 
 	const selected: Character | null = useMemo(() => {
 		if (filteredCompanions.length === 0) return null;
@@ -127,22 +145,20 @@ export function CharacterLabPage() {
 		return filteredCompanions[0];
 	}, [filteredCompanions, selectedId]);
 
-	// Lazily load the active collection (or active wave collections when browsing "all").
+	// Load only the active collection (or small package scope) on demand — never all 58 packs eagerly.
 	useEffect(() => {
 		if (activeCollection !== "all") {
 			void loadCollection(activeCollection);
 			return;
 		}
-		if (wave === "latest") {
-			for (const name of LATEST_COLLECTIONS) {
-				void loadCollection(name);
-			}
+		if (scope === "latest") {
+			void loadCollections(LATEST_COLLECTIONS);
 			return;
 		}
-		if (wave !== "core") {
-			void loadAllCollections();
+		if (scope !== "core" && scope !== "base" && scope !== "all") {
+			void loadCollections(packageMetaFor(scope).collections);
 		}
-	}, [activeCollection, wave]);
+	}, [activeCollection, scope]);
 
 	useEffect(() => {
 		if (selected) {
@@ -150,10 +166,10 @@ export function CharacterLabPage() {
 		}
 	}, [selected]);
 
-	const handleSelectWave = useCallback((nextWave: WaveFilter) => {
-		setWave(nextWave);
-		const groups = collectionsForWave(nextWave);
-		setCollection(nextWave === "core" ? "Core" : groups.length === 1 ? groups[0] : "all");
+	const handleSelectScope = useCallback((nextScope: ScopeFilter) => {
+		setScope(nextScope);
+		const groups = collectionsForScope(nextScope);
+		setCollection(nextScope === "core" ? "Core" : groups.length === 1 ? groups[0] : "all");
 	}, []);
 
 	const handleSelectCharacter = useCallback((next: Character) => {
@@ -241,17 +257,17 @@ export function CharacterLabPage() {
 						<div className="flex flex-wrap items-center justify-between gap-2">
 							<div
 								role="group"
-								aria-label="Wave filter"
+								aria-label="Scope filter"
 								className="flex flex-wrap items-center gap-1"
 							>
-								{WAVE_OPTIONS.map((option) => (
+								{QUICK_SCOPES.map((option) => (
 									<Button
 										key={option.value}
 										type="button"
 										size="sm"
-										variant={wave === option.value ? "default" : "ghost"}
-										aria-pressed={wave === option.value}
-										onClick={() => handleSelectWave(option.value)}
+										variant={scope === option.value ? "default" : "ghost"}
+										aria-pressed={scope === option.value}
+										onClick={() => handleSelectScope(option.value)}
 									>
 										{option.label}
 									</Button>
@@ -308,7 +324,35 @@ export function CharacterLabPage() {
 							</div>
 						</div>
 
-						<div className="grid gap-2 sm:grid-cols-[13.5rem_minmax(0,1fr)]">
+						<div className="grid gap-2 sm:grid-cols-[13.5rem_13.5rem_minmax(0,1fr)]">
+							<div className="min-w-0">
+								<Label htmlFor="lab-package-select" className="sr-only">
+									Filter by package
+								</Label>
+								<Select
+									name="labPackage"
+									value={scope}
+									onValueChange={(value) => handleSelectScope(value as ScopeFilter)}
+								>
+									<SelectTrigger id="lab-package-select" className="w-full">
+										<SelectValue placeholder="Package" />
+									</SelectTrigger>
+									<SelectContent>
+										{QUICK_SCOPES.map((option) => (
+											<SelectItem key={option.value} value={option.value}>
+												{option.label}
+											</SelectItem>
+										))}
+										<SelectSeparator />
+										{EXPANSION_PACKAGES.map((pkg) => (
+											<SelectItem key={pkg.slug} value={pkg.slug}>
+												{`${pkg.label} (${pkg.collections.length * 20})`}
+											</SelectItem>
+										))}
+									</SelectContent>
+								</Select>
+							</div>
+
 							<div className="min-w-0">
 								<Label htmlFor="lab-collection-select" className="sr-only">
 									Filter by collection
@@ -324,7 +368,7 @@ export function CharacterLabPage() {
 									<SelectContent>
 										{availableCollections.length > 1 && (
 											<SelectItem value="all">
-												{`All in wave (${waveCompanions.length})`}
+												{`All in scope (${scopeCompanions.length})`}
 											</SelectItem>
 										)}
 										{availableCollections.map((name) => (
@@ -350,7 +394,7 @@ export function CharacterLabPage() {
 									type="search"
 									value={query}
 									onChange={(event) => setQuery(event.target.value)}
-									placeholder="Search by name, trait, signature, or description…"
+									placeholder="Search by name, inspiration, package, or signature…"
 									className="pr-9 pl-9"
 								/>
 								{query && (
@@ -381,7 +425,7 @@ export function CharacterLabPage() {
 								size="sm"
 								onClick={() => {
 									setQuery("");
-									setWave("all");
+									setScope("all");
 									setCollection("all");
 								}}
 							>

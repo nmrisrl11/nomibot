@@ -1,4 +1,4 @@
-import type { NomiBotCharacter } from "@/types/playground";
+import type { CompanionId } from "@/types/playground";
 
 export const THEME_STORAGE_KEY = "nomibot.theme";
 
@@ -30,7 +30,7 @@ export function getCharacterIdFromSearch(search: string = window.location.search
 	return new URLSearchParams(search).get("character");
 }
 
-export function replaceCharacterSearchParam(id: NomiBotCharacter): void {
+export function replaceCharacterSearchParam(id: CompanionId): void {
 	try {
 		const url = new URL(window.location.href);
 		url.searchParams.set("character", id);

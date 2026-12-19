@@ -1,6 +1,29 @@
 import type { NomiBotCharacter } from "../../../index";
+import type {
+	BundledCollection,
+	CollectionMeta,
+	CompanionCollection,
+	CompanionKind,
+	ExpansionCollection,
+	PackageMeta,
+	PackageSlug,
+} from "@/lib/catalog.generated";
 
-export type { NomiBotCharacter };
+export type {
+	BundledCollection,
+	CollectionMeta,
+	CompanionCollection,
+	CompanionKind,
+	ExpansionCollection,
+	NomiBotCharacter,
+	PackageMeta,
+	PackageSlug,
+};
+
+/** Playground companion ID across Core, bundled themes, and optional `@nomibot/*` expansions. */
+export type CompanionId = string;
+
+export type CollectionLoadStatus = "idle" | "loading" | "loaded" | "error";
 
 export type ThemeMode = "light" | "dark";
 export type FooterSurface = "light" | "dark";
@@ -31,11 +54,15 @@ export type AnimationMode =
 	| "debug";
 
 export interface Character {
-	id: NomiBotCharacter;
-	name: string;
-	personality: string;
-	signature: string;
-	trait: string;
+	readonly id: CompanionId;
+	readonly name: string;
+	readonly personality: string;
+	readonly signature: string;
+	readonly trait: string;
+	readonly collection: CompanionCollection;
+	readonly packageSlug: PackageSlug;
+	readonly exportName: string;
+	readonly kind: CompanionKind;
 }
 
 export interface Robot extends HTMLElement {

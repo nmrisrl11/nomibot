@@ -3,7 +3,7 @@ import test from "node:test";
 import { chromium } from "playwright";
 import { createServer } from "vite";
 
-test("character lab workbench inspects all 317 companions with bounded live clocks", async (t) => {
+test("character lab workbench inspects all 1,177 companions across base and expansions with bounded live clocks", async (t) => {
 	const server = await createServer({ server: { host: "127.0.0.1", port: 0, open: false } });
 	await server.listen();
 	t.after(() => server.close());
@@ -115,16 +115,33 @@ test("character lab workbench inspects all 317 companions with bounded live cloc
 	assert.deepEqual(interaction.moods, ["Friendly", "Friendly"]);
 	assert.ok(interaction.visiting);
 
-	// Wave switch to All (317 companions accessible) + search for Boba (lazy-loads Cafe).
+	// Scope switch to All (1,177 companions accessible) + search for Boba (bundled) & Rexel (expansion).
 	await page.getByRole("button", { name: "All", exact: true }).click();
-	await page.waitForFunction(() => document.querySelectorAll("aside li").length === 317);
+	await page.waitForFunction(() => document.querySelectorAll("aside li").length === 1177);
 	await page.locator("#lab-search").fill("boba");
 	await page.waitForFunction(
 		() =>
 			document.querySelector("#inspector-bot-heading")?.textContent === "Boba" &&
 			customElements.get("nomi-bot").roster.some((c) => c.id === "boba"),
 	);
+
+	// Search expansion companion Rexel -> lazily registers Discovery Dinosaurs and exposes @nomibot/discovery/react import.
+	await page.locator("#lab-search").fill("rexel");
+	await page.waitForFunction(
+		() =>
+			document.querySelector("#inspector-bot-heading")?.textContent === "Rexel" &&
+			customElements.get("nomi-bot").roster.some((c) => c.id === "rexel"),
+	);
+	const inspectorText = await page.locator("main").textContent();
+	assert.ok(inspectorText?.includes("@nomibot/discovery@0.1.0"));
+	assert.ok(inspectorText?.includes('import NomiBot, { rexel } from "@nomibot/discovery/react";'));
+	assert.ok(inspectorText?.includes("Red snout, ivory teeth and tiny arms"));
 	await page.getByRole("button", { name: "Clear search" }).click();
+
+	// Filter to an expansion package via #lab-package-select (Discovery = 80 companions).
+	await page.locator("#lab-package-select").click();
+	await page.getByRole("option", { name: "Discovery (80)", exact: true }).click();
+	await page.waitForFunction(() => document.querySelectorAll("aside li").length === 80);
 
 	// Collection Sheet view: viewport-lazy mounting keeps live clocks strictly bounded.
 	await page.getByRole("button", { name: /Collection Sheet/i }).click();
@@ -134,12 +151,12 @@ test("character lab workbench inspects all 317 companions with bounded live cloc
 		sheetClocks >= 2 && sheetClocks <= 32,
 		`Expected bounded viewport-lazy clocks on 1280x900, got ${sheetClocks}`,
 	);
-	assert.equal(await page.locator("section ul li").count(), 317);
+	assert.equal(await page.locator("section ul li").count(), 40);
 
 	// Clicking Inspect on a card opens it back in Inspector view with 2 live clocks.
-	await page.getByRole("button", { name: "Inspect Twig" }).click();
+	await page.getByRole("button", { name: "Inspect Rexel" }).click();
 	await page.waitForFunction(() => window.running() === 2);
-	assert.equal(await page.locator("#inspector-bot-heading").textContent(), "Twig");
+	assert.equal(await page.locator("#inspector-bot-heading").textContent(), "Rexel");
 
 	// Zero horizontal overflow on desktop (1280px) and mobile (390px).
 	const desktopOverflow = await page.evaluate(

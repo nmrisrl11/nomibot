@@ -12,8 +12,8 @@ import { useCallback, useRef } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useCopyToClipboard } from "@/hooks/use-copy-to-clipboard";
-import { findBot, getCharacterById } from "@/lib/bot";
-import { collectionFor, collectionSlug } from "@/lib/collections";
+import { findBot, getCharacterById, getExpansionDescription, useRosterVersion } from "@/lib/bot";
+import { collectionMetaFor } from "@/lib/collections";
 import { defaults } from "@/lib/export";
 import { cn } from "@/lib/utils";
 import type { Character, FooterSurface } from "@/types/playground";
@@ -28,17 +28,22 @@ function importLinesFor(character: Character): {
 	readonly pack: string;
 	readonly single: string | null;
 } {
-	const collection = collectionFor(character.id);
-	if (collection === "Core") {
+	const meta = collectionMetaFor(character.collection);
+	if (meta.kind === "core") {
 		return {
 			pack: `import NomiBot from "nomibot";`,
 			single: null,
 		};
 	}
-	const exportName = character.id === "void" ? "voidBot" : character.id;
+	if (meta.kind === "expansion") {
+		return {
+			pack: `import "${meta.subpath}";`,
+			single: `import NomiBot, { ${character.exportName} } from "${meta.npmName}/react";`,
+		};
+	}
 	return {
-		pack: `import "nomibot/${collectionSlug(collection)}";`,
-		single: `import { ${exportName} } from "nomibot/bots";`,
+		pack: `import "${meta.subpath}";`,
+		single: `import { ${character.exportName} } from "nomibot/bots";`,
 	};
 }
 
@@ -61,11 +66,14 @@ export function InspectorWorkbench({
 	const packCopy = useCopyToClipboard();
 	const singleCopy = useCopyToClipboard();
 
+	useRosterVersion();
 	const selectedIndex = companions.findIndex((item) => item.id === selected.id);
-	const collection = collectionFor(selected.id);
+	const meta = collectionMetaFor(selected.collection);
 	const imports = importLinesFor(selected);
 	const details =
-		descriptions[selected.name] ?? `${selected.signature} — ${selected.trait.toLowerCase()}.`;
+		descriptions[selected.name] ??
+		getExpansionDescription(selected.id) ??
+		`${selected.signature} — ${selected.trait.toLowerCase()}.`;
 	const live = mode === "auto" || mode === "signature";
 
 	const runFooterAction = useCallback((action: "tour" | "lean" | "reset") => {
@@ -173,8 +181,13 @@ export function InspectorWorkbench({
 									{selected.id}
 								</Badge>
 								<Badge variant="outline" className="text-xs">
-									{collection}
+									{meta.name}
 								</Badge>
+								{meta.kind === "expansion" ? (
+									<Badge variant="secondary" className="font-mono text-[11px]">
+										{meta.npmName}@{meta.packageVersion}
+									</Badge>
+								) : null}
 								<span className="text-xs font-medium text-muted-foreground">
 									{`${selected.personality} · ${selected.trait}`}
 								</span>

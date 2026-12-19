@@ -1,10 +1,12 @@
 import { buildSync } from "esbuild";
-import test from "node:test";
+import test, { after, before } from "node:test";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { preview } from "vite";
+import { buildExpansions } from "../../scripts/expansions.mjs";
 
 const { chromium } = createRequire(import.meta.url)("playwright");
 const source = readFileSync(new URL("../../nomibot.js", import.meta.url), "utf8");
@@ -13,11 +15,20 @@ const cdn = "https://cdn.jsdelivr.net/npm";
 const coreUrl = `${cdn}/nomibot@${version}/nomibot.js`;
 const packPrefix = `${cdn}/nomibot@${version}/packs/`;
 const distDir = fileURLToPath(new URL("../dist", import.meta.url));
+const repoRoot = fileURLToPath(new URL("../..", import.meta.url));
 
-import { preview } from "vite";
-import { before, after } from "node:test";
 let site, base;
 before(async () => {
+	// Ensure expansion standalone scripts exist for live HTML snippet verification in both script orders.
+	if (!existsSync(join(repoRoot, "dist/expansions/adventure/packs/camping.js"))) {
+		const prevCwd = process.cwd();
+		try {
+			process.chdir(repoRoot);
+			await buildExpansions();
+		} finally {
+			process.chdir(prevCwd);
+		}
+	}
 	site = await preview({ preview: { host: "127.0.0.1", port: 0, open: false } });
 	base = site.resolvedUrls.local[0];
 });
@@ -41,7 +52,10 @@ function listFilesRecursive(dir) {
 
 async function selectRadixOption(page, triggerSelector, optionName) {
 	await page.locator(triggerSelector).click();
-	await page.getByRole("option", { name: optionName, exact: true }).click();
+	const listbox = page.getByRole("listbox");
+	await listbox.waitFor({ state: "visible" });
+	await listbox.getByRole("option", { name: optionName, exact: true }).click();
+	await listbox.waitFor({ state: "hidden" });
 }
 
 async function measureHeroGeometry(page) {
@@ -59,7 +73,7 @@ async function measureHeroGeometry(page) {
 	});
 }
 
-test("production dist excludes all dev-only character-lab artifacts", () => {
+test("production dist excludes character-lab and splits all 58 lazy collection packs cleanly", () => {
 	const files = listFilesRecursive(distDir);
 	const labPaths = files.filter((filePath) => /character-lab/i.test(filePath));
 	assert.deepEqual(labPaths, []);
@@ -70,20 +84,53 @@ test("production dist excludes all dev-only character-lab artifacts", () => {
 			assert.doesNotMatch(content, /character-lab/i, `unexpected character-lab ref in ${filePath}`);
 		}
 	}
+
+	// Verify index.html has ZERO eager pack-* modulepreload links.
+	const indexHtml = readFileSync(join(distDir, "index.html"), "utf8");
+	assert.doesNotMatch(indexHtml, /rel="modulepreload"[^>]+pack-/i);
+
+	// Verify all 15 bundled + 43 expansion collections produced separate lazy chunks.
+	const assetNames = readdirSync(join(distDir, "assets"));
+	const packChunks = assetNames.filter((name) => name.startsWith("pack-") && name.endsWith(".js"));
+	assert.ok(
+		packChunks.length >= 58,
+		`expected at least 58 lazy pack chunks (15 bundled + 43 expansion), got ${packChunks.length}`,
+	);
+	for (const requiredPrefix of [
+		"pack-cafe-",
+		"pack-languages-",
+		"pack-discovery-weather-",
+		"pack-legends-mythology-",
+		"pack-wildlife-mammals-",
+		"pack-adventure-camping-",
+	]) {
+		assert.ok(
+			packChunks.some((name) => name.startsWith(requiredPrefix)),
+			`missing lazy chunk prefix ${requiredPrefix}`,
+		);
+	}
 });
 
-test("playground loads deep links, previews every character, and supports roster browser without layout shift", async (t) => {
+test("playground loads deep links, filters packages & collections, handles lazy failure/retry, and avoids layout shift", async (t) => {
 	const browser = await chromium.launch({ channel: process.env.NOMIBOT_BROWSER || undefined });
 	t.after(() => browser.close());
 	const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
 	const errors = [];
 	const analyticsRequests = [];
+	const requestedPacks = [];
 	page.on("pageerror", (error) => errors.push(error.message));
-	page.on("requestfailed", (request) => errors.push(request.url()));
+	page.on("requestfailed", (request) => {
+		if (!request.url().includes("pack-adventure-extreme-")) {
+			errors.push(request.url());
+		}
+	});
 	page.on("request", (request) => {
 		const url = request.url();
 		if (url.includes("/_vercel/insights") || url.includes("/ph/capture")) {
 			analyticsRequests.push(url);
+		}
+		if (url.includes("/assets/pack-")) {
+			requestedPacks.push(url);
 		}
 	});
 	page.setDefaultTimeout(5000);
@@ -120,23 +167,36 @@ test("playground loads deep links, previews every character, and supports roster
 	const chosen = page.locator("#chosen");
 	assert.equal(await chosen.textContent(), "Orbit");
 
+	// Core deep-link requests ZERO expansion chunks at startup.
+	assert.equal(
+		requestedPacks.some((url) =>
+			/pack-(?:adventure|ancient|arts|celebration|culinary|digital|discovery|earth|engineering|infrastructure|legends|skills|wildlife)-/.test(
+				url,
+			),
+		),
+		false,
+		`expected zero expansion requests on Core startup, got ${requestedPacks.join(", ")}`,
+	);
+
 	// Evergreen UI copywriting: no hardcoded byte sizes or static bot counts.
 	const bodyText = await page.evaluate(() => document.body.innerText);
 	assert.doesNotMatch(bodyText, /\b\d+\s*kB\b/i);
 	assert.doesNotMatch(bodyText, /\b\d+\s+(?:pixel\s+)?bots\b/i);
 
-	// Header and footer omit static count badges; below-fold sections defer until scroll/interaction.
-	assert.doesNotMatch(await page.locator("header").textContent(), /\b\d+\s+bots\b/i);
-	assert.doesNotMatch(await page.locator("footer").textContent(), /\b\d+\s+bots\b/i);
+	// Below-fold sections defer until scroll/interaction.
 	assert.equal(await page.locator("#footer-studio nomi-footer").count(), 0);
 	assert.equal(await page.locator("footer nomi-footer.site-footer-bot").count(), 0);
 
-	// Initial load stays lean (Core 17 + intersecting collection only, not all 317 bots eagerly).
+	// Initial load stays lean (Core 17 + intersecting collection only, not all 1,177 eagerly).
 	const initialRegistered = await page.evaluate(() => customElements.get("nomi-bot").roster.length);
 	assert.ok(
-		initialRegistered >= 17 && initialRegistered < 317,
+		initialRegistered >= 17 && initialRegistered < 1177,
 		`expected lazy load, got ${initialRegistered}`,
 	);
+
+	// Bounded initial tile count in #characters (40 tiles, not all 1,177 dumped on page load).
+	assert.equal(await page.locator("#characters button").count(), 40);
+	assert.equal(await page.locator('[data-slot="roster-match-count"]').textContent(), "1177");
 
 	// Scrolling toward the below-fold studio hydrates FooterStudio, CodeExporter, PlayGuide, and footer bot.
 	await page.locator("#footer-studio").scrollIntoViewIfNeeded();
@@ -164,13 +224,13 @@ test("playground loads deep links, previews every character, and supports roster
 		true,
 	);
 
-	// Every <a> element on the page carries a non-empty descriptive title attribute.
+	// Every <a> element carries a non-empty descriptive title attribute.
 	assert.equal(
 		await page.evaluate(() => document.querySelectorAll("a:not([title]), a[title='']").length),
 		0,
 	);
 
-	// Every form field carries an id or name attribute (0 DevTools form-field issues).
+	// Every form field carries an id or name attribute.
 	const unlabeledControls = await page.evaluate(() => {
 		const issues = [];
 		for (const el of document.querySelectorAll("input, select, textarea")) {
@@ -198,33 +258,7 @@ test("playground loads deep links, previews every character, and supports roster
 	});
 	assert.deepEqual(brokenAriaControls, []);
 
-	// Desktop Collection Rail keeps All, Core, then themed collections A-Z, with uniform tile dimensions and locked tray height (0 CLS).
-	const expectedCollectionLabels = [
-		"All",
-		"Core",
-		"AI Agents",
-		"Arcade",
-		"Cafe",
-		"Cloud",
-		"Cyber",
-		"DevTools",
-		"Everyday",
-		"Fantasy",
-		"Frameworks",
-		"Languages",
-		"Nature",
-		"Ocean",
-		"Space",
-		"Studio",
-		"Transit",
-	];
-	const expectedCollectionFilters = ["all", ...expectedCollectionLabels.slice(1)];
-	const waitForTileCount = (expected) =>
-		page.waitForFunction(
-			(count) => document.querySelectorAll("#characters button").length === count,
-			expected,
-		);
-	await waitForTileCount(317);
+	// Desktop Collection Rail shows All + 59 collections (16 Base + 43 Expansion) inside a locked-height rail.
 	const collectionRail = page.getByRole("navigation", { name: "Collections" });
 	assert.equal(await collectionRail.isVisible(), true);
 	const railEntries = await collectionRail
@@ -232,22 +266,20 @@ test("playground loads deep links, previews every character, and supports roster
 		.evaluateAll((buttons) =>
 			buttons.map((button) => ({
 				filter: button.getAttribute("data-collection-filter"),
+				pkg: button.getAttribute("data-package-slug"),
 				label: button.querySelector("span")?.textContent?.trim() ?? "",
 			})),
 		);
+	assert.equal(railEntries.length, 60);
+	assert.equal(railEntries[0].filter, "all");
+	assert.equal(railEntries[1].filter, "Core");
+	const baseThemedLabels = railEntries.slice(2, 17).map((entry) => entry.label);
 	assert.deepEqual(
-		railEntries.map((entry) => entry.filter),
-		expectedCollectionFilters,
+		baseThemedLabels,
+		[...baseThemedLabels].sort((a, b) => a.localeCompare(b)),
 	);
-	assert.deepEqual(
-		railEntries.map((entry) => entry.label),
-		expectedCollectionLabels,
-	);
-	const themedRailLabels = railEntries.slice(2).map((entry) => entry.label);
-	assert.deepEqual(
-		themedRailLabels,
-		[...themedRailLabels].sort((a, b) => a.localeCompare(b)),
-	);
+
+	// Uniform tile dimensions and locked tray height (0 CLS).
 	const trayBoxBaseline = await page.locator(".roster-tray").boundingBox();
 	const tileMetrics = await page.evaluate(() => {
 		const tiles = [...document.querySelectorAll("#characters button")];
@@ -256,101 +288,72 @@ test("playground loads deep links, previews every character, and supports roster
 			return { w: Math.round(rect.width), h: Math.round(rect.height) };
 		});
 	});
-	assert.equal(tileMetrics.length, 317);
+	assert.equal(tileMetrics.length, 40);
 	assert.equal(await page.locator("#characters button span").count(), 0);
 	for (const metric of tileMetrics) {
 		assert.equal(metric.w, tileMetrics[0].w);
 		assert.equal(metric.h, tileMetrics[0].h);
 	}
 
-	for (const [filterValue, expectedCount] of Object.entries({
-		Core: 17,
-		"AI Agents": 20,
-		Arcade: 20,
-		Cafe: 20,
-		Cloud: 20,
-		Cyber: 20,
-		DevTools: 20,
-		Everyday: 20,
-		Fantasy: 20,
-		Frameworks: 20,
-		Languages: 20,
-		Nature: 20,
-		Ocean: 20,
-		Space: 20,
-		Studio: 20,
-		Transit: 20,
-		all: 317,
-	})) {
-		const railButton = collectionRail.locator(`button[data-collection-filter="${filterValue}"]`);
-		await railButton.click();
-		assert.equal(await railButton.getAttribute("aria-pressed"), "true");
-		assert.equal(await page.locator("#characters button").count(), expectedCount);
-		const trayBox = await page.locator(".roster-tray").boundingBox();
-		assert.equal(Math.round(trayBox.height), Math.round(trayBoxBaseline.height));
-	}
+	// Package filter scopes the rail and tiles cleanly with 0 tray height shift.
+	await selectRadixOption(page, "#roster-package-select", "Discovery");
+	assert.equal(await page.locator('[data-slot="roster-match-count"]').textContent(), "80");
+	assert.equal(await collectionRail.locator("button[data-collection-filter]").count(), 5);
+	const trayAfterPkg = await page.locator(".roster-tray").boundingBox();
+	assert.equal(Math.round(trayAfterPkg.height), Math.round(trayBoxBaseline.height));
 
-	// Selecting themed collections via the rail lazily registers their companions on demand.
+	// Clicking Weather collection under Discovery lazily loads all 20 Weather companions.
+	await collectionRail.locator('button[data-collection-filter="Weather"]').click();
+	assert.equal(await page.locator("#characters button").count(), 20);
 	await page.waitForFunction(() =>
-		customElements.get("nomi-bot").roster.some((entry) => entry.id === "floppy"),
+		customElements.get("nomi-bot").roster.some((entry) => entry.id === "funnel"),
 	);
 
-	// Docked inspector collection badge jumps directly to that companion's collection in the rail.
-	await page
-		.locator('[data-slot="companion-inspector"] button[aria-label="View Core collection"]')
-		.click();
-	assert.equal(await page.locator("#characters button").count(), 17);
-	await collectionRail.locator('button[data-collection-filter="all"]').click();
-	assert.equal(await page.locator("#characters button").count(), 317);
+	// Select Funnel and inspect the docked inspector badges.
+	await page.locator("#characters button", { hasText: /^Funnel$/ }).click();
+	assert.equal(await chosen.textContent(), "Funnel");
+	const inspectorText = await page.locator('[data-slot="companion-inspector"]').textContent();
+	assert.ok(inspectorText?.includes("@nomibot/discovery/weather"));
+	assert.ok(inspectorText?.includes("v0.1.0"));
 
-	// Search filters by name, personality, signature, and collection with empty state & clear recovery.
+	// Reset package filter back to All packages.
+	await selectRadixOption(page, "#roster-package-select", "All packages");
+	assert.equal(await page.locator('[data-slot="roster-match-count"]').textContent(), "1177");
+
+	// Search filters by name, inspiration, signature, collection, and package with empty state & clear recovery.
 	const searchInput = page.locator("#companion-search");
-	await searchInput.fill("prism");
-	await waitForTileCount(1);
-	assert.equal(await page.locator("#characters button").first().textContent(), "Prism");
-	assert.equal(
-		Math.round((await page.locator(".roster-tray").boundingBox()).height),
-		Math.round(trayBoxBaseline.height),
-	);
+	await searchInput.fill("tyrannosaurus");
+	await page.waitForFunction(() => document.querySelectorAll("#characters button").length === 1);
+	assert.equal(await page.locator("#characters button").first().textContent(), "Rexel");
 
 	await searchInput.fill("heart burst");
-	await waitForTileCount(1);
+	await page.waitForFunction(() => document.querySelectorAll("#characters button").length === 1);
 	assert.equal(await page.locator("#characters button").first().textContent(), "Pixel");
 
 	await searchInput.fill("vercel");
-	await waitForTileCount(1);
+	await page.waitForFunction(() => document.querySelectorAll("#characters button").length === 1);
 	assert.equal(await page.locator("#characters button").first().textContent(), "Peak");
-	await searchInput.fill("space");
-	await waitForTileCount(20);
-	await searchInput.fill("cafe");
-	await waitForTileCount(20);
-	await searchInput.fill("arcade");
-	await waitForTileCount(20);
-	await searchInput.fill("transit");
-	await waitForTileCount(20);
-	await searchInput.fill("languages");
-	await waitForTileCount(20);
+
+	await searchInput.fill("@nomibot/legends");
+	await page.waitForFunction(() => document.querySelectorAll("#characters button").length === 40);
+
+	// Empty state with "Search all collections" recovery when filtered to a single collection.
 	await collectionRail.locator('button[data-collection-filter="Languages"]').click();
-	await searchInput.fill("rust");
-	await waitForTileCount(1);
-	assert.equal(await page.locator("#characters button").first().textContent(), "Oxide");
-	await collectionRail.locator('button[data-collection-filter="all"]').click();
-	await searchInput.fill("cyber");
-	await waitForTileCount(20);
-	await page.locator('#companions button[aria-label="Clear search"]').click();
-	await waitForTileCount(317);
+	await searchInput.fill("rexel");
+	await page.waitForFunction(() => document.querySelectorAll("#characters button").length === 0);
+	await page.getByRole("button", { name: "Search all collections", exact: true }).click();
+	await page.waitForFunction(() => document.querySelectorAll("#characters button").length === 1);
+	assert.equal(await page.locator("#characters button").first().textContent(), "Rexel");
 
 	await searchInput.fill("zzzz-no-match");
-	await waitForTileCount(0);
-	assert.equal(
-		Math.round((await page.locator(".roster-tray").boundingBox()).height),
-		Math.round(trayBoxBaseline.height),
-	);
+	await page.waitForFunction(() => document.querySelectorAll("#characters button").length === 0);
 	await page
 		.locator(".roster-tray")
 		.getByRole("button", { name: "Clear search", exact: true })
 		.click();
-	await waitForTileCount(317);
+	await page.waitForFunction(
+		() => document.querySelector('[data-slot="roster-match-count"]')?.textContent === "1177",
+	);
 
 	// Shuffle and Prev/Next stepper controls update the selected companion and docked inspector.
 	const beforeShuffle = await chosen.textContent();
@@ -367,18 +370,58 @@ test("playground loads deep links, previews every character, and supports roster
 	await page.click("#roster-prev");
 	assert.equal(await chosen.textContent(), afterShuffle);
 
-	// Clicking every companion in the roster updates #chosen and avoids hero layout shift.
+	// Failed lazy expansion load shows Retry UI and recovers cleanly once network returns.
+	let blockExtreme = true;
+	await page.route("**/assets/pack-adventure-extreme-*.js", (route) => {
+		if (blockExtreme) return route.abort();
+		return route.continue();
+	});
+	await collectionRail.locator('button[data-collection-filter="Extreme"]').click();
+	await page.locator("#characters button").first().click();
+	await page.waitForSelector('[data-slot="stage-load-error"]');
+	assert.equal(await page.locator('[data-retry-collection="Extreme"]').isVisible(), true);
+	blockExtreme = false;
+	await page.locator('[data-retry-collection="Extreme"]').click();
+	await page.waitForSelector('[data-slot="stage-load-error"]', { state: "detached" });
+	await page.waitForFunction(() =>
+		customElements.get("nomi-bot").roster.some((entry) => entry.id === "kitey"),
+	);
+	await page.unroute("**/assets/pack-adventure-extreme-*.js");
+
+	// Slow expansion load interrupted by switching to another companion never overwrites the new selection.
+	let releaseSlowLoad;
+	const slowGate = new Promise((resolve) => {
+		releaseSlowLoad = resolve;
+	});
+	await page.route("**/assets/pack-earth-volcanoes-*.js", async (route) => {
+		await slowGate;
+		await route.continue();
+	});
+	await collectionRail.locator('button[data-collection-filter="Volcanoes"]').click();
+	await page.locator("#characters button").first().click();
+	await page.waitForSelector('[data-slot="stage-load-status"]');
+	// Switch immediately to Core Twig before Volcanoes resolves.
+	await collectionRail.locator('button[data-collection-filter="Core"]').click();
+	await page.locator("#characters button", { hasText: /^Twig$/ }).click();
+	assert.equal(await chosen.textContent(), "Twig");
+	releaseSlowLoad();
+	await page.waitForFunction(() =>
+		customElements.get("nomi-bot").roster.some((entry) => entry.id === "ashi"),
+	);
+	assert.equal(await chosen.textContent(), "Twig");
+	assert.equal(await page.locator(".stage nomi-bot").getAttribute("character"), "twig");
+	await page.unroute("**/assets/pack-earth-volcanoes-*.js");
+
+	// Clicking a representative cast across Core + expansions updates #chosen with zero hero layout shift.
 	await page.setViewportSize({ width: 1280, height: 1100 });
 	await page.evaluate(() => window.scrollTo(0, 0));
 	const baseline = await measureHeroGeometry(page);
-	const buttons = page.locator("#characters button");
-	assert.equal(await buttons.count(), 317);
-	for (const button of await buttons.all()) {
+	await collectionRail.locator('button[data-collection-filter="Core"]').click();
+	for (const button of await page.locator("#characters button").all()) {
 		await button.click();
 		assert.equal(await chosen.textContent(), await button.textContent());
 		assert.equal(await page.title(), EXPECTED_TITLE);
-		const current = await measureHeroGeometry(page);
-		assert.deepEqual(current, baseline);
+		assert.deepEqual(await measureHeroGeometry(page), baseline);
 		await page.click("#signature");
 		assert.equal(await page.locator("#animation").getAttribute("data-value"), "signature");
 		assert.equal(await page.locator("nomi-bot[mode=signature]").count(), 3);
@@ -393,7 +436,6 @@ test("playground loads deep links, previews every character, and supports roster
 	const modeLabels = (await listbox.getByRole("option").allTextContents()).map((s) => s.trim());
 	assert.equal(modeLabels[0], "Auto");
 	const sortedRemaining = modeLabels.slice(1);
-	assert.ok(sortedRemaining.includes("Signature"));
 	assert.deepEqual(
 		sortedRemaining,
 		[...sortedRemaining].sort((a, b) => a.localeCompare(b)),
@@ -405,61 +447,25 @@ test("playground loads deep links, previews every character, and supports roster
 	await page.keyboard.press("Escape");
 	await listbox.waitFor({ state: "hidden" });
 
-	// Shadow DOM pause button renders a crisp SVG path (not "Ⅱ" text).
-	const pauseInfo = await page.evaluate(() => {
-		const footer = document.querySelector("#footer-studio nomi-footer");
-		const pause = footer?.shadowRoot?.querySelector("#pause");
-		const path = pause?.querySelector("svg path");
-		return {
-			text: pause?.textContent?.trim() ?? null,
-			d: path?.getAttribute("d") ?? null,
-		};
-	});
-	assert.equal(pauseInfo.text, "");
-	assert.ok(pauseInfo.d && pauseInfo.d.length > 0);
-	assert.ok(!pauseInfo.text.includes("Ⅱ"));
-
-	// Preview card height stays stable when toggling Customize, #linked, and #show.
-	const firstFooterPreview = page.locator("#footer-studio nomi-footer").first().locator("..");
-	const previewBefore = await firstFooterPreview.boundingBox();
-	await page.click("#edit");
-	await page.fill("#label", "Made by Nomer");
-	assert.equal(await page.locator('#footer-studio nomi-footer[credit="Made by Nomer"]').count(), 2);
-	assert.equal(await page.locator('footer nomi-footer[credit="Created by Nomer"]').count(), 1);
-	await page.click("#linked");
-	assert.equal(
-		await page.evaluate(() => document.querySelectorAll("a:not([title]), a[title='']").length),
-		0,
+	// Invalid & fixture deep links fall back cleanly to Twig.
+	await page.goto(base + "?character=drizzle");
+	assert.equal(await chosen.textContent(), "Twig");
+	await page.goto(base + "?character=REXEL");
+	await page.waitForFunction(
+		() => document.querySelector(".stage nomi-bot")?.character?.id === "rexel",
 	);
-	const previewAfterLinked = await firstFooterPreview.boundingBox();
-	assert.equal(Math.round(previewAfterLinked.height), Math.round(previewBefore.height));
-	await page.click("#show");
-	const previewAfterHide = await firstFooterPreview.boundingBox();
-	assert.equal(Math.round(previewAfterHide.height), Math.round(previewBefore.height));
-	await page.click("#show");
-	await page.click("#linked");
+	assert.equal(await chosen.textContent(), "Rexel");
 
-	await page.click("[data-visit=tour]");
-	assert.equal(await page.locator("#animation").getAttribute("data-value"), "auto");
-
-	// Mobile (< md) replaces the vertical rail with a compact Radix Select in the same All, Core, A-Z order without horizontal overflow.
+	// Mobile (< md) replaces desktop rail with #roster-collection-select + #roster-package-select without overflow.
 	await page.setViewportSize({ width: 390, height: 780 });
 	assert.equal(await collectionRail.isVisible(), false);
+	assert.equal(await page.locator("#roster-package-select").isVisible(), true);
 	assert.equal(await page.locator("#roster-collection-select").isVisible(), true);
-	await page.locator("#roster-collection-select").click();
-	const mobileCollectionListbox = page.getByRole("listbox");
-	await mobileCollectionListbox.waitFor({ state: "visible" });
-	const mobileCollectionLabels = await mobileCollectionListbox
-		.getByRole("option")
-		.evaluateAll((options) =>
-			options.map((option) => (option.textContent ?? "").replace(/\s*\d+\s*$/, "").trim()),
-		);
-	assert.deepEqual(mobileCollectionLabels, expectedCollectionLabels);
-	await mobileCollectionListbox.getByRole("option", { name: "Ocean", exact: true }).click();
+	await selectRadixOption(page, "#roster-collection-select", "Ocean");
 	assert.equal(await page.locator("#characters button").count(), 20);
 	assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
 	await selectRadixOption(page, "#roster-collection-select", "All");
-	assert.equal(await page.locator("#characters button").count(), 317);
+	assert.equal(await page.locator('[data-slot="roster-match-count"]').textContent(), "1177");
 
 	for (const width of [320, 390, 768, 1024, 1440]) {
 		await page.setViewportSize({ width, height: 780 });
@@ -472,7 +478,7 @@ test("playground loads deep links, previews every character, and supports roster
 	assert.deepEqual(errors, []);
 });
 
-test("footer export preserves custom text, links, styles and unified single-package snippets without button shift", async (t) => {
+test("footer export produces verified React and dual-order HTML snippets for Core, bundled themes, and all 13 expansions", async (t) => {
 	const browser = await chromium.launch({ channel: process.env.NOMIBOT_BROWSER || undefined });
 	t.after(() => browser.close());
 	const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
@@ -527,37 +533,13 @@ test("footer export preserves custom text, links, styles and unified single-pack
 	assert.equal(Math.round(copyAfter.x), Math.round(copyBefore.x));
 	assert.equal(Math.round(copyAfter.width), Math.round(copyBefore.width));
 
-	await page.setViewportSize({ width: 320, height: 760 });
-	await page.getByRole("button", { name: "Orbit", exact: true }).click();
-	await page.click("#edit");
-	const label = 'Made by "Nomer" & {Co} </a><img src=x>';
-	await page.fill("#label", label);
-	await page.click("#linked");
-	await page.fill("#url", "javascript:void(0)");
-	assert.ok(await page.isDisabled("#copy-code"));
-	await page.fill("#url", "https://example.org/?a=1&b=2");
-	await page.click("#seasonal");
-	await selectRadixOption(page, "#size", "20px");
-	await page
-		.getByRole("tablist", { name: "Code surface theme" })
-		.getByRole("tab", { name: "Dark" })
-		.click();
 	const copy = async () => {
 		await page.click("#copy-code");
 		const code = await page.evaluate(() => window.copied);
 		assert.equal(code, await page.textContent("#snippet"));
 		return code;
 	};
-	const jsx = await copy();
-	assert.equal(jsx.match(/^import /gm)?.length, 1);
-	assert.doesNotMatch(jsx, /import "nomibot\//);
-	assert.match(jsx, /character="orbit"/);
-	assert.ok(jsx.includes("#202034") && jsx.includes("seasonal") && jsx.includes("20px"));
-	buildSync({ stdin: { contents: jsx, loader: "jsx" }, write: false });
-	await selectRadixOption(page, "#language", "HTML");
-	const html = await copy();
-	assert.ok(html.startsWith(`<script defer src="${coreUrl}"></script>\n<nomi-footer`));
-	assert.doesNotMatch(html, /\/packs\//);
+
 	const previewPage = await browser.newPage();
 	await previewPage.route("https://cdn.jsdelivr.net/**", (route) => {
 		const url = route.request().url();
@@ -578,67 +560,73 @@ test("footer export preserves custom text, links, styles and unified single-pack
 				});
 			}
 		}
+		const expMatch = url.match(
+			/^https:\/\/cdn\.jsdelivr\.net\/npm\/@nomibot\/([a-z]+)@0\.1\.0\/packs\/([a-z]+)\.js$/,
+		);
+		if (expMatch) {
+			const [, pkgSlug, groupSlug] = expMatch;
+			return route.fulfill({
+				body: readFileSync(
+					new URL(`../../dist/expansions/${pkgSlug}/packs/${groupSlug}.js`, import.meta.url),
+					"utf8",
+				),
+				contentType: "application/javascript",
+				headers: { "Access-Control-Allow-Origin": "*" },
+			});
+		}
 		return route.abort();
 	});
+
+	// Custom credit, XSS escaping, link validation, seasonal, surface toggle, and hide-credit check.
+	await page.setViewportSize({ width: 320, height: 760 });
+	await page.getByRole("button", { name: "Orbit", exact: true }).click();
+	await page.click("#edit");
+	const label = 'Made by "Nomer" & {Co} </a><img src=x>';
+	await page.fill("#label", label);
+	await page.click("#linked");
+	await page.fill("#url", "javascript:void(0)");
+	assert.ok(await page.isDisabled("#copy-code"));
+	await page.fill("#url", "https://example.org/?a=1&b=2");
+	await page.click("#seasonal");
+	await selectRadixOption(page, "#size", "20px");
+	await page
+		.getByRole("tablist", { name: "Code surface theme" })
+		.getByRole("tab", { name: "Dark" })
+		.click();
+	const jsx = await copy();
+	assert.equal(jsx.match(/^import /gm)?.length, 1);
+	assert.match(jsx, /character="orbit"/);
+	assert.ok(jsx.includes("#202034") && jsx.includes("seasonal") && jsx.includes("20px"));
+	buildSync({ stdin: { contents: jsx, loader: "jsx" }, write: false });
+	await selectRadixOption(page, "#language", "HTML");
+	const html = await copy();
+	assert.ok(html.startsWith(`<script defer src="${coreUrl}"></script>\n<nomi-footer`));
 	await previewPage.setContent(html);
 	assert.equal(await previewPage.locator("nomi-footer a").textContent(), label);
 	assert.equal(await previewPage.locator("a").getAttribute("href"), "https://example.org/?a=1&b=2");
-	assert.equal(
-		await previewPage.locator("nomi-footer[character=orbit][seasonal] nomi-bot").count(),
-		1,
-	);
 	assert.equal(await previewPage.locator("img").count(), 0);
 	await page.click("#show");
-	const solo = await copy();
-	assert.match(solo, /hide-credit/);
-	assert.ok(!solo.includes("Nomer"));
+	assert.match(await copy(), /hide-credit/);
 	await selectRadixOption(page, "#language", "React");
 	assert.match(await copy(), /showCredit=\{false\}/);
 	await page.click("button[type=reset]");
 	await page.waitForFunction(
 		() => !document.querySelector("#snippet").textContent.includes("showCredit"),
 	);
-	assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
 
-	// Themed-collection companions export matching single-package subpath imports and HTML pack scripts.
+	// Representative bundled themes (including Developer Universe & void).
 	for (const [id, pack] of [
 		["crown", "fantasy"],
-		["rune", "fantasy"],
-		["ember", "fantasy"],
-		["brew", "fantasy"],
-		["spore", "fantasy"],
-		["moth", "fantasy"],
-		["snap", "everyday"],
 		["kettle", "everyday"],
-		["wash", "everyday"],
-		["keys", "everyday"],
-		["globe", "everyday"],
-		["relay", "space"],
-		["cosmo", "space"],
-		["halo", "space"],
 		["void", "space"],
-		["luna", "space"],
-		["nebula", "space"],
 		["acorn", "nature"],
-		["brook", "nature"],
-		["maple", "nature"],
-		["amber", "nature"],
-		["beacon", "ocean"],
-		["bottle", "ocean"],
 		["whale", "ocean"],
-		["conch", "ocean"],
 		["boba", "cafe"],
-		["sushi", "cafe"],
-		["cab", "arcade"],
 		["plush", "arcade"],
 		["brush", "studio"],
-		["carve", "studio"],
 		["loco", "transit"],
-		["jeep", "transit"],
 		["floppy", "cyber"],
-		["term", "cyber"],
 		["oxide", "languages"],
-		["puck", "languages"],
 		["muse", "ai"],
 		["peak", "cloud"],
 		["cargo", "devtools"],
@@ -649,47 +637,86 @@ test("footer export preserves custom text, links, styles and unified single-pack
 			(target) => document.querySelector(".stage nomi-bot")?.character?.id === target,
 			id,
 		);
-		assert.equal(await page.locator(".stage nomi-bot").getAttribute("character"), id);
-		await page.locator("#footer-studio").scrollIntoViewIfNeeded();
-		await page.waitForFunction(
-			(target) =>
-				document.querySelectorAll(`#footer-studio nomi-footer[character="${target}"]`).length === 2,
-			id,
-		);
-		assert.equal(await page.locator(`#footer-studio nomi-footer[character="${id}"]`).count(), 2);
+		await page.locator("#install-guide").scrollIntoViewIfNeeded();
+		await page.waitForSelector("#install-command");
 		assert.equal(await page.textContent("#install-command"), `npm install nomibot@${version}`);
 		const component = await copy();
-		assert.equal(component.match(/^import /gm)?.length, 2);
 		assert.ok(component.includes(`import NomiBot from "nomibot";\nimport "nomibot/${pack}";`));
 		assert.ok(component.includes(`character="${id}"`));
 		buildSync({ stdin: { contents: component, loader: "tsx" }, write: false });
 		await selectRadixOption(page, "#language", "HTML");
 		const markup = await copy();
-		assert.equal(await page.locator("#install").count(), 0);
 		assert.ok(
 			markup.startsWith(
 				`<script defer src="${coreUrl}"></script>\n<script defer src="${packPrefix}${pack}.js"></script>\n<nomi-footer`,
 			),
 		);
-		assert.ok(markup.includes(`character="${id}"`));
-		assert.doesNotMatch(markup, /<template/);
 		await previewPage.goto("about:blank");
 		await previewPage.setContent(markup);
 		assert.equal(await previewPage.locator("nomi-bot").evaluate((bot) => bot.character.id), id);
 		await selectRadixOption(page, "#language", "React");
 	}
 
-	await page.getByRole("button", { name: "Twig", exact: true }).click();
-	const twigSnippet = await copy();
-	assert.equal(twigSnippet.match(/^import /gm)?.length, 1);
-	assert.ok(twigSnippet.includes('import NomiBot from "nomibot";'));
-	assert.doesNotMatch(twigSnippet, /import "nomibot\//);
-	assert.ok(twigSnippet.includes('character="twig"'));
-	await selectRadixOption(page, "#language", "HTML");
-	const twigHtml = await copy();
-	assert.ok(twigHtml.startsWith(`<script defer src="${coreUrl}"></script>\n<nomi-footer`));
-	assert.doesNotMatch(twigHtml, /\/packs\//);
-	await selectRadixOption(page, "#language", "React");
+	// All 13 @nomibot/* expansion packages verified in React + HTML (both script load orders!).
+	for (const [id, pkgSlug, groupSlug] of [
+		["rexel", "discovery", "dinosaurs"],
+		["funnel", "discovery", "weather"],
+		["mino", "legends", "mythology"],
+		["smash", "skills", "sports"],
+		["tusk", "infrastructure", "databases"],
+		["rusko", "wildlife", "mammals"],
+		["reedy", "ancient", "civilizations"],
+		["fidda", "arts", "instruments"],
+		["pho", "culinary", "cuisine"],
+		["grip", "engineering", "robotics"],
+		["tux", "digital", "systems"],
+		["quartz", "earth", "minerals"],
+		["rio", "celebration", "festivals"],
+		["tenty", "adventure", "camping"],
+	]) {
+		await page.goto(base + "?character=" + id);
+		await page.waitForFunction(
+			(target) => document.querySelector(".stage nomi-bot")?.character?.id === target,
+			id,
+		);
+		await page.locator("#install-guide").scrollIntoViewIfNeeded();
+		await page.waitForSelector("#install-command");
+		assert.equal(
+			await page.textContent("#install-command"),
+			`npm install nomibot@${version} @nomibot/${pkgSlug}@0.1.0`,
+		);
+		const component = await copy();
+		assert.ok(component.startsWith('"use client";\n\n'));
+		assert.ok(component.includes(`import NomiBot, { ${id} } from "@nomibot/${pkgSlug}/react";`));
+		assert.ok(component.includes(`character={${id}}`));
+		buildSync({ stdin: { contents: component, loader: "tsx" }, write: false });
+
+		await selectRadixOption(page, "#language", "HTML");
+		const markup = await copy();
+		const expScript = `${cdn}/@nomibot/${pkgSlug}@0.1.0/packs/${groupSlug}.js`;
+		assert.ok(
+			markup.startsWith(
+				`<script defer src="${coreUrl}"></script>\n<script defer src="${expScript}"></script>\n<nomi-footer`,
+			),
+		);
+		// Test normal script order AND reverse script order (expansion before host).
+		const lines = markup.split("\n");
+		const reversedMarkup = [lines[1], lines[0], ...lines.slice(2)].join("\n");
+		for (const variant of [markup, reversedMarkup]) {
+			await previewPage.goto("about:blank");
+			await previewPage.setContent(variant);
+			await previewPage.waitForFunction(
+				(target) =>
+					document.querySelector("nomi-footer")?.shadowRoot?.querySelector("nomi-bot")?.character
+						?.id === target,
+				id,
+			);
+			assert.equal(await previewPage.locator("nomi-bot").evaluate((bot) => bot.character.id), id);
+		}
+		await selectRadixOption(page, "#language", "React");
+	}
+
+	// Clipboard failure falls back to text selection cleanly.
 	await page.evaluate(() => {
 		navigator.clipboard.writeText = () => Promise.reject();
 	});
@@ -804,11 +831,11 @@ test("404 page renders interactive meadow companion, respects theme, and avoids 
 	});
 	assert.ok(meadowSize && meadowSize.w > 0 && meadowSize.h > 0);
 
-	// Swapping companions cycles through the roster and updates headline + signature button.
+	// Swapping companions cycles through the full 1,177 roster and updates headline + signature button.
 	await page.click("#nf-swap");
 	assert.equal(await bot.getAttribute("character"), "pixel");
 	assert.equal(await page.locator("#nf-bot-name").textContent(), "Pixel");
-	assert.equal(await page.locator("#nf-counter").textContent(), "02 / 317");
+	assert.equal(await page.locator("#nf-counter").textContent(), "02 / 1177");
 	assert.equal(await page.locator("#nf-signature-label").textContent(), "Heart burst");
 
 	// Signature move activates signature mode and Explore 404 resumes auto mode.

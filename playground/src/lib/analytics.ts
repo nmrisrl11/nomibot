@@ -1,4 +1,4 @@
-import type { CodeLanguage, NomiBotCharacter, ThemeMode } from "@/types/playground";
+import type { CodeLanguage, CompanionId, ThemeMode } from "@/types/playground";
 
 export const DEFAULT_POSTHOG_HOST = "https://us.i.posthog.com";
 export const FIRST_PARTY_CAPTURE_ENDPOINT = "/ph/capture";
@@ -12,7 +12,7 @@ export type OutboundDestination =
 	| "support";
 
 export interface SnippetCopyEventProps {
-	readonly characterId: NomiBotCharacter;
+	readonly characterId: CompanionId;
 	readonly language: CodeLanguage;
 	readonly surface: ThemeMode;
 	readonly creditVisible: boolean;
@@ -239,7 +239,7 @@ export function captureEvent(
 	}
 }
 
-export function trackInstallCopy(characterId: NomiBotCharacter, runtime?: AnalyticsRuntime): void {
+export function trackInstallCopy(characterId: CompanionId, runtime?: AnalyticsRuntime): void {
 	captureEvent("nomibot_install_copy", { character_id: characterId }, runtime);
 }
 
@@ -260,22 +260,16 @@ export function trackSnippetCopy(props: SnippetCopyEventProps, runtime?: Analyti
 	);
 }
 
-export function trackCharacterSelect(
-	characterId: NomiBotCharacter,
-	runtime?: AnalyticsRuntime,
-): void {
+export function trackCharacterSelect(characterId: CompanionId, runtime?: AnalyticsRuntime): void {
 	captureEvent("nomibot_character_select", { character_id: characterId }, runtime);
 }
 
-export function trackSignatureTrigger(
-	characterId: NomiBotCharacter,
-	runtime?: AnalyticsRuntime,
-): void {
+export function trackSignatureTrigger(characterId: CompanionId, runtime?: AnalyticsRuntime): void {
 	captureEvent("nomibot_signature_trigger", { character_id: characterId }, runtime);
 }
 
 export function trackPresetApply(
-	characterId: NomiBotCharacter,
+	characterId: CompanionId,
 	presetId: string,
 	runtime?: AnalyticsRuntime,
 ): void {

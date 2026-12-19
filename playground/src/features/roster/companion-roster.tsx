@@ -8,40 +8,48 @@ import {
 	useRef,
 	useState,
 } from "react";
-import { SearchXIcon } from "lucide-react";
+import { RotateCwIcon, SearchXIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { type CollectionFilter } from "@/features/roster/collection-meta";
+import { type CollectionFilter, type PackageFilter } from "@/features/roster/collection-meta";
 import { CollectionRail } from "@/features/roster/collection-rail";
 import { CompanionInspector } from "@/features/roster/companion-inspector";
 import { CompanionTile } from "@/features/roster/companion-tile";
 import { CompanionToolbar } from "@/features/roster/companion-toolbar";
 import { trackCharacterSelect } from "@/lib/analytics";
-import { ensureCharacterLoaded, loadCollection, roster } from "@/lib/bot";
-import { COLLECTIONS, collectionFor, type CompanionCollection } from "@/lib/collections";
+import {
+	ensureCharacterLoaded,
+	loadCollection,
+	retryCollection,
+	roster,
+	useCollectionStatus,
+} from "@/lib/bot";
+import {
+	COLLECTIONS,
+	collectionFor,
+	collectionMetaFor,
+	PACKAGES,
+	packageMetaFor,
+	type CompanionCollection,
+	type PackageSlug,
+} from "@/lib/collections";
 import { cn } from "@/lib/utils";
-import type { Character, NomiBotCharacter } from "@/types/playground";
+import type { Character, CompanionId } from "@/types/playground";
 
-const FILTER_COLLECTIONS: readonly CollectionFilter[] = ["all", ...COLLECTIONS];
-const INITIAL_VISIBLE_TILES = 20;
-const TILE_REVEAL_STEP = 16;
-const INITIAL_REVEAL_DELAY_MS = 220;
-const BATCH_REVEAL_DELAY_MS = 24;
+const INITIAL_VISIBLE_TILES = 40;
+const TILE_LOAD_STEP = 60;
 
 export interface CompanionRosterProps {
 	characters?: readonly Character[];
-	selectedId: NomiBotCharacter;
+	selectedId: CompanionId;
 	onSelect: (character: Character) => void;
 	className?: string;
 }
 
-function matchesSearch(
-	character: Character,
-	collection: CompanionCollection,
-	query: string,
-): boolean {
+function matchesSearch(character: Character, query: string): boolean {
 	if (!query) return true;
+	const pkg = packageMetaFor(character.packageSlug);
 	const haystack =
-		`${character.name} ${character.personality} ${character.signature} ${character.trait} ${collection}`.toLowerCase();
+		`${character.id} ${character.name} ${character.personality} ${character.signature} ${character.trait} ${character.collection} ${pkg.label} ${pkg.npmName}`.toLowerCase();
 	return haystack.includes(query);
 }
 
@@ -51,61 +59,33 @@ export function CompanionRoster({
 	onSelect,
 	className,
 }: CompanionRosterProps) {
+	const [activePackage, setActivePackage] = useState<PackageFilter>("all");
 	const [activeCollection, setActiveCollection] = useState<CollectionFilter>("all");
 	const [searchQuery, setSearchQuery] = useState("");
 	const [visibleCount, setVisibleCount] = useState(INITIAL_VISIBLE_TILES);
 	const deferredQuery = useDeferredValue(searchQuery.trim().toLowerCase());
 	const gridRef = useRef<HTMLDivElement>(null);
 	const trayRef = useRef<HTMLDivElement>(null);
+	const loadMoreRef = useRef<HTMLDivElement>(null);
 
-	useEffect(() => {
-		if (visibleCount >= characters.length) return;
-		let timeoutId = 0;
-		let idleId = 0;
-		const delay =
-			visibleCount === INITIAL_VISIBLE_TILES ? INITIAL_REVEAL_DELAY_MS : BATCH_REVEAL_DELAY_MS;
+	const activeCollectionStatus = useCollectionStatus(
+		activeCollection === "all" ? "Core" : activeCollection,
+	);
 
-		const revealNextBatch = () => {
-			startTransition(() => {
-				setVisibleCount((current) => Math.min(characters.length, current + TILE_REVEAL_STEP));
-			});
-		};
-
-		timeoutId = window.setTimeout(() => {
-			timeoutId = 0;
-			if (typeof window.requestIdleCallback === "function") {
-				idleId = window.requestIdleCallback(
-					() => {
-						idleId = 0;
-						revealNextBatch();
-					},
-					{ timeout: 150 },
-				);
-			} else {
-				revealNextBatch();
-			}
-		}, delay);
-
-		return () => {
-			if (timeoutId) {
-				window.clearTimeout(timeoutId);
-			}
-			if (idleId && typeof window.cancelIdleCallback === "function") {
-				window.cancelIdleCallback(idleId);
-			}
-		};
-	}, [visibleCount, characters.length]);
-
-	const collectionCounts = useMemo(() => {
-		const counts = new Map<CollectionFilter, number>([["all", characters.length]]);
+	const { collectionCounts, packageCounts } = useMemo(() => {
+		const cCounts = new Map<CollectionFilter, number>([["all", characters.length]]);
+		const pCounts = new Map<PackageFilter, number>([["all", characters.length]]);
 		for (const name of COLLECTIONS) {
-			counts.set(name, 0);
+			cCounts.set(name, 0);
+		}
+		for (const pkg of PACKAGES) {
+			pCounts.set(pkg.slug, 0);
 		}
 		for (const character of characters) {
-			const collection = collectionFor(character.id);
-			counts.set(collection, (counts.get(collection) ?? 0) + 1);
+			cCounts.set(character.collection, (cCounts.get(character.collection) ?? 0) + 1);
+			pCounts.set(character.packageSlug, (pCounts.get(character.packageSlug) ?? 0) + 1);
 		}
-		return counts;
+		return { collectionCounts: cCounts, packageCounts: pCounts };
 	}, [characters]);
 
 	const activeCharacter = useMemo(
@@ -116,29 +96,90 @@ export function CompanionRoster({
 	const filteredCharacters = useMemo(
 		() =>
 			characters.filter((character) => {
-				const collection = collectionFor(character.id);
-				if (activeCollection !== "all" && collection !== activeCollection) {
+				if (activePackage !== "all" && character.packageSlug !== activePackage) {
 					return false;
 				}
-				return matchesSearch(character, collection, deferredQuery);
+				if (activeCollection !== "all" && character.collection !== activeCollection) {
+					return false;
+				}
+				return matchesSearch(character, deferredQuery);
 			}),
-		[activeCollection, characters, deferredQuery],
+		[activeCollection, activePackage, characters, deferredQuery],
 	);
 
 	const hasMatchesInAll = useMemo(() => {
-		if (filteredCharacters.length > 0 || activeCollection === "all" || !deferredQuery) {
+		if (
+			filteredCharacters.length > 0 ||
+			(activeCollection === "all" && activePackage === "all") ||
+			!deferredQuery
+		) {
 			return false;
 		}
-		return characters.some((character) =>
-			matchesSearch(character, collectionFor(character.id), deferredQuery),
+		return characters.some((character) => matchesSearch(character, deferredQuery));
+	}, [activeCollection, activePackage, characters, deferredQuery, filteredCharacters.length]);
+
+	const hasMoreTiles = visibleCount < filteredCharacters.length;
+
+	const revealMoreTiles = useCallback(() => {
+		startTransition(() => {
+			setVisibleCount((current) => Math.min(filteredCharacters.length, current + TILE_LOAD_STEP));
+		});
+	}, [filteredCharacters.length]);
+
+	useEffect(() => {
+		if (!hasMoreTiles) return;
+		const sentinel = loadMoreRef.current;
+		const root = trayRef.current;
+		if (!sentinel || !root || typeof IntersectionObserver !== "function") return;
+		const observer = new IntersectionObserver(
+			(entries) => {
+				if (entries.some((entry) => entry.isIntersecting)) {
+					revealMoreTiles();
+				}
+			},
+			{ root, rootMargin: "200px 0px" },
 		);
-	}, [activeCollection, characters, deferredQuery, filteredCharacters.length]);
+		observer.observe(sentinel);
+		return () => observer.disconnect();
+	}, [hasMoreTiles, revealMoreTiles]);
+
+	const handleSelectPackage = useCallback((nextPackage: PackageFilter) => {
+		setActivePackage(nextPackage);
+		setActiveCollection("all");
+		setVisibleCount(INITIAL_VISIBLE_TILES);
+		trayRef.current?.scrollTo({ top: 0 });
+	}, []);
 
 	const handleSelectCollection = useCallback((next: CollectionFilter) => {
 		setActiveCollection(next);
 		if (next !== "all") {
 			void loadCollection(next);
 		}
+		setVisibleCount(INITIAL_VISIBLE_TILES);
+		trayRef.current?.scrollTo({ top: 0 });
+	}, []);
+
+	const handleJumpToCollection = useCallback((collection: CompanionCollection) => {
+		const meta = collectionMetaFor(collection);
+		setActivePackage((current) =>
+			current === "all" || current === meta.packageSlug ? current : meta.packageSlug,
+		);
+		setActiveCollection(collection);
+		void loadCollection(collection);
+		setVisibleCount(INITIAL_VISIBLE_TILES);
+		trayRef.current?.scrollTo({ top: 0 });
+	}, []);
+
+	const handleJumpToPackage = useCallback((pkg: PackageSlug) => {
+		setActivePackage(pkg);
+		setActiveCollection("all");
+		setVisibleCount(INITIAL_VISIBLE_TILES);
+		trayRef.current?.scrollTo({ top: 0 });
+	}, []);
+
+	const handleSearchChange = useCallback((value: string) => {
+		setSearchQuery(value);
+		setVisibleCount(INITIAL_VISIBLE_TILES);
 		trayRef.current?.scrollTo({ top: 0 });
 	}, []);
 
@@ -232,7 +273,10 @@ export function CompanionRoster({
 			? filteredCharacters
 			: filteredCharacters.slice(0, visibleCount);
 
-	const collectionTotal = collectionCounts.get(activeCollection) ?? characters.length;
+	const scopedTotal =
+		activeCollection !== "all"
+			? (collectionCounts.get(activeCollection) ?? 0)
+			: (packageCounts.get(activePackage) ?? characters.length);
 
 	return (
 		<section
@@ -248,29 +292,34 @@ export function CompanionRoster({
 					Choose a companion
 				</h2>
 				<p className="text-xs text-muted-foreground">
-					Pick any companion to preview live in the meadow and footer studio.
+					Filter by package or collection, or search by name and inspiration to preview live.
 				</p>
 			</div>
 
 			<div className="overflow-hidden rounded-2xl border border-border bg-card">
 				<div className="flex min-w-0 flex-col md:flex-row">
 					<CollectionRail
-						collections={FILTER_COLLECTIONS}
+						packages={PACKAGES}
+						activePackage={activePackage}
 						activeCollection={activeCollection}
+						allCount={packageCounts.get(activePackage) ?? characters.length}
 						counts={collectionCounts}
 						onSelectCollection={handleSelectCollection}
 					/>
 
 					<div className="flex min-w-0 flex-1 flex-col">
 						<CompanionToolbar
-							collections={FILTER_COLLECTIONS}
+							packages={PACKAGES}
+							activePackage={activePackage}
 							activeCollection={activeCollection}
+							packageCounts={packageCounts}
 							counts={collectionCounts}
 							matchCount={filteredCharacters.length}
-							collectionTotal={collectionTotal}
+							collectionTotal={scopedTotal}
 							searchQuery={searchQuery}
+							onSelectPackage={handleSelectPackage}
 							onSelectCollection={handleSelectCollection}
-							onSearchChange={setSearchQuery}
+							onSearchChange={handleSearchChange}
 							onShuffle={handleShuffle}
 							onStep={handleStep}
 							canStep={
@@ -283,6 +332,27 @@ export function CompanionRoster({
 							ref={trayRef}
 							className="roster-tray h-82 overflow-y-auto overscroll-contain bg-surface-subtle/35 p-2.5 sm:h-86 sm:p-3"
 						>
+							{activeCollection !== "all" && activeCollectionStatus === "error" ? (
+								<div
+									role="alert"
+									className="mb-2.5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-destructive/40 bg-card px-3 py-2 text-xs"
+								>
+									<span className="text-foreground">
+										Couldn&apos;t load {activeCollection} artwork. Check your connection and try
+										again.
+									</span>
+									<Button
+										type="button"
+										variant="outline"
+										size="xs"
+										onClick={() => void retryCollection(activeCollection)}
+									>
+										<RotateCwIcon className="size-3" aria-hidden="true" />
+										Retry
+									</Button>
+								</div>
+							) : null}
+
 							<div
 								ref={gridRef}
 								id="characters"
@@ -298,12 +368,26 @@ export function CompanionRoster({
 									<CompanionTile
 										key={character.id}
 										character={character}
-										collection={collectionFor(character.id)}
+										collection={character.collection}
 										selected={character.id === selectedId}
 										onSelect={handleSelect}
 									/>
 								))}
 							</div>
+
+							{hasMoreTiles ? (
+								<div ref={loadMoreRef} className="mt-3 flex justify-center pb-1">
+									<Button
+										type="button"
+										variant="outline"
+										size="sm"
+										className="bg-card text-xs"
+										onClick={revealMoreTiles}
+									>
+										Show more ({filteredCharacters.length - visibleCharacters.length} remaining)
+									</Button>
+								</div>
+							) : null}
 
 							{filteredCharacters.length === 0 ? (
 								<div
@@ -319,10 +403,15 @@ export function CompanionRoster({
 									<div className="space-y-1">
 										<p className="text-sm font-medium text-foreground">
 											No companions match &ldquo;{searchQuery.trim()}&rdquo;
-											{activeCollection !== "all" ? ` in ${activeCollection}` : ""}.
+											{activeCollection !== "all"
+												? ` in ${activeCollection}`
+												: activePackage !== "all"
+													? ` in ${packageMetaFor(activePackage).label}`
+													: ""}
+											.
 										</p>
 										<p className="text-xs text-muted-foreground">
-											Try searching by name, mood trait, or signature move.
+											Try searching by name, inspiration, collection, or signature move.
 										</p>
 									</div>
 									<div className="flex flex-wrap items-center justify-center gap-2">
@@ -331,7 +420,11 @@ export function CompanionRoster({
 												type="button"
 												variant="secondary"
 												size="sm"
-												onClick={() => handleSelectCollection("all")}
+												onClick={() => {
+													setActivePackage("all");
+													setActiveCollection("all");
+													setVisibleCount(INITIAL_VISIBLE_TILES);
+												}}
 											>
 												Search all collections
 											</Button>
@@ -343,7 +436,9 @@ export function CompanionRoster({
 											className="bg-card"
 											onClick={() => {
 												setSearchQuery("");
-												handleSelectCollection("all");
+												setActivePackage("all");
+												setActiveCollection("all");
+												setVisibleCount(INITIAL_VISIBLE_TILES);
 											}}
 										>
 											Clear search
@@ -359,7 +454,8 @@ export function CompanionRoster({
 					<CompanionInspector
 						character={activeCharacter}
 						collection={collectionFor(activeCharacter.id)}
-						onSelectCollection={handleSelectCollection}
+						onSelectCollection={handleJumpToCollection}
+						onSelectPackage={handleJumpToPackage}
 					/>
 				) : null}
 			</div>

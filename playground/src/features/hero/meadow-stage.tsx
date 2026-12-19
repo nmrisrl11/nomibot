@@ -5,11 +5,18 @@ import {
 	PauseIcon,
 	PlayIcon,
 	RotateCcwIcon,
+	RotateCwIcon,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
-import { normalizeMood, roster } from "@/lib/bot";
+import {
+	normalizeMood,
+	retryCollection,
+	roster,
+	useCollectionStatus,
+	useRosterVersion,
+} from "@/lib/bot";
 import { createMeadowAnimator, type MeadowAnimator } from "@/lib/meadow";
 import { cn } from "@/lib/utils";
 import type { AnimationMode, Character, MoodState, Robot } from "@/types/playground";
@@ -50,6 +57,8 @@ export function MeadowStage({
 	const robotRef = useRef<Robot>(null);
 	const animatorRef = useRef<MeadowAnimator | null>(null);
 	const reducedMotion = useReducedMotion();
+	const rosterVersion = useRosterVersion();
+	const collectionStatus = useCollectionStatus(character.collection);
 	const initialMeadowRef = useRef({ night: isDark, reducedMotion, paused });
 
 	useEffect(() => {
@@ -87,7 +96,7 @@ export function MeadowStage({
 		syncMood();
 		document.addEventListener("nomibot-mood", syncMood);
 		return () => document.removeEventListener("nomibot-mood", syncMood);
-	}, [character.id, onMoodChange]);
+	}, [character.id, onMoodChange, rosterVersion]);
 
 	const indexStr = String(characterIndex + 1).padStart(2, "0");
 	const totalStr = String(totalCharacters).padStart(2, "0");
@@ -192,6 +201,35 @@ export function MeadowStage({
 						<TooltipContent side="bottom">{pauseTooltip}</TooltipContent>
 					</Tooltip>
 				</div>
+				{collectionStatus === "loading" ? (
+					<div
+						role="status"
+						data-slot="stage-load-status"
+						className={cn(
+							hudPillClass,
+							"pointer-events-none absolute right-3 bottom-3 z-20 px-2.5 py-1 font-mono text-[11px] text-muted-foreground",
+						)}
+					>
+						Loading {character.collection}…
+					</div>
+				) : collectionStatus === "error" ? (
+					<div
+						role="alert"
+						data-slot="stage-load-error"
+						className={cn(hudPillClass, "absolute right-3 bottom-3 z-20 gap-1.5 px-2 py-1")}
+					>
+						<span className="text-[11px] font-medium text-foreground">Artwork failed</span>
+						<Button
+							type="button"
+							variant="secondary"
+							size="xs"
+							onClick={() => void retryCollection(character.collection)}
+						>
+							<RotateCwIcon className="size-3" aria-hidden="true" />
+							Retry
+						</Button>
+					</div>
+				) : null}
 			</div>
 		</div>
 	);

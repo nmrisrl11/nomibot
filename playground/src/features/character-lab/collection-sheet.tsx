@@ -2,13 +2,20 @@ import { ArrowUpRightIcon, SparklesIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { ensureCharacterLoaded, isCharacterLoaded } from "@/lib/bot";
-import { collectionFor } from "@/lib/collections";
+import {
+	ensureCharacterLoaded,
+	getExpansionDescription,
+	isCharacterLoaded,
+	useRosterVersion,
+} from "@/lib/bot";
+import { collectionMetaFor } from "@/lib/collections";
 import type { Character, FooterSurface } from "@/types/playground";
 import { descriptions } from "./descriptions";
 import { FooterSample, type Mode } from "./sprite";
 
 const SURFACES: readonly FooterSurface[] = ["light", "dark"];
+const INITIAL_SHEET_CARDS = 40;
+const SHEET_CARD_STEP = 40;
 
 function SheetCard({
 	character,
@@ -39,9 +46,12 @@ function SheetCard({
 		return () => observer.disconnect();
 	}, [character.id]);
 
-	const collection = collectionFor(character.id);
+	useRosterVersion();
+	const meta = collectionMetaFor(character.collection);
 	const details =
-		descriptions[character.name] ?? `${character.signature} — ${character.trait.toLowerCase()}.`;
+		descriptions[character.name] ??
+		getExpansionDescription(character.id) ??
+		`${character.signature} — ${character.trait.toLowerCase()}.`;
 	const resolvedMode: Mode = inView ? mode : mode === "happy" ? "happy" : "neutral";
 
 	return (
@@ -55,8 +65,13 @@ function SheetCard({
 					<div className="flex flex-wrap items-center gap-1.5">
 						<h3 className="text-base leading-tight font-bold">{character.name}</h3>
 						<Badge variant="outline" className="text-[11px]">
-							{collection}
+							{meta.name}
 						</Badge>
+						{meta.kind === "expansion" ? (
+							<Badge variant="secondary" className="font-mono text-[10px]">
+								{meta.npmName}
+							</Badge>
+						) : null}
 					</div>
 					<p className="text-xs font-medium text-muted-foreground">
 						{`${character.personality} · ${character.trait}`}
@@ -98,6 +113,11 @@ interface CollectionSheetProps {
 }
 
 export function CollectionSheet({ companions, mode, onInspect }: CollectionSheetProps) {
+	const [visibleCount, setVisibleCount] = useState(INITIAL_SHEET_CARDS);
+	const visibleCompanions =
+		companions.length <= visibleCount ? companions : companions.slice(0, visibleCount);
+	const remaining = companions.length - visibleCompanions.length;
+
 	return (
 		<section aria-labelledby="sheet-heading" className="space-y-3">
 			<div className="flex flex-wrap items-center justify-between gap-2">
@@ -109,10 +129,24 @@ export function CollectionSheet({ companions, mode, onInspect }: CollectionSheet
 				</p>
 			</div>
 			<ul className="grid grid-cols-1 gap-3 xl:grid-cols-2">
-				{companions.map((character) => (
+				{visibleCompanions.map((character) => (
 					<SheetCard key={character.id} character={character} mode={mode} onInspect={onInspect} />
 				))}
 			</ul>
+			{remaining > 0 ? (
+				<div className="flex justify-center pt-2">
+					<Button
+						type="button"
+						variant="outline"
+						size="sm"
+						onClick={() =>
+							setVisibleCount((current) => Math.min(companions.length, current + SHEET_CARD_STEP))
+						}
+					>
+						{`Show more (${remaining} remaining)`}
+					</Button>
+				</div>
+			) : null}
 		</section>
 	);
 }

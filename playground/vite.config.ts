@@ -3,18 +3,28 @@ import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
 
-const srcRoot = fileURLToPath(new URL("../src/", import.meta.url))
-	.replaceAll("\\", "/")
-	.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
-	.replaceAll("/", "[/\\\\]");
+function escapeRegexRoot(relativeUrl: string): string {
+	return fileURLToPath(new URL(relativeUrl, import.meta.url))
+		.replaceAll("\\", "/")
+		.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+		.replaceAll("/", "[/\\\\]");
+}
+
+const srcRoot = escapeRegexRoot("../src/");
+const expansionsRoot = escapeRegexRoot("../expansions/");
 
 const coreRuntimePattern = new RegExp(`^${srcRoot}[^/\\\\]+\\.js$`);
 const collectionModulePattern = new RegExp(`^${srcRoot}collections[/\\\\][^/\\\\]+\\.js$`);
+const expansionCollectionPattern = new RegExp(
+	`^${expansionsRoot}(?!shared[/\\\\])[a-z]+[/\\\\][a-z]+\\.js$`,
+);
 const PIXEL_STRING = /"([ksbwhypradcovmgtlu./]{4,})"/g;
+const SKIP_FIELD_BEFORE =
+	/(?:badge|name|trait|personality|signature|design|motion|actions|colors|tap|hello)\s*:\s*$/;
 
 function compressPatterns(source: string): string {
 	return source.replace(PIXEL_STRING, (match, inner: string, offset: number) => {
-		if (/badge\s*:\s*$/.test(source.slice(Math.max(0, offset - 20), offset))) {
+		if (SKIP_FIELD_BEFORE.test(source.slice(Math.max(0, offset - 24), offset))) {
 			return match;
 		}
 		const lineEnd = source.indexOf("\n", offset + match.length);
@@ -82,12 +92,18 @@ function optimizePixelCollections(): Plugin {
 		apply: "build",
 		transform(code, id) {
 			const cleanId = id.split("?", 1)[0];
-			if (!collectionModulePattern.test(cleanId) || /[/\\]index\.js$/.test(cleanId)) {
+			const isBundled = collectionModulePattern.test(cleanId) && !/[/\\]index\.js$/.test(cleanId);
+			const isExpansion = expansionCollectionPattern.test(cleanId);
+			if (!isBundled && !isExpansion) {
 				return null;
 			}
-			const trimmed = code
+			let trimmed = code
 				.replace(/^\s*shell\s*:\s*"square",?\r?\n/gm, "")
 				.replace(/^\s*shell\s*:\s*"round",/gm, "\t\t\tshell: 1,");
+			if (isExpansion) {
+				// Strip dev-only Character Lab copy from production expansion chunks.
+				trimmed = trimmed.replace(/^\s*(?:design|motion)\s*:\s*"(?:\\.|[^"\\])*",?\r?\n/gm, "");
+			}
 			return {
 				code: compressPatterns(trimmed),
 				map: null,
@@ -95,6 +111,52 @@ function optimizePixelCollections(): Plugin {
 		},
 	};
 }
+
+const EXPANSION_CHUNK_SPECS: readonly (readonly [string, string])[] = [
+	["adventure", "camping"],
+	["adventure", "exploration"],
+	["adventure", "survival"],
+	["adventure", "extreme"],
+	["ancient", "civilizations"],
+	["ancient", "archaeology"],
+	["ancient", "wonders"],
+	["arts", "instruments"],
+	["arts", "performance"],
+	["arts", "photography"],
+	["celebration", "festivals"],
+	["celebration", "holidays"],
+	["celebration", "traditions"],
+	["culinary", "cuisine"],
+	["culinary", "desserts"],
+	["culinary", "fruits"],
+	["culinary", "vegetables"],
+	["digital", "systems"],
+	["digital", "browsers"],
+	["digital", "communication"],
+	["digital", "productivity"],
+	["discovery", "dinosaurs"],
+	["discovery", "science"],
+	["discovery", "weather"],
+	["discovery", "celestial"],
+	["earth", "minerals"],
+	["earth", "formations"],
+	["earth", "volcanoes"],
+	["earth", "fossils"],
+	["engineering", "robotics"],
+	["engineering", "machinery"],
+	["engineering", "construction"],
+	["engineering", "energy"],
+	["infrastructure", "databases"],
+	["infrastructure", "observability"],
+	["legends", "mythology"],
+	["legends", "haunted"],
+	["skills", "sports"],
+	["skills", "professions"],
+	["wildlife", "mammals"],
+	["wildlife", "birds"],
+	["wildlife", "insects"],
+	["wildlife", "reptiles"],
+];
 
 export default defineConfig({
 	base: "/",
@@ -197,6 +259,14 @@ export default defineConfig({
 							name: "pack-cyber",
 							test: /[/\\]src[/\\]collections[/\\](?:packs[/\\]cyber|cyber-[ab])\.js$/u,
 						},
+						{
+							name: "pack-exp-shared",
+							test: /[/\\]expansions[/\\]shared[/\\]character\.js$/u,
+						},
+						...EXPANSION_CHUNK_SPECS.map(([pkg, group]) => ({
+							name: `pack-${pkg}-${group}`,
+							test: new RegExp(`[/\\\\]expansions[/\\\\]${pkg}[/\\\\]${group}\\.js$`, "u"),
+						})),
 						{
 							name: "nomibot",
 							test: coreRuntimePattern,
