@@ -1,0 +1,103 @@
+---
+title: Bare <nomi-bot> Element
+description: Pair <nomi-bot> with your own existing credit markup and control poses, visits, and trust programmatically.
+---
+
+Use the bare `<nomi-bot>` custom element when your site already renders its own footer credit or when you want full programmatic control over playback, visits, and mood events.
+
+## Bring your own credit
+
+Place your credit element **before** `<nomi-bot>` in the same parent and DOM root, then pass the credit element's `id` to `<nomi-bot credit="...">`.
+
+<Callout type="info" title="Attribute difference from <nomi-footer>">
+	On `<nomi-footer>`, `credit` sets literal text. On bare `<nomi-bot>`, `credit` is the **DOM `id`**
+	of an existing sibling element to visit and interact with. Omit `credit` for a solo companion.
+</Callout>
+
+```html
+<div class="signature-row">
+	<button type="button" id="maker">Created by <strong>Nomer</strong></button>
+	<nomi-bot id="twig" character="twig" credit="maker"></nomi-bot>
+</div>
+<button type="button" id="playback">Pause Twig</button>
+```
+
+Leave headroom above the credit so jumps and letter walks never clip:
+
+```css
+.signature-row {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	padding: 48px 18px 6px;
+}
+
+#maker {
+	white-space: nowrap;
+}
+
+#twig {
+	min-width: 0;
+}
+```
+
+## Programmatic control
+
+Wait for `customElements.whenDefined("nomi-bot")` before calling imperative methods:
+
+```js
+await customElements.whenDefined("nomi-bot");
+
+const twig = document.querySelector("#twig");
+const playback = document.querySelector("#playback");
+
+playback.addEventListener("click", () => {
+	const paused = twig.toggleAttribute("paused");
+	playback.textContent = paused ? "Play Twig" : "Pause Twig";
+});
+
+// Trigger a credit visit in Auto mode
+twig.greet("tour");
+
+// Inspect current mood ("Wary" | "Curious" | "Friendly" | "Affectionate")
+console.log(twig.mood);
+
+// Reset this character's local trust score back to neutral
+twig.resetTrust();
+```
+
+### Reaching `<nomi-bot>` inside `<nomi-footer>`
+
+If you use `<nomi-footer>` and still want to call `greet()` or read `mood`, query its shadow root once both elements are defined:
+
+```js
+await customElements.whenDefined("nomi-footer");
+const bot = document.querySelector("nomi-footer")?.shadowRoot?.querySelector("nomi-bot");
+bot?.greet("peek");
+```
+
+## Listening for mood changes
+
+Whenever any companion's trust mood updates, NomiBot dispatches a `nomibot-mood` event on `document`:
+
+```js
+document.addEventListener("nomibot-mood", () => {
+	const twig = document.querySelector("#twig");
+	if (twig) {
+		console.log("Updated mood:", twig.mood);
+	}
+});
+```
+
+## Programmatic bot registration
+
+You can register custom or individual bot definitions directly at runtime:
+
+```js
+import { registerBot, registerBots } from "nomibot";
+
+registerBot(myCustomBot);
+// or in plain HTML:
+customElements.get("nomi-bot")?.register(myCustomBot);
+```

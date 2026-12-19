@@ -7,6 +7,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { preview } from "vite";
 import { buildExpansions } from "../../scripts/expansions.mjs";
+import { buildCatalogData } from "../scripts/generate-catalog.mjs";
 
 const { chromium } = createRequire(import.meta.url)("playwright");
 const source = readFileSync(new URL("../../nomibot.js", import.meta.url), "utf8");
@@ -16,6 +17,12 @@ const coreUrl = `${cdn}/nomibot@${version}/nomibot.js`;
 const packPrefix = `${cdn}/nomibot@${version}/packs/`;
 const distDir = fileURLToPath(new URL("../dist", import.meta.url));
 const repoRoot = fileURLToPath(new URL("../..", import.meta.url));
+const catalogData = await buildCatalogData();
+const expansionVersions = new Map(
+	catalogData.packages
+		.filter((pkg) => pkg.kind === "expansion")
+		.map((pkg) => [pkg.slug, pkg.version]),
+);
 
 let site, base;
 before(async () => {
@@ -204,16 +211,16 @@ test("playground loads deep links, filters packages & collections, handles lazy 
 	await page.waitForSelector("#install-command");
 	await page.evaluate(() => window.scrollTo(0, 0));
 
-	// Footer renders live .site-footer-bot (pause hidden via ::part) + Buy me a coffee in Resources.
+	// Footer renders live .site-footer-bot (pause hidden by default or via ::part) + Buy me a coffee in Resources.
 	const footerBot = page.locator("footer nomi-footer.site-footer-bot");
 	assert.equal(await footerBot.count(), 1);
 	assert.equal(await footerBot.getAttribute("character"), "orbit");
-	const footerPauseDisplay = await page.evaluate(() => {
+	const footerPauseHidden = await page.evaluate(() => {
 		const el = document.querySelector("footer nomi-footer.site-footer-bot");
 		const pause = el?.shadowRoot?.querySelector("#pause");
-		return pause ? getComputedStyle(pause).display : null;
+		return !pause || pause.hidden || getComputedStyle(pause).display === "none";
 	});
-	assert.equal(footerPauseDisplay, "none");
+	assert.equal(footerPauseHidden, true);
 	const resourcesNav = page.locator("footer").getByRole("navigation", { name: "Resources" });
 	const supportLink = resourcesNav.getByRole("link", { name: "Buy me a coffee" });
 	assert.equal(await supportLink.getAttribute("href"), "https://buymeacoffee.com/nmrisrl11");
@@ -314,7 +321,7 @@ test("playground loads deep links, filters packages & collections, handles lazy 
 	assert.equal(await chosen.textContent(), "Funnel");
 	const inspectorText = await page.locator('[data-slot="companion-inspector"]').textContent();
 	assert.ok(inspectorText?.includes("@nomibot/discovery/weather"));
-	assert.ok(inspectorText?.includes("v0.1.0"));
+	assert.ok(inspectorText?.includes(`v${expansionVersions.get("discovery")}`));
 
 	// Reset package filter back to All packages.
 	await selectRadixOption(page, "#roster-package-select", "All packages");
@@ -561,10 +568,13 @@ test("footer export produces verified React and dual-order HTML snippets for Cor
 			}
 		}
 		const expMatch = url.match(
-			/^https:\/\/cdn\.jsdelivr\.net\/npm\/@nomibot\/([a-z]+)@0\.1\.0\/packs\/([a-z]+)\.js$/,
+			/^https:\/\/cdn\.jsdelivr\.net\/npm\/@nomibot\/([a-z]+)@([^/]+)\/packs\/([a-z]+)\.js$/,
 		);
 		if (expMatch) {
-			const [, pkgSlug, groupSlug] = expMatch;
+			const [, pkgSlug, pkgVersion, groupSlug] = expMatch;
+			if (pkgVersion !== expansionVersions.get(pkgSlug)) {
+				return route.abort();
+			}
 			return route.fulfill({
 				body: readFileSync(
 					new URL(`../../dist/expansions/${pkgSlug}/packs/${groupSlug}.js`, import.meta.url),
@@ -681,9 +691,10 @@ test("footer export produces verified React and dual-order HTML snippets for Cor
 		);
 		await page.locator("#install-guide").scrollIntoViewIfNeeded();
 		await page.waitForSelector("#install-command");
+		const expVersion = expansionVersions.get(pkgSlug);
 		assert.equal(
 			await page.textContent("#install-command"),
-			`npm install nomibot@${version} @nomibot/${pkgSlug}@0.1.0`,
+			`npm install nomibot@${version} @nomibot/${pkgSlug}@${expVersion}`,
 		);
 		const component = await copy();
 		assert.ok(component.startsWith('"use client";\n\n'));
@@ -693,7 +704,7 @@ test("footer export produces verified React and dual-order HTML snippets for Cor
 
 		await selectRadixOption(page, "#language", "HTML");
 		const markup = await copy();
-		const expScript = `${cdn}/@nomibot/${pkgSlug}@0.1.0/packs/${groupSlug}.js`;
+		const expScript = `${cdn}/@nomibot/${pkgSlug}@${expVersion}/packs/${groupSlug}.js`;
 		assert.ok(
 			markup.startsWith(
 				`<script defer src="${coreUrl}"></script>\n<script defer src="${expScript}"></script>\n<nomi-footer`,

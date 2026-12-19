@@ -1,0 +1,129 @@
+---
+title: React & Next.js
+description: Use the <NomiBot /> React component with TypeScript, Tailwind CSS, Next.js App Router, and tree-shaken companion imports.
+---
+
+The default `nomibot` entry provides a React 18+ component (`NomiBot`) with full TypeScript definitions and SSR-safe hydration. On the server, `<NomiBot />` renders the host container and your visible credit immediately; in the browser, it upgrades seamlessly with the interactive canvas companion.
+
+## Basic usage
+
+```tsx
+import NomiBot from "nomibot";
+
+export function SiteFooter() {
+	return (
+		<footer>
+			<NomiBot character="twig" credit="Made by Alex" />
+		</footer>
+	);
+}
+```
+
+You can also use the named export `import { NomiBot, type NomiBotProps } from "nomibot"`.
+
+## Next.js App Router & React Server Components
+
+The `nomibot` React wrapper already includes `"use client"` at the top of its entry point, so rendering `<NomiBot character="twig" />` with string props works directly from a Server Component page or layout.
+
+<Callout type="warn" title='Passing companion objects requires "use client"'>
+	When you pass a **bot definition object** (for example `import {boba} from "nomibot/bots"` or
+	`import NomiBot, {rexel} from "@nomibot/discovery/react"`), keep the import and `<NomiBot />` JSX
+	together inside a `"use client"` component. Companion definitions contain animation functions that
+	cannot be serialized across the React Server Component boundary.
+</Callout>
+
+```tsx
+"use client";
+
+import NomiBot from "nomibot";
+import { oxide } from "nomibot/bots";
+
+export function RustFooter() {
+	return <NomiBot character={oxide} credit="Built in Rust" />;
+}
+```
+
+## Loading bundled themes vs single bots
+
+Pick the pattern that matches your bundle budget:
+
+```tsx
+// Option 1: Register one bundled theme (great when switching characters within a theme)
+import NomiBot from "nomibot";
+import "nomibot/frameworks";
+
+export function FrameworksFooter() {
+	return <NomiBot character="nucleus" />;
+}
+```
+
+```tsx
+// Option 2: Tree-shake a single companion (smallest bundle)
+"use client";
+
+import NomiBot from "nomibot";
+import { nucleus } from "nomibot/bots";
+
+export function SingleBotFooter() {
+	return <NomiBot character={nucleus} />;
+}
+```
+
+## Rich credits with links & Tailwind CSS
+
+Pass any inline React node to `credit`. Plain text renders inside an accessible native `<button>`, while rich markup sits inside a `<span>` so embedded links preserve normal focus, keyboard activation, and navigation:
+
+```tsx
+import NomiBot from "nomibot";
+
+export function LinkedFooter() {
+	return (
+		<NomiBot
+			character="orbit"
+			className="rounded-xl bg-[#202034] px-4 text-[#fff3d9]"
+			creditClassName="text-sm font-medium"
+			credit={
+				<span>
+					Crafted by{" "}
+					<a className="underline underline-offset-4" href="/about">
+						Alex
+					</a>
+				</span>
+			}
+		/>
+	);
+}
+```
+
+<Callout type="info" title="Keep labels concise and ancestors unclipped">
+	NomiBot measures your rendered text letters so the companion can hop and perch above them. Avoid
+	`overflow: hidden` or tight fixed heights on parent containers so jumps and peeks never clip.
+</Callout>
+
+## Using optional `@nomibot/*` expansions
+
+Install an expansion package alongside `nomibot`, then import `NomiBot` and your chosen companion directly from `@nomibot/<slug>/react` inside a client component:
+
+```bash
+npm install nomibot @nomibot/discovery
+```
+
+```tsx
+"use client";
+
+import NomiBot, { rexel } from "@nomibot/discovery/react";
+
+export function DinoFooter() {
+	return <NomiBot character={rexel} credit="Fossil Lab" />;
+}
+```
+
+## Exported TypeScript types
+
+`nomibot` ships built-in TypeScript declarations covering every base companion and custom definition:
+
+- `NomiBotProps` — component prop interface
+- `NomiBotCoreCharacter` — union of all 17 Core IDs
+- `NomiBotThemedCharacter` — union of all 300 bundled themed IDs
+- `NomiBotCharacter` — union of all 317 base IDs
+- `NomiBotDefinition`, `NomiBotProfile`, `NomiBotHead`, `NomiBotSignatureContext` — authoring & `registerBot()` / `registerBots()` types

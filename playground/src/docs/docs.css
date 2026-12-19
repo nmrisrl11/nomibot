@@ -1,0 +1,106 @@
+@import "tailwindcss" source("./");
+@source "../components/brand";
+@source "../../content/docs";
+@source "../../node_modules/fumadocs-ui/dist/**/*.js";
+@import "fumadocs-ui/css/neutral.css";
+@import "fumadocs-ui/css/preset.css";
+@import "../styles/fonts.css";
+@import "../styles/tokens.css";
+@import "../styles/scrollbars.css";
+
+/* Warm Retro-Terminal Meadow theme overrides for Fumadocs UI */
+:root {
+	--color-fd-background: #fbf9f4;
+	--color-fd-foreground: #202034;
+	--color-fd-muted: #f3efe6;
+	--color-fd-muted-foreground: #56556e;
+	--color-fd-popover: #ffffff;
+	--color-fd-popover-foreground: #202034;
+	--color-fd-card: #ffffff;
+	--color-fd-card-foreground: #202034;
+	--color-fd-border: #e5dfd2;
+	--color-fd-primary: #c34315;
+	--color-fd-primary-foreground: #fffdf9;
+	--color-fd-secondary: #f3efe6;
+	--color-fd-secondary-foreground: #202034;
+	--color-fd-accent: #f3efe6;
+	--color-fd-accent-foreground: #202034;
+	--color-fd-ring: #c34315;
+	--color-fd-overlay: color-mix(in oklab, #202034 32%, transparent);
+	--fd-layout-width: 1400px;
+}
+
+.dark,
+.dark #nd-sidebar {
+	--color-fd-background: #11121c;
+	--color-fd-foreground: #f7f3e8;
+	--color-fd-muted: #212437;
+	--color-fd-muted-foreground: #a8a7be;
+	--color-fd-popover: #181a28;
+	--color-fd-popover-foreground: #f7f3e8;
+	--color-fd-card: #181a28;
+	--color-fd-card-foreground: #f7f3e8;
+	--color-fd-border: #2d3047;
+	--color-fd-primary: #ff7d45;
+	--color-fd-primary-foreground: #141118;
+	--color-fd-secondary: #212437;
+	--color-fd-secondary-foreground: #f7f3e8;
+	--color-fd-accent: #212437;
+	--color-fd-accent-foreground: #f7f3e8;
+	--color-fd-ring: #ff7d45;
+	--color-fd-overlay: color-mix(in oklab, #000000 54%, transparent);
+}
+
+@layer base {
+	html {
+		color-scheme: light;
+		-webkit-tap-highlight-color: transparent;
+		-webkit-text-size-adjust: 100%;
+	}
+
+	html.dark {
+		color-scheme: dark;
+	}
+
+	body {
+		min-height: 100svh;
+		background-color: var(--color-fd-background);
+		color: var(--color-fd-foreground);
+		font-family: var(--font-sans);
+		-webkit-font-smoothing: antialiased;
+		text-rendering: optimizeLegibility;
+	}
+
+	h1,
+	h2,
+	h3 {
+		font-family: var(--font-display);
+		text-wrap: balance;
+	}
+
+	code,
+	pre,
+	kbd {
+		font-family: var(--font-mono);
+	}
+
+	::selection {
+		background-color: color-mix(in oklab, var(--brand-terracotta) 22%, transparent);
+		color: var(--color-fd-foreground);
+	}
+
+	:focus-visible {
+		outline: 2px solid var(--color-fd-ring);
+		outline-offset: 2px;
+	}
+}
+
+.docs-preview-bot,
+nomi-bot,
+nomi-footer {
+	image-rendering: pixelated;
+}
+
+.docs-preview-bot:not([pause-control])::part(pause) {
+	display: none;
+}

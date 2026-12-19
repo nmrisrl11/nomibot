@@ -1,0 +1,111 @@
+---
+title: Core & Bundled Themes
+description: Explore all 17 Core companions and 15 bundled themes (300 companions) included inside the zero-dependency nomibot package.
+---
+
+Installing `nomibot` gives you **Core (17 companions)** loaded by default plus **15 bundled themes (300 companions)** available via opt-in subpaths — with zero extra npm packages to install.
+
+<CompanionPreview
+	character="boba"
+	pack="cafe"
+	credit="Brewed with NomiBot"
+	caption="Boba from the bundled nomibot/cafe theme."
+/>
+
+## Core 17 (loaded by default)
+
+Use any Core ID immediately without extra imports (`<NomiBot character="orbit" />` or `<nomi-footer character="orbit"></nomi-footer>`):
+
+| ID       | Personality  | Signature move  | Favorite actions      |
+| :------- | :----------- | :-------------- | :-------------------- |
+| `twig`   | Friendly     | Scarf flutter   | Mixed routine         |
+| `pixel`  | Affectionate | Heart burst     | love, wave, wink      |
+| `byte`   | Quick-witted | Binary cascade  | type, debug, hop      |
+| `sprite` | Playful      | Leaf flurry     | hop, dance, inspect   |
+| `glitch` | Mischievous  | Signal scramble | wink, shake, hop      |
+| `cache`  | Drowsy       | Sleep cycle     | nap, yawn, stretch    |
+| `patch`  | Caring       | Pixel repair    | inspect, debug, proud |
+| `voxel`  | Methodical   | Cube spin       | look, inspect, nod    |
+| `echo`   | Musical      | Beat drop       | dance, hop, wave      |
+| `kernel` | Steady       | Power surge     | proud, nod, stretch   |
+| `syntax` | Studious     | Code compile    | type, coffee, debug   |
+| `dash`   | Restless     | Turbo dash      | walk, hop, stretch    |
+| `orbit`  | Dreamy       | Star orbit      | look, nap, inspect    |
+| `proxy`  | Cautious     | Lockdown        | shy, look, nod        |
+| `vector` | Curious      | Compass sweep   | walk, look, inspect   |
+| `bug`    | Clumsy       | Error bounce    | sneeze, hop, debug    |
+| `flux`   | Magnetic     | Magnet pull     | catch, dance, walk    |
+
+## 15 Bundled Themes (300 companions)
+
+Every themed collection ships inside `nomibot` as its own lightweight subpath (and matching plain-HTML `packs/<collection>.js` file):
+
+| Theme          | Subpath              | HTML pack             | Sample IDs                                             |
+| :------------- | :------------------- | :-------------------- | :----------------------------------------------------- |
+| **AI Agents**  | `nomibot/ai`         | `packs/ai.js`         | `muse`, `lilt`, `duo`, `codie`, `caret`, `wren`        |
+| **Arcade**     | `nomibot/arcade`     | `packs/arcade.js`     | `cab`, `claw`, `kart`, `mecha`, `plush`, `gacha`       |
+| **Cafe**       | `nomibot/cafe`       | `packs/cafe.js`       | `boba`, `mochi`, `ramen`, `matcha`, `latte`, `sushi`   |
+| **Cloud**      | `nomibot/cloud`      | `packs/cloud.js`      | `peak`, `mesh`, `ray`, `nimbus`, `sprout`, `pod`       |
+| **Cyber**      | `nomibot/cyber`      | `packs/cyber.js`      | `floppy`, `modem`, `crt`, `chip`, `drone`, `holo`      |
+| **DevTools**   | `nomibot/devtools`   | `packs/devtools.js`   | `fork`, `octet`, `cargo`, `slate`, `whisk`, `scope`    |
+| **Everyday**   | `nomibot/everyday`   | `packs/everyday.js`   | `crema`, `toast`, `kettle`, `gram`, `bento`, `globe`   |
+| **Fantasy**    | `nomibot/fantasy`    | `packs/fantasy.js`    | `crown`, `rune`, `ember`, `mimic`, `slime`, `moth`     |
+| **Frameworks** | `nomibot/frameworks` | `packs/frameworks.js` | `nucleus`, `sprig`, `stitch`, `page`, `aster`, `sail`  |
+| **Languages**  | `nomibot/languages`  | `packs/languages.js`  | `jolt`, `tys`, `pip`, `oxide`, `rill`, `ziggy`         |
+| **Nature**     | `nomibot/nature`     | `packs/nature.js`     | `acorn`, `petal`, `frost`, `maple`, `clover`, `bamboo` |
+| **Ocean**      | `nomibot/ocean`      | `packs/ocean.js`      | `beacon`, `jelly`, `pearl`, `coral`, `whale`, `otter`  |
+| **Space**      | `nomibot/space`      | `packs/space.js`      | `flare`, `cosmo`, `comet`, `nova`, `void`, `nebula`    |
+| **Studio**     | `nomibot/studio`     | `packs/studio.js`     | `brush`, `ink`, `clay`, `crane`, `film`, `easel`       |
+| **Transit**    | `nomibot/transit`    | `packs/transit.js`    | `loco`, `tram`, `vespa`, `blimp`, `ferry`, `metro`     |
+
+Browse every silhouette, personality, and live signature animation in the [Interactive Playground](/#companions).
+
+## Choosing an import strategy
+
+<Tabs items={["Single theme pack", "Tree-shaken single bot", "All bundled themes"]}>
+	<Tab value="Single theme pack">
+		Best when your page lets visitors switch between companions inside a theme:
+
+    	```tsx
+    	import NomiBot from "nomibot";
+    	import "nomibot/frameworks";
+
+    	export function Footer() {
+    		return <NomiBot character="nucleus" />;
+    	}
+    	```
+    </Tab>
+    <Tab value="Tree-shaken single bot">
+    	Smallest possible bundle when you only need one themed companion:
+
+    	```tsx
+    	"use client";
+
+    	import NomiBot from "nomibot";
+    	import { oxide } from "nomibot/bots";
+
+    	export function Footer() {
+    		return <NomiBot character={oxide} />;
+    	}
+    	```
+    </Tab>
+    <Tab value="All bundled themes">
+    	Registers all 317 base companions at once (Core 17 + all 15 bundled themes):
+
+    	```tsx
+    	import NomiBot from "nomibot";
+    	import "nomibot/all";
+
+    	export function Footer() {
+    		return <NomiBot character="nebula" />;
+    	}
+    	```
+    </Tab>
+
+</Tabs>
+
+<Callout type="info" title="Reserved keyword note for void">
+	Because `void` is a reserved JavaScript keyword, `nomibot/bots` exports the Space companion as
+	`voidBot` (`import {voidBot} from "nomibot/bots"`). When using string IDs with `import
+	"nomibot/space"`, keep passing `character="void"`.
+</Callout>

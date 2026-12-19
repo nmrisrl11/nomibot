@@ -1,0 +1,43 @@
+---
+title: Interactions & Privacy
+description: How visitor gestures, local trust memory, daily routines, reduced motion, and NomiBot's zero-network privacy guarantee work.
+---
+
+Every companion is designed to reward curious visitors without ever nagging or tracking them.
+
+## Visitor interactions
+
+| Gesture                   | How to trigger                                                  | Companion response                                                                    |
+| :------------------------ | :-------------------------------------------------------------- | :------------------------------------------------------------------------------------ |
+| **Tap / click credit**    | Click or tap the footer credit text                             | Waves, sends a heart, peeks, or hops across letters based on mood & personality       |
+| **Pet / head rub**        | Rub across the companion's head, or focus the bot and press `P` | Happy expression, sparkle/heart feedback, and +trust                                  |
+| **Drag & toss**           | Pick up and drag the companion across the footer                | Physics arc, gentle bounce, tumble, or perching on the credit                         |
+| **Idle & daily routines** | Wait in `mode="auto"`                                           | Morning coffee, afternoon hops, late-night debugging, signature moves, and quiet naps |
+| **Seasonal accessories**  | Set `seasonal` prop / attribute                                 | Adds a local October pumpkin or December holly based on the device clock              |
+
+## Local trust memory & moods
+
+Each companion remembers how gently visitors treat them on your site, transitioning across four moods:
+
+`Wary` → `Curious` → `Friendly` → `Affectionate`
+
+- **Storage keys:** Only two tiny values are saved per character ID in `localStorage`:
+  - `nomibot.<id>.trust.v1` — numeric trust score
+  - `nomibot.<id>.trust.v1.time` — last update timestamp
+- **Recovery:** Repeated hard tosses lower trust, while petting speeds recovery. Negative scores also recover naturally by one point every five minutes toward neutral.
+- **Shared across instances:** Multiple instances of the same character on a page share a mood and emit `nomibot-mood` on `document` when updated.
+- **Graceful fallback:** If `localStorage` is blocked by browser privacy settings, trust memory automatically falls back to the current page session with zero errors.
+
+## Zero-network & zero-tracker guarantee
+
+The published `nomibot` npm package and every `@nomibot/*` expansion package are **100% client-side and zero-network**:
+
+- Zero analytics, telemetry, beacons, or third-party requests
+- Zero accounts, cookies, or cross-site identifiers
+- Zero external image or sprite downloads (all pixel art renders procedurally on Canvas 2D)
+
+## Accessibility & motion respect
+
+- **Reduced motion:** When `prefers-reduced-motion: reduce` is active, NomiBot freezes continuous motion cleanly while keeping the companion crisp and recognizable.
+- **Visibility-aware:** Animation loops automatically pause when the footer scrolls offscreen (`IntersectionObserver`) or when the browser tab is hidden (`visibilitychange`), saving CPU and battery.
+- **Keyboard accessible:** Plain-text credits use native `<button>` elements, rich credits preserve native link focus, and the companion button supports keyboard petting via `P`.

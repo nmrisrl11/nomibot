@@ -36,48 +36,52 @@ const RESOURCE_LINKS: readonly {
 	readonly href: string;
 	readonly label: string;
 	readonly title: string;
-	readonly destination: OutboundDestination;
+	readonly external?: boolean;
+	readonly destination?: OutboundDestination;
 }[] = [
 	{
 		href: SITE_CONFIG.links.docs,
-		label: "Integration guide",
-		title: "Read the NomiBot npm and HTML integration guide",
-		destination: "docs",
+		label: "Documentation",
+		title: "Read the NomiBot documentation portal",
 	},
 	{
 		href: SITE_CONFIG.links.charactersDoc,
-		label: "Character roster",
-		title: "Explore companion profiles and behaviors",
-		destination: "characters_doc",
+		label: "Companions guide",
+		title: "Explore Core companions, bundled themes, and expansions",
 	},
 	{
 		href: SITE_CONFIG.links.changelog,
 		label: "Changelog",
 		title: "View NomiBot release history and changelog",
+		external: true,
 		destination: "changelog",
 	},
 	{
 		href: SITE_CONFIG.links.npm,
 		label: "npm",
 		title: "View the nomibot package on npm",
+		external: true,
 		destination: "npm",
 	},
 	{
 		href: SITE_CONFIG.links.repository,
 		label: "GitHub",
 		title: "View the NomiBot source code on GitHub",
+		external: true,
 		destination: "github",
 	},
 	{
 		href: SITE_CONFIG.links.issues,
 		label: "Issues",
 		title: "Report a bug or request a feature on GitHub",
+		external: true,
 		destination: "github",
 	},
 	{
 		href: SITE_CONFIG.links.support,
 		label: "Buy me a coffee",
 		title: "Support NomiBot on Buy Me a Coffee",
+		external: true,
 		destination: "support",
 	},
 ];
@@ -159,17 +163,27 @@ export function SiteFooter({
 							<ul className="space-y-2">
 								{RESOURCE_LINKS.map((link) => (
 									<li key={link.href}>
-										<a
-											href={link.href}
-											title={link.title}
-											target="_blank"
-											rel="noreferrer noopener"
-											onClick={() => trackOutboundClick(link.destination)}
-											className={footerLinkClass}
-										>
-											{link.label}
-											<ArrowUpRightIcon className="size-3 shrink-0" aria-hidden="true" />
-										</a>
+										{link.external ? (
+											<a
+												href={link.href}
+												title={link.title}
+												target="_blank"
+												rel="noreferrer noopener"
+												onClick={() => {
+													if (link.destination) {
+														trackOutboundClick(link.destination);
+													}
+												}}
+												className={footerLinkClass}
+											>
+												{link.label}
+												<ArrowUpRightIcon className="size-3 shrink-0" aria-hidden="true" />
+											</a>
+										) : (
+											<a href={link.href} title={link.title} className={footerLinkClass}>
+												{link.label}
+											</a>
+										)}
 									</li>
 								))}
 							</ul>

@@ -1,7 +1,9 @@
 import { fileURLToPath } from "node:url";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
+import { fumadocsMdx } from "fumadocs-mdx/vite";
 import { defineConfig, type Plugin } from "vite";
+import { docsRoutesPlugin, docsSearchIndexPlugin } from "./scripts/docs-vite.ts";
 
 function escapeRegexRoot(relativeUrl: string): string {
 	return fileURLToPath(new URL(relativeUrl, import.meta.url))
@@ -158,14 +160,19 @@ const EXPANSION_CHUNK_SPECS: readonly (readonly [string, string])[] = [
 	["wildlife", "reptiles"],
 ];
 
+const docsContentDir = fileURLToPath(new URL("./content/docs", import.meta.url));
+
 export default defineConfig({
 	base: "/",
 	// Query params (?character=<id>) and #anchors only request the root document; unknown paths return HTTP 404.
 	appType: "mpa",
 	plugins: [
+		...fumadocsMdx({ forcedConfig: {} }),
 		react(),
 		tailwindcss(),
 		characterLabDevRoute(),
+		docsRoutesPlugin(),
+		docsSearchIndexPlugin(docsContentDir),
 		preserveCoreRuntime(),
 		optimizePixelCollections(),
 	],
@@ -190,6 +197,7 @@ export default defineConfig({
 		rolldownOptions: {
 			input: {
 				app: fileURLToPath(new URL("./index.html", import.meta.url)),
+				docs: fileURLToPath(new URL("./docs.html", import.meta.url)),
 				notFound: fileURLToPath(new URL("./404.html", import.meta.url)),
 			},
 			output: {
@@ -200,7 +208,19 @@ export default defineConfig({
 					groups: [
 						{
 							name: "react",
-							test: /[/\\]node_modules[/\\](?:react|react-dom|scheduler)[/\\]/u,
+							test: /[/\\]node_modules[/\\](?:react|react-dom|scheduler)[/\\]|preload-helper/u,
+						},
+						{
+							name: "ui-vendor",
+							test: /[/\\]node_modules[/\\](?:@floating-ui|aria-hidden|tabbable|detect-node-es|class-variance-authority|clsx|tailwind-merge|lucide-react|react-remove-scroll|react-remove-scroll-bar|react-style-singleton|use-callback-ref|use-sidecar|get-nonce|tslib)[/\\]/u,
+						},
+						{
+							name: "fumadocs-search",
+							test: /[/\\]node_modules[/\\]zbsearch[/\\]/u,
+						},
+						{
+							name: "fumadocs",
+							test: /[/\\]node_modules[/\\](?:fumadocs-core|fumadocs-ui|@base-ui|next-themes)[/\\]/u,
 						},
 						{
 							name: "pack-fantasy",

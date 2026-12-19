@@ -1,0 +1,94 @@
+---
+title: Authoring & Contributing
+description: How custom companions are structured, drawn on the 32x36 pixel grid, verified in Character Lab, and contributed under MIT.
+---
+
+NomiBot is open source under the **MIT License**. Whether you want to register a bespoke mascot in your own app or contribute to the repository, every companion shares the same compact procedural schema.
+
+## Companion definition schema
+
+A companion definition (`NomiBotDefinition`) consists of three focused parts:
+
+```js
+export const exampleBot = {
+	profile: {
+		name: "Boba",
+		trait: "Pearl cup",
+		accent: "#d9825b",
+		shade: "#8f4a2e",
+		eyes: "#68f6e2",
+		personality: "Bubbly",
+		actions: "coffee dance hop",
+		hello: "wave",
+		tap: "love",
+		signature: "Pearl sip",
+		badge: "o.o./ooo.",
+	},
+	head: {
+		neutral: "....",
+		shell: "round", // or "square"
+		gear: [
+			// [x, y, pattern, mirror]
+		],
+	},
+	animate({ f, pulse, beat, put, part }) {
+		// 40-frame loop (f = 0..39), returning cleanly to frame 0
+	},
+};
+```
+
+### Registering your own custom bot at runtime
+
+You don't need to fork `nomibot` to render a custom mascot on your own site:
+
+```tsx
+"use client";
+
+import NomiBot, { registerBot } from "nomibot";
+import { myMascot } from "./my-mascot";
+
+registerBot(myMascot);
+
+export function CustomFooter() {
+	return <NomiBot character={myMascot} credit="Custom Mascot" />;
+}
+```
+
+## Pixel canvas & geometry rules
+
+Every companion is rendered on a crisp **32 × 36** logical pixel canvas with feet anchored at `(16, 33)`:
+
+- Keep all drawn pixels inside `0 <= x <= 31` and `0 <= y <= 35` across every frame `f = 0..39`.
+- Keep vertical lift (`headY - lift(f) >= 0`) inside bounds so hats, sprouts, and signature props never clip at the top edge.
+- Keep static gear above resting gloves (`y <= 25`) for clean silhouette separation on both light and dark surfaces.
+- Keep `animate()` and optional `lift()` self-contained (using parameters, local variables, and built-ins like `Math`) so collection pack builds serialize cleanly.
+
+## Local sprite workbench
+
+When contributing to the repository, run the playground locally with Node 24:
+
+```bash
+npm run dev --prefix playground
+```
+
+Open the dev-only **Character Lab** route in your local Vite server (excluded from production builds; see `docs/characters.md` in the repository for the local workbench path) to inspect any companion with:
+
+- **6× pixel loupe** with optional pixel grid overlay
+- **Frame scrubber** across `f = 0..39` and 5-frame signature strip
+- **Light & dark contrast previews** side by side
+
+## Verification & bundle size guards
+
+Before opening a pull request, run the full repository verification gate:
+
+```bash
+npm run lint
+npm run format:check
+npm run typecheck
+npm run check:pack
+npm test
+npm run build --prefix playground
+npm test --prefix playground
+```
+
+`npm run check:pack` enforces strict raw and gzip size budgets across `nomibot.js`, every collection pack, `bots.js`, and every `@nomibot/*` expansion archive so NomiBot stays featherweight as it grows.

@@ -1,0 +1,74 @@
+---
+title: Plain HTML & CDN
+description: Embed <nomi-footer> in static HTML, Astro, Eleventy, Vue, Svelte, or any browser bundle with zero frameworks required.
+---
+
+NomiBot ships standalone, zero-dependency Web Components (`<nomi-footer>` and `<nomi-bot>`) that work in any HTML page or bundler without React.
+
+## Static HTML via CDN
+
+Add `nomibot.js` and a `<nomi-footer>` element with a closing tag:
+
+```html
+<script defer src="https://cdn.jsdelivr.net/npm/nomibot@1.0.0/nomibot.js"></script>
+<footer>
+	<nomi-footer character="twig" credit="Designed by Sam"></nomi-footer>
+</footer>
+```
+
+### Adding a bundled theme or expansion script
+
+Collection packs communicate with the runtime through a shared global registration queue (`globalThis[Symbol.for("nomibot.registry")]`). That means **scripts can load in either order** without race conditions — any `<nomi-footer>` already on the page upgrades automatically as soon as its pack arrives.
+
+```html
+<!-- Bundled theme (already inside nomibot) -->
+<script defer src="https://cdn.jsdelivr.net/npm/nomibot@1.0.0/nomibot.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/nomibot@1.0.0/packs/cafe.js"></script>
+<nomi-footer character="boba" credit="Designed by Sam"></nomi-footer>
+```
+
+```html
+<!-- Optional @nomibot/* expansion pack -->
+<script defer src="https://cdn.jsdelivr.net/npm/nomibot@1.0.0/nomibot.js"></script>
+<script
+	defer
+	src="https://cdn.jsdelivr.net/npm/@nomibot/discovery@1.0.0/packs/dinosaurs.js"
+></script>
+<nomi-footer character="rexel" credit="Natural History"></nomi-footer>
+```
+
+## Slotted links and rich markup
+
+Use the `credit` attribute for plain text, or supply one child with `slot="credit"` for links and styled inline HTML. When both are present, the slotted element takes precedence.
+
+```html
+<nomi-footer character="pixel" class="signature">
+	<span slot="credit">Designed by <a href="/about">Sam</a></span>
+</nomi-footer>
+```
+
+## Boolean attributes
+
+HTML boolean attributes turn features on when present and off when omitted:
+
+```html
+<!-- Hide the credit text (solo companion) -->
+<nomi-footer character="orbit" hide-credit></nomi-footer>
+
+<!-- Opt in to the floating top-right pause toggle + seasonal accessories -->
+<nomi-footer character="twig" pause-control seasonal></nomi-footer>
+
+<!-- Force playback off programmatically -->
+<nomi-footer character="twig" paused></nomi-footer>
+```
+
+## Non-React browser bundles (Vite, Astro, Vue, Svelte)
+
+If you use a bundler without React, import `nomibot/element` to register the custom elements and opt in to any collection subpath:
+
+```js
+import "nomibot/element";
+import "nomibot/languages";
+```
+
+Then render `<nomi-footer character="oxide" credit="Built with Rust"></nomi-footer>` in your template.

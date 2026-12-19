@@ -46,14 +46,10 @@ export function SiteHeader({ isDark, onToggleTheme }: SiteHeaderProps) {
 					</a>
 					<a
 						href={SITE_CONFIG.links.docs}
-						title="Read the NomiBot npm and HTML integration guide"
-						target="_blank"
-						rel="noreferrer noopener"
-						onClick={() => trackOutboundClick("docs")}
+						title="Read the NomiBot documentation"
 						className={navLinkClass}
 					>
 						Docs
-						<ArrowUpRightIcon className="size-3.5" aria-hidden="true" />
 					</a>
 				</nav>
 

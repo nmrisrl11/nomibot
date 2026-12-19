@@ -1,0 +1,20 @@
+{
+	"title": "NomiBot Documentation",
+	"pages": [
+		"---Getting Started---",
+		"index",
+		"quick-start",
+		"---Integration Guides---",
+		"guides/react",
+		"guides/html",
+		"guides/bare-element",
+		"---Companions---",
+		"companions/core-and-themes",
+		"companions/expansions",
+		"---Reference---",
+		"reference/props-and-attributes",
+		"reference/styling",
+		"reference/interactions-and-privacy",
+		"reference/authoring"
+	]
+}

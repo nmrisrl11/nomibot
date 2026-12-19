@@ -1,0 +1,103 @@
+---
+title: Styling & Customization
+description: Match your site's light and dark themes with className, inline styles, Tailwind CSS, and Shadow DOM CSS parts.
+---
+
+NomiBot inherits text color and typography cleanly from its host container and exposes Shadow DOM `::part()` hooks for fine-grained styling in plain CSS.
+
+<CompanionPreview
+	character="nucleus"
+	pack="frameworks"
+	credit="Dark Surface Example"
+	surface="dark"
+	caption="Nucleus on a dark midnight-indigo footer surface."
+/>
+
+## React inline styles & Tailwind
+
+Style the outer host with `className` / `style`, and style the credit label independently with `creditClassName` / `creditStyle`:
+
+```tsx
+import { NomiBot, type NomiBotProps } from "nomibot";
+
+const footerProps: NomiBotProps = {
+	character: "twig",
+	credit: "Made by Alex",
+	style: {
+		backgroundColor: "#202034",
+		color: "#fff3d9",
+		borderRadius: 16,
+	},
+	creditStyle: {
+		color: "#ffe4ad",
+		fontSize: 15,
+		fontFamily: "monospace",
+	},
+};
+
+export function Signature() {
+	return <NomiBot {...footerProps} />;
+}
+```
+
+With Tailwind CSS:
+
+```tsx
+<NomiBot
+	character="twig"
+	className="rounded-xl border border-neutral-800 bg-neutral-950 text-amber-50"
+	creditClassName="text-sm font-medium tracking-tight"
+	credit="Built with NomiBot"
+/>
+```
+
+## Styling `<nomi-footer>` with CSS `::part()`
+
+`<nomi-footer>` exposes three CSS Shadow Parts:
+
+- `::part(credit)` — the default credit button when using the `credit` attribute
+- `::part(bot)` — the inner `<nomi-bot>` custom element
+- `::part(pause)` — the optional floating pause/play button (visible when `pause-control` / `showPause` is enabled)
+
+```css
+.signature {
+	background: #202034;
+	color: #fff3d9;
+	border-radius: 1rem;
+}
+
+.signature::part(credit),
+.signature [slot="credit"] {
+	font:
+		500 15px/1.4 Georgia,
+		serif;
+}
+
+.signature a {
+	color: inherit;
+}
+
+/* Applies when pause-control is enabled */
+.signature::part(pause) {
+	color: #ffe4ad;
+}
+```
+
+## Opt-in pause control preview
+
+Pass `showPause` (React) or `pause-control` (HTML) if you want visitors to have a dedicated toggle right on the footer:
+
+<CompanionPreview
+	character="oxide"
+	pack="languages"
+	credit="Opt-in Pause Control"
+	surface="light"
+	showPause
+	caption="Oxide with pause-control enabled on a light surface."
+/>
+
+## Layout tips
+
+- **Avoid `overflow: hidden` on ancestors:** Companions jump above the credit text and peek around edges; clipping ancestors will crop the top of jumps.
+- **Keep credits concise:** Long labels wrap across multiple lines (visits track the top line). Short 2–4 word credits give the cleanest choreography.
+- **Contrast check:** Set host `color` with at least 4.5:1 contrast against the footer surface so both the credit and optional pause button remain accessible.

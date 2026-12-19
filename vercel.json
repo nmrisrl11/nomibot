@@ -79,6 +79,28 @@
 			"headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }]
 		},
 		{
+			"source": "/docs",
+			"headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }]
+		},
+		{
+			"source": "/docs/(.*)",
+			"headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }]
+		},
+		{
+			"source": "/docs.html",
+			"headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }]
+		},
+		{
+			"source": "/docs-search.json",
+			"headers": [
+				{ "key": "Content-Type", "value": "application/json; charset=utf-8" },
+				{
+					"key": "Cache-Control",
+					"value": "public, max-age=3600, stale-while-revalidate=86400"
+				}
+			]
+		},
+		{
 			"source": "/404",
 			"headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }]
 		},
@@ -95,6 +117,10 @@
 		{
 			"source": "/ph/capture",
 			"destination": "https://us.i.posthog.com/i/v0/e/"
+		},
+		{
+			"source": "/docs/:path*",
+			"destination": "/docs.html"
 		}
 	]
 }

@@ -1,6 +1,5 @@
 import { useId } from "react";
 import {
-	ArrowUpRightIcon,
 	BookOpenIcon,
 	CoffeeIcon,
 	FeatherIcon,
@@ -12,7 +11,6 @@ import {
 import { Button } from "@/components/ui/button";
 import { SITE_CONFIG } from "@/config/site";
 import { GestureCard } from "@/features/guide/gesture-card";
-import { trackOutboundClick } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 
 export interface PlayGuideProps {
@@ -115,16 +113,9 @@ export function PlayGuide({ className }: PlayGuideProps) {
 				</div>
 
 				<Button variant="outline" size="sm" asChild className="w-fit shrink-0 bg-card">
-					<a
-						href={SITE_CONFIG.links.docs}
-						target="_blank"
-						rel="noreferrer noopener"
-						title="Read the NomiBot npm and HTML integration guide on GitHub"
-						onClick={() => trackOutboundClick("docs")}
-					>
+					<a href={SITE_CONFIG.links.docs} title="Read the NomiBot documentation">
 						<BookOpenIcon className="size-3.5 text-muted-foreground" aria-hidden="true" />
-						Integration guide
-						<ArrowUpRightIcon className="size-3.5 text-muted-foreground" aria-hidden="true" />
+						Read the docs
 					</a>
 				</Button>
 			</div>

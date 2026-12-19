@@ -2,6 +2,50 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 	<url>
 		<loc>https://try-nomibot.vercel.app/</loc>
-		<lastmod>2026-12-18</lastmod>
+		<lastmod>2026-12-19</lastmod>
+	</url>
+	<url>
+		<loc>https://try-nomibot.vercel.app/docs</loc>
+		<lastmod>2026-12-19</lastmod>
+	</url>
+	<url>
+		<loc>https://try-nomibot.vercel.app/docs/quick-start</loc>
+		<lastmod>2026-12-19</lastmod>
+	</url>
+	<url>
+		<loc>https://try-nomibot.vercel.app/docs/guides/react</loc>
+		<lastmod>2026-12-19</lastmod>
+	</url>
+	<url>
+		<loc>https://try-nomibot.vercel.app/docs/guides/html</loc>
+		<lastmod>2026-12-19</lastmod>
+	</url>
+	<url>
+		<loc>https://try-nomibot.vercel.app/docs/guides/bare-element</loc>
+		<lastmod>2026-12-19</lastmod>
+	</url>
+	<url>
+		<loc>https://try-nomibot.vercel.app/docs/companions/core-and-themes</loc>
+		<lastmod>2026-12-19</lastmod>
+	</url>
+	<url>
+		<loc>https://try-nomibot.vercel.app/docs/companions/expansions</loc>
+		<lastmod>2026-12-19</lastmod>
+	</url>
+	<url>
+		<loc>https://try-nomibot.vercel.app/docs/reference/props-and-attributes</loc>
+		<lastmod>2026-12-19</lastmod>
+	</url>
+	<url>
+		<loc>https://try-nomibot.vercel.app/docs/reference/styling</loc>
+		<lastmod>2026-12-19</lastmod>
+	</url>
+	<url>
+		<loc>https://try-nomibot.vercel.app/docs/reference/interactions-and-privacy</loc>
+		<lastmod>2026-12-19</lastmod>
+	</url>
+	<url>
+		<loc>https://try-nomibot.vercel.app/docs/reference/authoring</loc>
+		<lastmod>2026-12-19</lastmod>
 	</url>
 </urlset>
