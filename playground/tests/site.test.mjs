@@ -359,16 +359,22 @@ test("playground loads deep links, filters packages & collections, handles lazy 
 
 	// Search filters by name, inspiration, signature, collection, and package with empty state & clear recovery.
 	const searchInput = page.locator("#companion-search");
+	const waitForSingleCompanion = (name) =>
+		page.waitForFunction((expected) => {
+			const buttons = document.querySelectorAll("#characters button");
+			return buttons.length === 1 && buttons[0]?.textContent === expected;
+		}, name);
+
 	await searchInput.fill("tyrannosaurus");
-	await page.waitForFunction(() => document.querySelectorAll("#characters button").length === 1);
+	await waitForSingleCompanion("Rexel");
 	assert.equal(await page.locator("#characters button").first().textContent(), "Rexel");
 
 	await searchInput.fill("heart burst");
-	await page.waitForFunction(() => document.querySelectorAll("#characters button").length === 1);
+	await waitForSingleCompanion("Pixel");
 	assert.equal(await page.locator("#characters button").first().textContent(), "Pixel");
 
 	await searchInput.fill("vercel");
-	await page.waitForFunction(() => document.querySelectorAll("#characters button").length === 1);
+	await waitForSingleCompanion("Peak");
 	assert.equal(await page.locator("#characters button").first().textContent(), "Peak");
 
 	await searchInput.fill("@nomibot/legends");
