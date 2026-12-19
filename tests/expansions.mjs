@@ -254,15 +254,31 @@ export async function checkExpansions() {
 	const approved = { ...weather, publishable: true };
 	assert.equal(releasePackage([approved], tag, "release"), approved);
 	const packages = await buildExpansions();
-	const discovery = packages.find((pack) => pack.slug === "discovery");
-	assert.ok(discovery?.publishable);
-	assert.deepEqual(Object.keys(discovery.collections), [
-		"dinosaurs",
-		"science",
-		"weather",
-		"celestial",
-	]);
-	if (packages.length) checkCharacters(packages);
+	const expected = {
+		discovery: ["dinosaurs", "science", "weather", "celestial"],
+		legends: ["mythology", "haunted"],
+		skills: ["sports", "professions"],
+		infrastructure: ["databases", "observability"],
+		wildlife: ["mammals", "birds", "insects", "reptiles"],
+		ancient: ["civilizations", "archaeology", "wonders"],
+		arts: ["instruments", "performance", "photography"],
+		culinary: ["cuisine", "desserts", "fruits", "vegetables"],
+		engineering: ["robotics", "machinery", "construction", "energy"],
+		digital: ["systems", "browsers", "communication", "productivity"],
+		earth: ["minerals", "formations", "volcanoes", "fossils"],
+		celebration: ["festivals", "holidays", "traditions"],
+		adventure: ["camping", "exploration", "survival", "extreme"],
+	};
+	assert.deepEqual(
+		packages.map((p) => p.slug),
+		Object.keys(expected).sort(),
+	);
+	for (const pack of packages) assert.deepEqual(Object.keys(pack.collections), expected[pack.slug]);
+	assert.deepEqual(
+		packages.filter((p) => p.publishable).map((p) => p.slug),
+		["discovery", "legends"],
+	);
+	checkCharacters(packages);
 	// Exercise the same checks before any expansion has shipped, outside the live catalog.
 	checkCharacters([weather], 2);
 	await assert.rejects(buildExpansions("not_a_slug"), /Unknown expansion/);

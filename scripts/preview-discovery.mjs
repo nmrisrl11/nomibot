@@ -9,6 +9,18 @@ import { chromium } from "playwright";
 import { readExpansions } from "./expansion-catalog.mjs";
 const editions = {
 	discovery: ["Discovery", "03"],
+	legends: ["Legends & Mysteries", "04"],
+	skills: ["Skills & Sports", "05"],
+	infrastructure: ["Infrastructure", "06"],
+	wildlife: ["Wildlife", "07"],
+	ancient: ["Ancient World", "08"],
+	arts: ["Creative Arts", "09"],
+	culinary: ["Culinary World", "10"],
+	engineering: ["Engineering", "11"],
+	digital: ["Digital Universe", "12"],
+	earth: ["Earth", "13"],
+	celebration: ["Celebration", "14"],
+	adventure: ["Adventure", "15"],
 };
 const slug = process.argv[2] ?? "discovery";
 const pack = (await readExpansions()).find((p) => p.slug === slug);

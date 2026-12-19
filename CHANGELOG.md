@@ -1,5 +1,9 @@
 # Changelog
 
+## @nomibot/legends 0.1.0
+
+- Add 40 optional companions across Mythology and Haunted for NomiBot 0.6.x and 0.7.x. See the [Legends roster](docs/legends.md) and [installation guide](docs/npm.md#more-expansion-collections).
+
 ## @nomibot/discovery 0.1.0
 
 - Add 80 optional companions across Dinosaurs, Science, Weather and Celestial. Install Discovery separately alongside NomiBot 0.6.x or 0.7.x. The base package is unchanged.

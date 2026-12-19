@@ -91,6 +91,27 @@ For plain HTML, copy `nomibot.js` from the base package and `packs/dinosaurs.js`
 <nomi-footer character="rexel"></nomi-footer>
 ```
 
+### More expansion collections
+
+Legends includes Mythology and Haunted. Install it with `npm install nomibot@0.7 @nomibot/legends@0.1.0`. For example, import `NomiBot, { mino }` from `@nomibot/legends/react` and pass `character={mino}`. For string IDs, load `nomibot/element` and `@nomibot/legends/mythology`.
+
+The table includes packages in preparation. Check the [changelog](../CHANGELOG.md) for release versions. For local builds, see the [expansion guide](../expansions/README.md).
+
+| Package                                        | Collections                                                | Companions |
+| ---------------------------------------------- | ---------------------------------------------------------- | ---------: |
+| [`@nomibot/legends`](legends.md)               | `/mythology`, `/haunted`                                   |         40 |
+| [`@nomibot/skills`](skills.md)                 | `/sports`, `/professions`                                  |         40 |
+| [`@nomibot/infrastructure`](infrastructure.md) | `/databases`, `/observability`                             |         40 |
+| [`@nomibot/wildlife`](wildlife.md)             | `/mammals`, `/birds`, `/insects`, `/reptiles`              |         80 |
+| [`@nomibot/ancient`](ancient.md)               | `/civilizations`, `/archaeology`, `/wonders`               |         60 |
+| [`@nomibot/arts`](arts.md)                     | `/instruments`, `/performance`, `/photography`             |         60 |
+| [`@nomibot/culinary`](culinary.md)             | `/cuisine`, `/desserts`, `/fruits`, `/vegetables`          |         80 |
+| [`@nomibot/engineering`](engineering.md)       | `/robotics`, `/machinery`, `/construction`, `/energy`      |         80 |
+| [`@nomibot/digital`](digital.md)               | `/systems`, `/browsers`, `/communication`, `/productivity` |         80 |
+| [`@nomibot/earth`](earth.md)                   | `/minerals`, `/formations`, `/volcanoes`, `/fossils`       |         80 |
+| [`@nomibot/celebration`](celebration.md)       | `/festivals`, `/holidays`, `/traditions`                   |         60 |
+| [`@nomibot/adventure`](adventure.md)           | `/camping`, `/exploration`, `/survival`, `/extreme`        |         80 |
+
 ## React props
 
 React 18+ is an optional peer. The client entry supports Next.js and exports `NomiBot`, `registerBot`, `registerBots`, plus TypeScript types `NomiBotProps`, `NomiBotCoreCharacter` (17), `NomiBotThemedCharacter` (300), `NomiBotCharacter` (317), `NomiBotProfile`, `NomiBotHead`, `NomiBotSignatureContext`, and `NomiBotDefinition`. Server rendering emits the host and visible credit. The browser adds the canvas and controls.
