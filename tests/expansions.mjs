@@ -277,6 +277,7 @@ export async function checkExpansions() {
 	assert.deepEqual(
 		packages.filter((p) => p.publishable).map((p) => p.slug),
 		[
+			"adventure",
 			"ancient",
 			"arts",
 			"celebration",

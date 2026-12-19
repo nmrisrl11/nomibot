@@ -95,7 +95,7 @@ For plain HTML, copy `nomibot.js` from the base package and `packs/dinosaurs.js`
 
 Legends includes Mythology and Haunted. Install it with `npm install nomibot@0.7 @nomibot/legends@0.1.0`. For example, import `NomiBot, { mino }` from `@nomibot/legends/react` and pass `character={mino}`. For string IDs, load `nomibot/element` and `@nomibot/legends/mythology`.
 
-The table includes packages in preparation. Check the [changelog](../CHANGELOG.md) for release versions. For local builds, see the [expansion guide](../expansions/README.md).
+Install each expansion separately alongside NomiBot 0.6.x or 0.7.x. Append a collection subpath to the package name to load only that collection, or use `/all` to register the entire expansion. Check the [changelog](../CHANGELOG.md) for release versions. For local builds, see the [expansion guide](../expansions/README.md).
 
 | Package                                        | Collections                                                | Companions |
 | ---------------------------------------------- | ---------------------------------------------------------- | ---------: |
