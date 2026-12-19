@@ -1,5 +1,9 @@
 # Changelog
 
+## @nomibot/arts 0.1.0
+
+- Add 60 optional companions across Instruments, Performance and Photography for NomiBot 0.6.x and 0.7.x. See the [Creative Arts roster](docs/arts.md) and [installation guide](docs/npm.md#more-expansion-collections).
+
 ## @nomibot/ancient 0.1.0
 
 - Add 60 optional companions across Civilizations, Archaeology and Wonders for NomiBot 0.6.x and 0.7.x. See the [Ancient World roster](docs/ancient.md) and [installation guide](docs/npm.md#more-expansion-collections).

@@ -276,7 +276,7 @@ export async function checkExpansions() {
 	for (const pack of packages) assert.deepEqual(Object.keys(pack.collections), expected[pack.slug]);
 	assert.deepEqual(
 		packages.filter((p) => p.publishable).map((p) => p.slug),
-		["ancient", "discovery", "infrastructure", "legends", "skills", "wildlife"],
+		["ancient", "arts", "discovery", "infrastructure", "legends", "skills", "wildlife"],
 	);
 	checkCharacters(packages);
 	// Exercise the same checks before any expansion has shipped, outside the live catalog.
