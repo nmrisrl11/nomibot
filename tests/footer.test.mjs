@@ -193,6 +193,8 @@ test("Twig's footer", async (t) => {
 		document.querySelector("nomi-footer").style.marginTop = "";
 		scrollTo(0, 0);
 	});
+	// A fast drag on quick hardware can register as a playful toss (-1 trust); restore baseline trust before reduced-motion pet check.
+	await bot.evaluate((el) => el.resetTrust());
 	await advance(200);
 	await page.evaluate(() => scrollTo(0, innerHeight));
 	await page.waitForFunction(() => !window.active());
@@ -343,6 +345,11 @@ test("subpath packs support standalone core, reverse load order, late upgrade, a
 	await page.locator("nomi-footer").evaluate((el) => el.setAttribute("character", "floppy"));
 	assert.equal(await bot.evaluate((el) => el.character.id), "floppy");
 	assert.equal(await page.locator("#pause").getAttribute("aria-label"), "Pause Floppy");
+	await page.locator("nomi-footer").evaluate((el) => el.setAttribute("character", "Floppy"));
+	assert.equal(await bot.evaluate((el) => el.character.id), "floppy");
+	assert.equal(await page.locator("#pause").getAttribute("aria-label"), "Pause Floppy");
+	await bot.evaluate((el) => el.setAttribute("character", "BOBA"));
+	assert.equal(await bot.evaluate((el) => el.character.id), "boba");
 	await page.close();
 
 	// 2. Reverse load order: pack script executes BEFORE nomibot.js.

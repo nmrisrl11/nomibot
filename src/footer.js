@@ -106,9 +106,10 @@ export function defineFooter() {
 					// Configure the bot before connecting it to the shadow tree.
 					this.sync();
 					root.append(style, row);
+				} else {
+					this.sync();
 				}
 				this.subscribe();
-				this.sync();
 			}
 			disconnectedCallback() {
 				this.cleanup?.();

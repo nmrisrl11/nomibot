@@ -49,7 +49,9 @@ export function defineBot() {
 				ctx.restore();
 			}
 			get character() {
-				return characters.get(this.getAttribute("character")) ?? characters.get("twig");
+				return (
+					characters.get(this.getAttribute("character")?.toLowerCase()) ?? characters.get("twig")
+				);
 			}
 			get mood() {
 				return this.character.memory.mood();
@@ -145,6 +147,7 @@ button:focus-visible canvas{box-shadow:inset 0 3px #4075d9,inset 0 -3px #4075d9}
 						return;
 					if (memory.trust < 3 && memory.trust > -2) return;
 					const box = this.getBoundingClientRect();
+					if (!box.width) return;
 					cursor = { x: ((event.clientX - box.left) * 64) / box.width, until: frame + 24 };
 				};
 				function approach() {
@@ -192,12 +195,12 @@ button:focus-visible canvas{box-shadow:inset 0 3px #4075d9,inset 0 -3px #4075d9}
 					clearTimeout(stillTimer);
 				}
 				// Move the hit area with Twig, keeping the host's layout box fixed.
-				const positionVisit = () => {
+				const positionVisit = (hostBox) => {
 					if (!credit || state.action === "credit" || !visits.includes(state.action)) {
 						return null;
 					}
 					state.route ??= planVisit(state, credit);
-					const box = this.getBoundingClientRect();
+					const box = hostBox ?? this.getBoundingClientRect();
 					const name = credit.getBoundingClientRect();
 					const pose = visitPose(state, box, name, motion.matches);
 					// A new preview can start from the current letter, without a trip back to the floor.
@@ -226,10 +229,16 @@ button:focus-visible canvas{box-shadow:inset 0 3px #4075d9,inset 0 -3px #4075d9}
 					return pose;
 				};
 				const paint = () => {
-					let pose = positionVisit();
+					let hostBox = null;
+					const getBox = () => (hostBox ??= this.getBoundingClientRect());
+					const x = spriteX(mode(), frame, state);
+					let pose = positionVisit(
+						credit && state.action !== "credit" && visits.includes(state.action) ? getBox() : null,
+					);
+					let transform = "";
+					let clipPath = "inset(0 " + ((48 - x) / 64) * 100 + "% 0 " + ((x - 16) / 64) * 100 + "%)";
 					if (pose || hello || drag) {
-						const box = this.getBoundingClientRect();
-						const x = spriteX(mode(), frame, state);
+						const box = getBox();
 						if (hello) {
 							pose = helloPose(hello, pose, box, credit.getBoundingClientRect(), x);
 						}
@@ -261,9 +270,9 @@ button:focus-visible canvas{box-shadow:inset 0 3px #4075d9,inset 0 -3px #4075d9}
 						}
 						const dx = Math.round(pose.x - box.left - (x * box.width) / 64);
 						const dy = Math.round(pose.y - box.top - (33 * box.width) / 64);
-						button.style.transform = "translate(" + dx + "px," + dy + "px)";
+						transform = "translate(" + dx + "px," + dy + "px)";
 						const cut = pose.clip === undefined ? 0 : Math.max(0, box.bottom + dy - pose.clip);
-						button.style.clipPath =
+						clipPath =
 							"inset(0 " +
 							((48 - x) / 64) * 100 +
 							"% " +
@@ -271,12 +280,38 @@ button:focus-visible canvas{box-shadow:inset 0 3px #4075d9,inset 0 -3px #4075d9}
 							"px " +
 							((x - 16) / 64) * 100 +
 							"%)";
-					} else {
-						const x = spriteX(mode(), frame, state);
-						button.style.transform = "";
-						button.style.clipPath =
-							"inset(0 " + ((48 - x) / 64) * 100 + "% 0 " + ((x - 16) / 64) * 100 + "%)";
 					}
+					const sending = !drag && !reaction && hello && pose.action === "send" && !motion.matches;
+					const giving =
+						credit &&
+						mode() === "auto" &&
+						state.action === "credit" &&
+						!reaction &&
+						!hello &&
+						!drag;
+					const f = sending ? pose.time + 2 : state.elapsed;
+					const showGift = (giving || sending) && f >= 12 && f < 44;
+					let giftLeft = "";
+					let giftTop = "";
+					if (showGift) {
+						const box = getBox();
+						const target = sending
+							? credit
+							: (creditContent(credit).querySelector("strong") ?? credit);
+						const name = target.getBoundingClientRect();
+						const progress = Math.min(1, (f - 12) / 18);
+						const gx = name.left + name.width * (sending ? hello.target : 0.5) - box.left;
+						const gy = name.top - box.top - 18;
+						const startX = sending ? pose.x - box.left - 7 : 4;
+						const startY = sending ? pose.y - box.top - box.width * 0.22 - 6 : 12;
+						const endY = sending && hello.onText ? pose.y - box.top - box.width * 0.48 - 6 : gy;
+						giftLeft = Math.round(startX + (gx - 7 - startX) * progress) + "px";
+						giftTop =
+							Math.round(startY + (endY - startY) * progress - 12 * Math.sin(Math.PI * progress)) +
+							"px";
+					}
+					button.style.transform = transform;
+					button.style.clipPath = clipPath;
 					currentPose = pose;
 					drawCharacter(
 						ctx,
@@ -288,32 +323,11 @@ button:focus-visible canvas{box-shadow:inset 0 3px #4075d9,inset 0 -3px #4075d9}
 						state,
 						pose,
 					);
-					const sending = !drag && !reaction && hello && pose.action === "send" && !motion.matches;
-					const giving =
-						credit &&
-						mode() === "auto" &&
-						state.action === "credit" &&
-						!reaction &&
-						!hello &&
-						!drag;
-					const f = sending ? pose.time + 2 : state.elapsed;
-					gift.hidden = !(giving || sending) || f < 12 || f >= 44;
-					if (gift.hidden) return;
-					const box = canvas.getBoundingClientRect();
-					const target = sending
-						? credit
-						: (creditContent(credit).querySelector("strong") ?? credit);
-					const name = target.getBoundingClientRect();
-					const progress = Math.min(1, (f - 12) / 18);
-					const dx = name.left + name.width * (sending ? hello.target : 0.5) - box.left;
-					const dy = name.top - box.top - 18;
-					const startX = sending ? pose.x - box.left - 7 : 4;
-					const startY = sending ? pose.y - box.top - box.width * 0.22 - 6 : 12;
-					const endY = sending && hello.onText ? pose.y - box.top - box.width * 0.48 - 6 : dy;
-					gift.style.left = Math.round(startX + (dx - 7 - startX) * progress) + "px";
-					gift.style.top =
-						Math.round(startY + (endY - startY) * progress - 12 * Math.sin(Math.PI * progress)) +
-						"px";
+					gift.hidden = !showGift;
+					if (showGift) {
+						gift.style.left = giftLeft;
+						gift.style.top = giftTop;
+					}
 				};
 				function tick() {
 					if (reaction === "pet") {
@@ -562,6 +576,7 @@ button:focus-visible canvas{box-shadow:inset 0 3px #4075d9,inset 0 -3px #4075d9}
 					rubHead(event);
 					if (drag || motion.matches) return;
 					const rect = canvas.getBoundingClientRect();
+					if (!rect.width) return;
 					pointer = (64 * (event.clientX - rect.left)) / rect.width;
 				};
 				button.onpointermove = (event) => movePointer(event);
@@ -773,7 +788,11 @@ button:focus-visible canvas{box-shadow:inset 0 3px #4075d9,inset 0 -3px #4075d9}
 			attributeChangedCallback(name, before, after) {
 				if (before === after) return;
 				if (this.update && (name === "character" || name === "credit")) {
-					if (name === "character" && (before ?? "twig") === (after ?? "twig")) return;
+					if (
+						name === "character" &&
+						(before?.toLowerCase() ?? "twig") === (after?.toLowerCase() ?? "twig")
+					)
+						return;
 					this.cleanup?.();
 					this.connectedCallback();
 					return;

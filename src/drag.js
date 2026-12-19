@@ -152,7 +152,7 @@ function retreatPose(drag, scale, time) {
 export function planReturn(drag, scale) {
 	const originX = drag.retreat?.spot ?? drag.x;
 	const distance = drag.homeX - originX;
-	drag.steps = Math.max(8, Math.ceil(Math.abs(distance) / scale));
+	drag.steps = Math.max(8, Math.ceil(Math.abs(distance) / (scale || 1)));
 	drag.climbFrames =
 		drag.leftEdge !== undefined && originX < drag.leftEdge && drag.homeX >= drag.leftEdge
 			? Math.min(16, drag.steps)
