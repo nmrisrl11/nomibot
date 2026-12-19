@@ -35,4 +35,4 @@ All 13 expansion packages are MIT-licensed and published at `1.0.0` (`peerDepend
 | [Animations](assets/animations/)         | Twig, Core signatures and themed previews           |
 | [Examples](assets/examples/)             | Default footer and custom credit screenshots        |
 
-Keep preview files here so they stay outside the npm archive. See the [playground guide](../playground/README.md) for site development, the [interactive docs portal](https://try-nomibot.vercel.app/docs), and the [MIT License](../LICENSE).
+Keep preview files here so they stay outside the npm archive. See the [playground guide](../playground/README.md) for site development, the [interactive docs portal](https://try-nomibot.vercel.app/docs), the [MIT License](../LICENSE), and the temporary [v1.0.0 release TODO](TODO.md) for maintainer release steps.

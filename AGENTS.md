@@ -76,12 +76,13 @@ Organize `playground/src/` by domain feature and clear responsibility:
 ```text
 playground/
 ├── index.html, docs.html, 404.html   # MPA entries (studio, Fumadocs /docs portal, interactive 404)
-├── content/docs/                     # MDX documentation source pages for the /docs portal
+├── content/docs/                     # 11 MDX documentation source pages for the /docs portal
 ├── scripts/                          # Build helpers (`generate-catalog.mjs`, `docs-vite.ts` for `/docs` rewrite & static `docs-search.json`)
+├── tests/                            # 19/19 test suite (`analytics.test.mjs`, `catalog.test.mjs`, `site.test.mjs`, `docs.test.mjs`, `character-lab.test.mjs`)
 └── src/
     ├── App.tsx, main.tsx, not-found.ts, index.css
     ├── config/               # Centralized runtime site metadata & links (`site.ts`)
-    ├── docs/                 # Fumadocs `/docs` portal app, layout, navigation & MDX wiring
+    ├── docs/                 # Modular Fumadocs 17 `/docs` portal (`docs-app.tsx`, `router.tsx`, `source.ts`, `layout-options.tsx`, `mdx-components.tsx`, `companion-preview.tsx`, `docs-callout.tsx`, `docs-tabs.tsx`, `sidebar-footer.tsx`, deferred `search-dialog.tsx`, `theme-sync.tsx`, `main.tsx`, `docs.css`)
     ├── components/
     │   ├── analytics/        # Production-guarded Vercel Web Analytics wrapper (`vercel-analytics.tsx`)
     │   ├── brand/            # Bespoke Twig SVG logo mark & terminal dots ornament
