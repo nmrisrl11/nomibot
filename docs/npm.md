@@ -126,7 +126,7 @@ React 18+ is an optional peer. The client entry supports Next.js and exports `No
 | `className` / `style`             | —                    | Classes and React CSS properties on the host                                             |
 | `creditClassName` / `creditStyle` | —                    | Classes and React CSS properties on the credit                                           |
 | `showCredit`                      | `true`               | Set false to hide the credit and skip visits                                             |
-| `showPause`                       | `false`              | Show the opt-in floating pause button (`                                                 |     | `) in the top-right corner (new in 1.0) |
+| `showPause`                       | `false`              | Show the opt-in floating top-right pause button (new in 1.0)                             |
 | `paused`                          | `false`              | Force playback off programmatically (hides the pause button even if `showPause` is true) |
 | `seasonal`                        | `false`              | Local October pumpkin or December holly                                                  |
 
@@ -198,7 +198,7 @@ For static sites or CDNs without a bundler, load `nomibot.js` (Core 17) and add 
 <nomi-footer character="boba" credit="Designed by Sam"></nomi-footer>
 ```
 
-On `nomi-footer`, use `credit` for literal text or one child with `slot="credit"` for markup. The slot takes precedence. Use `character="twig"` and the boolean attributes `seasonal`, `paused`, `pause-control`, and `hide-credit`. Omit a boolean attribute to turn it off. The floating top-right pause button (`||`) is hidden by default unless `pause-control` is set. Ordinary classes and inline styles work on the host and slotted child.
+On `nomi-footer`, use `credit` for literal text or one child with `slot="credit"` for markup. The slot takes precedence. Use `character="twig"` and the boolean attributes `seasonal`, `paused`, `pause-control`, and `hide-credit`. Omit a boolean attribute to turn it off. The floating top-right pause button is hidden by default unless `pause-control` is set. Ordinary classes and inline styles work on the host and slotted child.
 
 ```html
 <nomi-footer credit="Designed by Sam" class="signature"></nomi-footer>

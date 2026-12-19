@@ -5,23 +5,25 @@ description: Install any of the 13 optional @nomibot/* v1.0.0 expansion packages
 
 When you want themes beyond the 317-companion base package, install one or more optional `@nomibot/*` expansion packages. Every expansion is MIT-licensed, ships separately at `v1.0.0`, shares the host `nomibot` runtime (`peerDependencies.nomibot: "^0.6.0 || ^0.7.0 || ^1.0.0"`), and adds zero network requests.
 
-## All 13 expansion packages (`v1.0.0`)
+## All 13 expansion packages
 
-| Package                   | Collections                                                | Companions | Sample React import                                             |
-| :------------------------ | :--------------------------------------------------------- | ---------: | :-------------------------------------------------------------- |
-| `@nomibot/adventure`      | `/camping`, `/exploration`, `/survival`, `/extreme`        |         80 | `import NomiBot, { tenty } from "@nomibot/adventure/react"`     |
-| `@nomibot/ancient`        | `/civilizations`, `/archaeology`, `/wonders`               |         60 | `import NomiBot, { reedy } from "@nomibot/ancient/react"`       |
-| `@nomibot/arts`           | `/instruments`, `/performance`, `/photography`             |         60 | `import NomiBot, { fidda } from "@nomibot/arts/react"`          |
-| `@nomibot/celebration`    | `/festivals`, `/holidays`, `/traditions`                   |         60 | `import NomiBot, { rio } from "@nomibot/celebration/react"`     |
-| `@nomibot/culinary`       | `/cuisine`, `/desserts`, `/fruits`, `/vegetables`          |         80 | `import NomiBot, { pho } from "@nomibot/culinary/react"`        |
-| `@nomibot/digital`        | `/systems`, `/browsers`, `/communication`, `/productivity` |         80 | `import NomiBot, { tux } from "@nomibot/digital/react"`         |
-| `@nomibot/discovery`      | `/dinosaurs`, `/science`, `/weather`, `/celestial`         |         80 | `import NomiBot, { rexel } from "@nomibot/discovery/react"`     |
-| `@nomibot/earth`          | `/minerals`, `/formations`, `/volcanoes`, `/fossils`       |         80 | `import NomiBot, { quartz } from "@nomibot/earth/react"`        |
-| `@nomibot/engineering`    | `/robotics`, `/machinery`, `/construction`, `/energy`      |         80 | `import NomiBot, { grip } from "@nomibot/engineering/react"`    |
-| `@nomibot/infrastructure` | `/databases`, `/observability`                             |         40 | `import NomiBot, { tusk } from "@nomibot/infrastructure/react"` |
-| `@nomibot/legends`        | `/mythology`, `/haunted`                                   |         40 | `import NomiBot, { mino } from "@nomibot/legends/react"`        |
-| `@nomibot/skills`         | `/sports`, `/professions`                                  |         40 | `import NomiBot, { smash } from "@nomibot/skills/react"`        |
-| `@nomibot/wildlife`       | `/mammals`, `/birds`, `/insects`, `/reptiles`              |         80 | `import NomiBot, { rusko } from "@nomibot/wildlife/react"`      |
+Every expansion exports tree-shakeable bots from `@nomibot/<slug>/react`, collection subpaths for string IDs, and standalone `packs/<collection>.js` HTML scripts:
+
+| Package                   | Collections                                                | Bots | Sample ID |
+| :------------------------ | :--------------------------------------------------------- | ---: | :-------- |
+| `@nomibot/adventure`      | `/camping`, `/exploration`, `/survival`, `/extreme`        |   80 | `tenty`   |
+| `@nomibot/ancient`        | `/civilizations`, `/archaeology`, `/wonders`               |   60 | `reedy`   |
+| `@nomibot/arts`           | `/instruments`, `/performance`, `/photography`             |   60 | `fidda`   |
+| `@nomibot/celebration`    | `/festivals`, `/holidays`, `/traditions`                   |   60 | `rio`     |
+| `@nomibot/culinary`       | `/cuisine`, `/desserts`, `/fruits`, `/vegetables`          |   80 | `pho`     |
+| `@nomibot/digital`        | `/systems`, `/browsers`, `/communication`, `/productivity` |   80 | `tux`     |
+| `@nomibot/discovery`      | `/dinosaurs`, `/science`, `/weather`, `/celestial`         |   80 | `rexel`   |
+| `@nomibot/earth`          | `/minerals`, `/formations`, `/volcanoes`, `/fossils`       |   80 | `quartz`  |
+| `@nomibot/engineering`    | `/robotics`, `/machinery`, `/construction`, `/energy`      |   80 | `grip`    |
+| `@nomibot/infrastructure` | `/databases`, `/observability`                             |   40 | `tusk`    |
+| `@nomibot/legends`        | `/mythology`, `/haunted`                                   |   40 | `mino`    |
+| `@nomibot/skills`         | `/sports`, `/professions`                                  |   40 | `smash`   |
+| `@nomibot/wildlife`       | `/mammals`, `/birds`, `/insects`, `/reptiles`              |   80 | `rusko`   |
 
 ## Installing and using an expansion
 

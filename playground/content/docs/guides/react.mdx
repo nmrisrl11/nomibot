@@ -21,9 +21,9 @@ export function SiteFooter() {
 
 You can also use the named export `import { NomiBot, type NomiBotProps } from "nomibot"`.
 
-## Next.js App Router & React Server Components
+## Next.js App Router & RSC
 
-The `nomibot` React wrapper already includes `"use client"` at the top of its entry point, so rendering `<NomiBot character="twig" />` with string props works directly from a Server Component page or layout.
+The `nomibot` React wrapper already includes `"use client"` at the top of its entry point, so rendering `<NomiBot character="twig" />` with string props works directly from a React Server Component page or layout.
 
 <Callout type="warn" title='Passing companion objects requires "use client"'>
 	When you pass a **bot definition object** (for example `import {boba} from "nomibot/bots"` or

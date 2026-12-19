@@ -5,18 +5,20 @@ description: Add an interactive pixel-art companion to your React, Next.js, or p
 
 Choose the integration that matches your site. You can also visually customize colors, fonts, and companions in the [Interactive Playground](/).
 
+## Choose your setup
+
 <Tabs items={["React / Next.js", "Plain HTML & CDN"]}>
 	<Tab value="React / Next.js">
 		<Steps>
 			<Step>
-				### Install `nomibot`
+				**Install `nomibot`**
 
     			```bash
     			npm install nomibot
     			```
     		</Step>
     		<Step>
-    			### Render `<NomiBot />` in your footer
+    			**Render `<NomiBot />` in your footer**
 
     			```tsx
     			import NomiBot from "nomibot";
@@ -31,7 +33,7 @@ Choose the integration that matches your site. You can also visually customize c
     			```
     		</Step>
     		<Step>
-    			### Optional: load a bundled theme
+    			**Optional: load a bundled theme**
 
     			All 15 bundled themes ship inside `nomibot` with zero extra installs:
 
@@ -49,7 +51,7 @@ Choose the integration that matches your site. You can also visually customize c
     <Tab value="Plain HTML & CDN">
     	<Steps>
     		<Step>
-    			### Add the script and `<nomi-footer>` tag
+    			**Add the script and `<nomi-footer>` tag**
 
     			Paste this directly inside your `<footer>`:
 
@@ -61,7 +63,7 @@ Choose the integration that matches your site. You can also visually customize c
     			```
     		</Step>
     		<Step>
-    			### Optional: add a bundled theme pack
+    			**Optional: add a bundled theme pack**
 
     			Load any theme pack alongside `nomibot.js` in **either order**:
 
@@ -79,9 +81,9 @@ Choose the integration that matches your site. You can also visually customize c
 </Tabs>
 
 <Callout type="info" title="Clean footers by default in v1.0.0">
-	The floating top-right pause button (`||`) is opt-in starting in `v1.0.0`. Add `showPause` in
-	React or `pause-control` in HTML only if you want to display an explicit playback toggle on the
-	footer.
+	The floating top-right pause button <PauseIconBadge /> is opt-in starting in `v1.0.0`. Add
+	`showPause` in React or `pause-control` in HTML only if you want to display an explicit playback
+	toggle on the footer.
 </Callout>
 
 ## Entry points at a glance

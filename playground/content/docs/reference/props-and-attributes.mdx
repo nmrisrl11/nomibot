@@ -6,11 +6,11 @@ description: Complete API reference for <NomiBot />, <nomi-footer>, and <nomi-bo
 NomiBot `v1.0.0` is released under the **MIT License** across the base `nomibot` package and all 13 `@nomibot/*` expansions.
 
 <Callout type="warn" title="v1.0.0 breaking change: pause button is now opt-in">
-	Starting in `v1.0.0`, the floating top-right `#pause` button (`||`) on `<nomi-footer>` is hidden
-	by default so footers look clean out of the box. To restore the visible toggle button, pass
-	`showPause` in React (`<NomiBot showPause />`) or `pause-control` in HTML (`<nomi-footer
-	pause-control></nomi-footer>`). Programmatic `paused`, `prefers-reduced-motion: reduce`, and
-	offscreen/hidden-tab auto-pause remain active automatically.
+	Starting in `v1.0.0`, the floating top-right `#pause` button <PauseIconBadge /> on `<nomi-footer>`
+	is hidden by default so footers look clean out of the box. To restore the visible toggle button,
+	pass `showPause` in React (`<NomiBot showPause />`) or `pause-control` in HTML
+	(`<nomi-footer pause-control></nomi-footer>`). Programmatic `paused`,
+	`prefers-reduced-motion: reduce`, and offscreen/hidden-tab auto-pause remain active automatically.
 </Callout>
 
 ## React `<NomiBot />` props
@@ -46,7 +46,7 @@ Standard HTML attributes on the host element (`id`, `aria-label`, `data-*`, etc.
 | `paused`         | omitted (`false`)  | Boolean attribute to force playback off                                          |
 | `seasonal`       | omitted (`false`)  | Boolean attribute to enable local calendar accessories                           |
 
-## Bare `<nomi-bot>` attributes, properties & methods
+## Bare `<nomi-bot>` API
 
 | Member         | Kind                 | Description                                                                                                                                                                                                                                  |
 | :------------- | :------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

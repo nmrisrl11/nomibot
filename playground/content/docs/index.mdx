@@ -15,11 +15,11 @@ description: Tiny, zero-dependency pixel-art companions that live on your websit
 
 NomiBot keeps default installs tiny while letting you scale to over a thousand companions without bloat:
 
-| Tier                       | Companions                                                 | Install                       | How you load it                                                                  |
-| :------------------------- | :--------------------------------------------------------- | :---------------------------- | :------------------------------------------------------------------------------- |
-| **1. Core**                | 17 built-in (`twig` – `flux`)                              | `nomibot`                     | Included automatically with zero extra imports                                   |
-| **2. Bundled Themes**      | 15 themes · 300 companions                                 | `nomibot` (already included)  | `import "nomibot/cafe"` or tree-shakeable `import { boba } from "nomibot/bots"`  |
-| **3. Optional Expansions** | 13 `@nomibot/*` packages · 43 collections · 860 companions | `npm install @nomibot/<slug>` | `import NomiBot, { rexel } from "@nomibot/discovery/react"` or HTML pack scripts |
+| Tier              | Included                               | Package           | Entry point                       |
+| :---------------- | :------------------------------------- | :---------------- | :-------------------------------- |
+| **1. Core**       | 17 built-in (`twig` – `flux`)          | `nomibot`         | Included automatically            |
+| **2. Themes**     | 15 themes · 300 companions             | `nomibot`         | `nomibot/cafe` or `nomibot/bots`  |
+| **3. Expansions** | 13 packages · 43 sets · 860 companions | `@nomibot/<slug>` | `@nomibot/<slug>/react` or `/all` |
 
 ## Why developers pick NomiBot
 
@@ -27,7 +27,7 @@ NomiBot keeps default installs tiny while letting you scale to over a thousand c
 - **Procedural pixel art:** No sprite sheets or image CDN requests — every silhouette, expression, and 40-frame signature move renders crisp on Canvas 2D.
 - **Playful & polite:** Companions greet visitors, hop across footer letters, nap when idle, pause automatically offscreen or in background tabs, and honor `prefers-reduced-motion: reduce`.
 - **100% local & private:** Companion trust memory is stored strictly in `localStorage` on the visitor's device with zero network calls.
-- **Clean footers by default (v1.0.0):** The optional floating pause control is hidden by default (`showPause={false}`) so your footer stays clean and uncluttered.
+- **Clean footers by default (`v1.0.0`):** The optional floating pause button <PauseIconBadge /> is hidden by default (`showPause={false}`) so your footer stays clean and uncluttered.
 
 ## Where to go next
 

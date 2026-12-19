@@ -2,7 +2,7 @@
 
 ## 1.0.0
 
-- **Breaking change — Opt-in footer pause button:** The floating top-right `#pause` button (`||`) on `<nomi-footer>` is now **opt-in** (`showPause` in React, `pause-control` in plain HTML; default `false`) so embedded footers stay clean and clutter-free by default. Programmatic `paused`, `prefers-reduced-motion: reduce`, and offscreen/hidden-tab auto-pause continue working out of the box.
+- **Breaking change — Opt-in footer pause button:** The floating top-right pause button (`#pause`) on `<nomi-footer>` is now **opt-in** (`showPause` in React, `pause-control` in plain HTML; default `false`) so embedded footers stay clean and clutter-free by default. Programmatic `paused`, `prefers-reduced-motion: reduce`, and offscreen/hidden-tab auto-pause continue working out of the box.
 - **MIT License:** Relicense `nomibot` and all 13 `@nomibot/*` expansion packages under the **MIT License**, shipping `LICENSE` in the root repository, the 25-file base npm archive, and every expansion archive.
 - **Coordinated `@nomibot/*@1.0.0` expansion release:** Update all 13 published `@nomibot/*` expansion packages (43 collections, 860 companions) to `1.0.0` under the MIT License with expanded host peer compatibility (`peerDependencies.nomibot: "^0.6.0 || ^0.7.0 || ^1.0.0"`).
 - **Playground 1,177-companion studio & Fumadocs `/docs` portal:**

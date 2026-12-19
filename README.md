@@ -195,7 +195,7 @@ The footer inherits your text color and keeps a transparent background — no st
 | `className` / `style`             | `class`/`style`  | —                    | Applied directly to the `<nomi-footer>` host                   |
 | `creditClassName` / `creditStyle` | `::part(credit)` | —                    | Styled independently from the host                             |
 | `seasonal`                        | `seasonal`       | `false`              | Local calendar accessories (October pumpkin, December holly)   |
-| `showPause`                       | `pause-control`  | `false`              | Opt-in floating pause button (`                                |     | `) in the top-right corner (new in 1.0) |
+| `showPause`                       | `pause-control`  | `false`              | Opt-in floating top-right pause button (new in 1.0)            |
 | `paused`                          | `paused`         | `false`              | Programmatically suspend animation playback                    |
 
 | Gesture                                   | Reaction                                         |
