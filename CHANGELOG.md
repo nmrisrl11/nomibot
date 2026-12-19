@@ -1,5 +1,9 @@
 # Changelog
 
+## @nomibot/skills 0.1.0
+
+- Add 40 optional companions across Sports and Professions for NomiBot 0.6.x and 0.7.x. See the [Skills & Sports roster](docs/skills.md) and [installation guide](docs/npm.md#more-expansion-collections).
+
 ## @nomibot/legends 0.1.0
 
 - Add 40 optional companions across Mythology and Haunted for NomiBot 0.6.x and 0.7.x. See the [Legends roster](docs/legends.md) and [installation guide](docs/npm.md#more-expansion-collections).
