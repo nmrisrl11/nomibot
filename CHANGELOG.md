@@ -1,5 +1,9 @@
 # Changelog
 
+## @nomibot/celebration 0.1.0
+
+- Add 60 optional companions across Festivals, Holidays and Traditions for NomiBot 0.6.x and 0.7.x. See the [Celebration roster](docs/celebration.md) and [installation guide](docs/npm.md#more-expansion-collections).
+
 ## @nomibot/earth 0.1.0
 
 - Add 80 optional companions across Minerals, Formations, Volcanoes and Fossils for NomiBot 0.6.x and 0.7.x. See the [Earth roster](docs/earth.md) and [installation guide](docs/npm.md#more-expansion-collections).
