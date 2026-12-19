@@ -31,11 +31,22 @@ test("landing page stays isolated, docs.html defers search chunk, and Lucide imp
 
 	const docsHtml = readFileSync(join(distDir, "docs.html"), "utf8");
 	assert.match(docsHtml, /Documentation — NomiBot/);
+	assert.match(docsHtml, /name="google-site-verification"/);
+	assert.match(docsHtml, /property="og:image:type"\s+content="image\/jpeg"/);
+	assert.match(docsHtml, /property="og:image:width"\s+content="1200"/);
+	assert.match(docsHtml, /property="og:image:height"\s+content="630"/);
+	assert.match(docsHtml, /property="og:image:alt"/);
+	assert.match(docsHtml, /name="twitter:image:alt"/);
+	assert.match(docsHtml, /"CollectionPage"/);
 	assert.doesNotMatch(
 		docsHtml,
-		/modulepreload[^>]+(?:search-dialog|fumadocs-search)/i,
-		"docs.html must not eagerly modulepreload search runtime",
+		/modulepreload[^>]+(?:search-dialog|fumadocs-search|server\.edge)/i,
+		"docs.html must not eagerly modulepreload search runtime or server.edge",
 	);
+
+	// Verify /docs entrypoint mounts the production-guarded VercelAnalytics component.
+	const docsAppSrc = readFileSync(join(docsSrcDir, "docs-app.tsx"), "utf8");
+	assert.match(docsAppSrc, /<VercelAnalytics\s*\/>/);
 
 	const searchRaw = readFileSync(join(distDir, "docs-search.json"), "utf8");
 	const searchIndex = JSON.parse(searchRaw);
@@ -78,12 +89,49 @@ test("/docs portal: left-flush sidebar, full-width 0-CLS preview, clean callouts
 	});
 	const errors = [];
 	const consoleErrors = [];
+	const analyticsRequests = [];
 	page.on("pageerror", (error) => errors.push(error.message));
 	page.on("requestfailed", (request) => errors.push(request.url()));
+	page.on("request", (request) => {
+		const url = request.url();
+		if (url.includes("/_vercel/insights") || url.includes("/ph/capture")) {
+			analyticsRequests.push(url);
+		}
+	});
 	page.on("console", (msg) => {
 		if (msg.type() === "error") consoleErrors.push(msg.text());
 	});
 	page.setDefaultTimeout(15000);
+
+	const findBlurredElements = () =>
+		page.evaluate(() => {
+			const blurred = [];
+			for (const el of document.querySelectorAll("*")) {
+				const s = getComputedStyle(el);
+				const bf = s.backdropFilter || "";
+				const wbf = s.webkitBackdropFilter || "";
+				if ((bf && bf !== "none") || (wbf && wbf !== "none") || s.filter.includes("blur(")) {
+					blurred.push({
+						tag: el.tagName.toLowerCase(),
+						cls: typeof el.className === "string" ? el.className.slice(0, 60) : "",
+						backdropFilter: bf || wbf,
+						filter: s.filter,
+					});
+				}
+			}
+			return blurred;
+		});
+
+	const findUnidentifiedFormFields = () =>
+		page.evaluate(() => {
+			const issues = [];
+			for (const el of document.querySelectorAll("input, select, textarea")) {
+				if (!el.id.trim() || !el.getAttribute("name")?.trim()) {
+					issues.push(el.outerHTML.slice(0, 100));
+				}
+			}
+			return issues;
+		});
 
 	// 1. Landing page requests ZERO Fumadocs chunks.
 	const landingRequests = [];
@@ -273,7 +321,7 @@ test("/docs portal: left-flush sidebar, full-width 0-CLS preview, clean callouts
 		"desktop sidebar footer wrapper must render 1 hairline divider",
 	);
 
-	// 8. A11y: zero untitled links and focusable #nd-page skip target.
+	// 8. A11y: zero untitled links, zero unidentified form fields, zero backdrop-blur, and focusable #nd-page skip target.
 	const a11ySummary = await page.evaluate(() => {
 		const untitled = [...document.querySelectorAll("a")].filter(
 			(a) => !a.getAttribute("title"),
@@ -283,6 +331,8 @@ test("/docs portal: left-flush sidebar, full-width 0-CLS preview, clean callouts
 	});
 	assert.equal(a11ySummary.untitled, 0, "expected 0 untitled <a> elements on /docs");
 	assert.equal(a11ySummary.articleTabIndex, "-1");
+	assert.deepEqual(await findUnidentifiedFormFields(), []);
+	assert.deepEqual(await findBlurredElements(), []);
 
 	// 9. Quick Start: zero colored Callout left stripe, clean Tabs spacing, and rock-solid TOC scrolling.
 	await page.locator("aside").getByRole("link", { name: "Quick Start" }).click();
@@ -354,6 +404,12 @@ test("/docs portal: left-flush sidebar, full-width 0-CLS preview, clean callouts
 		[...document.querySelectorAll("[data-docs-preview-label]")].map((el) => el.textContent?.trim()),
 	);
 	assert.deepEqual(stylingPreviewLabels, ["Dark preview", "Light preview"]);
+	const stylingSeo = await page.evaluate(() => ({
+		canonical: document.querySelector('link[rel="canonical"]')?.getAttribute("href"),
+		robots: document.querySelector('meta[name="robots"]')?.getAttribute("content"),
+	}));
+	assert.equal(stylingSeo.canonical, "https://try-nomibot.vercel.app/docs/reference/styling");
+	assert.match(stylingSeo.robots ?? "", /^index/);
 
 	// 11. Client-side navigation to Expansions + static client-side search on Ctrl+K.
 	await page.locator("aside").getByRole("link", { name: "Optional Expansions" }).click();
@@ -364,6 +420,10 @@ test("/docs portal: left-flush sidebar, full-width 0-CLS preview, clean callouts
 	await page.keyboard.press("Control+k");
 	const searchInput = page.locator("[data-fd-search-dialog-input]").first();
 	await searchInput.waitFor({ state: "visible" });
+	assert.equal(await searchInput.getAttribute("id"), "fd-docs-search-input");
+	assert.equal(await searchInput.getAttribute("name"), "docs-search");
+	assert.deepEqual(await findUnidentifiedFormFields(), []);
+	assert.deepEqual(await findBlurredElements(), []);
 	await searchInput.fill("Props & Attributes");
 	const resultOption = page.locator('#fd-search-list [role="option"]', {
 		hasText: /Props & Attributes/i,
@@ -430,7 +490,29 @@ test("/docs portal: left-flush sidebar, full-width 0-CLS preview, clean callouts
 		1,
 		`expected strictly 1 top border above mobile drawer footer, found ${mobileDrawerBorders.borderedCount}`,
 	);
+	assert.deepEqual(await findBlurredElements(), []);
+	await page.keyboard.press("Escape");
 
+	// Mobile SearchDialog at 390x844 has zero backdrop-blur, valid id/name, and zero overflow.
+	await page.keyboard.press("Control+k");
+	const mobileSearchInput = page.locator("[data-fd-search-dialog-input]").first();
+	await mobileSearchInput.waitFor({ state: "visible" });
+	assert.equal(await mobileSearchInput.getAttribute("id"), "fd-docs-search-input");
+	assert.equal(await mobileSearchInput.getAttribute("name"), "docs-search");
+	assert.deepEqual(await findUnidentifiedFormFields(), []);
+	assert.deepEqual(await findBlurredElements(), []);
+	assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+	await page.keyboard.press("Escape");
+
+	// Unknown /docs/* route sets robots=noindex cleanly.
+	await page.goto(base + "docs/does-not-exist");
+	await page.waitForFunction(() => document.querySelector("h1")?.textContent === "Page not found");
+	assert.match(
+		(await page.locator('meta[name="robots"]').getAttribute("content")) ?? "",
+		/noindex/,
+	);
+
+	assert.deepEqual(analyticsRequests, []);
 	assert.deepEqual(consoleErrors, []);
 	assert.deepEqual(errors, []);
 });

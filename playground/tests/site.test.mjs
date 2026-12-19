@@ -92,9 +92,15 @@ test("production dist excludes character-lab and splits all 58 lazy collection p
 		}
 	}
 
-	// Verify index.html has ZERO eager pack-* modulepreload links.
+	// Verify index.html has ZERO eager pack-* or server.edge modulepreload links.
 	const indexHtml = readFileSync(join(distDir, "index.html"), "utf8");
 	assert.doesNotMatch(indexHtml, /rel="modulepreload"[^>]+pack-/i);
+	assert.doesNotMatch(indexHtml, /rel="modulepreload"[^>]+server\.edge/i);
+
+	// Verify 404.html ships ZERO React runtime (no react-* or server.edge modulepreload/script).
+	const notFoundHtml = readFileSync(join(distDir, "404.html"), "utf8");
+	assert.doesNotMatch(notFoundHtml, /react-[A-Za-z0-9_-]+\.js/i);
+	assert.doesNotMatch(notFoundHtml, /server\.edge/i);
 
 	// Verify all 15 bundled + 43 expansion collections produced separate lazy chunks.
 	const assetNames = readdirSync(join(distDir, "assets"));
@@ -237,17 +243,41 @@ test("playground loads deep links, filters packages & collections, handles lazy 
 		0,
 	);
 
-	// Every form field carries an id or name attribute.
-	const unlabeledControls = await page.evaluate(() => {
-		const issues = [];
-		for (const el of document.querySelectorAll("input, select, textarea")) {
-			if (!el.id && !el.getAttribute("name")) {
-				issues.push(el.outerHTML.slice(0, 80));
+	// Every form field carries an id or name attribute (including inside Customize panel).
+	const findUnlabeledControls = () =>
+		page.evaluate(() => {
+			const issues = [];
+			for (const el of document.querySelectorAll("input, select, textarea")) {
+				if (!el.id && !el.getAttribute("name")) {
+					issues.push(el.outerHTML.slice(0, 80));
+				}
+			}
+			return issues;
+		});
+	assert.deepEqual(await findUnlabeledControls(), []);
+	await page.click("#edit");
+	assert.deepEqual(await findUnlabeledControls(), []);
+	await page.click("#edit");
+
+	// Zero backdrop-filter / backdrop-blur anywhere on the main playground.
+	const homeBlurredNodes = await page.evaluate(() => {
+		const blurred = [];
+		for (const el of document.querySelectorAll("*")) {
+			const style = getComputedStyle(el);
+			const bf = style.backdropFilter || "";
+			const wbf = style.webkitBackdropFilter || "";
+			if ((bf && bf !== "none") || (wbf && wbf !== "none") || style.filter.includes("blur(")) {
+				blurred.push({
+					tag: el.tagName.toLowerCase(),
+					cls: typeof el.className === "string" ? el.className.slice(0, 60) : "",
+					backdropFilter: bf || wbf,
+					filter: style.filter,
+				});
 			}
 		}
-		return issues;
+		return blurred;
 	});
-	assert.deepEqual(unlabeledControls, []);
+	assert.deepEqual(homeBlurredNodes, []);
 
 	// Every non-collapsed aria-controls attribute references an existing DOM element ID.
 	const brokenAriaControls = await page.evaluate(() => {
@@ -513,11 +543,38 @@ test("footer export produces verified React and dual-order HTML snippets for Cor
 	assert.equal(await page.textContent("#chosen"), "Twig");
 	await page.locator("#install-guide").scrollIntoViewIfNeeded();
 	await page.waitForSelector("#install-command");
+	assert.equal(await page.locator("#install-guide h2").textContent(), "Drop it into your footer");
+	const exporterText = (await page.locator("#install-guide").textContent()) ?? "";
+	assert.equal(exporterText.includes("Footer.tsx"), false, "no Footer.tsx filename badge pill");
+	assert.equal(exporterText.includes("index.html"), false, "no index.html filename badge pill");
+	assert.equal(
+		await page.locator('#install-guide ul[aria-label="What\'s included"] li').count(),
+		4,
+	);
 	assert.equal(await page.textContent("#install-command"), `npm install nomibot@${version}`);
 	const defaultSnippet = await page.textContent("#snippet");
 	assert.equal(defaultSnippet.match(/^import /gm)?.length, 1);
 	assert.ok(defaultSnippet.includes('import NomiBot from "nomibot";'));
 	assert.ok(defaultSnippet.includes('character="twig"'));
+
+	// Full-width balanced layout: CodeBlock spans the full exporter workspace width in both React and HTML.
+	const reactBlockWidth = (await page.locator("#install-guide #snippet").boundingBox()).width;
+	const exporterWidth = (await page.locator("#install-guide").boundingBox()).width;
+	assert.ok(
+		reactBlockWidth >= exporterWidth * 0.85,
+		`expected full-width code block in React mode (${reactBlockWidth}/${exporterWidth})`,
+	);
+	await selectRadixOption(page, "#language", "HTML");
+	assert.equal(await page.locator("#install-command").count(), 0);
+	assert.equal(
+		((await page.locator("#install-guide").textContent()) ?? "").includes("index.html"),
+		false,
+		"no index.html filename badge pill in HTML mode",
+	);
+	const htmlBlockWidth = (await page.locator("#install-guide #snippet").boundingBox()).width;
+	assert.equal(Math.round(htmlBlockWidth), Math.round(reactBlockWidth));
+	await selectRadixOption(page, "#language", "React");
+	await page.waitForSelector("#install-command");
 
 	// #install and #copy-code buttons keep fixed geometry when toggling Copy -> Copied!
 	const installBtn = page.locator("#install");
@@ -696,6 +753,11 @@ test("footer export produces verified React and dual-order HTML snippets for Cor
 			await page.textContent("#install-command"),
 			`npm install nomibot@${version} @nomibot/${pkgSlug}@${expVersion}`,
 		);
+		const installSingleLine = await page.locator("#install-command").evaluate((el) => {
+			const style = getComputedStyle(el);
+			return style.whiteSpace === "nowrap" && el.getBoundingClientRect().height <= 32;
+		});
+		assert.equal(installSingleLine, true, `${pkgSlug} install command stays single-line`);
 		const component = await copy();
 		assert.ok(component.startsWith('"use client";\n\n'));
 		assert.ok(component.includes(`import NomiBot, { ${id} } from "@nomibot/${pkgSlug}/react";`));
@@ -751,7 +813,7 @@ test("theme, keyboard, reduced motion, and SEO discovery assets work across navi
 	await page.goto(base + "?character=echo");
 	assert.equal(await page.title(), EXPECTED_TITLE);
 
-	// Sticky mobile header and its controls stay pixel-locked across scroll positions (0px jitter).
+	// Sticky mobile header and its controls stay pixel-locked across scroll positions (0px jitter) at 390px and 320px.
 	const measureHeader = () =>
 		page.evaluate(() => {
 			const pick = (selector) => {
@@ -763,13 +825,61 @@ test("theme, keyboard, reduced motion, and SEO discovery assets work across navi
 				brand: pick('header a[href="./"]'),
 				theme: pick('header [aria-label="Dark mode"]'),
 				cta: pick('header a[href="#install-guide"]'),
+				menu: pick('header button[aria-label="Open navigation menu"]'),
 			};
 		});
-	const headerAtTop = await measureHeader();
-	for (const y of [120, 400, 900, 1600, 0]) {
-		await page.evaluate((scrollY) => window.scrollTo(0, scrollY), y);
-		assert.deepEqual(await measureHeader(), headerAtTop, `header shifted at scrollY=${y}`);
+	for (const width of [390, 320]) {
+		await page.setViewportSize({ width, height: 800 });
+		await page.evaluate(() => window.scrollTo(0, 0));
+		const headerAtTop = await measureHeader();
+		assert.equal(headerAtTop.header.height, 57, `expected compact sticky header at ${width}px`);
+		for (const y of [120, 400, 900, 1600, 0]) {
+			await page.evaluate((scrollY) => window.scrollTo(0, scrollY), y);
+			assert.deepEqual(
+				await measureHeader(),
+				headerAtTop,
+				`header shifted at width=${width} scrollY=${y}`,
+			);
+		}
+		assert.ok(
+			await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+			`mobile header overflow at ${width}px`,
+		);
+		if (width >= 380) {
+			const quickDocs = page.locator('header a[href="/docs"]:visible');
+			assert.equal(await quickDocs.count(), 1, `direct Docs link visible at ${width}px`);
+		}
+		// Mobile nav popover exposes Studio, Guide, Docs, and GitHub with zero overflow and zero backdrop-blur.
+		await page.locator('header button[aria-label="Open navigation menu"]').click();
+		const mobileNav = page.getByRole("navigation", { name: "Mobile navigation" });
+		await mobileNav.waitFor({ state: "visible" });
+		for (const label of ["Studio", "Guide", "Docs", "GitHub"]) {
+			const link = mobileNav.getByRole("link", { name: label });
+			assert.equal(await link.isVisible(), true, `mobile nav link ${label} at ${width}px`);
+			assert.ok((await link.getAttribute("title"))?.length, `mobile nav ${label} title`);
+		}
+		assert.equal(await mobileNav.getByRole("link", { name: "Docs" }).getAttribute("href"), "/docs");
+		assert.ok(
+			await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+			`mobile nav popover overflow at ${width}px`,
+		);
+		const popoverBlurred = await page.evaluate(() => {
+			const nodes = [];
+			for (const el of document.querySelectorAll("*")) {
+				const s = getComputedStyle(el);
+				const bf = s.backdropFilter || "";
+				const wbf = s.webkitBackdropFilter || "";
+				if ((bf && bf !== "none") || (wbf && wbf !== "none") || s.filter.includes("blur(")) {
+					nodes.push(el.tagName);
+				}
+			}
+			return nodes;
+		});
+		assert.deepEqual(popoverBlurred, [], `zero backdrop-blur with mobile nav open at ${width}px`);
+		await page.keyboard.press("Escape");
+		await mobileNav.waitFor({ state: "hidden" });
 	}
+	await page.setViewportSize({ width: 390, height: 800 });
 
 	await page.click('[aria-label="Dark mode"]');
 	await page.reload();
@@ -786,7 +896,7 @@ test("theme, keyboard, reduced motion, and SEO discovery assets work across navi
 	});
 	assert.ok(jsonLd && Array.isArray(jsonLd["@graph"]) && jsonLd["@graph"].length >= 3);
 
-	// SEO, PWA, and discovery assets respond 200 on the preview server.
+	// SEO, PWA, and discovery assets respond 200 on the preview server and align with v1.0.0 + /docs.
 	for (const asset of [
 		"manifest.webmanifest",
 		"robots.txt",
@@ -797,6 +907,27 @@ test("theme, keyboard, reduced motion, and SEO discovery assets work across navi
 	]) {
 		const response = await page.request.get(base + asset);
 		assert.equal(response.status(), 200, asset);
+	}
+
+	const robotsTxt = await (await page.request.get(base + "robots.txt")).text();
+	assert.match(robotsTxt, /Allow:\s*\//);
+	assert.match(robotsTxt, /Sitemap:\s*https:\/\/try-nomibot\.vercel\.app\/sitemap\.xml/);
+
+	const sitemapXml = await (await page.request.get(base + "sitemap.xml")).text();
+	const sitemapLocs = Array.from(sitemapXml.matchAll(/<loc>([^<]+)<\/loc>/g), (m) => m[1]);
+	assert.equal(sitemapLocs.length, 12, "sitemap lists home + 11 /docs routes");
+	assert.ok(sitemapLocs.includes("https://try-nomibot.vercel.app/"));
+	assert.ok(sitemapLocs.includes("https://try-nomibot.vercel.app/docs"));
+	assert.ok(sitemapLocs.includes("https://try-nomibot.vercel.app/docs/quick-start"));
+	assert.ok(sitemapLocs.includes("https://try-nomibot.vercel.app/docs/reference/authoring"));
+
+	const llmsTxt = await (await page.request.get(base + "llms.txt")).text();
+	assert.match(llmsTxt, /nomibot@1\.0\.0/);
+	assert.match(llmsTxt, /MIT/);
+	assert.match(llmsTxt, /showPause/);
+	assert.match(llmsTxt, /pause-control/);
+	for (const loc of sitemapLocs) {
+		assert.ok(llmsTxt.includes(loc), `llms.txt includes ${loc}`);
 	}
 });
 
@@ -898,6 +1029,20 @@ test("404 page renders interactive meadow companion, respects theme, and avoids 
 			`404 dark overflow at ${width}px`,
 		);
 	}
+
+	const notFoundBlurred = await page.evaluate(() => {
+		const blurred = [];
+		for (const el of document.querySelectorAll("*")) {
+			const s = getComputedStyle(el);
+			const bf = s.backdropFilter || "";
+			const wbf = s.webkitBackdropFilter || "";
+			if ((bf && bf !== "none") || (wbf && wbf !== "none") || s.filter.includes("blur(")) {
+				blurred.push(el.tagName);
+			}
+		}
+		return blurred;
+	});
+	assert.deepEqual(notFoundBlurred, []);
 
 	assert.deepEqual(analyticsRequests, []);
 	assert.deepEqual(errors, []);
