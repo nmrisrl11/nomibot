@@ -192,7 +192,9 @@ jobs:
             fi
             npx --yes "vercel@${VERCEL_CLI_VERSION}" build --prod
             test -s .vercel/output/static/index.html
+            test -s .vercel/output/static/docs.html
             test -s .vercel/output/static/404.html
+            test -s .vercel/output/static/docs-search.json
             # Keep pulled environment and project settings out of the deploy artifact.
             tar -C .vercel -cf vercel-output.tar output
             echo "prebuilt=true" >> "$GITHUB_OUTPUT"
@@ -201,7 +203,9 @@ jobs:
             echo "Building standalone Vite production bundle..."
             npm run build --prefix playground
             test -s playground/dist/index.html
+            test -s playground/dist/docs.html
             test -s playground/dist/404.html
+            test -s playground/dist/docs-search.json
             echo "prebuilt=false" >> "$GITHUB_OUTPUT"
             echo "dist_path=playground/dist" >> "$GITHUB_OUTPUT"
           fi

@@ -56,12 +56,12 @@ jobs:
           console.log("integrity=" + pkg.integrity);
           NODE
           npm publish ./dist/expansion.tgz --dry-run --ignore-scripts --access public --tag latest --registry=https://registry.npmjs.org/
-      - name: Check clean installs on both supported host lines
+      - name: Check clean installs on all supported host lines
         env:
           SPEC: ${{ steps.pack.outputs.spec }}
         run: |
           set -euo pipefail
-          for version in 0.6.0 0.7.1; do
+          for version in 0.6.0 0.7.1 1.0.0; do
             consumer=$(mktemp -d)
             (
               cd "$consumer"
