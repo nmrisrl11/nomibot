@@ -8,13 +8,13 @@ Temporary maintainer checklist for resuming and finishing the **NomiBot v1.0.0**
 
 `main` is cleanly ahead of `origin/main` (`af76fbb`) with all code, docs, and tests verified locally (`0` errors, `0` warnings; clean working tree; empty stash):
 
-- **Base library (`nomibot@1.0.0`, MIT):** Relicensed under the MIT License (25 published files including `LICENSE`), opt-in `<nomi-footer>` pause control (`showPause` / `pause-control`, default `false`), and box-local drag-scroll anchoring in `src/drag.js` + `src/bot.js`.
+- **Base library (`nomibot@1.0.0`, MIT):** Relicensed under the MIT License (25 published files including `LICENSE`), opt-in `<nomi-footer>` pause control (`showPause` / `pause-control`, default `false`), box-local drag-scroll anchoring in `src/drag.js` + `src/bot.js`, and reconnect-safe listener/observer cleanup in `src/bot.js` + `src/footer.js`.
 - **Optional expansions (13 `@nomibot/*@1.0.0`, MIT):** All 13 expansion packages (`43` collections, `860` companions) bumped to `1.0.0`, MIT-licensed with `LICENSE` included, and updated to `peerDependencies.nomibot: "^0.6.0 || ^0.7.0 || ^1.0.0"`.
-- **Playground studio & Fumadocs 17 `/docs` portal:** Full 1,177-companion studio, Fumadocs 17 MDX portal (`playground/docs.html`, 11 MDX pages, `playground/src/docs/`, `playground/scripts/docs-vite.ts`), deferred `search-dialog` (`114.81 kB` / `38.92 kB` gz) over static `docs-search.json` (`150.07 kB` / `35.72 kB` gz), `PauseIconBadge`, `0` CLS, and all 5 targeted UI/UX polish fixes (`8b91690`).
-- **Verification gate passed locally:**
-  - `npm.cmd run check:pack`: `nomibot.js` `53,576 B` raw / `20,714 B` gz, `nomibot-1.0.0.tgz` `211,847 B`, all 13 expansion archives verified.
-  - `npm.cmd test`: **4/4** root Playwright tests passing (including drag + scroll anchoring regression).
-  - `npm.cmd test --prefix playground`: **19/19** playground tests passing across `analytics`, `catalog`, `site`, `docs`, and `character-lab`.
+- **Playground studio, Fumadocs 17 `/docs` portal & pre-release polish:** Full 1,177-companion studio, mobile navbar exposing direct `Docs` link + Radix `Popover` menu (`Studio`, `Guide`, `Docs`, `GitHub`) with `0px` scroll jitter, redesigned full-width **"Drop it into your footer"** exporter (horizontal-scroll-safe expansion install bar, clean code header without filename pill, 4-column highlights strip), zero `backdrop-filter: blur` across `/` and `/docs`, zero Chrome DevTools form-field issues across `/` and `/docs` (`SearchDialogInput` `id`/`name` + body portal `MutationObserver`), Fumadocs 17 MDX portal (`playground/docs.html`, 11 MDX pages, `playground/src/docs/`, `playground/scripts/docs-vite.ts`, Vercel Web Analytics, per-route canonical/description/robots metadata sync), deferred `search-dialog` over static `docs-search.json`, `PauseIconBadge`, zero-React `404.html` (`lib/bot-runtime.ts`) + trimmed `react-*.js` chunk (`68.14 kB` gz), `temp/` deleted, `llms.txt` + JSON-LD MIT license synced, and cross-surface documentation reconciled.
+- **Verification gate (`npm.cmd run check:pack` & test suites):**
+  - `npm.cmd run check:pack`: `nomibot.js` `53,579 B` raw / `20,720 B` gz, `nomibot-1.0.0.tgz` `211,862 B`, all 13 expansion archives verified.
+  - `npm.cmd test`: **4/4** root Playwright tests passing (including drag + scroll anchoring and opt-in pause regression).
+  - `npm.cmd test --prefix playground`: full playground suite passing across `analytics`, `catalog`, `site`, `docs`, and `character-lab`.
   - `lint`, `format:check`, `typecheck`, `lint:tailwind --prefix playground`, and `build --prefix playground` all green (`0` errors, `0` warnings).
 
 ---

@@ -84,20 +84,20 @@ playground/
     ├── config/               # Centralized runtime site metadata & links (`site.ts`)
     ├── docs/                 # Modular Fumadocs 17 `/docs` portal (`docs-app.tsx`, `router.tsx`, `source.ts`, `layout-options.tsx`, `mdx-components.tsx`, `companion-preview.tsx`, `docs-callout.tsx`, `docs-tabs.tsx`, `sidebar-footer.tsx`, deferred `search-dialog.tsx`, `theme-sync.tsx`, `main.tsx`, `docs.css`)
     ├── components/
-    │   ├── analytics/        # Production-guarded Vercel Web Analytics wrapper (`vercel-analytics.tsx`)
+    │   ├── analytics/        # Production-guarded Vercel Web Analytics wrapper (`vercel-analytics.tsx`, mounted on `/` and `/docs`)
     │   ├── brand/            # Bespoke Twig SVG logo mark & terminal dots ornament
-    │   ├── layout/           # Shared page chrome (SiteHeader, SiteFooter, SkipLink, ThemeToggle)
+    │   ├── layout/           # Shared page chrome (SiteHeader, MobileNavMenu, SiteFooter, SkipLink, ThemeToggle)
     │   ├── states/           # Runtime ErrorBoundary, ErrorState & zero-CLS SectionFallback
     │   └── ui/               # shadcn/ui (Radix) primitives ONLY — zero business logic
     ├── features/             # Domain modules grouped by responsibility
     │   ├── hero/             # Meadow stage, mood badge, primary/secondary CTAs, Try live bar
     │   ├── roster/           # Split-Pane Companion Browser (desktop Collection Rail, mobile Select, search/utility strip, content-visibility lazy tiles, docked inspector)
     │   ├── studio/           # Light & dark footer previews anchored above visit triggers & Customize panel
-    │   ├── exporter/         # Copyable npm install bar, integration highlights & subpath-aware React/HTML code card
+    │   ├── exporter/         # Full-width vertical exporter ("Drop it into your footer"): scrollable npm install bar, subpath/expansion-aware React/HTML code card & 4-column integration highlights strip
     │   ├── guide/            # Generic "How NomiBot works" interactive gesture & privacy/weight cards
     │   └── character-lab/    # Local dev-only Character Lab Workbench (`/character-lab` lazy route in App.tsx: 6× loupe, f=0..39 scrubber, grid overlay, 5-frame strip, viewport-lazy Collection Sheet; excluded from prod builds)
     ├── hooks/                # Reusable hooks (useTheme, useCharacterRoute, usePlaygroundState, useCopyToClipboard, useReducedMotion)
-    ├── lib/                  # Pure TS helpers (analytics.ts, bot.ts, catalog.ts, collections.ts, meadow.ts, export.ts, storage.ts, utils.ts)
+    ├── lib/                  # Pure TS helpers (analytics.ts, bot-runtime.ts, bot.ts, catalog.ts, collections.ts, meadow.ts, export.ts, storage.ts, utils.ts)
     ├── styles/               # Modular CSS (fonts.css, tokens.css, base.css, scrollbars.css, stage.css, startup.css, not-found.css)
     └── types/                # Shared playground TypeScript interfaces (playground.ts)
 ```
@@ -164,12 +164,12 @@ playground/
    - Never import unsuffixed icon names or rename aliases (`Copy as CopyIcon`). Type icon props with `type LucideIcon`.
    - After running `npx.cmd shadcn@latest add <component>`, audit the generated file in `playground/src/components/ui/` to verify `@/lib/utils` `cn` imports and `*Icon` Lucide imports.
 4. **shadcn/ui (Radix UI) Primitives Over Native Controls:**
-   - Compose `@/components/ui/*` Radix primitives (`Badge`, `Button`, `Card`, `Field`, `Input`, `Label`, `Select`, `Separator`, `Switch`, `Tabs`, `Tooltip`) instead of native `<select>` or unstyled raw controls.
+   - Compose `@/components/ui/*` Radix primitives (`Badge`, `Button`, `Card`, `Field`, `Input`, `Label`, `Popover`, `Select`, `Separator`, `Switch`, `Tabs`, `Tooltip`) instead of native `<select>` or unstyled raw controls.
    - Keep `playground/src/components/ui/` strictly business-logic-free.
-   - Maintain flat, crisp active states and concentric radii (`rounded-2xl` + `p-2` → `rounded-xl`, `rounded-xl` + `p-1.5` → `rounded-lg`); avoid decorative eyebrow pill clutter or heavy drop-shadow soup.
+   - Maintain flat, crisp active states, concentric radii (`rounded-2xl` + `p-2` → `rounded-xl`, `rounded-xl` + `p-1.5` → `rounded-lg`), and zero `backdrop-filter: blur` overlays across `/` and `/docs`; avoid decorative eyebrow pill clutter or heavy drop-shadow soup.
 5. **WCAG AA Accessibility & Restrained Motion:**
    - Enforce WCAG AA contrast (`>= 4.5:1` body text, `>= 3:1` UI/focus) — use full `text-muted-foreground` or stronger, never sub-AA opacity modifiers (`/60`, `/75`) on readable text.
-   - Include a Skip-to-main-content link, single `<main>`, strict `h1 -> h2 -> h3` hierarchy, fixed canonical `document.title` (`"NomiBot — Tiny pixel companions that live on your footer"`), descriptive `title` attributes on every `<a>` element (`0` untitled links), explicit `name`/`id` attributes on every form field (including Radix `Select` / `Switch` roots), valid `aria-controls` targets across all non-collapsed controls (including mounted Radix `<TabsContent>`), explicit `aria-label` on icon-only buttons, visible `:focus-visible` outlines, and `@media (forced-colors: active)` safe borders.
+   - Include a Skip-to-main-content link, single `<main>`, strict `h1 -> h2 -> h3` hierarchy, fixed canonical `document.title` (`"NomiBot — Tiny pixel companions that live on your footer"` on `/`; dynamic per-route title/canonical/description/robots on `/docs`), descriptive `title` attributes on every `<a>` element (`0` untitled links), explicit `name`/`id` attributes on every form field across `/` and `/docs` (including Radix `Select` / `Switch` roots and the `/docs` `SearchDialog` input), valid `aria-controls` targets across all non-collapsed controls (including mounted Radix `<TabsContent>`), explicit `aria-label` on icon-only buttons, visible `:focus-visible` outlines, and `@media (forced-colors: active)` safe borders.
    - Animate compositor-only properties (`opacity`, `transform`) with `--ease-out: cubic-bezier(0.23, 1, 0.32, 1)` (`150–200ms`); **never use `transition-all`**. Gate hover polish behind `@media (hover: hover) and (pointer: fine)` and avoid jumpy translate/scale transforms on buttons, selects, and cards. Use `@starting-style` + `transition-behavior: allow-discrete` for opacity-only disclosure panels. Respect `prefers-reduced-motion` without blanket `0.01ms` kills.
    - Prevent Radix `Select` body scroll-lock layout shift via `html body[data-scroll-locked] { margin-right: 0 !important; padding-right: 0 !important; }` in `styles/base.css`.
 

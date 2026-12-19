@@ -38,7 +38,7 @@ TypeScript declarations are included. For non-React bundlers, `import "nomibot/e
 ### Plain HTML / CDN
 
 ```html
-<script defer src="https://cdn.jsdelivr.net/npm/nomibot/nomibot.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/nomibot@1.0.0/nomibot.js"></script>
 <nomi-footer credit="Made by Alex"></nomi-footer>
 ```
 
@@ -50,7 +50,7 @@ NomiBot keeps your default bundle tiny while scaling cleanly across three tiers:
 
 | Tier                    | Scope                                            | Install                 | How to load                                                      |
 | ----------------------- | ------------------------------------------------ | ----------------------- | ---------------------------------------------------------------- |
-| **Core**                | **17** built-in companions (`twig` → `flux`)     | `npm i nomibot`         | Included by default (`~20.1 KiB` gzip) — no extra import         |
+| **Core**                | **17** built-in companions (`twig` → `flux`)     | `npm i nomibot`         | Included by default (`~20.2 KiB` gzip) — no extra import         |
 | **Bundled Themes**      | **15** themes · **300** companions               | Included in `nomibot`   | `import "nomibot/cafe"` or `import { boba } from "nomibot/bots"` |
 | **Optional Expansions** | **13** `@nomibot/*` pkgs · **43** sets · **860** | `npm i @nomibot/<slug>` | `import NomiBot, { rexel } from "@nomibot/discovery/react"`      |
 
@@ -75,6 +75,8 @@ export function SingleBotFooter() {
 ```
 
 ```tsx
+"use client";
+
 // Optional expansion package (client component in React Server Components)
 import NomiBot, { rexel } from "@nomibot/discovery/react";
 
@@ -83,7 +85,7 @@ export function DiscoveryFooter() {
 }
 ```
 
-In plain HTML, add any pack script in any load order (`<script defer src="https://cdn.jsdelivr.net/npm/nomibot/packs/cafe.js"></script>`). Use `import "nomibot/all"` to register all 15 bundled themes at once.
+In plain HTML, add any pack script in any load order (`<script defer src="https://cdn.jsdelivr.net/npm/nomibot@1.0.0/packs/cafe.js"></script>`). Use `import "nomibot/all"` to register all 15 bundled themes at once.
 
 ---
 

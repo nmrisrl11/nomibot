@@ -8,7 +8,7 @@
 | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `nomibot`                       | React 18+ and Next.js. Default & named `NomiBot`, `registerBot`, and `registerBots`                                                                                   |
 | `nomibot/element`               | Register `<nomi-bot>` and `<nomi-footer>` with Core 17 in a browser bundle                                                                                            |
-| `nomibot/nomibot.js`            | Standalone Core 17 script for static sites (`~20.1 KiB` gzip)                                                                                                         |
+| `nomibot/nomibot.js`            | Standalone Core 17 script for static sites (`~20.2 KiB` gzip)                                                                                                         |
 | `nomibot/<collection>`          | Opt-in pack (`ai`, `arcade`, `cafe`, `cloud`, `cyber`, `devtools`, `everyday`, `fantasy`, `frameworks`, `languages`, `nature`, `ocean`, `space`, `studio`, `transit`) |
 | `nomibot/all`                   | Register all themed companions at once                                                                                                                                |
 | `nomibot/bots`                  | Pure side-effect-free ESM exporting individual themed bots                                                                                                            |
@@ -193,8 +193,8 @@ import "nomibot/cafe";
 For static sites or CDNs without a bundler, load `nomibot.js` (Core 17) and add any `packs/<collection>.js` script in any order:
 
 ```html
-<script defer src="https://cdn.jsdelivr.net/npm/nomibot/nomibot.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/nomibot/packs/cafe.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/nomibot@1.0.0/nomibot.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/nomibot@1.0.0/packs/cafe.js"></script>
 <nomi-footer character="boba" credit="Designed by Sam"></nomi-footer>
 ```
 

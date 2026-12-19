@@ -100,12 +100,20 @@ export function LinkedFooter() {
 	`overflow: hidden` or tight fixed heights on parent containers so jumps and peeks never clip.
 </Callout>
 
+## Visibility, opt-in pause & seasonal toggles
+
+```tsx
+<NomiBot showCredit={false} />
+<NomiBot showPause />
+<NomiBot paused={isPanelOpen} seasonal />
+```
+
 ## Using optional `@nomibot/*` expansions
 
 Install an expansion package alongside `nomibot`, then import `NomiBot` and your chosen companion directly from `@nomibot/<slug>/react` inside a client component:
 
 ```bash
-npm install nomibot @nomibot/discovery
+npm install nomibot@1.0.0 @nomibot/discovery@1.0.0
 ```
 
 ```tsx

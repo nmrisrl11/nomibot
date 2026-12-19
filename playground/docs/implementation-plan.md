@@ -1,6 +1,6 @@
 # NomiBot Playground — Implementation Plan (`playground/docs/implementation-plan.md`)
 
-> Archived `v0.4.0–v0.5.0` initial overhaul log — superseded by `v0.6.0` (19-file single-package subpaths, lazy collection packs, Split-Pane Companion Browser, and interactive meadow `404.html`). See [handoff](handoff.md) and [architecture](architecture.md) for the current architecture and release state.
+> Archived `v0.4.0–v0.5.0` initial overhaul log — superseded by **NomiBot v1.0.0** (25-file MIT single-package base, 13 optional `@nomibot/*@1.0.0` expansions, 1,177-companion Split-Pane Companion Browser, Fumadocs `/docs` portal, and interactive meadow `404.html`). See [handoff](handoff.md) and [architecture](architecture.md) for the current architecture and release state.
 
 This plan tracks the architectural modernization and visual-craft overhaul of the NomiBot playground while keeping the root `nomibot` npm package completely isolated and within the compressed tarball guard in `tests/package.mjs`.
 

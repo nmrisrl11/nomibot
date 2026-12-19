@@ -64,6 +64,7 @@ All active fonts are self-hosted via three `@fontsource-variable/*` packages in 
 ```css
 @import "tailwindcss" source("./");
 @source not "./not-found.ts";
+@source not "./docs";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "./styles/fonts.css";
@@ -99,12 +100,12 @@ Follows Modern Web Guidance for accessible, arrow-free, flicker-free scrollbars 
 
 ## 6. UI Craft, Motion & Anti-AI-Slop Rules
 
-1. **shadcn/ui Radix Primitives Everywhere:** Replace native `<select>` and bare unstyled buttons with `@/components/ui/*` (`Badge`, `Button`, `Card`, `Field`, `Input`, `Label`, `Select`, `Separator`, `Switch`, `Tabs`, `Tooltip`).
+1. **shadcn/ui Radix Primitives Everywhere:** Replace native `<select>` and bare unstyled buttons with `@/components/ui/*` (`Badge`, `Button`, `Card`, `Field`, `Input`, `Label`, `Popover`, `Select`, `Separator`, `Switch`, `Tabs`, `Tooltip`).
 2. **Strict Lucide `*Icon` Rule:** Every icon import uses its canonical `*Icon` suffix (`CopyIcon`, `CheckIcon`, `SparklesIcon`, `SunIcon`, `MoonIcon`). Decorative icons carry `aria-hidden="true"`.
 3. **Anti-AI-Slop Restraint:**
-   - Flat, crisp active states (`bg-muted text-foreground border`) instead of heavy glowing shadows or rainbow gradients.
+   - Flat, crisp active states (`bg-muted text-foreground border`) instead of heavy glowing shadows, backdrop-blur overlays, or rainbow gradients (zero `backdrop-filter: blur` across `/` and `/docs` for crisp compositor performance).
    - No gratuitous marketing eyebrow pills stacked above every section heading.
-   - Surface frames ("Light surface" / "Dark surface") and terminal headers (`Footer.tsx` / `index.html`) exist for clarity, not ornament.
+   - Surface frames ("Light surface" / "Dark surface") and terminal chrome exist for clarity, not ornament.
 4. **Restrained, Compositor-Only Motion & Zero Layout Shift:**
    - Easing token: `--ease-out: cubic-bezier(0.23, 1, 0.32, 1)` for crisp UI transitions (`150–200ms`); avoid decorative hover/active/open translate/scale/zoom jumps across buttons, selects, tooltips, and cards.
    - Animate **only** compositor properties (`opacity`, `transform`). **Never use `transition-all`**.
@@ -116,4 +117,4 @@ Follows Modern Web Guidance for accessible, arrow-free, flicker-free scrollbars 
    - Readable copy uses full `text-foreground` or `text-muted-foreground` — never sub-AA opacity modifiers (`/60`, `/75`, `/80`).
    - Icon-only buttons always carry an explicit `aria-label` and optional shadcn `Tooltip`.
    - Keep the Pause/Play button visible without `aria-pressed` when its accessible label toggles between Pause and Play. Inside `<nomi-footer>`, `#pause` renders a crisp inline SVG `<path>` (`fill: currentColor`) rather than font-dependent Unicode glyphs.
-   - Mobile-native CSS in `styles/base.css` and `styles/stage.css`: `min-h-svh`, `-webkit-tap-highlight-color: transparent`, `-webkit-text-size-adjust: 100%`, `touch-action: manipulation`, `user-select: none` on buttons, `section[id] { scroll-margin-top: 4.5rem; }`, `font-size: 16px` on `@media (pointer: coarse)` inputs to prevent iOS auto-zoom, and GPU-promoted `.site-header` (solid background below `md` + uniform `h-9` integer controls inside `h-14` flex row) for zero mobile scroll jitter. The embedded `.site-footer-bot` colophon companion styles its credit via `::part(credit)` and hides its pause button via `::part(pause)`.
+   - Mobile-native CSS in `styles/base.css` and `styles/stage.css`: `min-h-svh`, `-webkit-tap-highlight-color: transparent`, `-webkit-text-size-adjust: 100%`, `touch-action: manipulation`, `user-select: none` on buttons, `section[id] { scroll-margin-top: 4.5rem; }`, `font-size: 16px` on `@media (pointer: coarse)` inputs to prevent iOS auto-zoom, and GPU-promoted `.site-header` (solid background without `backdrop-filter`, uniform `h-9` integer controls inside `h-14` flex row, inline `Docs` link at `min-[380px]` + compact Radix `Popover` mobile menu) for zero mobile scroll jitter. The embedded `.site-footer-bot` colophon companion styles its credit via `::part(credit)` and keeps the opt-in `<nomi-footer>` pause button off by default.
