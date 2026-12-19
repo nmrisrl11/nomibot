@@ -90,6 +90,7 @@ export function defineFooter() {
 					};
 					slot.onslotchange = this.sync;
 					this.subscribe = () => {
+						this.cleanup?.();
 						const onRegister = (event) => {
 							const requested = this.getAttribute("character")?.toLowerCase();
 							if (requested && event.detail?.has(requested)) playback();
@@ -111,6 +112,7 @@ export function defineFooter() {
 			}
 			disconnectedCallback() {
 				this.cleanup?.();
+				this.cleanup = undefined;
 			}
 		},
 	);

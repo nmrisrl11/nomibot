@@ -60,6 +60,7 @@ export function defineBot() {
 			}
 			static observedAttributes = ["mode", "paused", "seasonal", "character", "credit"];
 			connectedCallback() {
+				this.cleanup?.();
 				const root = this.shadowRoot ?? this.attachShadow({ mode: "open" });
 				const style = document.createElement("style");
 				style.textContent = `
@@ -115,7 +116,7 @@ button:focus-visible canvas{box-shadow:inset 0 3px #4075d9,inset 0 -3px #4075d9}
 				});
 				let state = routine();
 				const targetId = this.getAttribute("credit");
-				const credit = targetId ? this.getRootNode().getElementById(targetId) : null;
+				const credit = targetId ? (this.getRootNode().getElementById?.(targetId) ?? null) : null;
 				const mode = () => this.getAttribute("mode") ?? "auto";
 				let lastToss = -Infinity,
 					tosses = 0;
@@ -756,8 +757,8 @@ button:focus-visible canvas{box-shadow:inset 0 3px #4075d9,inset 0 -3px #4075d9}
 					resize.observe(credit);
 					if (this.parentElement) resize.observe(this.parentElement);
 				}
-				motion.addEventListener("change", refresh);
-				document.addEventListener("visibilitychange", refresh);
+				motion.addEventListener("change", refresh, options);
+				document.addEventListener("visibilitychange", refresh, options);
 				this.cleanup = () => {
 					cancelDrag();
 					clearTap();
@@ -766,8 +767,6 @@ button:focus-visible canvas{box-shadow:inset 0 3px #4075d9,inset 0 -3px #4075d9}
 					clearInterval(timer);
 					observer.disconnect();
 					resize.disconnect();
-					motion.removeEventListener("change", refresh);
-					document.removeEventListener("visibilitychange", refresh);
 				};
 				refresh();
 			}
@@ -775,14 +774,15 @@ button:focus-visible canvas{box-shadow:inset 0 3px #4075d9,inset 0 -3px #4075d9}
 				if (before === after) return;
 				if (this.update && (name === "character" || name === "credit")) {
 					if (name === "character" && (before ?? "twig") === (after ?? "twig")) return;
-					this.cleanup();
+					this.cleanup?.();
 					this.connectedCallback();
 					return;
 				}
 				this.update?.(name !== "paused");
 			}
 			disconnectedCallback() {
-				this.cleanup();
+				this.cleanup?.();
+				this.cleanup = undefined;
 				this.update = undefined;
 				this.greet = undefined;
 			}
