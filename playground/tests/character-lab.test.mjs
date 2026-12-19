@@ -2,6 +2,12 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { chromium } from "playwright";
 import { createServer } from "vite";
+import { buildCatalogData } from "../scripts/generate-catalog.mjs";
+
+const DISCOVERY_VERSION = (await buildCatalogData()).packages.find(
+	(pkg) => pkg.slug === "discovery",
+)?.version;
+assert.ok(DISCOVERY_VERSION, "Expected discovery package version in catalog");
 
 test("character lab workbench inspects all 1,177 companions across base and expansions with bounded live clocks", async (t) => {
 	const server = await createServer({ server: { host: "127.0.0.1", port: 0, open: false } });
@@ -133,7 +139,7 @@ test("character lab workbench inspects all 1,177 companions across base and expa
 			customElements.get("nomi-bot").roster.some((c) => c.id === "rexel"),
 	);
 	const inspectorText = await page.locator("main").textContent();
-	assert.ok(inspectorText?.includes("@nomibot/discovery@0.1.0"));
+	assert.ok(inspectorText?.includes(`@nomibot/discovery@${DISCOVERY_VERSION}`));
 	assert.ok(inspectorText?.includes('import NomiBot, { rexel } from "@nomibot/discovery/react";'));
 	assert.ok(inspectorText?.includes("Red snout, ivory teeth and tiny arms"));
 	await page.getByRole("button", { name: "Clear search" }).click();

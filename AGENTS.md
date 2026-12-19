@@ -77,6 +77,7 @@ Organize `playground/src/` by domain feature and clear responsibility:
 playground/
 ├── index.html, docs.html, 404.html   # MPA entries (studio, Fumadocs /docs portal, interactive 404)
 ├── content/docs/                     # MDX documentation source pages for the /docs portal
+├── scripts/                          # Build helpers (`generate-catalog.mjs`, `docs-vite.ts` for `/docs` rewrite & static `docs-search.json`)
 └── src/
     ├── App.tsx, main.tsx, not-found.ts, index.css
     ├── config/               # Centralized runtime site metadata & links (`site.ts`)
@@ -142,6 +143,7 @@ playground/
      ```css
      @import "tailwindcss" source("./");
      @source not "./not-found.ts";
+     @source not "./docs";
      @import "tw-animate-css";
      @import "shadcn/tailwind.css";
      @import "./styles/fonts.css";
@@ -176,8 +178,8 @@ playground/
 
 ### Vercel & MPA Invariants
 
-- Preserve `base: "/"` and `appType: "mpa"` (with `index.html`, `docs.html`, and `404.html` entries) in `playground/vite.config.ts`, plus the dev-only `/character-lab` middleware rewrite (`configureServer`, excluded from `vite preview` and `vite build`) and `/ph/capture` dev/preview proxy.
-- Maintain domain-agnostic repo-root `vercel.json` (`framework: "vite"`, `installCommand: "npm ci --prefix playground"`, `buildCommand: "npm run build --prefix playground"`, `outputDirectory: "playground/dist"`, `cleanUrls: true`, `git.deploymentEnabled: false`, security + `Cache-Control` headers including explicit `/404` + `/404.html` `public, max-age=0, must-revalidate` and `/ph/capture` `no-store`, scoped `/docs/:path*` → `/docs.html` rewrite for the Fumadocs portal, and `/ph/capture` PostHog rewrite — with NO global SPA catch-all rewrite so unknown paths return true HTTP 404 via `playground/404.html`). Keep the legacy `nomibot-app.vercel.app` → `https://try-nomibot.vercel.app/` permanent HTTP 308 redirect strictly at the Vercel Project Domain Redirect layer (never duplicate a host-matched redirect in `vercel.json`).
+- Preserve `base: "/"` and `appType: "mpa"` (with `index.html`, `docs.html`, and `404.html` entries) in `playground/vite.config.ts`, plus the dev-only `/character-lab` middleware rewrite (`configureServer`, excluded from `vite preview` and `vite build`), the scoped `/docs` dev/preview rewrite & build-time `docs-search.json` static index in `playground/scripts/docs-vite.ts`, and the `/ph/capture` dev/preview proxy.
+- Maintain domain-agnostic repo-root `vercel.json` (`framework: "vite"`, `installCommand: "npm ci --prefix playground"`, `buildCommand: "npm run build --prefix playground"`, `outputDirectory: "playground/dist"`, `cleanUrls: true`, `git.deploymentEnabled: false`, security + `Cache-Control` headers including explicit `/docs`, `/docs/(.*)`, `/docs.html`, `/404`, and `/404.html` `public, max-age=0, must-revalidate`, `/docs-search.json` `public, max-age=3600, stale-while-revalidate=86400`, and `/ph/capture` `no-store`, scoped `/docs/:path*` → `/docs.html` rewrite for the Fumadocs portal, and `/ph/capture` PostHog rewrite — with NO global SPA catch-all rewrite so unknown paths return true HTTP 404 via `playground/404.html`). Keep the legacy `nomibot-app.vercel.app` → `https://try-nomibot.vercel.app/` permanent HTTP 308 redirect strictly at the Vercel Project Domain Redirect layer (never duplicate a host-matched redirect in `vercel.json`).
 - Keep `playground/public/` SEO, PWA, and icon assets (`bot.svg`, `favicon.ico`, `icons/*`, `apple-touch-icon.png`, evergreen `og-image.jpg`, `manifest.webmanifest`, `robots.txt`, `sitemap.xml`, `llms.txt`) synchronized with `playground/index.html` (`https://try-nomibot.vercel.app/`, Google Search Console verification, `@graph` JSON-LD, FOUC/FOUT preloads, `#startup-screen` loading shell, and crawler-friendly `.startup-intro`) and runtime links in `playground/src/config/site.ts` — keeping all user-facing copy evergreen without hardcoded character counts or byte stats.
 - Preserve `?character=<id>` deep-linking and `#companions`, `#footer-studio`, `#install-guide`, and `#how-it-works` section anchor navigation.
 - Local Git hooks are managed by parallel/multithreaded `lefthook.yml` (`pre-commit` runs `oxlint`, `tailwind-lint`, `oxfmt`, and `lefthook-validate`; `pre-push` runs `typecheck` in parallel with piped `check-pack` → `test`), mirroring the grouped multi-job cached `.github/workflows/ci.yml` that gates Vercel CLI prebuilt production deploys.
