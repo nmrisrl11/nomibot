@@ -280,6 +280,7 @@ export async function checkExpansions() {
 			"ancient",
 			"arts",
 			"culinary",
+			"digital",
 			"discovery",
 			"engineering",
 			"infrastructure",

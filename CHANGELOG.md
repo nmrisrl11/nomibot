@@ -1,5 +1,9 @@
 # Changelog
 
+## @nomibot/digital 0.1.0
+
+- Add 80 optional companions across Systems, Browsers, Communication and Productivity for NomiBot 0.6.x and 0.7.x. See the [Digital Universe roster](docs/digital.md) and [installation guide](docs/npm.md#more-expansion-collections).
+
 ## @nomibot/engineering 0.1.0
 
 - Add 80 optional companions across Robotics, Machinery, Construction and Energy for NomiBot 0.6.x and 0.7.x. See the [Engineering roster](docs/engineering.md) and [installation guide](docs/npm.md#more-expansion-collections).
