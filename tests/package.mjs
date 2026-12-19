@@ -16,7 +16,14 @@ const [pkg] = JSON.parse(
 );
 console.log(pkg.filename, pkg.size, "bytes compressed");
 
+const manifest = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+assert.equal(manifest.version, "1.0.0");
+assert.equal(manifest.license, "MIT");
+assert.equal(manifest.homepage, "https://try-nomibot.vercel.app/");
+assert.equal(pkg.version, "1.0.0");
+
 const expectedFiles = [
+	"LICENSE",
 	"README.md",
 	"bots.d.ts",
 	"bots.js",

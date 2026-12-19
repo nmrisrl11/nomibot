@@ -138,11 +138,19 @@ function checkDuplicates(weather) {
 
 function checkArchive(dir, pack) {
 	const [pkg] = JSON.parse(
-		execFileSync(
-			process.execPath,
-			[process.env.npm_execpath, "pack", "--dry-run", "--json", "--silent"],
-			{ cwd: dir, encoding: "utf8" },
-		),
+		process.env.npm_execpath
+			? execFileSync(
+					process.execPath,
+					[process.env.npm_execpath, "pack", "--dry-run", "--json", "--silent"],
+					{ cwd: dir, encoding: "utf8" },
+				)
+			: execFileSync(
+					process.platform === "win32" ? "cmd.exe" : "npm",
+					process.platform === "win32"
+						? ["/d", "/s", "/c", "npm.cmd pack --dry-run --json --silent"]
+						: ["pack", "--dry-run", "--json", "--silent"],
+					{ cwd: dir, encoding: "utf8" },
+				),
 	);
 	const manifest = JSON.parse(readFileSync(resolve(dir, "package.json"), "utf8"));
 	assert.equal(pkg.name, "@nomibot/" + pack.slug);
@@ -161,10 +169,25 @@ function checkArchive(dir, pack) {
 	}
 	if (pack.slug === "weather") assert.equal(manifest.private, true);
 	assert.equal(manifest.dependencies, undefined);
-	assert.equal(manifest.peerDependencies.nomibot, "^0.6.0 || ^0.7.0");
+	assert.equal(manifest.license, "MIT");
+	assert.equal(manifest.homepage, "https://try-nomibot.vercel.app/");
+	assert.equal(manifest.peerDependencies.nomibot, "^0.6.0 || ^0.7.0 || ^1.0.0");
+	assert.equal(
+		readFileSync(resolve(dir, "LICENSE"), "utf8"),
+		readFileSync(new URL("../LICENSE", import.meta.url), "utf8"),
+	);
+	const readme = readFileSync(resolve(dir, "README.md"), "utf8");
+	assert.ok(readme.includes("Requires NomiBot 0.6.x, 0.7.x, or 1.x."), pkg.name + " README host");
+	if (pack.publishable) {
+		assert.ok(
+			readme.includes("npm install nomibot " + pkg.name),
+			pkg.name + " README install command",
+		);
+	}
 	const groups = Object.keys(pack.collections);
 	const extra = groups.length === 1 ? [] : groups.map((group) => "packs/" + group + ".js");
 	const files = [
+		"LICENSE",
 		"README.md",
 		"all.d.ts",
 		"all.js",
@@ -273,7 +296,10 @@ export async function checkExpansions() {
 		packages.map((p) => p.slug),
 		Object.keys(expected).sort(),
 	);
-	for (const pack of packages) assert.deepEqual(Object.keys(pack.collections), expected[pack.slug]);
+	for (const pack of packages) {
+		assert.deepEqual(Object.keys(pack.collections), expected[pack.slug]);
+		assert.equal(pack.version, "1.0.0", pack.slug);
+	}
 	assert.deepEqual(
 		packages.filter((p) => p.publishable).map((p) => p.slug),
 		[
@@ -304,4 +330,9 @@ export async function checkExpansions() {
 	const sample = { slug: "fixture", version: "0.0.0", collections: { rain: [a], wind: [b] } };
 	validateCatalog([sample]);
 	await verify(sample, resolve(await emitExpansion(sample, "dist/tests")));
+}
+
+if (import.meta.main) {
+	const { default: test } = await import("node:test");
+	test("expansion packages build, pack, and validate cleanly", () => checkExpansions());
 }

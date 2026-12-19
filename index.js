@@ -22,6 +22,7 @@ export function NomiBot({
 	seasonal = false,
 	paused = false,
 	showCredit = true,
+	showPause = false,
 	...props
 } = {}) {
 	let id = character;
@@ -61,6 +62,7 @@ export function NomiBot({
 			character: id,
 			seasonal: seasonal ? "" : undefined,
 			paused: paused ? "" : undefined,
+			"pause-control": showPause ? "" : undefined,
 			"hide-credit": visible ? undefined : "",
 		},
 		content,

@@ -1,4 +1,4 @@
-import { buildSync } from "esbuild";
+import { build, buildSync } from "esbuild";
 import { fixture } from "./fixtures/weather.js";
 import { buildExpansions, emitExpansion } from "../scripts/expansions.mjs";
 import test from "node:test";
@@ -143,9 +143,18 @@ test("Twig's footer", async (t) => {
 		});
 		assert.ok(frames >= 3, action);
 	}
+	assert.ok(await page.locator("#pause").isHidden());
+	await page.locator("nomi-footer").evaluate((el) => el.setAttribute("pause-control", ""));
+	assert.ok(await page.locator("#pause").isVisible());
 	await page.getByRole("button", { name: "Pause Twig" }).click();
 	assert.equal(await page.evaluate(() => window.active()), 0);
 	await page.getByRole("button", { name: "Play Twig" }).click();
+	assert.equal(await page.evaluate(() => window.active()), 1);
+	await page.getByRole("button", { name: "Pause Twig" }).click();
+	assert.equal(await page.evaluate(() => window.active()), 0);
+	await page.locator("nomi-footer").evaluate((el) => el.removeAttribute("pause-control"));
+	assert.ok(await page.locator("#pause").isHidden());
+	assert.equal(await page.evaluate(() => window.active()), 1);
 	await bot.evaluate((el) => el.removeAttribute("mode"));
 	await page.evaluate(() => scrollTo(0, innerHeight));
 	await page.waitForFunction(() => !window.active());
@@ -155,12 +164,18 @@ test("Twig's footer", async (t) => {
 	});
 	await page.waitForFunction(() => window.active() === 1);
 	assert.equal((await scene()).action, "wink");
+	await page.locator("nomi-footer").evaluate((el) => el.setAttribute("pause-control", ""));
+	assert.ok(await page.locator("#pause").isVisible());
 	await page.emulateMedia({ reducedMotion: "reduce" });
 	await page.waitForFunction(() => !window.active());
+	assert.ok(await page.locator("#pause").isHidden());
 	await button.press("p");
 	assert.equal(await mood(), "Friendly");
 	await page.emulateMedia({ reducedMotion: "no-preference" });
 	await page.waitForFunction(() => window.active() === 1);
+	assert.ok(await page.locator("#pause").isVisible());
+	await page.locator("nomi-footer").evaluate((el) => el.removeAttribute("pause-control"));
+	assert.ok(await page.locator("#pause").isHidden());
 	await page.evaluate(() => document.querySelector("nomi-footer").remove());
 	assert.equal(await page.evaluate(() => window.active()), 0);
 	assert.deepEqual(errors, []);
@@ -187,6 +202,19 @@ test("custom credits, navigation, responsive layout and playback", async (t) => 
 		el.innerHTML =
 			'<span class="label" slot="credit">Built with care by <a href="#alex">Alex</a></span>';
 	});
+	assert.ok(await p.locator("#pause").isHidden());
+	await host.evaluate((el) => el.setAttribute("pause-control", ""));
+	assert.ok(await p.locator("#pause").isVisible());
+	await p.getByRole("button", { name: "Pause Twig" }).click();
+	assert.ok(await bot.locator("button").isDisabled());
+	await host.evaluate((el) => el.setAttribute("paused", ""));
+	assert.ok(await p.locator("#pause").isHidden());
+	await host.evaluate((el) => el.removeAttribute("paused"));
+	assert.ok(await p.locator("#pause").isVisible());
+	assert.equal(await p.locator("#pause").getAttribute("aria-label"), "Play Twig");
+	await host.evaluate((el) => el.removeAttribute("pause-control"));
+	assert.ok(await p.locator("#pause").isHidden());
+	assert.ok(!(await bot.locator("button").isDisabled()));
 	assert.equal(
 		await p.locator(".label").evaluate((el) => getComputedStyle(el).fontStyle),
 		"italic",
@@ -214,6 +242,39 @@ test("custom credits, navigation, responsive layout and playback", async (t) => 
 	assert.ok(await credit.isHidden());
 	await host.evaluate((el) => el.removeAttribute("credit"));
 	assert.equal(await credit.innerText(), "Created by Nomer");
+	// Verify React NomiBot maps showPause (opt-in) to pause-control cleanly.
+	const reactBundle = (
+		await build({
+			stdin: {
+				contents: `import NomiBot from "./index.js"; window.__nomiBot = NomiBot;`,
+				resolveDir: process.cwd(),
+				loader: "js",
+			},
+			plugins: [
+				{
+					name: "stub-react",
+					setup(b) {
+						b.onResolve({ filter: /^react$/ }, () => ({ path: "react", namespace: "stub" }));
+						b.onLoad({ filter: /.*/, namespace: "stub" }, () => ({
+							contents:
+								"export const createElement = (type, props, ...children) => ({ type, props, children });",
+						}));
+					},
+				},
+			],
+			bundle: true,
+			write: false,
+		})
+	).outputFiles[0].text;
+	await p.addScriptTag({ content: reactBundle });
+	const reactProps = await p.evaluate(() => ({
+		defaulted: window.__nomiBot().props["pause-control"],
+		disabled: window.__nomiBot({ showPause: false }).props["pause-control"],
+		enabled: window.__nomiBot({ showPause: true }).props["pause-control"],
+	}));
+	assert.equal(reactProps.defaulted, undefined);
+	assert.equal(reactProps.disabled, undefined);
+	assert.equal(reactProps.enabled, "");
 	assert.deepEqual(errors, []);
 });
 

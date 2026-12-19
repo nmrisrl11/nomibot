@@ -2,7 +2,14 @@ export function defineFooter() {
 	customElements.define(
 		"nomi-footer",
 		class extends HTMLElement {
-			static observedAttributes = ["character", "credit", "hide-credit", "paused", "seasonal"];
+			static observedAttributes = [
+				"character",
+				"credit",
+				"hide-credit",
+				"pause-control",
+				"paused",
+				"seasonal",
+			];
 			attributeChangedCallback() {
 				this.sync?.();
 			}
@@ -52,8 +59,10 @@ export function defineFooter() {
 					const motion = matchMedia("(prefers-reduced-motion: reduce)");
 					const playback = () => {
 						const forced = this.hasAttribute("paused");
+						const showPause = this.hasAttribute("pause-control");
+						if (!showPause) localPause = false;
 						bot.toggleAttribute("paused", forced || localPause);
-						pause.hidden = motion.matches || forced;
+						pause.hidden = !showPause || motion.matches || forced;
 						icon.setAttribute("d", localPause ? "M3 2l7 4-7 4Z" : "M2.5 2H5v8H2.5ZM7 2h2.5v8H7Z");
 						pause.title = (localPause ? "Play " : "Pause ") + bot.character.name;
 						pause.setAttribute("aria-label", pause.title);

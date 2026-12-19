@@ -4,5 +4,5 @@ import { insects } from "./wildlife/insects.js";
 import { reptiles } from "./wildlife/reptiles.js";
 
 export const publishable = true;
-export const version = "0.1.0";
+export const version = "1.0.0";
 export const collections = { mammals, birds, insects, reptiles };

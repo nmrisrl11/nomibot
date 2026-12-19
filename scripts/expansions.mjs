@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import base from "../package.json" with { type: "json" };
 import { packSource, prepare } from "./aggregates.mjs";
@@ -7,7 +7,7 @@ import { readExpansions } from "./expansion-catalog.mjs";
 
 const entry = (base) => ({ types: "./" + base + ".d.ts", default: "./" + base + ".js" });
 const script = (file) => ({ types: "./all.d.ts", default: "./" + file });
-const host = "^0.6.0 || ^0.7.0";
+const host = "^0.6.0 || ^0.7.0 || ^1.0.0";
 
 // Multiple collections can share one installation. A single collection reuses
 // all.js for its subpath, so the same artwork is never emitted a third time.
@@ -70,6 +70,7 @@ export async function emitExpansion(
 		peerDependencies: { nomibot: host },
 	};
 	writeFileSync(join(dir, "package.json"), JSON.stringify(manifest, null, 2) + "\n");
+	copyFileSync(new URL("../LICENSE", import.meta.url), join(dir, "LICENSE"));
 	const first = definitions.rows[0].id;
 	writeFileSync(
 		join(dir, "README.md"),
@@ -78,11 +79,11 @@ export async function emitExpansion(
 			"",
 			description,
 			"",
-			"Requires NomiBot 0.6.x or 0.7.x. The React entry also requires React 18 or later.",
+			"Requires NomiBot 0.6.x, 0.7.x, or 1.x. The React entry also requires React 18 or later.",
 			"",
 			manifest.private
 				? "Private build. Install from a local archive."
-				: "Install with `npm install nomibot@0.7 " + name + "`.",
+				: "Install with `npm install nomibot " + name + "`.",
 			"",
 			"```jsx",
 			"import NomiBot, { " + first + ' } from "' + name + '/react";',

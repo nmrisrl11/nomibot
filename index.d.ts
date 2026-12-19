@@ -368,6 +368,7 @@ export type NomiBotProps = Omit<
 	creditClassName?: string;
 	creditStyle?: CSSProperties;
 	showCredit?: boolean;
+	showPause?: boolean;
 	paused?: boolean;
 	seasonal?: boolean;
 };

@@ -1,6 +1,6 @@
 {
 	"name": "nomibot",
-	"version": "0.7.1",
+	"version": "1.0.0",
 	"description": "Interactive pixel-art footer companions for React and plain HTML, with customizable credits and gestures.",
 	"keywords": [
 		"canvas",
@@ -10,11 +10,11 @@
 		"react",
 		"web-component"
 	],
-	"homepage": "https://github.com/nmrisrl11/nomibot#readme",
+	"homepage": "https://try-nomibot.vercel.app/",
 	"bugs": {
 		"url": "https://github.com/nmrisrl11/nomibot/issues"
 	},
-	"license": "UNLICENSED",
+	"license": "MIT",
 	"author": "Nomer Israel",
 	"repository": {
 		"type": "git",

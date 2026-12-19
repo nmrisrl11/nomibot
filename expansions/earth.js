@@ -4,5 +4,5 @@ import { volcanoes } from "./earth/volcanoes.js";
 import { fossils } from "./earth/fossils.js";
 
 export const publishable = true;
-export const version = "0.1.0";
+export const version = "1.0.0";
 export const collections = { minerals, formations, volcanoes, fossils };
