@@ -1,3 +1,4 @@
+import { docsMetadata } from "@/docs/metadata";
 import { Component, Suspense, lazy, useEffect, useState, type ReactNode } from "react";
 import { ArrowLeftIcon, RotateCcwIcon, XIcon } from "lucide-react";
 import { DocsLayout } from "fumadocs-ui/layouts/docs";
@@ -258,10 +259,6 @@ class DocsErrorBoundary extends Component<DocsErrorBoundaryProps, DocsErrorBound
 	}
 }
 
-const SITE_ORIGIN = "https://try-nomibot.vercel.app";
-const DEFAULT_DOCS_DESCRIPTION =
-	"Official documentation for NomiBot — lightweight, zero-dependency interactive pixel-art footer companions for React, Next.js, and plain HTML.";
-
 let autoFieldCounter = 0;
 
 function hydrateA11yAttributes(scope: ParentNode = document.body): void {
@@ -343,10 +340,9 @@ function setMetaContent(selector: string, content: string): void {
 }
 
 function syncDocsHeadMetadata(page: DocsPageRecord | null): void {
-	const fullTitle = page ? `${page.title} — NomiBot Docs` : "Page not found — NomiBot Docs";
-	const description = page?.description?.trim() || DEFAULT_DOCS_DESCRIPTION;
-	const canonicalUrl = `${SITE_ORIGIN}${page ? page.url : "/docs"}`;
-
+	const { fullTitle, description, canonicalUrl, json } = docsMetadata(page);
+	const schema = document.querySelector('script[type="application/ld+json"]');
+	if (schema) schema.textContent = json;
 	document.title = fullTitle;
 	setMetaContent('meta[name="description"]', description);
 	setMetaContent(

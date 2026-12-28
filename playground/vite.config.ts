@@ -227,7 +227,7 @@ export default defineConfig({
 		react(),
 		tailwindcss(),
 		characterLabDevRoute(),
-		docsRoutesPlugin(),
+		docsRoutesPlugin(docsContentDir),
 		docsSearchIndexPlugin(docsContentDir),
 		preserveCoreRuntime(),
 		optimizePixelCollections(),

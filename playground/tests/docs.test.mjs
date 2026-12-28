@@ -30,7 +30,7 @@ test("landing page stays isolated, docs.html defers search chunk, and Lucide imp
 	assert.doesNotMatch(indexHtml, /docs-search/i);
 
 	const docsHtml = readFileSync(join(distDir, "docs.html"), "utf8");
-	assert.match(docsHtml, /Documentation — NomiBot/);
+	assert.match(docsHtml, /Overview — NomiBot Docs/);
 	assert.match(docsHtml, /name="google-site-verification"/);
 	assert.match(docsHtml, /property="og:image:type"\s+content="image\/jpeg"/);
 	assert.match(docsHtml, /property="og:image:width"\s+content="1200"/);
@@ -527,15 +527,50 @@ test("/docs portal: left-flush sidebar, full-width 0-CLS preview, clean callouts
 	assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
 	await page.keyboard.press("Escape");
 
-	// Unknown /docs/* route sets robots=noindex cleanly.
-	await page.goto(base + "docs/does-not-exist");
-	await page.waitForFunction(() => document.querySelector("h1")?.textContent === "Page not found");
-	assert.match(
-		(await page.locator('meta[name="robots"]').getAttribute("content")) ?? "",
-		/noindex/,
-	);
-
 	assert.deepEqual(analyticsRequests, []);
 	assert.deepEqual(consoleErrors, []);
 	assert.deepEqual(errors, []);
+});
+
+test("docs return unique metadata before JavaScript and 404 for unknown routes", async () => {
+	const sitemap = readFileSync(join(distDir, "sitemap.xml"), "utf8");
+	const routes = [...sitemap.matchAll(/<loc>(https:[^<]+\/docs[^<]*)<\/loc>/g)].map(
+		(match) => new URL(match[1]),
+	);
+	const titles = new Set();
+	assert.equal(routes.length, 11);
+	for (const url of routes) {
+		const response = await fetch(new URL(url.pathname + "?test=1", base));
+		assert.equal(response.status, 200, url.pathname);
+		const html = await response.text();
+		assert.doesNotMatch(html, /__DOC_/);
+		assert.ok(html.includes('rel="canonical" href="' + url.href + '"'));
+		assert.ok(html.includes('property="og:url" content="' + url.href + '"'));
+		assert.match(
+			html,
+			/property="og:image"\s+content="https:\/\/try-nomibot\.vercel\.app\/docs-og\.jpg"/,
+		);
+		const schema = JSON.parse(
+			html.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1],
+		);
+		assert.equal(schema.url, url.href);
+		const title = schema.name
+			.replaceAll("&", "&amp;")
+			.replaceAll("<", "&lt;")
+			.replaceAll(">", "&gt;");
+		assert.ok(html.includes("<title>" + title + "</title>"));
+		assert.ok(html.includes('property="og:title" content="' + title + '"'));
+		assert.ok(html.includes('name="twitter:title" content="' + title + '"'));
+		titles.add(title);
+		if (url.pathname === "/docs/quick-start")
+			assert.match(html, /modulepreload[^>]+\/quick-start-[^"]+\.js/);
+	}
+	assert.equal(titles.size, routes.length);
+	for (const path of ["docs/does-not-exist", "docs/guides/unknown/?a=1"]) {
+		const missing = await fetch(base + path);
+		assert.equal(missing.status, 404);
+		assert.match(await missing.text(), /name="robots" content="noindex"/);
+	}
+	const config = JSON.parse(readFileSync(join(playgroundRoot, "../vercel.json"), "utf8"));
+	assert.ok(!config.rewrites.some((rule) => rule.source.startsWith("/docs/")));
 });

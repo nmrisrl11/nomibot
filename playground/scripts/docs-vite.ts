@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
-import type { IncomingMessage, ServerResponse } from "node:http";
+import { docsMetadata } from "../src/docs/metadata.ts";
 import { frontmatter } from "fumadocs-core/content/md/frontmatter";
 import { structure } from "fumadocs-core/mdx-plugins/remark-structure";
 import { initAdvancedSearch, type AdvancedIndex } from "fumadocs-core/search/server";
@@ -11,8 +11,6 @@ const SECTION_LABELS: Readonly<Record<string, string>> = {
 	companions: "Companions",
 	reference: "Reference",
 };
-
-const FILE_EXTENSION_RE = /\.[a-z0-9]+$/i;
 
 function listMdxFiles(dir: string): string[] {
 	const results: string[] = [];
@@ -83,37 +81,91 @@ export async function buildDocsSearchIndexJson(contentDir: string): Promise<stri
 	return JSON.stringify(exported);
 }
 
-function rewriteDocsRequest(req: IncomingMessage): void {
-	if (!req.url) return;
-	const [pathname, search] = req.url.split("?", 2);
-	if (pathname === "/docs" || pathname === "/docs/") {
-		req.url = search ? `/docs.html?${search}` : "/docs.html";
-		return;
-	}
-	if (pathname.startsWith("/docs/") && !FILE_EXTENSION_RE.test(pathname)) {
-		req.url = search ? `/docs.html?${search}` : "/docs.html";
-	}
+function docFiles(contentDir: string) {
+	return new Map(
+		listMdxFiles(contentDir).map((file) => [toDocUrl(relative(contentDir, file)), file]),
+	);
 }
 
-function createDocsRewriteMiddleware() {
-	return (req: IncomingMessage, _res: ServerResponse, next: () => void) => {
-		rewriteDocsRequest(req);
-		next();
-	};
+function renderDoc(template: string, url: string, file: string, chunk?: string) {
+	const data = parseFrontmatterData(frontmatter(readFileSync(file, "utf8")).data);
+	const { fullTitle, description, canonicalUrl, json } = docsMetadata({ ...data, url });
+	const escape = (value: string) =>
+		value
+			.replaceAll("&", "&amp;")
+			.replaceAll('"', "&quot;")
+			.replaceAll("<", "&lt;")
+			.replaceAll(">", "&gt;");
+	return template
+		.replaceAll("__DOC_TITLE__", () => escape(fullTitle))
+		.replaceAll("__DOC_DESCRIPTION__", () => escape(description))
+		.replaceAll("__DOC_URL__", () => escape(canonicalUrl))
+		.replace("__DOC_SCHEMA__", () => json)
+		.replace(
+			"</head>",
+			chunk ? `<link rel="modulepreload" crossorigin href="/${chunk}"></head>` : "</head>",
+		);
 }
 
-export function docsRoutesPlugin(): Plugin {
+export function docsRoutesPlugin(contentDir: string): Plugin {
 	return {
 		name: "nomibot-docs-routes",
 		configureServer(server) {
-			server.middlewares.use(createDocsRewriteMiddleware());
+			server.middlewares.use(async (req, res, next) => {
+				const url = req.url
+					?.split("?")[0]
+					.replace(/\/$/, "")
+					.replace(/^\/docs\.html$/, "/docs");
+				if (!url || !(url === "/docs" || url.startsWith("/docs/"))) return next();
+				try {
+					const file = docFiles(contentDir).get(url);
+					const entry = file ? "/docs.html" : "/404.html";
+					const template = readFileSync(join(server.config.root, entry), "utf8");
+					const html = await server.transformIndexHtml(
+						entry,
+						file ? renderDoc(template, url, file) : template,
+					);
+					res.writeHead(file ? 200 : 404, { "Content-Type": "text/html; charset=utf-8" });
+					res.end(html);
+				} catch (error) {
+					next(error);
+				}
+			});
 		},
 		configurePreviewServer(server) {
-			server.middlewares.use(createDocsRewriteMiddleware());
+			const routes = docFiles(contentDir);
+			server.middlewares.use((req, res, next) => {
+				const url = req.url?.split("?")[0].replace(/\/$/, "");
+				if (!url || !(url === "/docs" || url.startsWith("/docs/"))) return next();
+				if (routes.has(url)) {
+					req.url = url + ".html";
+					return next();
+				}
+				if (url.endsWith(".html") && routes.has(url.slice(0, -5))) return next();
+				res.writeHead(404, { "Content-Type": "text/html; charset=utf-8" });
+				res.end(readFileSync(join(server.config.root, server.config.build.outDir, "404.html")));
+			});
+		},
+		generateBundle: {
+			order: "post",
+			handler(_, bundle) {
+				const entry = bundle["docs.html"];
+				if (entry?.type !== "asset") throw new Error("Missing docs HTML template");
+				const template = String(entry.source);
+				const chunks = new Map<string, string>();
+				for (const output of Object.values(bundle)) {
+					if (output.type === "chunk" && output.facadeModuleId)
+						chunks.set(output.facadeModuleId.replaceAll("\\", "/"), output.fileName);
+				}
+				for (const [url, file] of docFiles(contentDir)) {
+					const source = renderDoc(template, url, file, chunks.get(file.replaceAll("\\", "/")));
+					if (url === "/docs") entry.source = source;
+					else this.emitFile({ type: "asset", fileName: url.slice(1) + ".html", source });
+				}
+			},
 		},
 	};
 }
-
 export function docsSearchIndexPlugin(contentDir: string): Plugin {
 	let cachedPromise: Promise<string> | null = null;
 
