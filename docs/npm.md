@@ -70,7 +70,7 @@ Keep using `nomibot`, `nomibot/bots`, bundled collection subpaths, and `nomibot/
 [Discovery](discovery.md) adds Dinosaurs, Science, Weather, and Celestial to the base library. For a new project, install both packages:
 
 ```sh
-npm install nomibot@1.0.0 @nomibot/discovery@1.0.0
+npm install nomibot@1.0.1 @nomibot/discovery@1.0.0
 ```
 
 In a React client component, pass a named definition directly. If you already import the component from `nomibot`, import just `{ rexel }` from `@nomibot/discovery`. Both forms support tree shaking. In a React Server Components app, keep the definition import and JSX together in a client component (`"use client"`) because definitions contain functions.
@@ -97,7 +97,7 @@ For plain HTML, copy `nomibot.js` from the base package and `packs/dinosaurs.js`
 
 ### More expansion collections
 
-Install any expansion alongside NomiBot `0.6.x`, `0.7.x`, or `1.0.x` (for example, `npm install nomibot@1.0.0 @nomibot/legends@1.0.0`). Append a collection subpath to the package name to load only that collection, or use `/all` to register the entire expansion. Check the [changelog](../CHANGELOG.md) for release versions. For local builds, see the [expansion guide](../expansions/README.md).
+Install any expansion alongside NomiBot `0.6.x`, `0.7.x`, or `1.0.x` (for example, `npm install nomibot@1.0.1 @nomibot/legends@1.0.0`). Append a collection subpath to the package name to load only that collection, or use `/all` to register the entire expansion. Check the [changelog](../CHANGELOG.md) for release versions. For local builds, see the [expansion guide](../expansions/README.md).
 
 | Package                                        | Collections                                                | Companions | Example React import                                            |
 | ---------------------------------------------- | ---------------------------------------------------------- | ---------: | --------------------------------------------------------------- |
@@ -193,8 +193,8 @@ import "nomibot/cafe";
 For static sites or CDNs without a bundler, load `nomibot.js` (Core 17) and add any `packs/<collection>.js` script in any order:
 
 ```html
-<script defer src="https://cdn.jsdelivr.net/npm/nomibot@1.0.0/nomibot.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/nomibot@1.0.0/packs/cafe.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/nomibot@1.0.1/nomibot.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/nomibot@1.0.1/packs/cafe.js"></script>
 <nomi-footer character="boba" credit="Designed by Sam"></nomi-footer>
 ```
 
@@ -301,7 +301,7 @@ Repeated throws lower trust. Negative scores recover one point every five minute
 Use **npm** for normal installs. The scoped GitHub Packages copy is optional and requires GitHub registry authentication. Both distributions contain the same runtime and types.
 
 1. Run `npm ci`, `npm run lint`, `npm run format:check` and `npm test` with Chromium installed. Run `npm run check:pack` to verify the 25 published files (`README.md`, `LICENSE`, `package.json`, `index.js`, `index.d.ts`, `nomibot.js`, `bots.js`, `bots.d.ts`, `packs/pack.d.ts`, and `packs/{ai,arcade,cafe,cloud,cyber,devtools,everyday,fantasy,frameworks,languages,nature,ocean,space,studio,transit,all}.js`) and the Core, per-pack, and tarball size guards. Before publishing, update the changelog and package version, then publish the unscoped MIT-licensed package to npm. Keep the repository URL in package.json.
-2. Verify the published version on npm, then publish a stable [GitHub Release](https://github.com/nmrisrl11/nomibot/releases) with a `v*` tag such as `v1.0.0`.
+2. Verify the published version on npm, then publish a stable [GitHub Release](https://github.com/nmrisrl11/nomibot/releases) with a `v*` tag such as `v1.0.1`.
 3. Check [the mirror workflow](https://github.com/nmrisrl11/nomibot/actions/workflows/github-packages.yml). It fetches that npm archive, checks its name, version and repository, then publishes `@nmrisrl11/nomibot` using the workflow token. It never publishes to npm.
 4. To retry or backfill an existing release, run the workflow from main with the release tag. Existing versions are skipped. Older releases use the GitHub registry’s `previous` tag so they cannot replace `latest`.
 

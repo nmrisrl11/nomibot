@@ -38,7 +38,7 @@ TypeScript declarations are included. For non-React bundlers, `import "nomibot/e
 ### Plain HTML / CDN
 
 ```html
-<script defer src="https://cdn.jsdelivr.net/npm/nomibot@1.0.0/nomibot.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/nomibot@1.0.1/nomibot.js"></script>
 <nomi-footer credit="Made by Alex"></nomi-footer>
 ```
 
@@ -85,7 +85,7 @@ export function DiscoveryFooter() {
 }
 ```
 
-In plain HTML, add any pack script in any load order (`<script defer src="https://cdn.jsdelivr.net/npm/nomibot@1.0.0/packs/cafe.js"></script>`). Use `import "nomibot/all"` to register all 15 bundled themes at once.
+In plain HTML, add any pack script in any load order (`<script defer src="https://cdn.jsdelivr.net/npm/nomibot@1.0.1/packs/cafe.js"></script>`). Use `import "nomibot/all"` to register all 15 bundled themes at once.
 
 ---
 

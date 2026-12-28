@@ -32,7 +32,7 @@ Every expansion exports tree-shakeable bots from `@nomibot/<slug>/react`, collec
 		Install `nomibot` alongside any expansion package:
 
     	```bash
-    	npm install nomibot@1.0.0 @nomibot/discovery@1.0.0
+    	npm install nomibot@1.0.1 @nomibot/discovery@1.0.0
     	```
 
     	Import `NomiBot` and the companion definition inside a `"use client"` component so your bundler tree-shakes every unused character:
@@ -66,7 +66,7 @@ Every expansion exports tree-shakeable bots from `@nomibot/<slug>/react`, collec
     	Load `nomibot.js` and the matching `packs/<collection>.js` (or `all.js`) script in **either order**:
 
     	```html
-    	<script defer src="https://cdn.jsdelivr.net/npm/nomibot@1.0.0/nomibot.js"></script>
+    	<script defer src="https://cdn.jsdelivr.net/npm/nomibot@1.0.1/nomibot.js"></script>
     	<script defer src="https://cdn.jsdelivr.net/npm/@nomibot/discovery@1.0.0/packs/dinosaurs.js"></script>
     	<nomi-footer character="rexel" credit="Built by Alex"></nomi-footer>
     	```

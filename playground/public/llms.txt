@@ -1,6 +1,6 @@
 # NomiBot
 
-> NomiBot is a lightweight, zero-dependency, MIT-licensed interactive pixel-art footer companion library (`nomibot@1.0.0` on npm) featuring Twig and procedural pixel-art companions for React and plain HTML.
+> NomiBot is a lightweight, zero-dependency, MIT-licensed interactive pixel-art footer companion library (`nomibot@1.0.1` on npm) featuring Twig and procedural pixel-art companions for React and plain HTML.
 
 Tiny pixel companions that live on your footer.
 

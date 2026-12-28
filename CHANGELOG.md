@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.1
+
+- Match character IDs regardless of letter case, including when the attribute changes after mount.
+- Group layout reads before style updates to reduce forced reflows during animation.
+- Guard drag and return calculations when the host has zero width.
+- Avoid synchronizing the footer twice on first mount while preserving reconnect behavior.
+
+The public API is unchanged. All 13 optional `@nomibot/*` packages remain at `1.0.0`.
+
 ## 1.0.0
 
 - **Breaking change — Opt-in footer pause button:** The floating top-right pause button (`#pause`) on `<nomi-footer>` is now **opt-in** (`showPause` in React, `pause-control` in plain HTML; default `false`) so embedded footers stay clean and clutter-free by default. Programmatic `paused`, `prefers-reduced-motion: reduce`, and offscreen/hidden-tab auto-pause continue working out of the box.

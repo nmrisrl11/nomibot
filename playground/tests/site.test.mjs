@@ -913,7 +913,7 @@ test("theme, keyboard, reduced motion, and SEO discovery assets work across navi
 	});
 	assert.ok(jsonLd && Array.isArray(jsonLd["@graph"]) && jsonLd["@graph"].length >= 3);
 
-	// SEO, PWA, and discovery assets respond 200 on the preview server and align with v1.0.0 + /docs.
+	// SEO, PWA, and discovery assets respond 200 on the preview server and align with v1.0.1 + /docs.
 	for (const asset of [
 		"manifest.webmanifest",
 		"robots.txt",
@@ -939,7 +939,7 @@ test("theme, keyboard, reduced motion, and SEO discovery assets work across navi
 	assert.ok(sitemapLocs.includes("https://try-nomibot.vercel.app/docs/reference/authoring"));
 
 	const llmsTxt = await (await page.request.get(base + "llms.txt")).text();
-	assert.match(llmsTxt, /nomibot@1\.0\.0/);
+	assert.match(llmsTxt, /nomibot@1\.0\.1/);
 	assert.match(llmsTxt, /MIT/);
 	assert.match(llmsTxt, /showPause/);
 	assert.match(llmsTxt, /pause-control/);

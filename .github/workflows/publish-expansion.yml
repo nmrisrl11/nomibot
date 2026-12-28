@@ -61,7 +61,7 @@ jobs:
           SPEC: ${{ steps.pack.outputs.spec }}
         run: |
           set -euo pipefail
-          for version in 0.6.0 0.7.1 1.0.0; do
+          for version in 0.6.0 0.7.1 1.0.0 1.0.1; do
             consumer=$(mktemp -d)
             (
               cd "$consumer"

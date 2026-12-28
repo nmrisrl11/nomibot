@@ -1,6 +1,6 @@
 # NomiBot — Agent Instructions (`AGENTS.md`)
 
-> **NomiBot** is a lightweight, zero-dependency, MIT-licensed interactive pixel-art footer companion library (`nomibot@1.0.0` on npm — led by **Twig**, with Core 17 loaded by default and 15 bundled themes: AI Agents, Arcade, Cafe, Cloud, Cyber, DevTools, Everyday, Fantasy, Frameworks, Languages, Nature, Ocean, Space, Studio, and Transit available via opt-in subpaths inside the base package, plus 13 optional `@nomibot/*@1.0.0` expansion packages covering 43 additional collections) paired with a private React 19 + Vite 8 + TypeScript 7 + Tailwind CSS v4 + shadcn/ui (Radix UI) playground and Fumadocs `/docs` documentation portal deployed to Vercel (`https://try-nomibot.vercel.app/` and `https://try-nomibot.vercel.app/docs`).
+> **NomiBot** is a lightweight, zero-dependency, MIT-licensed interactive pixel-art footer companion library (`nomibot@1.0.1` — led by **Twig**, with Core 17 loaded by default and 15 bundled themes: AI Agents, Arcade, Cafe, Cloud, Cyber, DevTools, Everyday, Fantasy, Frameworks, Languages, Nature, Ocean, Space, Studio, and Transit available via opt-in subpaths inside the base package, plus 13 optional `@nomibot/*@1.0.0` expansion packages covering 43 additional collections) paired with a private React 19 + Vite 8 + TypeScript 7 + Tailwind CSS v4 + shadcn/ui (Radix UI) playground and Fumadocs `/docs` documentation portal deployed to Vercel (`https://try-nomibot.vercel.app/` and `https://try-nomibot.vercel.app/docs`).
 >
 > **Tagline:** _Tiny pixel companions that live on your footer._
 

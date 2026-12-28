@@ -1,6 +1,6 @@
 {
 	"name": "nomibot",
-	"version": "1.0.0",
+	"version": "1.0.1",
 	"description": "Interactive pixel-art footer companions for React and plain HTML, with customizable credits and gestures.",
 	"keywords": [
 		"canvas",
