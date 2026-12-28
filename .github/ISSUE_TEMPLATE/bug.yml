@@ -1,0 +1,36 @@
+name: Report a bug
+description: Describe a reproducible problem in a package, the playground, or the docs.
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: Please [search existing issues](https://github.com/nmrisrl11/nomibot/issues?q=is%3Aissue) first. Remove secrets and personal information. [Report vulnerabilities privately](https://github.com/nmrisrl11/nomibot/security/advisories/new).
+  - type: input
+    id: environment
+    attributes:
+      label: Where did you see this?
+      description: Include the package and version or page URL, integration method, browser, and device.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: List the steps in order. Include a minimal snippet or public reproduction if possible.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: What should have happened?
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: What happened instead? Include relevant errors or a screenshot if helpful.
+    validations:
+      required: true

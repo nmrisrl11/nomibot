@@ -1,0 +1,29 @@
+name: Ask a question
+description: Get help installing, configuring, or using NomiBot.
+labels:
+  - question
+body:
+  - type: markdown
+    attributes:
+      value: Please [search existing issues](https://github.com/nmrisrl11/nomibot/issues?q=is%3Aissue) first. Remove secrets and personal information. [Report vulnerabilities privately](https://github.com/nmrisrl11/nomibot/security/advisories/new).
+  - type: textarea
+    id: question
+    attributes:
+      label: What do you need help with?
+      description: Describe the result you want and what you have tried.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Where did you see this?
+      description: Include the package and version or page URL, integration method, browser, and device.
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Minimal example
+      description: Paste a short snippet or link to a public example.
+    validations:
+      required: false

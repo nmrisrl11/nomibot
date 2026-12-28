@@ -1,0 +1,36 @@
+name: Suggest a companion
+description: Pitch a new pixel companion and its signature move.
+labels:
+  - companion
+body:
+  - type: markdown
+    attributes:
+      value: Please [search existing issues](https://github.com/nmrisrl11/nomibot/issues?q=is%3Aissue) first. Remove secrets and personal information. [Report vulnerabilities privately](https://github.com/nmrisrl11/nomibot/security/advisories/new).
+  - type: textarea
+    id: idea
+    attributes:
+      label: Companion concept
+      description: Suggest a name, subject, and collection. Check the playground for similar companions first.
+    validations:
+      required: true
+  - type: textarea
+    id: design
+    attributes:
+      label: What makes the silhouette recognizable?
+      description: Describe an original shape and colors that read well at pixel scale.
+    validations:
+      required: true
+  - type: textarea
+    id: move
+    attributes:
+      label: Signature move
+      description: Describe one short animation and how it ends.
+    validations:
+      required: true
+  - type: textarea
+    id: art
+    attributes:
+      label: Optional artwork
+      description: Only attach original or MIT-compatible artwork. Include credits and license details where applicable.
+    validations:
+      required: false
