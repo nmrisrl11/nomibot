@@ -9,6 +9,11 @@ Explore the interactive **[Documentation Portal](https://try-nomibot.vercel.app/
 - [Review the collection release ledger](release-batches.md) and subject boundaries before planning new additions.
 - [Read the changelog](../CHANGELOG.md) for release notes and migration guidance.
 
+## Community
+
+- [Get help](../SUPPORT.md) or [contribute a change](../CONTRIBUTING.md).
+- Read the [code of conduct](../CODE_OF_CONDUCT.md) and [security policy](../SECURITY.md).
+
 ## Published expansion rosters
 
 All 13 expansion packages are MIT-licensed and published at `1.0.0` (`peerDependencies.nomibot: "^0.6.0 || ^0.7.0 || ^1.0.0"`):

@@ -226,4 +226,12 @@ npm ci && npm ci --prefix playground && npm run dev --prefix playground
 
 Run `npm run check:pack` to verify the 25 published base package files (zero runtime dependencies) and Core, per-pack, and tarball size guards. See the [playground guide](https://github.com/nmrisrl11/nomibot/blob/main/playground/README.md) for site development and tests.
 
+## Contributing
+
+Found a bug, have a feature request, or want to suggest a companion? [Choose an issue form](https://github.com/nmrisrl11/nomibot/issues/new/choose). For help getting a footer working, start with [Support](https://github.com/nmrisrl11/nomibot/blob/main/SUPPORT.md).
+
+Read the [contribution guide](https://github.com/nmrisrl11/nomibot/blob/main/CONTRIBUTING.md) and [code of conduct](https://github.com/nmrisrl11/nomibot/blob/main/CODE_OF_CONDUCT.md) before opening a pull request. Please [report security vulnerabilities privately](https://github.com/nmrisrl11/nomibot/blob/main/SECURITY.md).
+
+## License
+
 [MIT License](https://github.com/nmrisrl11/nomibot/blob/main/LICENSE) © [Nomer Israel](https://github.com/nmrisrl11).
